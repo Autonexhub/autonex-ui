@@ -32,18 +32,47 @@ export function SortableTableHead<K extends string>({
   children: ReactNode;
 }) {
   return (
-    <TableHead className={cn(className)} style={style}>
-      <button
-        onClick={() => onToggle(k)}
-        className={`inline-flex items-center gap-1 transition-colors hover:text-foreground ${
-          sort?.key === k ? 'text-foreground' : ''
-        }`}
-      >
+    <TableHead
+      className={cn(className)}
+      style={style}
+      aria-sort={sort?.key === k ? (sort.dir === 'desc' ? 'descending' : 'ascending') : undefined}
+    >
+      <SortButton k={k} sort={sort} onToggle={onToggle}>
         {children}
-        {sort?.key === k
-          ? (sort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)
-          : <ChevronsUpDown className="h-3 w-3 opacity-40" />}
-      </button>
+      </SortButton>
     </TableHead>
+  );
+}
+
+/**
+ * El botón con la flecha de `SortableTableHead`, sin la celda: para cabeceras de listas que no son `<table>`
+ * (uso interno del paquete). Alineado a la derecha con `className="justify-end"` si hace falta.
+ */
+export function SortButton<K extends string>({
+  k,
+  sort,
+  onToggle,
+  className,
+  children,
+}: {
+  k: K;
+  sort: SortState<K> | null;
+  onToggle: (k: K) => void;
+  className?: string;
+  children: ReactNode;
+}) {
+  const active = sort?.key === k;
+  return (
+    <button
+      type="button"
+      onClick={() => onToggle(k)}
+      data-sort={active ? sort.dir : undefined}
+      className={cn('inline-flex items-center gap-1 transition-colors hover:text-foreground', active && 'text-foreground', className)}
+    >
+      {children}
+      {active
+        ? (sort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)
+        : <ChevronsUpDown className="h-3 w-3 opacity-40" />}
+    </button>
   );
 }

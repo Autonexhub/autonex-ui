@@ -1,9 +1,11 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Checkbox } from "../ui/checkbox";
 import { Skeleton } from "../ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 import { useIsMobile } from "../../hooks/use-mobile";
 import { cn } from "../../lib/utils";
+import { SortableTableHead, type SortState } from "./sortable-table-head";
+import { nextSort, sortRows, type SortValue } from "./sort-rows";
 
 export interface ResponsiveListLabels {
   viewDetailsOf: (label: string) => string;
@@ -28,6 +30,11 @@ export interface ResponsiveListColumn<T> {
   align?: 'left' | 'right';
   /** Clases extra de la celda y su cabecera (anchos, p. ej. `w-40`). */
   className?: string;
+  /**
+   * Valor por el que se ordena la columna; con él, la cabecera es un `SortableTableHead`. Textos en español sin
+   * tildes ni mayúsculas y con números naturales, números como números, null al final en los dos sentidos.
+   */
+  sortValue?: (item: T) => SortValue;
 }
 
 export interface ResponsiveListSelection<T, K> {
@@ -57,6 +64,13 @@ export interface ResponsiveListProps<T, K extends string | number> {
   ariaLabel?: string;
   className?: string;
   labels?: Partial<ResponsiveListLabels>;
+  /**
+   * Orden controlado (`null` = sin orden). Sin esta prop la lista guarda el orden por dentro. Ordena las columnas
+   * con `sortValue`; clic en la cabecera: asc → desc → sin orden. En móvil, las tarjetas salen en el mismo orden.
+   */
+  sort?: SortState | null;
+  /** Aviso con el orden siguiente al pulsar una cabecera (controlado o no). */
+  onSortChange?: (sort: SortState | null) => void;
 }
 
 const FRAME = 'overflow-hidden rounded-xl border bg-card shadow-elev';
@@ -81,9 +95,21 @@ export function ResponsiveList<T, K extends string | number>({
   ariaLabel,
   className,
   labels,
+  sort: sortProp,
+  onSortChange,
 }: ResponsiveListProps<T, K>) {
   const l = { ...DEFAULT_RESPONSIVE_LIST_LABELS, ...labels };
   const isMobile = useIsMobile();
+  const [innerSort, setInnerSort] = useState<SortState | null>(null);
+  const controlled = sortProp !== undefined;
+  const sort = controlled ? sortProp : innerSort;
+  const getters = Object.fromEntries(columns.flatMap((c) => (c.sortValue ? [[c.key, c.sortValue]] : [])));
+  const rows = sortRows(items, sort, getters);
+  const toggleSort = (key: string) => {
+    const next = nextSort(sort, key);
+    if (!controlled) setInnerSort(next);
+    onSortChange?.(next);
+  };
 
   const canSelect = (item: T) => selection?.isSelectable?.(item) ?? true;
   const selectableKeys = selection ? items.filter(canSelect).map(getKey) : [];
@@ -181,7 +207,7 @@ export function ResponsiveList<T, K extends string | number>({
           empty
         ) : (
           <ul role="list" aria-label={ariaLabel} className="divide-y divide-border">
-            {items.map((item) => {
+            {rows.map((item) => {
               const key = getKey(item);
               const highlighted = key === activeKey || (selection?.selected.has(key) ?? false);
               return (
@@ -226,11 +252,17 @@ export function ResponsiveList<T, K extends string | number>({
                 />
               </TableHead>
             )}
-            {columns.map((c) => (
-              <TableHead key={c.key} className={cn(alignClass(c), c.className)}>
-                {c.header}
-              </TableHead>
-            ))}
+            {columns.map((c) =>
+              c.sortValue ? (
+                <SortableTableHead key={c.key} k={c.key} sort={sort} onToggle={toggleSort} className={cn(alignClass(c), c.className)}>
+                  {c.header}
+                </SortableTableHead>
+              ) : (
+                <TableHead key={c.key} className={cn(alignClass(c), c.className)}>
+                  {c.header}
+                </TableHead>
+              ),
+            )}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -256,7 +288,7 @@ export function ResponsiveList<T, K extends string | number>({
               </TableCell>
             </TableRow>
           ) : (
-            items.map((item) => {
+            rows.map((item) => {
               const key = getKey(item);
               const selected = selection?.selected.has(key) ?? false;
               return (
