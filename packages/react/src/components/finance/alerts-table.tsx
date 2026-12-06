@@ -1,12 +1,16 @@
 import { useState } from "react";
 import { ArrowSquareOut, CaretDown, CheckCircle } from "@phosphor-icons/react";
 import { cn } from "../../lib/utils";
+import { SortButton } from "../molecules/sortable-table-head";
+import { ariaSortOf, sortRows, useSort } from "../molecules/sort-rows";
 import { Card } from "../ui/card";
 import { formatAccounting } from "./format";
 import type { FinanceRenderLink } from "./kpi-tile";
 import type { FinanceAlert } from "./types";
 
 const VISIBLE = 5;
+
+const SEVERITY_RANK: Record<FinanceAlert["severity"], number> = { high: 0, medium: 1, low: 2 };
 
 const DOT: Record<FinanceAlert["severity"], string> = {
   high: "bg-destructive",
@@ -17,6 +21,10 @@ const DOT: Record<FinanceAlert["severity"], string> = {
 export interface AlertsTableLabels {
   title: string;
   amountHeader: string;
+  /** Cabeceras ordenables de la tabla. */
+  typeHeader: string;
+  descriptionHeader: string;
+  actionHeader: string;
   empty: string;
   showLess: string;
   showMore: (count: number) => string;
@@ -26,6 +34,9 @@ export interface AlertsTableLabels {
 export const DEFAULT_ALERTS_TABLE_LABELS: AlertsTableLabels = {
   title: "Alertas",
   amountHeader: "Importe €",
+  typeHeader: "Tipo",
+  descriptionHeader: "Descripción",
+  actionHeader: "Acción",
   empty: "Sin alertas abiertas.",
   showLess: "Ver menos",
   showMore: (count) => `Ver ${count} más`,
@@ -53,7 +64,8 @@ function Action({ action, renderLink }: { action: NonNullable<FinanceAlert["acti
 /**
  * «Alertas» compacta (05-rediseno.md §0.4): tabla de máx. 5 filas · tipo · descripción · importe · acción,
  * ordenada por la API por importe en juego. El resto, plegado. Los enlaces internos los pinta `renderLink`
- * (la app pasa su router); los externos, un `<a>`.
+ * (la app pasa su router); los externos, un `<a>`. Las cabeceras ordenan (asc → desc → sin orden; sin orden, el de la
+ * API) antes de plegar: se ven las 5 primeras del orden elegido.
  */
 export function AlertsTable({
   alerts,
@@ -72,9 +84,17 @@ export function AlertsTable({
 }) {
   const labels: AlertsTableLabels = { ...DEFAULT_ALERTS_TABLE_LABELS, ...labelsProp, severity: { ...DEFAULT_ALERTS_TABLE_LABELS.severity, ...labelsProp?.severity } };
   const [open, setOpen] = useState(false);
+  const { sort, onToggle } = useSort<"type" | "title" | "amount">();
+  const sorted = sortRows(alerts, sort, {
+    // Sin tipo, por gravedad (alta primero).
+    type: (a) => a.type ?? `${SEVERITY_RANK[a.severity]}`,
+    title: (a) => a.title,
+    amount: (a) => a.amount_cents,
+  });
   const count = Math.max(total ?? 0, alerts.length);
-  const shown = open ? alerts : alerts.slice(0, VISIBLE);
+  const shown = open ? sorted : sorted.slice(0, VISIBLE);
   const hidden = alerts.length - shown.length;
+  const ariaSort = (k: string) => ariaSortOf(sort, k);
 
   return (
     <Card className={cn("overflow-hidden p-0", className)}>
@@ -83,7 +103,6 @@ export function AlertsTable({
           {title ?? labels.title}
           <span className="ml-2 font-normal text-muted-foreground tabular-nums">{count}</span>
         </h2>
-        <span className="text-xs text-muted-foreground">{labels.amountHeader}</span>
       </div>
       {alerts.length === 0 ? (
         <p className="flex items-center gap-2 px-4 py-3 text-sm text-muted-foreground">
@@ -93,6 +112,22 @@ export function AlertsTable({
       ) : (
         <table className="w-full text-sm">
           <caption className="sr-only">{title ?? labels.title}</caption>
+          <thead>
+            <tr className="border-b text-xs text-muted-foreground">
+              <th scope="col" aria-sort={ariaSort("type")} className="hidden w-0 whitespace-nowrap py-2 pl-4 pr-3 text-left font-normal sm:table-cell">
+                <SortButton k="type" sort={sort} onToggle={onToggle}>{labels.typeHeader}</SortButton>
+              </th>
+              <th scope="col" aria-sort={ariaSort("title")} className="py-2 pl-4 pr-3 text-left font-normal sm:pl-0">
+                <SortButton k="title" sort={sort} onToggle={onToggle}>{labels.descriptionHeader}</SortButton>
+              </th>
+              <th scope="col" aria-sort={ariaSort("amount")} className="w-0 whitespace-nowrap py-2 pr-3 text-right font-normal">
+                <SortButton k="amount" sort={sort} onToggle={onToggle}>{labels.amountHeader}</SortButton>
+              </th>
+              <th scope="col" className="hidden w-0 py-2 pr-4 sm:table-cell">
+                <span className="sr-only">{labels.actionHeader}</span>
+              </th>
+            </tr>
+          </thead>
           <tbody className="divide-y">
             {shown.map((a) => (
               <tr key={a.id} className="align-top">

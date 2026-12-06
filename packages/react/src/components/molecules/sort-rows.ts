@@ -45,3 +45,8 @@ export function useSort<K extends string = string>(initial: SortState<K> | null 
   const onToggle = useCallback((key: K) => setSort((prev) => nextSort(prev, key)), []);
   return { sort, onToggle, setSort };
 }
+
+/** `aria-sort` de una cabecera: ascending / descending en la columna ordenada, nada en las demás. */
+export function ariaSortOf(sort: SortState | null, key: string): "ascending" | "descending" | undefined {
+  return sort?.key === key ? (sort.dir === "asc" ? "ascending" : "descending") : undefined;
+}

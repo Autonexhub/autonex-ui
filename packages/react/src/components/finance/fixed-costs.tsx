@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { CaretDown, Lightbulb, PencilSimple, Plus, Trash } from "@phosphor-icons/react";
 import { cn } from "../../lib/utils";
+import { SortButton } from "../molecules/sortable-table-head";
+import { sortRows, useSort } from "../molecules/sort-rows";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -49,6 +51,10 @@ export interface FixedCostsLabels {
   perMonthAmount: (amount: string) => string;
   perYearAmount: (amount: string) => string;
   byCategory: string;
+  /** Cabeceras que ordenan los costes dentro de cada categoría. */
+  costHeader: string;
+  dayHeader: string;
+  amountHeader: string;
   dayN: (day: number) => string;
   until: (month: string) => string;
   paused: string;
@@ -80,6 +86,9 @@ export const DEFAULT_FIXED_COSTS_LABELS: FixedCostsLabels = {
   perMonthAmount: (amount) => `${amount}/mes`,
   perYearAmount: (amount) => `${amount}/año (sin IVA)`,
   byCategory: "Por categoría",
+  costHeader: "Coste",
+  dayHeader: "Día",
+  amountHeader: "Importe/mes",
   dayN: (day) => `día ${day}`,
   until: (month) => `hasta ${month}`,
   paused: "en pausa",
@@ -103,7 +112,8 @@ export const DEFAULT_FIXED_COSTS_LABELS: FixedCostsLabels = {
 /**
  * Costes fijos del Forecast (sustituye a «Supuestos › Gastos recurrentes»): agrupados por categoría con su
  * total mensual, alta, edición y borrado, y sugerencias del histórico (proveedores recurrentes ≥ 3 meses).
- * Presentacional: los diálogos y las llamadas los pone la página.
+ * Presentacional: los diálogos y las llamadas los pone la página. Coste, día e importe ordenan los costes dentro de
+ * cada categoría (asc → desc → sin orden; sin orden, el de la API); las categorías no cambian de sitio.
  */
 export function FixedCosts({
   fixedCosts,
@@ -143,6 +153,8 @@ export function FixedCosts({
   const hasPersonal = items.some((i) => i.category === "personal" && i.active);
   const bars = fixedCostBars(items);
   const monthly = (c: RecurringCost) => c.monthly_equivalent_cents ?? c.amount_cents;
+  const { sort, onToggle } = useSort<"name" | "day" | "amount">();
+  const sortGetters = { name: (c: RecurringCost) => c.name, day: (c: RecurringCost) => c.day_of_month, amount: monthly };
 
   return (
     <Card id="costes-fijos" className={cn("scroll-mt-20 p-4 sm:p-5", className)}>
@@ -189,8 +201,15 @@ export function FixedCosts({
         <p className="mt-4 text-sm text-muted-foreground">{labels.fixedEmpty}</p>
       ) : (
         <div className="mt-6 flex flex-col gap-5">
+          <div className="-mb-3 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+            <div className="flex items-center gap-3">
+              <SortButton k="name" sort={sort} onToggle={onToggle}>{labels.costHeader}</SortButton>
+              <SortButton k="day" sort={sort} onToggle={onToggle}>{labels.dayHeader}</SortButton>
+            </div>
+            <SortButton k="amount" sort={sort} onToggle={onToggle} className="mr-[5.25rem]">{labels.amountHeader}</SortButton>
+          </div>
           {cats.map((cat: CostCategory) => {
-            const rows = items.filter((i) => i.category === cat);
+            const rows = sortRows(items.filter((i) => i.category === cat), sort, sortGetters);
             const total = totals.get(cat);
             return (
               <section key={cat}>

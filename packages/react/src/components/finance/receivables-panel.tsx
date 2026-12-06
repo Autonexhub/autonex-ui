@@ -2,6 +2,8 @@ import { Fragment, useState, type ReactNode } from "react";
 import { ArrowSquareOut, CaretRight } from "@phosphor-icons/react";
 import { cn } from "../../lib/utils";
 import { StatusDot, type StatusDotVariant } from "../molecules/status-dot";
+import { SortButton } from "../molecules/sortable-table-head";
+import { ariaSortOf, sortRows, useSort } from "../molecules/sort-rows";
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";
 import { AgingFigures, type AgingFiguresLabels } from "./aging-figures";
@@ -10,6 +12,17 @@ import { FinanceStatStrip, type FinanceStatProps } from "./finance-stat";
 import { formatAccounting, formatCentsRound, formatDayShort, getFinanceLocale } from "./format";
 import { invoiceTermDays, receivableRows, type ReceivableRow, type ReceivableStatus } from "./receivables";
 import type { AgingDocument, DocumentFlag, FinanceAging, FinanceBillingMethod } from "./types";
+
+/** Orden del estado al ordenar por esa columna: de lo más urgente a lo informativo. */
+const STATUS_RANK: Record<ReceivableStatus, number> = {
+  overdue: 0,
+  unreconciled: 1,
+  test_amount: 2,
+  no_due: 3,
+  on_time: 4,
+};
+
+type RowSortKey = "contact" | "pending" | "overdue" | "oldest" | "method" | "status";
 
 const STATUS_DOT: Record<ReceivableStatus, StatusDotVariant> = {
   overdue: "destructive",
@@ -172,8 +185,18 @@ export function ReceivablesPanel({
   };
   const ar = kind === "receivable";
   const k = labels[ar ? "ar" : "ap"];
-  const rows = receivableRows(aging, ar ? aging.methods_by_contact : {});
+  const baseRows = receivableRows(aging, ar ? aging.methods_by_contact : {});
   const [open, setOpen] = useState<string | null>(null);
+  const { sort, onToggle } = useSort<RowSortKey>();
+  const rows = sortRows(baseRows, sort, {
+    contact: (r) => r.contact_name,
+    pending: (r) => r.pending_cents,
+    overdue: (r) => r.overdue_cents,
+    // Vencimiento de la más antigua (o su fecha si no vence): ascendente = la que más tiempo lleva.
+    oldest: (r) => r.oldest?.due_date ?? r.oldest_date ?? null,
+    method: (r) => labels.methods[r.method],
+    status: (r) => STATUS_RANK[r.status],
+  });
 
   const docs = aging.documents.filter((d) => !d.flags.includes("anulada"));
   const overdueDocs = docs.filter((d) => (d.days_overdue ?? 0) > 0);
@@ -268,25 +291,25 @@ export function ReceivablesPanel({
               <caption className="sr-only">{k.caption}</caption>
               <thead>
                 <tr className="border-b bg-muted/50 text-xs text-muted-foreground">
-                  <th scope="col" className="px-4 py-2 text-left font-medium">
-                    {k.contact}
+                  <th scope="col" aria-sort={ariaSortOf(sort, "contact")} className="px-4 py-2 text-left font-medium">
+                    <SortButton k="contact" sort={sort} onToggle={onToggle}>{k.contact}</SortButton>
                   </th>
-                  <th scope="col" className="px-3 py-2 text-right font-medium">
-                    {labels.col.pending}
+                  <th scope="col" aria-sort={ariaSortOf(sort, "pending")} className="px-3 py-2 text-right font-medium">
+                    <SortButton k="pending" sort={sort} onToggle={onToggle}>{labels.col.pending}</SortButton>
                   </th>
-                  <th scope="col" className="px-3 py-2 text-right font-medium">
-                    {labels.col.overdue}
+                  <th scope="col" aria-sort={ariaSortOf(sort, "overdue")} className="px-3 py-2 text-right font-medium">
+                    <SortButton k="overdue" sort={sort} onToggle={onToggle}>{labels.col.overdue}</SortButton>
                   </th>
-                  <th scope="col" className="px-3 py-2 text-left font-medium">
-                    {labels.col.oldest}
+                  <th scope="col" aria-sort={ariaSortOf(sort, "oldest")} className="px-3 py-2 text-left font-medium">
+                    <SortButton k="oldest" sort={sort} onToggle={onToggle}>{labels.col.oldest}</SortButton>
                   </th>
                   {ar && (
-                    <th scope="col" className="px-3 py-2 text-left font-medium">
-                      {labels.col.method}
+                    <th scope="col" aria-sort={ariaSortOf(sort, "method")} className="px-3 py-2 text-left font-medium">
+                      <SortButton k="method" sort={sort} onToggle={onToggle}>{labels.col.method}</SortButton>
                     </th>
                   )}
-                  <th scope="col" className="px-3 py-2 text-left font-medium">
-                    {labels.col.status}
+                  <th scope="col" aria-sort={ariaSortOf(sort, "status")} className="px-3 py-2 text-left font-medium">
+                    <SortButton k="status" sort={sort} onToggle={onToggle}>{labels.col.status}</SortButton>
                   </th>
                   <th scope="col" className="px-4 py-2 text-right font-medium">
                     <span className="sr-only">{labels.col.action}</span>

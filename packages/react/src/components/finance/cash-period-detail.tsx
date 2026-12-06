@@ -1,5 +1,7 @@
 import { ArrowSquareOut, X } from "@phosphor-icons/react";
 import { cn } from "../../lib/utils";
+import { SortButton, type SortState } from "../molecules/sortable-table-head";
+import { sortRows, useSort } from "../molecules/sort-rows";
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";
 import { formatCentsRound, formatDayShort } from "./format";
@@ -16,6 +18,10 @@ export interface CashPeriodDetailLabels {
   nothingOut: string;
   close: string;
   estimatedShort: string;
+  /** Cabeceras ordenables de cada columna. */
+  conceptHeader: string;
+  dateHeader: string;
+  amountHeader: string;
   /** Nombre de cada tipo de línea (`invoice`, `recurring_billing`…); si falta, se escribe el tipo tal cual. */
   kind: Record<string, string>;
 }
@@ -28,6 +34,9 @@ export const DEFAULT_CASH_PERIOD_DETAIL_LABELS: CashPeriodDetailLabels = {
   nothingOut: "Sin pagos previstos.",
   close: "Cerrar",
   estimatedShort: "est.",
+  conceptHeader: "Concepto",
+  dateHeader: "Fecha",
+  amountHeader: "Importe",
   kind: {
     invoice: "Factura",
     recurring_billing: "Facturación recurrente",
@@ -73,9 +82,38 @@ function LineRow({ line, labels, renderLink }: { line: CashPeriodLine; labels: C
   );
 }
 
-function Column({ title, total, color, lines, empty, labels, renderLink }: { title: string; total: number; color: string; lines: CashPeriodLine[]; empty: string; labels: CashPeriodDetailLabels; renderLink: FinanceRenderLink }) {
+type LineSortKey = "label" | "date" | "amount";
+
+const LINE_SORT = {
+  label: (l: CashPeriodLine) => l.label,
+  date: (l: CashPeriodLine) => l.date,
+  amount: (l: CashPeriodLine) => Math.abs(l.amount_cents),
+};
+
+function Column({
+  title,
+  total,
+  color,
+  lines,
+  empty,
+  labels,
+  renderLink,
+  sort,
+  onToggle,
+}: {
+  title: string;
+  total: number;
+  color: string;
+  lines: CashPeriodLine[];
+  empty: string;
+  labels: CashPeriodDetailLabels;
+  renderLink: FinanceRenderLink;
+  sort: SortState<LineSortKey> | null;
+  onToggle: (k: LineSortKey) => void;
+}) {
+  const sorted = sortRows(lines, sort, LINE_SORT);
   return (
-    <section className="min-w-0">
+    <section className="min-w-0" aria-label={title}>
       <header className="flex items-baseline justify-between gap-3 border-b pb-2">
         <h3 className="inline-flex items-center gap-2 text-sm font-medium text-foreground">
           <span className="size-2.5 rounded-[3px]" style={{ background: color }} />
@@ -86,11 +124,20 @@ function Column({ title, total, color, lines, empty, labels, renderLink }: { tit
       {lines.length === 0 ? (
         <p className="py-3 text-sm text-muted-foreground">{empty}</p>
       ) : (
+        <>
+        <div className="flex items-center justify-between gap-3 border-b py-1.5 text-xs text-muted-foreground">
+          <div className="flex items-center gap-3">
+            <SortButton k="label" sort={sort} onToggle={onToggle}>{labels.conceptHeader}</SortButton>
+            <SortButton k="date" sort={sort} onToggle={onToggle}>{labels.dateHeader}</SortButton>
+          </div>
+          <SortButton k="amount" sort={sort} onToggle={onToggle}>{labels.amountHeader}</SortButton>
+        </div>
         <ul className="divide-y">
-          {lines.map((l, i) => (
+          {sorted.map((l, i) => (
             <LineRow key={`${l.label}-${i}`} line={l} labels={labels} renderLink={renderLink} />
           ))}
         </ul>
+        </>
       )}
     </section>
   );
@@ -99,7 +146,8 @@ function Column({ title, total, color, lines, empty, labels, renderLink }: { tit
 /**
  * Detalle de un periodo de la caja prevista: cobros y pagos con cada línea y su origen.
  * Las líneas de facturación recurrente enlazan a la Facturación prevista de Cobros (href de la API; los internos
- * los pinta `renderLink`).
+ * los pinta `renderLink`). Concepto, fecha e importe ordenan las dos columnas a la vez (asc → desc → sin orden;
+ * sin orden, el de la API; sin fecha, al final).
  */
 export function CashPeriodDetail({
   period,
@@ -117,6 +165,7 @@ export function CashPeriodDetail({
   const labels: CashPeriodDetailLabels = { ...DEFAULT_CASH_PERIOD_DETAIL_LABELS, ...labelsProp, kind: { ...DEFAULT_CASH_PERIOD_DETAIL_LABELS.kind, ...labelsProp?.kind } };
   const ins = period.lines.filter((l) => l.direction === "in");
   const outs = period.lines.filter((l) => l.direction === "out");
+  const { sort, onToggle } = useSort<LineSortKey>();
   return (
     <Card className={cn("p-5", className)}>
       <div className="flex items-start justify-between gap-3">
@@ -131,8 +180,8 @@ export function CashPeriodDetail({
         )}
       </div>
       <div className="mt-4 grid gap-6 md:grid-cols-2">
-        <Column title={labels.willIn} total={period.in_cents} color={CASH_COLORS.in} lines={ins} empty={labels.nothingIn} labels={labels} renderLink={renderLink} />
-        <Column title={labels.willOut} total={period.out_cents} color={CASH_COLORS.out} lines={outs} empty={labels.nothingOut} labels={labels} renderLink={renderLink} />
+        <Column title={labels.willIn} total={period.in_cents} color={CASH_COLORS.in} lines={ins} empty={labels.nothingIn} labels={labels} renderLink={renderLink} sort={sort} onToggle={onToggle} />
+        <Column title={labels.willOut} total={period.out_cents} color={CASH_COLORS.out} lines={outs} empty={labels.nothingOut} labels={labels} renderLink={renderLink} sort={sort} onToggle={onToggle} />
       </div>
     </Card>
   );
