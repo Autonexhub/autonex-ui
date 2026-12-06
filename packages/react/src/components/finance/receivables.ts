@@ -6,8 +6,11 @@ import type { AgingBarBucket, AgingFiveKey } from "./chart-data";
  * «Cobros pendientes» / «A pagar» y el margen sobre el colchón.
  */
 
-/** Estado de un cliente en la tabla, de lo más urgente a lo informativo. */
-export type ReceivableStatus = 'overdue' | 'unreconciled' | 'test_amount' | 'no_due' | 'on_time';
+/**
+ * Estado de un cliente en la tabla, de lo más urgente a lo informativo. `deposited`: todo su pendiente ya está en
+ * el banco y solo falta conciliarlo en Holded (no se reclama).
+ */
+export type ReceivableStatus = 'overdue' | 'unreconciled' | 'test_amount' | 'no_due' | 'on_time' | 'deposited';
 
 export interface ReceivableRow extends AgingContact {
   /** Método de cobro de Cobros; `none` si el contacto no tiene cuenta de cobros o no lo tiene decidido. */
@@ -20,7 +23,12 @@ export interface ReceivableRow extends AgingContact {
   oldest: AgingDocument | null;
 }
 
-function statusOf(c: AgingContact, docs: AgingDocument[]): ReceivableStatus {
+/** Documento ya ingresado en el banco (payout) que Holded aún tiene pendiente. */
+export const isDeposited = (d: Pick<AgingDocument, 'flags'>) => d.flags.includes('cobrado_en_banco');
+
+function statusOf(c: AgingContact, allDocs: AgingDocument[]): ReceivableStatus {
+  const docs = allDocs.filter((d) => !isDeposited(d));
+  if (allDocs.length > 0 && docs.length === 0) return 'deposited';
   if (c.max_days_overdue > 0 && docs.length > 0 && docs.every((d) => d.flags.includes('importe_de_prueba'))) return 'test_amount';
   if (c.max_days_overdue > 0) return 'overdue';
   if (docs.some((d) => d.flags.includes('posible_cobro_sin_conciliar'))) return 'unreconciled';
@@ -58,7 +66,8 @@ function contactsFromDocuments(docs: AgingDocument[]): AgingContact[] {
 
 /**
  * `by_contact` de la API → filas de la tabla: cada contacto con su método de cobro (o `none` si no está en
- * `methods_by_contact`), sus documentos y su estado. Primero quien más tarde va, luego quien más debe.
+ * `methods_by_contact`), sus documentos y su estado. Primero quien más tarde va, luego quien más debe; los que
+ * ya tienen todo en el banco (`deposited`), al final.
  */
 export function receivableRows(aging: FinanceAging, methods: MethodsByContact = {}): ReceivableRow[] {
   const live = aging.documents.filter((d) => !d.flags.includes('anulada'));
@@ -78,7 +87,12 @@ export function receivableRows(aging: FinanceAging, methods: MethodsByContact = 
         oldest: documents.find((d) => d.number === c.oldest_number) ?? documents[0] ?? null,
       };
     })
-    .sort((a, b) => b.max_days_overdue - a.max_days_overdue || b.pending_cents - a.pending_cents);
+    .sort(
+      (a, b) =>
+        Number(a.status === 'deposited') - Number(b.status === 'deposited') ||
+        b.max_days_overdue - a.max_days_overdue ||
+        b.pending_cents - a.pending_cents,
+    );
 }
 
 /** El punto más justo del horizonte: el mínimo de saldo final − colchón y el periodo (`start`) en que cae. */

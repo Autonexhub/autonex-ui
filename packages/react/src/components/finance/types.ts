@@ -8,7 +8,8 @@
 export type FinanceBillingMethod = 'sepa' | 'transfer' | 'none';
 
 export type AgingBucketKey = 'por_vencer' | '1_30' | '31_60' | '61_90' | '90_mas' | 'sin_vencimiento';
-export type DocumentFlag = 'sin_vencimiento' | 'posible_cobro_sin_conciliar' | 'importe_de_prueba' | 'anulada';
+/** `cobrado_en_banco`: pendiente en Holded pero ya ingresada en el banco (payout de Stripe); solo falta conciliarla. */
+export type DocumentFlag = 'sin_vencimiento' | 'posible_cobro_sin_conciliar' | 'importe_de_prueba' | 'anulada' | 'cobrado_en_banco';
 
 export interface AgingBucket {
   key: AgingBucketKey;
@@ -17,7 +18,18 @@ export interface AgingBucket {
   pending_cents: number;
 }
 
+/** Ingreso del banco (payout de Stripe) que cobró un documento: fecha, neto, comisión y qué facturas trae. */
+export interface AgingDeposit {
+  arrival_date: string;
+  amount_cents: number;
+  fee_cents: number;
+  movement_description: string | null;
+  lines: Array<{ document_number: string | null; client_name: string | null; label: string | null; gross_cents: number }>;
+}
+
 export interface AgingDocument {
+  /** Ingreso que la cobró (solo con `cobrado_en_banco`); null o ausente si no está cobrada en banco. */
+  deposit?: AgingDeposit | null;
   holded_id: string;
   number: string;
   contact_name: string;
@@ -49,6 +61,8 @@ export interface AgingContact {
 export type MethodsByContact = Record<string, { method: FinanceBillingMethod; organization_id: number | null }>;
 
 export interface FinanceAging {
+  /** Pendiente en Holded pero ya ingresado en banco por un payout (documentos con `cobrado_en_banco`). */
+  deposited_cents?: number;
   /** Pendiente según Holded (incluye anuladas y cobros ya hechos sin conciliar). */
   total_cents: number;
   /** Estimado real: `total_cents` menos anuladas y ya cobrado sin conciliar. */
@@ -75,7 +89,9 @@ export interface MrrMovementMonth {
   reactivation_cents?: number;
   contraction_cents: number;
   churn_cents: number;
-  /** Sin facturar / atrasadas: cuotas tardías o ausentes. start + movimientos + timing = end. */
+  /** Altas (+) y bajas (−) de pausas de cuentas en el mes, con signo. Va antes de «sin facturar / atrasadas». */
+  paused_cents?: number;
+  /** Sin facturar / atrasadas: cuotas tardías o ausentes. start + movimientos + paused + timing = end. */
   timing_cents?: number;
   /** MRR del mes. */
   end_cents?: number;

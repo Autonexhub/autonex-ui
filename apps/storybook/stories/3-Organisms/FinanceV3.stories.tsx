@@ -16,6 +16,9 @@ import {
   pairedRowsFromSeries,
   withExtraMonth,
   withPendingMonth,
+  type AgingDeposit,
+  type AgingDocument,
+  type FinanceAging,
   type FinanceStatProps,
 } from '@autonexhub/react';
 import { overviewFixture, resultsFixture, resultsYoyFixture, treasuryFixture, treasuryWeeksFixture } from './financeV2Fixtures';
@@ -250,6 +253,91 @@ export const CobrosPendientesPorCliente: Story = {
 /** «A pagar»: lo mismo sin método ni días medios de cobro (sin compras pendientes en el local). */
 export const APagar: Story = {
   render: () => <ReceivablesPanel aging={treasuryFixture.payable} kind="payable" />,
+};
+
+const eur = (cents: number) => (cents / 100).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
+const depositDoc = (number: string, contact_name: string, pending_cents: number, extra: Partial<AgingDocument> = {}): AgingDocument => ({
+  holded_id: number,
+  number,
+  contact_name,
+  date: '2026-11-03',
+  due_date: '2026-11-18',
+  total_cents: pending_cents,
+  pending_cents,
+  days_overdue: 0,
+  bucket: 'por_vencer',
+  payment_method: null,
+  flags: [],
+  ...extra,
+});
+const stripeDeposit: AgingDeposit = {
+  arrival_date: '2026-11-24',
+  amount_cents: 142674,
+  fee_cents: 105,
+  movement_description: 'Payment From Stripe Technology Europe',
+  lines: [
+    { document_number: 'F260019', client_name: 'Burger Norte', label: null, gross_cents: 50000 },
+    { document_number: 'F260020', client_name: 'Burger Norte', label: null, gross_cents: 92779 },
+  ],
+};
+const depositedAging: FinanceAging = {
+  total_cents: 202779,
+  estimated_real_cents: 60000,
+  deposited_cents: 142779,
+  expected_30d_cents: 60000,
+  dso_days: 28,
+  buckets: [
+    { key: 'por_vencer', label: 'Por vencer', count: 1, pending_cents: 60000 },
+    { key: '1_30', label: '1–30', count: 2, pending_cents: 142779 },
+  ],
+  documents: [
+    depositDoc('F260019', 'Burger Norte', 50000, { days_overdue: 6, bucket: '1_30', flags: ['cobrado_en_banco'], deposit: stripeDeposit }),
+    depositDoc('F260020', 'Burger Norte', 92779, { days_overdue: 6, bucket: '1_30', flags: ['cobrado_en_banco'], deposit: stripeDeposit }),
+    depositDoc('F260031', 'Clínica Sur', 60000, { date: '2026-11-28', due_date: '2026-12-28' }),
+  ],
+  by_contact: [
+    { contact_id: 'bn', contact_name: 'Burger Norte', pending_cents: 142779, overdue_cents: 0, oldest_number: 'F260019', oldest_date: '2026-11-03', max_days_overdue: 0, count: 2 },
+    { contact_id: 'cs', contact_name: 'Clínica Sur', pending_cents: 60000, overdue_cents: 0, oldest_number: 'F260031', oldest_date: '2026-11-28', max_days_overdue: 0, count: 1 },
+  ],
+  methods_by_contact: { bn: { method: 'sepa', organization_id: 1 }, cs: { method: 'transfer', organization_id: 2 } },
+};
+
+/**
+ * Facturas ya ingresadas en el banco por un payout de Stripe y aún pendientes en Holded (`cobrado_en_banco`): el
+ * cliente queda «en el banco» y al final; cada documento lleva «Cobrada · en el banco el {d}, falta conciliar en
+ * Holded» y, con `renderDocumentDetail`, el desglose del ingreso. La nota de arriba es la de por defecto
+ * (`deposited_cents`); `note` la cambia. Despliega «Burger Norte».
+ */
+export const CobrosConFacturasEnElBanco: Story = {
+  render: () => (
+    <ReceivablesPanel
+      aging={depositedAging}
+      kind="receivable"
+      renderDocumentDetail={(d) =>
+        d.deposit ? (
+          <div className="space-y-1 rounded-lg bg-muted/50 p-3 text-sm">
+            <p className="font-medium">
+              {d.deposit.movement_description ?? 'Ingreso de Stripe'} · 24 nov · <span className="tabular-nums">{eur(d.deposit.amount_cents)}</span>
+            </p>
+            <ul className="divide-y">
+              {d.deposit.lines.map((l) => (
+                <li key={l.document_number} className="flex justify-between gap-4 py-1">
+                  <span>
+                    {l.document_number} <span className="text-muted-foreground">· {l.client_name}</span>
+                  </span>
+                  <span className="tabular-nums">{eur(l.gross_cents)}</span>
+                </li>
+              ))}
+              <li className="flex justify-between gap-4 py-1 text-muted-foreground">
+                <span>Comisión de Stripe</span>
+                <span className="tabular-nums">−{eur(d.deposit.fee_cents)}</span>
+              </li>
+            </ul>
+          </div>
+        ) : null
+      }
+    />
+  ),
 };
 
 /* ---------- IVA apartado (spec §4.3) ---------- */

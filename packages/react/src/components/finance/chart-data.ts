@@ -153,7 +153,7 @@ export function lastRealIndex(rows: readonly object[], key: string): number {
   return -1;
 }
 
-export type BridgeStepKey = 'start' | MovementLabelKey | 'timing' | 'end';
+export type BridgeStepKey = 'start' | MovementLabelKey | 'paused' | 'timing' | 'end';
 
 export interface BridgeStep {
   key: BridgeStepKey;
@@ -174,12 +174,14 @@ const BRIDGE_LABELS: Record<BridgeStepKey, string> = {
   reactivation: 'Reactivación',
   contraction: 'Contracción',
   churn: 'Churn',
+  paused: 'En pausa',
   timing: 'Sin facturar / atrasadas',
   end: 'MRR final',
 };
 
 /**
- * Puente del mes (cascada): inicio, sumas, restas, «sin facturar / atrasadas» y fin. Los pasos a 0 se omiten salvo
+ * Puente del mes (cascada): inicio, sumas, restas, «en pausa» (con signo: entrar en pausa resta, reanudar suma; solo
+ * si viene `paused_cents`), «sin facturar / atrasadas» y fin. Los pasos a 0 se omiten salvo
  * inicio y fin. Contracción y churn restan venga como venga el signo. Si la respuesta es antigua (sin start/end/timing),
  * el inicio es 0 y el fin sale de sumar, para que siempre cierre: end = start + Σ pasos.
  */
@@ -192,6 +194,7 @@ export function bridgeSteps(row: MrrMovementMonth, labels: Partial<Record<Bridge
     ['reactivation', row.reactivation_cents ?? 0],
     ['contraction', negative(row.contraction_cents)],
     ['churn', negative(row.churn_cents)],
+    ['paused', row.paused_cents ?? 0],
     ['timing', row.timing_cents ?? 0],
   ];
   const steps: BridgeStep[] = [{ key: 'start', label: l.start, cents: start, base: 0, value: start, kind: 'total' }];

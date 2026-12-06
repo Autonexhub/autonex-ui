@@ -102,3 +102,15 @@ export const PuenteConAtrasadaQueLlega: Story = {
   ),
 };
 
+/**
+ * Con `paused_cents`: «En pausa» va antes de «sin facturar / atrasadas», con su signo (entrar en pausa resta,
+ * reanudar suma) en el tono suave, y cuenta en el MRR final. Sin `paused_cents` (o a 0) no se pinta.
+ */
+export const PuenteConPausa: Story = {
+  render: () => (
+    <Card className="p-6">
+      <MrrBridgeChart row={{ ...octubre, paused_cents: -15000, end_cents: 397398 }} />
+    </Card>
+  ),
+};
+

@@ -8,6 +8,8 @@ import { CHART_AXIS, CHART_BAR_SIZE, CHART_CURSOR_BAR, FINANCE_COLORS } from "./
 export interface MrrBridgeChartLabels {
   steps: Record<BridgeStepKey, string>;
   timingInfo: string;
+  /** Tooltip de «En pausa». */
+  pausedInfo: string;
   /** Descripción accesible: «Puente del MRR de Octubre: de 2.929 € a 4.124 €». */
   aria: (v: { month: string; start: string; end: string }) => string;
 }
@@ -22,8 +24,10 @@ export const DEFAULT_MRR_BRIDGE_CHART_LABELS: MrrBridgeChartLabels = {
     reactivation: "Reactivación",
     contraction: "Contracción",
     churn: "Churn",
+    paused: "En pausa",
   },
   timingInfo: "Cuotas facturadas tarde o aún sin facturar, y clientes vistos por primera vez antes del primer mes completo. No son altas ni bajas.",
+  pausedInfo: "Cuentas que entran en pausa (restan su cuota) o la terminan (la vuelven a sumar). No son bajas.",
   aria: ({ month, start, end }) => `Puente del MRR de ${month}: de ${start} a ${end}`,
 };
 
@@ -35,18 +39,22 @@ const STEP_COLOR: Record<BridgeStepKey, string> = {
   reactivation: FINANCE_COLORS.in3,
   contraction: FINANCE_COLORS.out2,
   churn: FINANCE_COLORS.out,
+  paused: FINANCE_COLORS.plan,
   timing: FINANCE_COLORS.plan,
   end: FINANCE_COLORS.net,
 };
-const colorOf = (s: BridgeStep) => (s.key === "timing" ? (s.kind === "up" ? FINANCE_COLORS.in3 : FINANCE_COLORS.out3) : STEP_COLOR[s.key]);
+/** «Sin facturar» y «En pausa» van en el tono suave de su signo: no son altas ni bajas. */
+const colorOf = (s: BridgeStep) =>
+  s.key === "timing" || s.key === "paused" ? (s.kind === "up" ? FINANCE_COLORS.in3 : FINANCE_COLORS.out3) : STEP_COLOR[s.key];
 
 const ROW_HEIGHT = 34;
 
 /**
  * Puente del MRR del mes (cascada horizontal): del MRR inicial al final con lo que suma, lo que resta y lo que
- * es solo calendario de facturación («sin facturar / atrasadas»). Cada barra lleva su importe a la derecha.
+ * es solo calendario de facturación («sin facturar / atrasadas»). Con `paused_cents` distinto de 0, la barra «En pausa»
+ * va antes de «sin facturar» y cuenta en el MRR final. Cada barra lleva su importe a la derecha.
  */
-export function MrrBridgeChart({ row, labels: labelsProp }: { row: MrrMovementMonth; labels?: Partial<MrrBridgeChartLabels> }) {
+export function MrrBridgeChart({ row, labels: labelsProp }: { row: MrrMovementMonth; labels?: Partial<Omit<MrrBridgeChartLabels, "steps">> & { steps?: Partial<MrrBridgeChartLabels["steps"]> } }) {
   const labels: MrrBridgeChartLabels = { ...DEFAULT_MRR_BRIDGE_CHART_LABELS, ...labelsProp, steps: { ...DEFAULT_MRR_BRIDGE_CHART_LABELS.steps, ...labelsProp?.steps } };
   const steps = bridgeSteps(row, labels.steps);
   const data = steps.map((s) => ({ ...s, rest: s.base }));
@@ -63,7 +71,7 @@ export function MrrBridgeChart({ row, labels: labelsProp }: { row: MrrMovementMo
       <TooltipBox
         title={`${s.label} · ${capFirst(formatMonthLong(row.month))}`}
         rows={[{ label: s.label, value: total ? formatCentsRound(s.cents) : formatCentsSigned(s.cents), color: colorOf(s), strong: true }]}
-        note={s.key === "timing" ? labels.timingInfo : undefined}
+        note={s.key === "timing" ? labels.timingInfo : s.key === "paused" ? labels.pausedInfo : undefined}
       />
     );
   };
