@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { TooltipProvider } from "../ui/tooltip";
-import { ReceivablesPanel } from "./receivables-panel";
+import { ReceivablesPanel, depositedNoteText } from "./receivables-panel";
 import { receivableRows } from "./receivables";
 import type { AgingDeposit, AgingDocument, FinanceAging } from "./types";
 
@@ -57,8 +57,8 @@ describe("receivableRows · deposited", () => {
 });
 
 describe("ReceivablesPanel · cobradas en banco", () => {
-  it("estado «en el banco», ordenado tras las vencidas, y nota por defecto con lo que ya está en el banco", () => {
-    wrap(<ReceivablesPanel aging={aging} kind="receivable" formatDate={(d) => d ?? "—"} />);
+  it("estado «en el banco», ordenado tras las vencidas, y la nota que pasa la app", () => {
+    wrap(<ReceivablesPanel aging={aging} kind="receivable" formatDate={(d) => d ?? "—"} note={depositedNoteText(aging)} />);
     expect(contacts()).toEqual(["Valencia", "Fitzgerald"]);
     expect(text()).toContain("en el banco");
     expect(text()).toContain("1.428 € ya están en el banco y solo falta conciliarlos en Holded");
@@ -86,16 +86,17 @@ describe("ReceivablesPanel · cobradas en banco", () => {
     expect(text()).not.toContain("días de retraso");
   });
 
-  it("`note` sustituye la nota por defecto; `null` la quita; en «A pagar» no hay nota", () => {
-    const { unmount } = wrap(<ReceivablesPanel aging={aging} kind="receivable" note={<span>Nota propia</span>} />);
+  it("sin `note` no hay nota aunque haya deposited_cents (la app de 11.2 ya pinta la suya)", () => {
+    wrap(<ReceivablesPanel aging={aging} kind="receivable" />);
+    expect(aging.deposited_cents).toBeGreaterThan(0);
+    expect(text()).not.toContain("ya están en el banco");
+  });
+
+  it("`note` pinta lo que se pase; depositedNoteText da el texto o null", () => {
+    wrap(<ReceivablesPanel aging={aging} kind="receivable" note={<span>Nota propia</span>} />);
     expect(screen.getByText("Nota propia")).toBeTruthy();
-    expect(text()).not.toContain("ya están en el banco");
-    unmount();
-    const r2 = wrap(<ReceivablesPanel aging={aging} kind="receivable" note={null} />);
-    expect(text()).not.toContain("ya están en el banco");
-    r2.unmount();
-    wrap(<ReceivablesPanel aging={aging} kind="payable" />);
-    expect(text()).not.toContain("ya están en el banco");
+    expect(depositedNoteText({ deposited_cents: 0 })).toBeNull();
+    expect(depositedNoteText({ deposited_cents: 142779 }, (a) => `en banco ${a}`)?.replace(NBSP, " ")).toBe("en banco 1.428 €");
   });
 
   it("sin deposit la etiqueta va sin fecha", () => {
@@ -119,6 +120,5 @@ describe("ReceivablesPanel · compatibilidad de labels", () => {
       />,
     );
     expect(text()).toContain("en el banco");
-    expect(text()).toContain("ya están en el banco");
   });
 });

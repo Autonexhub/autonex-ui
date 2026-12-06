@@ -203,10 +203,10 @@ export function FixedCosts({
         <div className="mt-6 flex flex-col gap-5">
           <div className="-mb-3 flex items-center justify-between gap-3 text-xs text-muted-foreground">
             <div className="flex items-center gap-3">
-              <SortButton k="name" sort={sort} onToggle={onToggle}>{labels.costHeader}</SortButton>
-              <SortButton k="day" sort={sort} onToggle={onToggle}>{labels.dayHeader}</SortButton>
+              <SortButton k="name" sort={sort} onToggle={onToggle} standalone>{labels.costHeader}</SortButton>
+              <SortButton k="day" sort={sort} onToggle={onToggle} standalone>{labels.dayHeader}</SortButton>
             </div>
-            <SortButton k="amount" sort={sort} onToggle={onToggle} className="mr-[5.25rem]">{labels.amountHeader}</SortButton>
+            <SortButton k="amount" sort={sort} onToggle={onToggle} className="mr-[5.25rem]" standalone>{labels.amountHeader}</SortButton>
           </div>
           {cats.map((cat: CostCategory) => {
             const rows = sortRows(items.filter((i) => i.category === cat), sort, sortGetters);

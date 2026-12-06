@@ -44,7 +44,7 @@ export interface ReceivablesPanelLabels {
     caption: string;
     contact: string;
     empty: string;
-    /** Nota por defecto sobre las cifras si hay `deposited_cents`: «1.428 € ya están en el banco…». */
+    /** Texto para la nota de lo ya cobrado en banco («1.428 € ya están en el banco…»); lo usa `depositedNoteText`. */
     depositedNote: (amount: string) => string;
   };
   ap: {
@@ -144,6 +144,15 @@ export function holdedDocumentUrl(doc: Pick<AgingDocument, "holded_id"> & { hold
     : `https://app.holded.com/expenses/list#open:purchase-${encodeURIComponent(doc.holded_id)}`;
 }
 
+/**
+ * Texto de la nota de «Cobros pendientes» para lo ya ingresado en banco (`deposited_cents`), o null si no hay nada.
+ * El panel no la pinta solo: pásala en `note`.
+ */
+export function depositedNoteText(aging: Pick<FinanceAging, "deposited_cents">, label: (amount: string) => string = DEFAULT_RECEIVABLES_PANEL_LABELS.ar.depositedNote): string | null {
+  const cents = aging.deposited_cents ?? 0;
+  return cents > 0 ? label(formatCentsRound(cents)) : null;
+}
+
 const METHOD_DOT: Record<FinanceBillingMethod, string> = {
   sepa: "var(--chart-1)",
   transfer: "var(--muted-foreground)",
@@ -169,8 +178,8 @@ const defaultFormatDate = (ymd: string | null | undefined): string => {
  * Documentos cobrados en banco (`cobrado_en_banco`, payout de Stripe aún sin conciliar en Holded): siguen en la
  * tabla con la etiqueta «Cobrada · en el banco el {d}, falta conciliar en Holded» y sin retraso; el cliente que solo
  * tiene esos queda «en el banco», al final. `renderDocumentDetail` pinta bajo cada documento desplegado lo que la app
- * quiera (p. ej. el desglose del ingreso). `note` va encima de las cifras; por defecto, en «Cobros pendientes» con
- * `deposited_cents` > 0, «X € ya están en el banco y solo falta conciliarlos en Holded» (`null` la quita).
+ * quiera (p. ej. el desglose del ingreso). `note` va encima de las cifras y solo si se pasa (sin nota por defecto:
+ * la app decide; `depositedNoteText` da «X € ya están en el banco y solo falta conciliarlos en Holded»).
  */
 export function ReceivablesPanel({
   aging,
@@ -188,7 +197,10 @@ export function ReceivablesPanel({
   formatDate?: (ymd: string | null | undefined) => string;
   /** Contenido bajo un documento desplegado (null = nada), p. ej. el desglose de su ingreso en banco. */
   renderDocumentDetail?: (doc: AgingDocument) => ReactNode;
-  /** Nota encima de las cifras. Sin la prop, la de `deposited_cents` en «Cobros pendientes»; `null`, ninguna. */
+  /**
+   * Nota encima de las cifras; sin la prop, ninguna. Para lo ya cobrado en banco, p. ej.
+   * `note={labels.ar.depositedNote(formatCentsRound(aging.deposited_cents))}` (o `depositedNoteText(aging)`).
+   */
   note?: ReactNode;
   /** Textos; los grupos (`ar`, `status`, `flag`…) se completan con los de por defecto, también las claves nuevas. */
   labels?: { [K in keyof ReceivablesPanelLabels]?: ReceivablesPanelLabels[K] extends (...args: never[]) => unknown ? ReceivablesPanelLabels[K] : Partial<ReceivablesPanelLabels[K]> };
@@ -226,8 +238,6 @@ export function ReceivablesPanel({
   const oldestDays = Math.max(0, ...rows.map((r) => r.max_days_overdue));
   const docCount = rows.reduce((s, r) => s + r.count, 0);
   const term = ar ? invoiceTermDays(docs) : null;
-  const deposited = ar ? (aging.deposited_cents ?? 0) : 0;
-  const noteContent = note !== undefined ? note : deposited > 0 ? labels.ar.depositedNote(formatCentsRound(deposited)) : null;
 
   const real = aging.estimated_real_cents ?? aging.total_cents;
   const cancelled = aging.cancelled_cents ?? 0;
@@ -295,7 +305,7 @@ export function ReceivablesPanel({
 
   return (
     <div className="flex flex-col gap-4">
-      {noteContent !== null && noteContent !== false && <div className="-mb-1 text-xs text-muted-foreground">{noteContent}</div>}
+      {note != null && note !== false && <div className="-mb-1 text-xs text-muted-foreground">{note}</div>}
       <FinanceStatStrip items={stats} />
       <Card className="gap-0 overflow-hidden p-0">
         <div className="flex flex-wrap items-baseline justify-between gap-2 px-4 pt-4">

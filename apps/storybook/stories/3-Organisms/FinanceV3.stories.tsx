@@ -13,6 +13,7 @@ import {
   TooltipProvider,
   VatAccountCard,
   agingFiveBuckets,
+  depositedNoteText,
   pairedRowsFromSeries,
   withExtraMonth,
   withPendingMonth,
@@ -305,14 +306,15 @@ const depositedAging: FinanceAging = {
 /**
  * Facturas ya ingresadas en el banco por un payout de Stripe y aún pendientes en Holded (`cobrado_en_banco`): el
  * cliente queda «en el banco» y al final; cada documento lleva «Cobrada · en el banco el {d}, falta conciliar en
- * Holded» y, con `renderDocumentDetail`, el desglose del ingreso. La nota de arriba es la de por defecto
- * (`deposited_cents`); `note` la cambia. Despliega «Burger Norte».
+ * Holded» y, con `renderDocumentDetail`, el desglose del ingreso. La nota de arriba la pasa la app en `note`
+ * (aquí con `depositedNoteText`); sin `note` no hay nota. Despliega «Burger Norte».
  */
 export const CobrosConFacturasEnElBanco: Story = {
   render: () => (
     <ReceivablesPanel
       aging={depositedAging}
       kind="receivable"
+      note={depositedNoteText(depositedAging)}
       renderDocumentDetail={(d) =>
         d.deposit ? (
           <div className="space-y-1 rounded-lg bg-muted/50 p-3 text-sm">

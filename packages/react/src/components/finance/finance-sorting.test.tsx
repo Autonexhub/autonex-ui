@@ -60,6 +60,20 @@ describe("CashPeriodDetail · orden", () => {
     click(/Importe/);
     expect(ins()).toEqual(["Ávila F-2", "Zamora F-10", "barcelona F-7"]);
   });
+
+  it("fuera de un <th>, el botón anuncia su orden: aria-pressed y «(ascendente)/(descendente)»", () => {
+    wrap(<CashPeriodDetail period={period} />);
+    const concept = () => screen.getAllByRole("button", { name: /^Concepto/ })[0];
+    expect(concept().getAttribute("aria-pressed")).toBe("false");
+    click(/^Concepto/);
+    expect(concept().getAttribute("aria-pressed")).toBe("true");
+    expect(concept().textContent).toContain("(ascendente)");
+    click(/^Concepto/);
+    expect(concept().textContent).toContain("(descendente)");
+    click(/^Concepto/);
+    expect(concept().getAttribute("aria-pressed")).toBe("false");
+    expect(concept().textContent).not.toContain("ascendente");
+  });
 });
 
 describe("FixedCosts · orden", () => {
@@ -89,6 +103,10 @@ describe("FixedCosts · orden", () => {
     click(/Importe/);
     click(/Importe/);
     expect(names()).toEqual(["Álava Gestoría", "agua", "Zoom"]);
+    const amount = screen.getByRole("button", { name: /Importe/ });
+    expect(amount.getAttribute("aria-pressed")).toBe("true");
+    expect(amount.textContent).toContain("(descendente)");
+    expect(screen.getByRole("button", { name: /^Coste/ }).getAttribute("aria-pressed")).toBe("false");
   });
 });
 

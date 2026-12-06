@@ -85,7 +85,7 @@ export { StatementTable, DEFAULT_STATEMENT_TABLE_LABELS } from "./statement-tabl
 export type { StatementTableLabels, StatementMode, StatementView } from "./statement-table";
 export { CashFlowTable, DEFAULT_CASH_FLOW_TABLE_LABELS } from "./cash-flow-table";
 export type { CashFlowTableLabels } from "./cash-flow-table";
-export { ReceivablesPanel, DEFAULT_RECEIVABLES_PANEL_LABELS, holdedDocumentUrl } from "./receivables-panel";
+export { ReceivablesPanel, DEFAULT_RECEIVABLES_PANEL_LABELS, holdedDocumentUrl, depositedNoteText } from "./receivables-panel";
 export type { ReceivablesPanelLabels } from "./receivables-panel";
 export { FixedCosts, DEFAULT_FIXED_COSTS_LABELS, DEFAULT_COST_CATEGORY_LABELS, DEFAULT_FREQUENCY_LABELS } from "./fixed-costs";
 export type { FixedCostsLabels } from "./fixed-costs";

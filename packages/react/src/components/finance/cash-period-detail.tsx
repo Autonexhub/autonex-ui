@@ -127,10 +127,10 @@ function Column({
         <>
         <div className="flex items-center justify-between gap-3 border-b py-1.5 text-xs text-muted-foreground">
           <div className="flex items-center gap-3">
-            <SortButton k="label" sort={sort} onToggle={onToggle}>{labels.conceptHeader}</SortButton>
-            <SortButton k="date" sort={sort} onToggle={onToggle}>{labels.dateHeader}</SortButton>
+            <SortButton k="label" sort={sort} onToggle={onToggle} standalone>{labels.conceptHeader}</SortButton>
+            <SortButton k="date" sort={sort} onToggle={onToggle} standalone>{labels.dateHeader}</SortButton>
           </div>
-          <SortButton k="amount" sort={sort} onToggle={onToggle}>{labels.amountHeader}</SortButton>
+          <SortButton k="amount" sort={sort} onToggle={onToggle} standalone>{labels.amountHeader}</SortButton>
         </div>
         <ul className="divide-y">
           {sorted.map((l, i) => (
