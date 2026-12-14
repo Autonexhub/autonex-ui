@@ -1,5 +1,11 @@
 # @autonexhub/react
 
+## 11.4.0
+
+### Minor Changes
+
+- `AssistantSidePanel` and `AssistantChat` take `composerAddon`: a slot under the input box (at rest and with a thread) for the app's own controls, e.g. voice dictation.
+
 ## 11.3.0
 
 ### Minor Changes

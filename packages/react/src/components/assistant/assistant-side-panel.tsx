@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { BirdIcon, XIcon } from "@phosphor-icons/react";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
@@ -41,6 +42,8 @@ export interface AssistantSidePanelProps {
   /** Abre el historial de chats. Sin él, el botón no se pinta. */
   onOpenChats?: () => void;
   onClose: () => void;
+  /** Se pinta bajo la caja de entrada, en reposo y con hilo (p. ej. el dictado por voz de la app). */
+  composerAddon?: ReactNode;
   labels?: Partial<AssistantSidePanelLabels>;
   className?: string;
 }
@@ -62,6 +65,7 @@ export function AssistantSidePanel({
   onOpenResult,
   onOpenChats,
   onClose,
+  composerAddon,
   labels,
   className,
 }: AssistantSidePanelProps) {
@@ -109,6 +113,7 @@ export function AssistantSidePanel({
           onReset={onReset}
           onRevealed={onRevealed}
           onOpenResult={onOpenResult}
+          composerAddon={composerAddon}
           labels={l}
         />
       ) : (
@@ -123,6 +128,7 @@ export function AssistantSidePanel({
           </div>
           <div className="shrink-0 px-3 pb-3">
             <AssistantComposer onSend={onSend} disabled={!orgName} labels={l} />
+            {composerAddon && <div data-slot="assistant-composer-addon" className="mt-2">{composerAddon}</div>}
             <p className="mt-2 text-center text-xs text-muted-foreground">{l.disclaimer}</p>
           </div>
         </div>

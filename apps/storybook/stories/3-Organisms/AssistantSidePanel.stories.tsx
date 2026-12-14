@@ -31,6 +31,7 @@ borde y \`shadow-elev\` que las demás) que **estrecha** la tarjeta de contenido
   Los resultados de conversación navegan a su ficha.
 - **No sale** en la propia página Rambo IA (\`/ops/dashboard\`), sin organización ni en móvil
   (allí el botón lleva a la página).
+- **\`composerAddon\`**: hueco bajo la caja (reposo y con hilo) para el dictado por voz de la app.
 - Textos configurables con \`labels\` (por defecto en español).
         `,
       },
@@ -77,4 +78,21 @@ export const Pensando: Story = {
 export const SinOrganizacion: Story = {
   name: 'Sin organización (no se puede escribir)',
   args: { orgName: null },
+};
+
+/** `composerAddon`: lo que la app pinta bajo la caja (en marta-next, el dictado «Hablar» con nuestro Whisper). */
+export const ConDictado: Story = {
+  name: 'Con dictado por voz (composerAddon)',
+  args: {
+    composerAddon: (
+      <button type="button" className="inline-flex h-8 items-center gap-2 rounded-md border border-border px-3 text-sm text-muted-foreground">
+        Hablar
+      </button>
+    ),
+  },
+};
+
+export const ConDictadoConHilo: Story = {
+  name: 'Con dictado por voz y hilo',
+  args: { ...ConDictado.args, active: true, messages: ANSWER_WITH_RESULTS.map((m) => (m.role === 'assistant' ? { ...m, revealed: true } : m)) },
 };
