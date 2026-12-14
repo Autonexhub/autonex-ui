@@ -3,6 +3,7 @@ import { PlusIcon, SidebarSimpleIcon } from "@phosphor-icons/react";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
+import type { AssistantVoiceController } from "./assistant-voice-bar";
 import { AssistantComposer, DEFAULT_ASSISTANT_COMPOSER_LABELS, type AssistantComposerLabels } from "./assistant-composer";
 import { DEFAULT_ASSISTANT_MESSAGE_LABELS, type AssistantMessageLabels } from "./assistant-message";
 import { AssistantThread } from "./assistant-thread";
@@ -115,8 +116,10 @@ export interface AssistantChatProps {
   onOpenChats?: () => void;
   /** Panel lateral derecho: menos aire y sin la fila de botones. */
   compact?: boolean;
-  /** Se pinta bajo la caja de entrada (p. ej. el dictado por voz de la app). */
+  /** Se pinta bajo la caja de entrada (controles propios de la app). */
   composerAddon?: ReactNode;
+  /** Dictado: micro dentro de la caja, ondas mientras se habla, el texto vuelve a la caja. */
+  voice?: AssistantVoiceController;
   labels?: Partial<AssistantChatLabels>;
   className?: string;
 }
@@ -138,6 +141,7 @@ export function AssistantChat({
   onOpenChats,
   compact = false,
   composerAddon,
+  voice,
   labels,
   className,
 }: AssistantChatProps) {
@@ -176,7 +180,7 @@ export function AssistantChat({
 
       <div className={cn("shrink-0 pt-2", compact ? "px-3 pb-3" : "px-10 pb-6")}>
         <div className="mx-auto w-full max-w-3xl">
-          <AssistantComposer onSend={onSend} disabled={pending} autoFocus labels={l} />
+          <AssistantComposer onSend={onSend} disabled={pending} autoFocus voice={voice} labels={l} />
           {composerAddon && <div data-slot="assistant-composer-addon" className="mt-2">{composerAddon}</div>}
           <p className="mt-2 text-center text-xs text-muted-foreground">{l.disclaimer}</p>
         </div>

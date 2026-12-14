@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { AssistantSidePanel, TooltipProvider } from '@autonexhub/react';
 import { ANSWER_WITH_RESULTS, USER_Q } from '../assistant-mocks';
+import { fakeVoice } from '../voice-mocks';
 
 const noop = () => undefined;
 
@@ -31,7 +32,7 @@ borde y \`shadow-elev\` que las demás) que **estrecha** la tarjeta de contenido
   Los resultados de conversación navegan a su ficha.
 - **No sale** en la propia página Rambo IA (\`/ops/dashboard\`), sin organización ni en móvil
   (allí el botón lleva a la página).
-- **\`composerAddon\`**: hueco bajo la caja (reposo y con hilo) para el dictado por voz de la app.
+- **\`voice\`**: dictado con el micro dentro de la caja (reposo y con hilo), ondas mientras se habla; el texto vuelve a la caja. \`composerAddon\`: hueco bajo la caja para controles propios.
 - Textos configurables con \`labels\` (por defecto en español).
         `,
       },
@@ -80,19 +81,13 @@ export const SinOrganizacion: Story = {
   args: { orgName: null },
 };
 
-/** `composerAddon`: lo que la app pinta bajo la caja (en marta-next, el dictado «Hablar» con nuestro Whisper). */
+/** `voice`: micro dentro de la caja (reposo y con hilo); al hablar, ondas + tiempo; el texto vuelve a la caja. */
 export const ConDictado: Story = {
-  name: 'Con dictado por voz (composerAddon)',
-  args: {
-    composerAddon: (
-      <button type="button" className="inline-flex h-8 items-center gap-2 rounded-md border border-border px-3 text-sm text-muted-foreground">
-        Hablar
-      </button>
-    ),
-  },
+  name: 'Con dictado por voz',
+  args: { voice: fakeVoice() },
 };
 
 export const ConDictadoConHilo: Story = {
   name: 'Con dictado por voz y hilo',
-  args: { ...ConDictado.args, active: true, messages: ANSWER_WITH_RESULTS.map((m) => (m.role === 'assistant' ? { ...m, revealed: true } : m)) },
+  args: { voice: fakeVoice(), active: true, messages: ANSWER_WITH_RESULTS.map((m) => (m.role === 'assistant' ? { ...m, revealed: true } : m)) },
 };

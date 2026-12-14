@@ -10,6 +10,7 @@ import {
   type AssistantChatLabels,
 } from "./assistant-chat";
 import { AssistantComposer } from "./assistant-composer";
+import type { AssistantVoiceController } from "./assistant-voice-bar";
 import type { AssistantThreadMessage, AssistantThreadResult } from "./types";
 
 export type AssistantSidePanelLabels = AssistantChatLabels & {
@@ -42,8 +43,10 @@ export interface AssistantSidePanelProps {
   /** Abre el historial de chats. Sin él, el botón no se pinta. */
   onOpenChats?: () => void;
   onClose: () => void;
-  /** Se pinta bajo la caja de entrada, en reposo y con hilo (p. ej. el dictado por voz de la app). */
+  /** Se pinta bajo la caja de entrada, en reposo y con hilo (controles propios de la app). */
   composerAddon?: ReactNode;
+  /** Dictado en la caja (reposo y con hilo): micro junto a enviar, ondas mientras se habla. */
+  voice?: AssistantVoiceController;
   labels?: Partial<AssistantSidePanelLabels>;
   className?: string;
 }
@@ -66,6 +69,7 @@ export function AssistantSidePanel({
   onOpenChats,
   onClose,
   composerAddon,
+  voice,
   labels,
   className,
 }: AssistantSidePanelProps) {
@@ -114,6 +118,7 @@ export function AssistantSidePanel({
           onRevealed={onRevealed}
           onOpenResult={onOpenResult}
           composerAddon={composerAddon}
+          voice={voice}
           labels={l}
         />
       ) : (
@@ -127,7 +132,7 @@ export function AssistantSidePanel({
             <p className="mt-1 max-w-[280px] text-balance text-sm text-muted-foreground">{l.subtitle}</p>
           </div>
           <div className="shrink-0 px-3 pb-3">
-            <AssistantComposer onSend={onSend} disabled={!orgName} labels={l} />
+            <AssistantComposer onSend={onSend} disabled={!orgName} voice={voice} labels={l} />
             {composerAddon && <div data-slot="assistant-composer-addon" className="mt-2">{composerAddon}</div>}
             <p className="mt-2 text-center text-xs text-muted-foreground">{l.disclaimer}</p>
           </div>

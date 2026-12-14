@@ -1,5 +1,11 @@
 # @autonexhub/react
 
+## 11.5.0
+
+### Minor Changes
+
+- Dictation in the assistant box: `voice` (an `AssistantVoiceController`) on `AssistantComposer`, `AssistantChat` and `AssistantSidePanel` puts a mic inside the box, next to send. While speaking the box becomes `AssistantVoiceBar` (live waves from the mic level, timer, ✕ cancel, ✓ done); the transcribed text goes back into the box to review, never sent on its own. `AssistantComposerHandle.insertText()`. New labels: `dictate`, `stopDictation`, `cancelDictation`, `transcribing`.
+
 ## 11.4.0
 
 ### Minor Changes

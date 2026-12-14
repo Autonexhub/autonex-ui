@@ -8,6 +8,8 @@ export { AssistantMessage, DEFAULT_ASSISTANT_MESSAGE_LABELS } from "./assistant-
 export type { AssistantMessageProps, AssistantMessageLabels } from "./assistant-message"
 export { AssistantSidePanel, DEFAULT_ASSISTANT_SIDE_PANEL_LABELS } from "./assistant-side-panel"
 export type { AssistantSidePanelProps, AssistantSidePanelLabels } from "./assistant-side-panel"
+export { AssistantVoiceBar, DEFAULT_ASSISTANT_VOICE_BAR_LABELS } from "./assistant-voice-bar"
+export type { AssistantVoiceBarProps, AssistantVoiceBarLabels, AssistantVoiceController } from "./assistant-voice-bar"
 export { AssistantThinking, DEFAULT_ASSISTANT_THINKING_LABELS } from "./assistant-thinking"
 export type { AssistantThinkingProps, AssistantThinkingLabels } from "./assistant-thinking"
 export { AssistantThread } from "./assistant-thread"
