@@ -397,6 +397,8 @@ export {
 export { EmptyState, ChartEmptyState } from "./components/molecules/empty-state"
 export { KanbanBoard, KanbanColumn, KanbanColumnTitle, KanbanEmpty, KanbanCard, KanbanCardSection } from "./components/molecules/kanban"
 export type { KanbanBoardProps } from "./components/molecules/kanban"
+export { TimeGrid, layoutLanes, timeToMin } from "./components/molecules/time-grid"
+export type { TimeGridProps, TimeGridColumn, TimeGridSpan, TimeGridArea } from "./components/molecules/time-grid"
 export { PriorityIcon, PrioritySelect, PRIORITY_ORDER, PRIORITY_META, priorityKey, priorityRank } from "./components/molecules/priority"
 export type { Priority, PriorityKey, PriorityLabels } from "./components/molecules/priority"
 export { ChannelBadge } from "./components/molecules/channel-badge"
