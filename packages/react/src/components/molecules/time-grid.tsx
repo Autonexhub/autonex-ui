@@ -183,12 +183,13 @@ export function TimeGrid<T>({
                     const h = Math.max(22, (timeToMin(s.end) - timeToMin(s.start)) * PX_PER_MIN - 2);
                     const hovered = hoveredId === s.id;
                     const draggable = isDraggable ? isDraggable(item) : !!onDropAt;
-                    // On hover, grow down (auto height) and rightward to the column edge, raise above neighbours.
+                    // On hover, grow down (auto height) and rightward to the column edge, raise above neighbours. The shadow
+                    // stays shadow-sm: what Planning has always shown (its shadow-md lost to CSS order).
                     return (
                       <div
                         key={s.id}
                         className={cn('absolute cursor-pointer rounded-md border border-border bg-card px-1.5 py-1 text-[11px] leading-tight shadow-sm',
-                          itemClassName?.(item), hovered ? 'z-30 overflow-visible ring-1 ring-primary shadow-md' : 'overflow-hidden')}
+                          itemClassName?.(item), hovered ? 'z-30 overflow-visible ring-1 ring-primary' : 'overflow-hidden')}
                         style={{
                           top,
                           height: hovered ? 'auto' : h,

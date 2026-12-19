@@ -1,5 +1,11 @@
 # @autonexhub/react
 
+## 11.6.0
+
+### Minor Changes
+
+- `TimeGrid` (molecules): columns (days, spaces, people) × an hour axis. Blocks that overlap share lanes, expand on hover and can be dragged to another column/time (`onDropAt`, 5-min indicator); what a block shows comes from `renderItem`. Optional `areasOf` (background bands, e.g. available or blocked hours) and `onSelectRange` (drag on the empty grid, 15-min steps). Moved from Marta › Planificación, same look; also exports `layoutLanes`, `timeToMin`. Story 2-Molecules/TimeGrid.
+
 ## 11.5.0
 
 ### Minor Changes
