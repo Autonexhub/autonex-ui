@@ -1,5 +1,16 @@
 # @autonexhub/react
 
+## 11.7.0
+
+### Minor Changes
+
+- Booking pieces, moved from Marta (booking page /agendar and Agenda › Configuración), same look; text via `labels` (Spanish by default):
+  - `BookingProgress`, `BookingHeader`, `BookingHostStep`, `BookingDateStep`, `BookingTimeStep` (shows the guest's own time when their zone differs), `BookingDetailsStep`, `BookingConfirmation` (+ «Añadir a Google Calendar»). Story 2-Molecules/Booking.
+  - `GoogleCalendarCard`: connect / disconnect a person's Google Calendar, the calendar for new meetings and the ones that mark them busy. Story 2-Molecules/GoogleCalendarCard.
+  - `AgendaExceptions`: special days (day off, or other hours for one date). Story 2-Molecules/AgendaExceptions.
+  - Time helpers from `lib/booking-time`: `wallToInstant`, `guestTime`, `dateLong`, `tzCity`, `timeIn`, `toDateKey`, `fromDateKey`, `googleCalendarUrl`, `viewerTimeZone`, `tzOffsetMs`.
+- `SearchSelect` (select with search for long lists; scrolls inside a Dialog) and `TimeSelect` (times typed the way people type them: «17», «1730», «9»), moved from Marta. `TimeSelect` is never narrower than 9rem, so «09:00» always fits. Story 2-Molecules/TimeSelect.
+
 ## 11.6.0
 
 ### Minor Changes
