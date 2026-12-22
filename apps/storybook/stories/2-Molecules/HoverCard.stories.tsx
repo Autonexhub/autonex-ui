@@ -113,7 +113,7 @@ export const WithLink: Story = {
               Administrador del sistema
             </p>
             <p className="text-xs text-muted-foreground">
-              juan@autonex.es
+              juan@example.com
             </p>
           </div>
         </HoverCardContent>
