@@ -146,7 +146,7 @@ export function DemoRailAccount({ expanded }: { expanded: boolean }) {
     <UserMenu
       variant="rail"
       showName={expanded}
-      user={{ name: 'Bruno Ramon Ros', email: 'bruno@autonex.es' }}
+      user={{ name: 'Persona Ejemplo', email: 'persona@example.com' }}
       theme={theme}
       onThemeChange={setTheme}
       language={language}

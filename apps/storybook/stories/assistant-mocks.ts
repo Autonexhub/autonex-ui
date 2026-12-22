@@ -78,9 +78,9 @@ export const UNSUPPORTED_AND_ERROR: AssistantThreadMessage[] = [
 ];
 
 export const MOCK_CHATS: AssistantChatListItem[] = [
-  { id: 'chat_1', title: 'Conversaciones sobre horarios', author: 'Bruno Pegenaute', date: 'hace 35 min' },
+  { id: 'chat_1', title: 'Conversaciones sobre horarios', author: 'Persona Ejemplo', date: 'hace 35 min' },
   { id: 'chat_2', title: 'Métricas de voz de la semana', author: 'Marta Recepción', date: 'ayer' },
-  { id: 'chat_3', title: 'Altas nuevas del mes', author: 'Bruno Pegenaute', date: 'hace 4 días' },
+  { id: 'chat_3', title: 'Altas nuevas del mes', author: 'Persona Ejemplo', date: 'hace 4 días' },
 ];
 
 /** Respuesta simulada (1-2 s de espera) para las demos interactivas. */

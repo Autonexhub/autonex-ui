@@ -49,7 +49,7 @@ los dos están en el rail. No hay variante plegada: en escritorio el rail ya es 
 export default meta;
 type Story = StoryObj<typeof UserMenu>;
 
-const USER = { name: 'Bruno Ramon Ros', email: 'bruno@autonex.es' };
+const USER = { name: 'Persona Ejemplo', email: 'persona@example.com' };
 
 /** UserMenu con tema e idioma en estado local (en la app los gestionan next-themes e i18next). */
 function StatefulUserMenu(props: Partial<React.ComponentProps<typeof UserMenu>>) {
