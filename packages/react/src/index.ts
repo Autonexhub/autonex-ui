@@ -471,5 +471,5 @@ export type { GoogleCalendarStatus, GoogleCalendarEntry, GoogleCalendarCardLabel
 export { AgendaExceptions, defaultAgendaExceptionsLabels } from "./components/molecules/agenda-exceptions"
 export type { AgendaException, AgendaExceptionsLabels } from "./components/molecules/agenda-exceptions"
 export {
-  tzOffsetMs, wallToInstant, viewerTimeZone, tzCity, timeIn, guestTime, dateLong, toDateKey, fromDateKey, googleCalendarUrl,
+  tzOffsetMs, wallToInstant, viewerTimeZone, tzCity, timeIn, endTime, guestTime, dateLong, toDateKey, fromDateKey, googleCalendarUrl,
 } from "./lib/booking-time"

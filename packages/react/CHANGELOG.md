@@ -1,5 +1,13 @@
 # @autonexhub/react
 
+## 11.8.0
+
+### Minor Changes
+
+- BookingTimeStep: optional `durationMinutes`. With it each time reads «10:00–11:00» (and the guest's own range when
+  their zone differs), two columns on mobile; without it, unchanged. For meetings longer than the 30-min start step.
+- lib/booking-time: `endTime(date, time, minutes, tz, shownTz?)` — when a meeting ends, DST-safe.
+
 ## 11.7.0
 
 ### Minor Changes

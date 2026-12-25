@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dateLong, fromDateKey, googleCalendarUrl, guestTime, timeIn, toDateKey, tzCity, wallToInstant } from './booking-time';
+import { dateLong, fromDateKey, googleCalendarUrl, guestTime, timeIn, toDateKey, tzCity, wallToInstant, endTime } from './booking-time';
 
 describe('bookingTime (PRODUCT-1309)', () => {
   it('wall time → instant, across DST', () => {
@@ -23,6 +23,14 @@ describe('bookingTime (PRODUCT-1309)', () => {
     expect(tzCity('America/New_York')).toBe('New York');
     expect(timeIn(Date.UTC(2026, 11, 24, 9, 5), 'Europe/Madrid')).toBe('10:05');
     expect(toDateKey(fromDateKey('2026-01-05'))).toBe('2026-01-05');
+  });
+
+  it('end time of a meeting (host wall time, or the guest\'s), across DST', () => {
+    expect(endTime('2026-12-24', '10:00', 60, 'Europe/Madrid')).toBe('11:00');
+    expect(endTime('2026-12-24', '10:30', 45, 'Europe/Madrid')).toBe('11:15');
+    expect(endTime('2026-12-24', '23:30', 60, 'Europe/Madrid')).toBe('00:30');
+    expect(endTime('2026-12-24', '10:00', 60, 'Europe/Madrid', 'America/Argentina/Buenos_Aires')).toBe('07:00');
+    expect(endTime('2026-03-29', '01:30', 60, 'Europe/Madrid')).toBe('03:30');               // spring forward: one real hour
   });
 
   it('Google Calendar link', () => {

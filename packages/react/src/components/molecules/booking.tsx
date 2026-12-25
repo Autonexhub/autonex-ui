@@ -11,7 +11,7 @@ import { Skeleton } from '../ui/skeleton';
 import { Textarea } from '../ui/textarea';
 import { EmptyState } from './empty-state';
 import { cn } from '../../lib/utils';
-import { dateLong, fromDateKey, googleCalendarUrl, guestTime, toDateKey, tzCity, wallToInstant } from '../../lib/booking-time';
+import { dateLong, endTime, fromDateKey, googleCalendarUrl, guestTime, toDateKey, tzCity, wallToInstant } from '../../lib/booking-time';
 
 /**
  * Piezas de una página de reserva (Marta /agendar/:ref): progreso, cabecera del anfitrión y los pasos
@@ -216,10 +216,14 @@ export function BookingDateStep({ days, loading, selected, onSelect, labels }: {
   );
 }
 
-export function BookingTimeStep({ date, slots, loading, selected, hostTz, guestTz, onSelect, onBack, labels }: {
+export function BookingTimeStep({ date, slots, loading, selected, hostTz, guestTz, durationMinutes, onSelect, onBack, labels }: {
   date: string; slots: string[]; loading: boolean; selected: string | null; hostTz: string; guestTz: string;
+  /** With it, each time reads «10:00–11:00»: start times come every 30 min, so a 1 h meeting shows it takes the hour. */
+  durationMinutes?: number;
   onSelect: (time: string) => void; onBack: () => void; labels?: Partial<BookingLabels>;
 }) {
+  const ranged = !!durationMinutes && durationMinutes > 0;
+  const cols = ranged ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-3 sm:grid-cols-4';
   const l = useLabels(labels);
   return (
     <div className="space-y-3">
@@ -228,11 +232,11 @@ export function BookingTimeStep({ date, slots, loading, selected, hostTz, guestT
         <Button type="button" variant="ghost" size="sm" onClick={onBack}><ArrowLeft className="mr-1 h-4 w-4" />{l.changeDate}</Button>
       </div>
       {loading ? (
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">{Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-10 rounded-md" />)}</div>
+        <div className={cn('grid gap-2', cols)}>{Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-10 rounded-md" />)}</div>
       ) : !slots.length ? (
         <p className="text-sm text-muted-foreground">{l.noTimes}</p>
       ) : (
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" role="listbox" aria-label={l.chooseTime}>
+        <div className={cn('grid gap-2', cols)} role="listbox" aria-label={l.chooseTime}>
           {slots.map((s) => {
             const theirs = guestTime(date, s, hostTz, guestTz);
             return (
@@ -245,8 +249,13 @@ export function BookingTimeStep({ date, slots, loading, selected, hostTz, guestT
                 className="h-auto flex-col py-2"
                 onClick={() => onSelect(s)}
               >
-                <span className="text-sm font-medium">{s}</span>
-                {theirs && <span className="text-[11px] opacity-80">{theirs.time}{theirs.dayShift ? (theirs.dayShift < 0 ? ' −1' : ' +1') : ''}</span>}
+                <span className="text-sm font-medium tabular-nums">{s}{ranged && `–${endTime(date, s, durationMinutes!, hostTz)}`}</span>
+                {theirs && (
+                  <span className="text-[11px] tabular-nums opacity-80">
+                    {theirs.time}{ranged && `–${endTime(date, s, durationMinutes!, hostTz, guestTz)}`}
+                    {theirs.dayShift ? (theirs.dayShift < 0 ? ' −1' : ' +1') : ''}
+                  </span>
+                )}
               </Button>
             );
           })}

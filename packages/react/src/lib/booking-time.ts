@@ -31,6 +31,10 @@ export const tzCity = (tz: string) => (tz.split('/').pop() ?? tz).replace(/_/g, 
 export const timeIn = (instant: number, tz: string) =>
   new Intl.DateTimeFormat('es-ES', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(instant);
 
+/** When a meeting that starts at `date time` (wall time in `tz`) and lasts `minutes` ends, as 'HH:mm' in `shownTz` (default `tz`). */
+export const endTime = (date: string, time: string, minutes: number, tz: string, shownTz: string = tz) =>
+  timeIn(wallToInstant(date, time, tz) + minutes * 60_000, shownTz);
+
 const dateKeyIn = (instant: number, tz: string) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(instant);
 

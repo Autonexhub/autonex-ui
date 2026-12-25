@@ -46,6 +46,18 @@ export const Recorrido: Story = {
   },
 };
 
+/** Reunión de 1 h (entrevista técnica): horas cada 30 min, cada una dice hasta cuándo dura. */
+export const HoraReunionDeUnaHora: Story = {
+  render: () => <Shell><BookingTimeStep date="2026-12-23" slots={['09:00', '10:30', '11:00', '11:30', '12:00', '12:30', '16:00', '16:30']} loading={false}
+    selected="10:30" hostTz="Europe/Madrid" guestTz="Europe/Madrid" durationMinutes={60} onSelect={() => {}} onBack={() => {}} /></Shell>,
+};
+
+/** 1 h y el invitado en otra zona: las dos horas con su final. */
+export const HoraDeUnaHoraEnOtraZona: Story = {
+  render: () => <Shell><BookingTimeStep date="2026-12-23" slots={['09:00', '10:30', '11:00', '23:30']} loading={false} selected={null}
+    hostTz="Europe/Madrid" guestTz="America/Argentina/Buenos_Aires" durationMinutes={60} onSelect={() => {}} onBack={() => {}} /></Shell>,
+};
+
 export const HoraDelInvitadoEnOtraZona: Story = {
   render: () => <Shell><BookingTimeStep date="2026-12-23" slots={SLOTS} loading={false} selected="10:00" hostTz="Europe/Madrid"
     guestTz="America/Argentina/Buenos_Aires" onSelect={() => {}} onBack={() => {}} /></Shell>,
