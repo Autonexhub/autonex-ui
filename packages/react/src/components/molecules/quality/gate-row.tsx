@@ -2,7 +2,7 @@ import * as React from "react";
 import { Play } from "@phosphor-icons/react";
 import { Button } from "../../ui/button";
 import { cn } from "../../../lib/utils";
-import { GateBadge, type GateBadgeLabels, type GateState } from "./badges";
+import { DEFAULT_LOW_CONFIDENCE_LABEL, GateBadge, type GateBadgeLabels, type GateState } from "./badges";
 import { momentLabel } from "./format";
 
 /** Cita literal que prueba una puerta o un hallazgo, con el turno y el segundo de la llamada si se conocen. */
@@ -24,12 +24,16 @@ export interface GateRowProps {
   /** Contenido extra a la derecha, antes del badge. */
   trailing?: React.ReactNode;
   badgeLabels?: GateBadgeLabels;
+  lowConfidenceLabel?: string;
   goToLabel?: string;
   className?: string;
 }
 
 /** Una puerta RAP: nombre y descripción, estado, y debajo las citas que la prueban con enlace al momento. */
-export function GateRow({ label, description, state, lowConfidence, evidence, onSeek, trailing, badgeLabels, goToLabel = "Ir al momento", className }: GateRowProps) {
+export function GateRow({
+  label, description, state, lowConfidence, evidence, onSeek, trailing, badgeLabels,
+  lowConfidenceLabel = DEFAULT_LOW_CONFIDENCE_LABEL, goToLabel = "Ir al momento", className,
+}: GateRowProps) {
   return (
     <div data-slot="gate-row" className={cn("flex flex-col gap-2 py-3", className)}>
       <div className="flex items-start justify-between gap-3">
@@ -39,7 +43,8 @@ export function GateRow({ label, description, state, lowConfidence, evidence, on
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {trailing}
-          <GateBadge state={state} lowConfidence={lowConfidence} labels={badgeLabels} />
+          {lowConfidence ? <span className="text-xs text-muted-foreground">{lowConfidenceLabel}</span> : null}
+          <GateBadge state={state} labels={badgeLabels} />
         </div>
       </div>
       {evidence && evidence.length > 0 ? (

@@ -67,8 +67,6 @@ export { CushionEditor, DEFAULT_CUSHION_EDITOR_LABELS } from "./cushion-editor";
 export type { CushionEditorLabels } from "./cushion-editor";
 export { PlanVsActualTable, DEFAULT_PLAN_VS_ACTUAL_TABLE_LABELS } from "./plan-vs-actual-table";
 export type { PlanVsActualTableLabels } from "./plan-vs-actual-table";
-export { VatAccountCard, DEFAULT_VAT_ACCOUNT_CARD_LABELS } from "./vat-account-card";
-export type { VatAccountCardProps, VatAccountCardLabels } from "./vat-account-card";
 export { ScenarioCards, DEFAULT_SCENARIO_CARDS_LABELS } from "./scenario-cards";
 export type { ScenarioCardsLabels } from "./scenario-cards";
 export { PairedBarsChart, DEFAULT_PAIRED_BARS_CHART_LABELS } from "./paired-bars-chart";

@@ -524,7 +524,7 @@ export { QuotaCard, defaultQuotaLabels } from "./components/molecules/quota-card
 export type { QuotaView, QuotaLabels } from "./components/molecules/quota-card"
 export { ColumnManager, mergeColumnOrder, useColumnOrder, useColumnManager } from "./components/molecules/column-manager"
 export type { ColumnDefinition } from "./components/molecules/column-manager"
-export { TableSkeleton, TableRowSkeleton, AudioPlayerSkeleton, CardGridSkeleton, FormSkeleton, ListSkeleton } from "./components/molecules/skeletons"
+export { TableSkeleton, TableRowSkeleton, AudioPlayerSkeleton, CardGridSkeleton, ListSkeleton } from "./components/molecules/skeletons"
 export { SectionHeader } from "./components/molecules/section-header"
 export { StatCard, StatCardGrid } from "./components/molecules/stat-card"
 export type { StatCardProps } from "./components/molecules/stat-card"

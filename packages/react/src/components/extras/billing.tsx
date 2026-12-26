@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
-import { Badge } from "../ui/badge"
 import { cn } from "../../lib/utils"
+import { BadgeWithDetail, type BadgeDetail } from "../molecules/badge-with-detail"
 import { DEFAULT_EXTRAS_LOCALE, formatMoneyCents } from "./format"
 
 // ---------------------------------------------------------------------- tipos
@@ -184,8 +184,8 @@ export function billingStatusDetail(
 }
 
 export interface BillingStatusBadgeProps extends BillingStatusInput {
-  /** Detalle en gris: debajo (`stack`, celda de tabla), al lado (`inline`, tarjetas y fichas) o sin él (`none`). */
-  detail?: "stack" | "inline" | "none"
+  /** Dónde va el detalle. */
+  detail?: BadgeDetail
   className?: string
   labels?: BillingStatusBadgeLabelsInput
 }
@@ -195,8 +195,8 @@ export function BillingStatusBadge({ detail = "stack", className, labels, ...inp
   return (
     <BadgeWithDetail
       variant={STATE_VARIANT[state]}
-      detail={detail === "none" ? null : billingStatusDetail(input, labels)}
-      layout={detail === "inline" ? "inline" : "stack"}
+      detail={billingStatusDetail(input, labels)}
+      layout={detail}
       className={className}
     >
       {{ ...DEFAULT_BILLING_STATUS_BADGE_LABELS.states, ...labels?.states }[state]}
@@ -204,69 +204,52 @@ export function BillingStatusBadge({ detail = "stack", className, labels, ...inp
   )
 }
 
-/** Una etiqueta y, en gris, lo que hay que saber de ella. */
-function BadgeWithDetail({
-  variant,
-  detail,
-  layout,
-  className,
-  children,
-}: {
-  variant: BillingStatusVariant
-  detail: string | null
-  layout: "stack" | "inline"
-  className?: string
-  children: ReactNode
-}) {
-  return (
-    <div className={cn("flex", layout === "stack" ? "flex-col items-start gap-1" : "flex-wrap items-center gap-2", className)}>
-      <Badge variant={variant}>{children}</Badge>
-      {detail && <span className="max-w-xs whitespace-normal text-xs text-muted-foreground tabular-nums">{detail}</span>}
-    </div>
-  )
-}
-
 // -------------------------------------------------------------- MandateStatus
+
+/** Lo que se enseña: una domiciliación revocada (`inactive`) es que no la hay, y «Revocada» va en texto. */
+type MandateState = Exclude<BillingMandateStatus, "inactive">
 
 const MANDATE_VARIANT = {
   active: "success",
   pending: "warning",
-  none: "warning",
-  inactive: "secondary",
-} as const satisfies Record<BillingMandateStatus, BillingStatusVariant>
+  none: "secondary",
+} as const satisfies Record<MandateState, BillingStatusVariant>
 
 export interface MandateStatusLabels {
-  statuses: Record<BillingMandateStatus, string>
+  statuses: Record<MandateState, string>
   /** "Acaba en 4821" */
   last4: (last4: string) => string
+  /** Detalle de `inactive`. */
+  revoked: string
 }
 
 export const DEFAULT_MANDATE_STATUS_LABELS: MandateStatusLabels = {
-  statuses: { none: "Sin domiciliación", pending: "Pendiente", active: "Activa", inactive: "Inactiva" },
+  statuses: { none: "Sin domiciliación", pending: "Pendiente", active: "Activa" },
   last4: (last4) => `Acaba en ${last4}`,
+  revoked: "Revocada",
 }
 
 export interface MandateStatusProps {
   status: BillingMandateStatus
   /** Últimos 4 dígitos de la cuenta; solo se enseñan con la domiciliación activa. */
   last4?: string | null
-  /** `stack`: badge y dígitos debajo (celda de tabla). `inline`: dígitos al lado (tarjetas, fichas). */
-  layout?: "stack" | "inline"
+  /** Dónde va el detalle: los dígitos de la cuenta o «Revocada». */
+  detail?: BadgeDetail
   className?: string
   labels?: Partial<Omit<MandateStatusLabels, "statuses">> & { statuses?: Partial<MandateStatusLabels["statuses"]> }
 }
 
-export function MandateStatus({ status, last4 = null, layout = "stack", className, labels }: MandateStatusProps) {
+export function MandateStatus({ status, last4 = null, detail = "stack", className, labels }: MandateStatusProps) {
   const l = { ...DEFAULT_MANDATE_STATUS_LABELS, ...labels }
-  const label = { ...DEFAULT_MANDATE_STATUS_LABELS.statuses, ...labels?.statuses }[status]
+  const state: MandateState = status === "inactive" ? "none" : status
   return (
     <BadgeWithDetail
-      variant={MANDATE_VARIANT[status]}
-      detail={status === "active" && last4 ? l.last4(last4) : null}
-      layout={layout}
+      variant={MANDATE_VARIANT[state]}
+      detail={status === "inactive" ? l.revoked : status === "active" && last4 ? l.last4(last4) : null}
+      layout={detail}
       className={className}
     >
-      {label}
+      {{ ...DEFAULT_MANDATE_STATUS_LABELS.statuses, ...labels?.statuses }[state]}
     </BadgeWithDetail>
   )
 }

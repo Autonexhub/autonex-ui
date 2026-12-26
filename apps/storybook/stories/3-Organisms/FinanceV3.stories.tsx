@@ -11,7 +11,6 @@ import {
   ReceivablesPanel,
   StatementTable,
   TooltipProvider,
-  VatAccountCard,
   agingFiveBuckets,
   depositedNoteText,
   pairedRowsFromSeries,
@@ -338,44 +337,6 @@ export const CobrosConFacturasEnElBanco: Story = {
           </div>
         ) : null
       }
-    />
-  ),
-};
-
-/* ---------- IVA apartado (spec §4.3) ---------- */
-
-const bankAccounts = [
-  { id: 'acc-operativa', name: 'Cuenta operativa', balance_cents: 1_085_000 },
-  { id: 'acc-iva', name: 'Cuenta de IVA', balance_cents: 465_000 },
-  { id: 'acc-ahorro', name: 'Cuenta de ahorro', balance_cents: 150_000 },
-];
-const vatAccount = {
-  account_ids: ['acc-iva'],
-  accounts: [bankAccounts[1]],
-  reserved_cents: 465_000,
-  quarter_label: '4T 2026',
-  due_date: '2027-01-30',
-  due_cents: 436_048,
-  shortfall_cents: 0,
-};
-
-/** Sin cuenta marcada: sugerencia discreta y el botón que abre el diálogo con las cuentas de Holded. */
-export const IvaSinCuentaMarcada: Story = {
-  render: () => <VatAccountCard vat={null} bankAccounts={bankAccounts} onSave={() => undefined} />,
-};
-
-/** Con cuenta de IVA y saldo suficiente: la línea del trimestre y lo que hay apartado. */
-export const IvaApartadoSuficiente: Story = {
-  render: () => <VatAccountCard vat={vatAccount} bankAccounts={bankAccounts} onSave={() => undefined} />,
-};
-
-/** Si lo apartado no llega al IVA del trimestre, aviso en ámbar con lo que falta. */
-export const IvaApartadoInsuficiente: Story = {
-  render: () => (
-    <VatAccountCard
-      vat={{ ...vatAccount, reserved_cents: 300_000, accounts: [{ ...bankAccounts[1], balance_cents: 300_000 }], shortfall_cents: 136_048 }}
-      bankAccounts={bankAccounts}
-      onSave={() => undefined}
     />
   ),
 };

@@ -3,7 +3,7 @@ import { createRef } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import {
   DimensionBars, FindingCard, GateBadge, GateRow, RapVerdictBadge, SeverityBadge, Sparkline, ToolCallTimeline,
-  TranscriptEvidence, formatOffset, sparklineSegments, type TranscriptEvidenceHandle,
+  TranscriptEvidence, formatOffset, rapVerdictState, sparklineSegments, type TranscriptEvidenceHandle,
 } from "./index";
 
 describe("formatOffset", () => {
@@ -15,23 +15,50 @@ describe("formatOffset", () => {
   });
 });
 
-describe("badges", () => {
-  it("GateBadge: abierta, cerrada, sin medir y baja confianza", () => {
+describe("GateBadge", () => {
+  it("abierta, cerrada y sin medir", () => {
     const { rerender, container } = render(<GateBadge state={true} />);
     expect(screen.getByText("Abierta")).toBeTruthy();
     rerender(<GateBadge state={false} label="Resolución" />);
     expect(screen.getByText("Cerrada")).toBeTruthy();
     expect(screen.getByText("Resolución ·")).toBeTruthy();
-    rerender(<GateBadge state={null} lowConfidence />);
+    rerender(<GateBadge state={null} />);
     expect(screen.getByText("Sin medir")).toBeTruthy();
-    expect(screen.getByLabelText("baja confianza")).toBeTruthy();
     expect(container.querySelector("[data-state=unmeasured]")).toBeTruthy();
   });
-  it("RapVerdictBadge y SeverityBadge en español; desconocido = guion", () => {
-    render(<><RapVerdictBadge verdict="fail" /><RapVerdictBadge verdict={null} /><SeverityBadge severity="critical" /></>);
-    expect(screen.getByText("No aprobada")).toBeTruthy();
-    expect(screen.getByText("—")).toBeTruthy();
-    expect(screen.getByText("Crítica")).toBeTruthy();
+  it("con poca confianza lo dice en texto, no en un icono ni al pasar el ratón", () => {
+    const { container } = render(<GateBadge state={false} lowConfidence />);
+    expect(screen.getByText("Dato poco fiable")).toBeTruthy();
+    expect(container.querySelector("svg, [title]")).toBeNull();
+  });
+});
+
+describe("RapVerdictBadge", () => {
+  it("aprobada y no aprobada, sin nada más", () => {
+    const { container } = render(<><RapVerdictBadge verdict="pass" /><RapVerdictBadge verdict="fail" /></>);
+    expect(container.textContent).toBe("AprobadaNo aprobada");
+  });
+  it("lo que no se pudo evaluar es un solo estado, con el motivo en texto", () => {
+    const { rerender, container } = render(<RapVerdictBadge verdict="indeterminate" />);
+    expect(container.textContent).toBe("Sin evaluarFaltan datos por medir");
+    rerender(<RapVerdictBadge verdict="no_basis" />);
+    expect(container.textContent).toBe("Sin evaluarConversación demasiado corta");
+    rerender(<RapVerdictBadge verdict={null} />);
+    expect(container.textContent).toBe("Sin evaluar");
+    rerender(<RapVerdictBadge verdict="no_basis" detail="none" />);
+    expect(container.textContent).toBe("Sin evaluar");
+  });
+  it("rapVerdictState agrupa para filtrar y ordenar", () => {
+    expect(["pass", "fail", "indeterminate", "no_basis", null, "otro"].map(rapVerdictState)).toEqual(
+      ["pass", "fail", "unrated", "unrated", "unrated", "unrated"],
+    );
+  });
+});
+
+describe("SeverityBadge", () => {
+  it("cuatro gravedades en español; lo desconocido se enseña tal cual y sin valor es un guion", () => {
+    const { container } = render(<>{["critical", "high", "medium", "low", "clean", null].map((s) => <SeverityBadge key={String(s)} severity={s} />)}</>);
+    expect([...container.children].map((c) => c.textContent)).toEqual(["Crítica", "Alta", "Media", "Baja", "clean", "—"]);
   });
 });
 
@@ -43,6 +70,10 @@ describe("GateRow", () => {
     fireEvent.click(screen.getByText(/1:03/));
     expect(onSeek).toHaveBeenCalledWith(q);
     expect(screen.getByText(/turno 4/)).toBeTruthy();
+  });
+  it("el aviso de poca confianza va antes de la etiqueta, para que las etiquetas queden alineadas", () => {
+    const { container } = render(<GateRow label="Sin recontacto" state={false} lowConfidence />);
+    expect(container.textContent).toBe("Sin recontactoDato poco fiableCerrada");
   });
 });
 

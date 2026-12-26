@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
-import { BillingStatusBadge, billingState, billingStatusDetail } from "./billing"
+import { BillingStatusBadge, MandateStatus, billingState, billingStatusDetail } from "./billing"
 
 afterEach(cleanup)
 
@@ -31,5 +31,23 @@ describe("estados de una factura", () => {
     expect(screen.getByText("Falta enlazar el contacto de Holded")).toBeTruthy()
     rerender(<BillingStatusBadge status="issued" blocked="no_contact" detail="none" />)
     expect(screen.queryByText("Falta enlazar el contacto de Holded")).toBeNull()
+  })
+})
+
+describe("domiciliación", () => {
+  it("una revocada es «Sin domiciliación», con el motivo en texto", () => {
+    const { container, rerender } = render(<MandateStatus status="inactive" />)
+    expect(container.textContent).toBe("Sin domiciliaciónRevocada")
+    rerender(<MandateStatus status="none" />)
+    expect(container.textContent).toBe("Sin domiciliación")
+  })
+
+  it("los últimos dígitos solo salen con la domiciliación activa", () => {
+    const { container, rerender } = render(<MandateStatus status="active" last4="4821" />)
+    expect(container.textContent).toBe("ActivaAcaba en 4821")
+    rerender(<MandateStatus status="pending" last4="4821" />)
+    expect(container.textContent).toBe("Pendiente")
+    rerender(<MandateStatus status="active" last4="4821" detail="none" />)
+    expect(container.textContent).toBe("Activa")
   })
 })

@@ -19,4 +19,4 @@ type Story = StoryObj<typeof GateRow>;
 
 export const Open: Story = {};
 export const Closed: Story = { args: { label: 'Sin humano', description: 'No hizo falta pasar a una persona', state: false, evidence: [{ quote: 'Le paso con recepción', turnIndex: 12 }] } };
-export const LowConfidence: Story = { args: { label: 'Sin recontacto', state: null, lowConfidence: true, evidence: [] } };
+export const LowConfidence: Story = { args: { label: 'Sin recontacto', description: 'Nadie vuelve a llamar por lo mismo en 7 días', state: null, lowConfidence: true, evidence: [] } };

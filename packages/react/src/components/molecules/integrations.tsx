@@ -3,7 +3,7 @@ import { ArrowRight, Plugs } from '@phosphor-icons/react';
 import { cn } from '../../lib/utils';
 import { Button } from '../ui/button';
 import { Skeleton } from '../ui/skeleton';
-import { Badge, type BadgeProps } from '../ui/badge';
+import { BadgeWithDetail, type BadgeDetail } from './badge-with-detail';
 
 /**
  * Integraciones (Marta › Integraciones): una tarjeta por servicio externo, su estado, la cabecera de su página y el
@@ -11,25 +11,56 @@ import { Badge, type BadgeProps } from '../ui/badge';
  * sustituibles por `labels`.
  */
 
+/** Estado que da la API. `platform`: lo configura Autonex. `unconfigured`: falta configurarlo. */
 export type IntegrationState = 'connected' | 'disconnected' | 'error' | 'platform' | 'unconfigured';
 
-export interface IntegrationStatusLabels { connected: string; disconnected: string; error: string; platform: string; unconfigured: string }
+export interface IntegrationStatusLabels {
+  connected: string; disconnected: string; error: string;
+  /** Detalle de `platform`. */
+  platform: string;
+}
 export const defaultIntegrationStatusLabels: IntegrationStatusLabels = {
   connected: 'Conectado',
   disconnected: 'Sin conectar',
   error: 'Error',
-  platform: 'Configurado por Autonex',
-  unconfigured: 'Sin configurar',
-};
-const VARIANT: Record<IntegrationState, BadgeProps['variant']> = {
-  connected: 'success', disconnected: 'secondary', error: 'destructive', platform: 'info', unconfigured: 'warning',
+  platform: 'Lo gestiona Autonex',
 };
 
-export function IntegrationStatusBadge({ state, labels, className }: {
-  state: IntegrationState; labels?: Partial<IntegrationStatusLabels>; className?: string;
+/** Lo que se enseña: tres estados. */
+const SHOWN = {
+  connected: 'connected', platform: 'connected', disconnected: 'disconnected', unconfigured: 'disconnected', error: 'error',
+} as const satisfies Record<IntegrationState, string>;
+const VARIANT = { connected: 'success', disconnected: 'secondary', error: 'destructive' } as const;
+
+interface IntegrationStatusProps {
+  state: IntegrationState;
+  /** Cuenta conectada (p. ej. un email), si la hay. */
+  account?: string | null;
+  /** Texto ya formateado: «Última sincronización hace 5 min». */
+  meta?: string | null;
+  /** Mensaje del error cuando state = 'error'. */
+  error?: string | null;
+}
+
+/** Lo que va junto al estado: el error o, si no lo hay, quién lo gestiona, la cuenta y la última sincronización. */
+function statusDetail({ state, account, meta, error }: IntegrationStatusProps, labels?: Partial<IntegrationStatusLabels>) {
+  if (state === 'error' && error) return error;
+  const managed = state === 'platform' && (labels?.platform ?? defaultIntegrationStatusLabels.platform);
+  return [managed, account, meta].filter(Boolean).join(' · ');
+}
+
+export function IntegrationStatusBadge({ labels, detail = 'stack', className, ...status }: IntegrationStatusProps & {
+  labels?: Partial<IntegrationStatusLabels>;
+  /** Dónde va el detalle. */
+  detail?: BadgeDetail;
+  className?: string;
 }) {
-  const l = { ...defaultIntegrationStatusLabels, ...labels };
-  return <Badge variant={VARIANT[state]} className={className} data-state={state}>{l[state]}</Badge>;
+  const shown = SHOWN[status.state];
+  return (
+    <BadgeWithDetail variant={VARIANT[shown]} detail={statusDetail(status, labels)} layout={detail} className={className} data-state={status.state}>
+      {{ ...defaultIntegrationStatusLabels, ...labels }[shown]}
+    </BadgeWithDetail>
+  );
 }
 
 /** Cuadro del icono del servicio: mismo tamaño en tarjeta, cabecera y aviso. */
@@ -44,24 +75,17 @@ function ServiceIcon({ icon, size = 'md' }: { icon?: React.ReactNode; size?: 'md
   );
 }
 
-export interface IntegrationCardProps {
+export interface IntegrationCardProps extends IntegrationStatusProps {
   name: string;
   description: string;
   icon?: React.ReactNode;
-  state: IntegrationState;
-  /** Cuenta conectada (p. ej. un email), si la hay. */
-  account?: string | null;
-  /** Texto ya formateado: «Última sincronización hace 5 min». */
-  meta?: string | null;
-  /** Mensaje del error cuando state = 'error'. */
-  error?: string | null;
   onOpen?: () => void;
   statusLabels?: Partial<IntegrationStatusLabels>;
   className?: string;
 }
 
 /** Tarjeta de un servicio en el catálogo. Toda la tarjeta abre su página. */
-export function IntegrationCard({ name, description, icon, state, account, meta, error, onOpen, statusLabels, className }: IntegrationCardProps) {
+export function IntegrationCard({ name, description, icon, onOpen, statusLabels, className, ...status }: IntegrationCardProps) {
   return (
     <button
       type="button"
@@ -81,11 +105,7 @@ export function IntegrationCard({ name, description, icon, state, account, meta,
         </div>
         <ArrowRight aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
       </div>
-      <div className="mt-auto flex min-w-0 flex-col gap-0.5">
-        <IntegrationStatusBadge state={state} labels={statusLabels} />
-        {state === 'error' && error ? <p className="line-clamp-2 text-xs text-destructive">{error}</p>
-          : (account || meta) ? <p className="truncate text-xs text-muted-foreground">{[account, meta].filter(Boolean).join(' · ')}</p> : null}
-      </div>
+      <IntegrationStatusBadge {...status} labels={statusLabels} className="mt-auto" />
     </button>
   );
 }
@@ -103,9 +123,8 @@ export function IntegrationCardSkeleton() {
 }
 
 /** Cabecera de la página de un servicio: icono, nombre, qué hace, estado y acciones. */
-export function IntegrationDetailHeader({ name, description, icon, state, account, actions, statusLabels }: {
-  name: string; description: string; icon?: React.ReactNode; state: IntegrationState; account?: string | null;
-  actions?: React.ReactNode; statusLabels?: Partial<IntegrationStatusLabels>;
+export function IntegrationDetailHeader({ name, description, icon, actions, statusLabels, ...status }: IntegrationStatusProps & {
+  name: string; description: string; icon?: React.ReactNode; actions?: React.ReactNode; statusLabels?: Partial<IntegrationStatusLabels>;
 }) {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between" data-slot="integration-detail-header">
@@ -114,10 +133,7 @@ export function IntegrationDetailHeader({ name, description, icon, state, accoun
         <div className="min-w-0">
           <h1 className="text-xl font-semibold text-foreground">{name}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <IntegrationStatusBadge state={state} labels={statusLabels} />
-            {account && <span className="truncate text-sm text-muted-foreground">{account}</span>}
-          </div>
+          <IntegrationStatusBadge {...status} labels={statusLabels} detail="inline" className="mt-2" />
         </div>
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}

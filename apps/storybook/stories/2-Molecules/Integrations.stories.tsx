@@ -1,26 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { CalendarBlank, ChatCircle, Microphone, Robot, VideoCamera, Coins } from '@phosphor-icons/react';
 import {
-  Button, IntegrationCard, IntegrationCardSkeleton, IntegrationDetailHeader, IntegrationPrompt, IntegrationStatusBadge,
+  Button, IntegrationCard, IntegrationCardSkeleton, IntegrationDetailHeader, IntegrationPrompt,
 } from '@autonexhub/react';
 
 /**
- * Integrations — Marta › Integraciones: one card per third-party service with its status, the header of a service's
- * page, and the compact «Conecta X» prompt any screen shows when it needs a service (it opens that service's page,
- * already selected, and comes back).
+ * Integraciones: una tarjeta por servicio externo con su estado, la cabecera de su página y el aviso «Conecta X» que
+ * enseña cualquier pantalla que lo necesita (abre la página del servicio ya elegido y vuelve). Los tres estados están
+ * en Badge › Estados de integraciones.
  */
 const meta: Meta = { title: '2-Molecules/Integrations', tags: ['autodocs'], parameters: { layout: 'padded' } };
 export default meta;
 type Story = StoryObj;
 const noop = () => {};
-
-export const Estados: Story = {
-  render: () => (
-    <div className="flex flex-col gap-2">
-      {(['connected', 'disconnected', 'error', 'platform', 'unconfigured'] as const).map((s) => <IntegrationStatusBadge key={s} state={s} />)}
-    </div>
-  ),
-};
 
 export const Catalogo: Story = {
   render: () => (

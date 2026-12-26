@@ -1,3 +1,4 @@
+import { formatNumber } from "../../lib/number";
 import { Badge, type BadgeProps } from "../ui/badge";
 
 export interface ScoreBadgeProps extends Omit<BadgeProps, "variant" | "asChild" | "children"> {
@@ -20,10 +21,9 @@ export function ScoreBadge({ score, scale = 100, ...props }: ScoreBadgeProps) {
     );
   }
   const pct = (Number(score) / scale) * 100;
-  const label = scale === 100 ? String(score) : Number(score).toFixed(1).replace(/\.0$/, "");
   return (
     <Badge variant={pct >= 80 ? "success" : pct >= 60 ? "warning" : "destructive"} {...props}>
-      {label}
+      {formatNumber(Number(score))}
     </Badge>
   );
 }

@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Input } from "../ui/input"
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "../ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table"
+import { BadgeWithDetail } from "../molecules/badge-with-detail"
 import { PropSelect } from "../molecules/prop-select"
 import { DEFAULT_EXTRAS_LOCALE, formatMoney } from "./format"
 import { inheritedPrice, priceKey, type ReviewIssue } from "./service-prices"
@@ -371,36 +372,43 @@ export function ServicePriceIssues({ issues, currency, onConfirm, labels, locale
 
 // -------------------------------------------------------- ServiceReviewBadges
 
+export interface ServiceReviewLabels {
+  review: string
+  /** "0 € en Retiro y 2 avisos más" */
+  more: (first: string, rest: number) => string
+}
+
+export const DEFAULT_SERVICE_REVIEW_LABELS: ServiceReviewLabels = {
+  review: "Por revisar",
+  more: (first, rest) => `${first} y ${rest} ${rest === 1 ? "aviso" : "avisos"} más`,
+}
+
 export interface ServiceReviewBadgesProps {
   issues: ReviewIssue[]
-  /** Cuántas se enseñan antes de resumir el resto en "+N". */
-  max?: number
+  labels?: Partial<ServiceReviewLabels>
 }
 
 /**
- * Lo que hay que revisar de un servicio, en etiquetas bajo su nombre en el catálogo:
- * así el problema se ve en la lista, sin buscarlo con filtros. "Borrador" va en gris
- * (es un estado); lo demás en ámbar, y el 0 € en rojo, como en la matriz de precios.
+ * Lo que hay que revisar de un servicio, bajo su nombre en el catálogo: así el problema se ve en la lista, sin buscarlo
+ * con filtros. "Borrador" es el estado del servicio; los avisos son una sola etiqueta y se dicen en texto, primero el 0 €.
  */
-export function ServiceReviewBadges({ issues, max = 2 }: ServiceReviewBadgesProps) {
+export function ServiceReviewBadges({ issues, labels }: ServiceReviewBadgesProps) {
+  const l = { ...DEFAULT_SERVICE_REVIEW_LABELS, ...labels }
+  const draft = issues.find((i) => i.kind === "borrador")
+  const notices = issues.filter((i) => i !== draft).sort((a, b) => Number(b.kind === "cero") - Number(a.kind === "cero"))
   if (issues.length === 0) return null
-  const visibles = issues.slice(0, max)
-  const resto = issues.slice(max)
   return (
-    <div className="mt-1 flex flex-wrap items-center gap-1">
-      {visibles.map((i) => (
-        <Badge
-          key={i.label}
-          variant={i.kind === "borrador" ? "outline" : i.kind === "cero" ? "destructive" : "warning"}
-         
+    <div className="mt-1 flex flex-wrap items-center gap-2">
+      {draft && <Badge variant="outline">{draft.label}</Badge>}
+      {notices.length > 0 && (
+        <BadgeWithDetail
+          variant="warning"
+          layout="inline"
+          detail={notices.length > 1 ? l.more(notices[0].label, notices.length - 1) : notices[0].label}
+          title={notices.length > 1 ? notices.map((i) => i.label).join(" · ") : undefined}
         >
-          {i.label}
-        </Badge>
-      ))}
-      {resto.length > 0 && (
-        <Badge variant="outline" title={resto.map((i) => i.label).join(" · ")}>
-          +{resto.length}
-        </Badge>
+          {l.review}
+        </BadgeWithDetail>
       )}
     </div>
   )

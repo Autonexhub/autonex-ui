@@ -30,7 +30,7 @@ const meta: Meta<typeof Tabs> = {
   parameters: {
     docs: {
       description: {
-        component: 'Navegación por pestañas. La variante por defecto es "line" (subrayado); "default" (segmentada) se reserva para filtros cortos.',
+        component: 'Navegación por pestañas. Por defecto van en una píldora gris; con `variant="line"`, subrayadas. En pantallas por canal, el orden es siempre Todas, Teléfono, Web, WhatsApp, Instagram y Manual.',
       },
     },
   },
@@ -39,66 +39,32 @@ const meta: Meta<typeof Tabs> = {
 export default meta;
 type Story = StoryObj<typeof Tabs>;
 
-export const LineVariant: Story = {
-  name: 'Variante line (por defecto)',
-  render: () => (
+const secciones = [
+  ['comportamiento', 'Comportamiento'],
+  ['idioma', 'Idioma'],
+  ['reglas', 'Reglas'],
+];
+
+function Ejemplo({ variant }: { variant?: 'line' }) {
+  return (
     <Tabs defaultValue="comportamiento" className="w-96">
-      <TabsList>
-        <TabsTrigger value="comportamiento">Comportamiento</TabsTrigger>
-        <TabsTrigger value="idioma">Idioma</TabsTrigger>
-        <TabsTrigger value="reglas">Reglas</TabsTrigger>
+      <TabsList variant={variant}>
+        {secciones.map(([value, label]) => <TabsTrigger key={value} value={value}>{label}</TabsTrigger>)}
       </TabsList>
-      <TabsContent value="comportamiento" className="p-4">Ajustes de comportamiento del agente</TabsContent>
-      <TabsContent value="idioma" className="p-4">Ajustes de idioma del agente</TabsContent>
-      <TabsContent value="reglas" className="p-4">Reglas y límites del agente</TabsContent>
+      {secciones.map(([value, label]) => (
+        <TabsContent key={value} value={value} className="pt-4">Ajustes de {label.toLowerCase()} del agente</TabsContent>
+      ))}
     </Tabs>
-  ),
+  );
+}
+
+export const Default: Story = {
+  name: 'Por defecto',
+  render: () => <Ejemplo />,
 };
 
-export const ChannelTabs: Story = {
-  name: 'Pestañas de canal (orden canónico)',
-  render: () => (
-    <Tabs defaultValue="all" className="w-full">
-      <TabsList>
-        <TabsTrigger value="all">Todas</TabsTrigger>
-        <TabsTrigger value="voice">Teléfono</TabsTrigger>
-        <TabsTrigger value="web">Web</TabsTrigger>
-        <TabsTrigger value="whatsapp">WhatsApp</TabsTrigger>
-        <TabsTrigger value="instagram">Instagram</TabsTrigger>
-        <TabsTrigger value="manual">Manual</TabsTrigger>
-      </TabsList>
-    </Tabs>
-  ),
-};
-
-export const TwoTabs: Story = {
-  name: 'Dos pestañas',
-  render: () => (
-    <Tabs defaultValue="list" className="w-64">
-      <TabsList>
-        <TabsTrigger value="list">Lista</TabsTrigger>
-        <TabsTrigger value="board">Tablero</TabsTrigger>
-      </TabsList>
-    </Tabs>
-  ),
-};
-
-export const Segmented: Story = {
-  name: 'Segmentada (filtros)',
-  render: () => (
-    <Tabs defaultValue="all" className="w-96">
-      <TabsList variant="default">
-        <TabsTrigger value="all">Todas</TabsTrigger>
-        <TabsTrigger value="open">Abiertas</TabsTrigger>
-        <TabsTrigger value="closed">Cerradas</TabsTrigger>
-      </TabsList>
-    </Tabs>
-  ),
-  parameters: {
-    docs: {
-      description: {
-        story: 'Variante "default" (segmentada, píldora sobre bg-muted). Reservada para filtros cortos; para navegación de contenido usar la variante "line" (por defecto).',
-      },
-    },
-  },
+export const Line: Story = {
+  name: 'Con línea',
+  parameters: { docs: { description: { story: '`variant="line"` en `TabsList`.' } } },
+  render: () => <Ejemplo variant="line" />,
 };

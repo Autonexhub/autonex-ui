@@ -1,0 +1,30 @@
+import { cleanup, render, screen } from "@testing-library/react"
+import { afterEach, describe, expect, it } from "vitest"
+import { IntegrationCard, IntegrationDetailHeader, IntegrationStatusBadge } from "./integrations"
+
+afterEach(cleanup)
+
+const servicio = { name: "Google Calendar", description: "Reservas en tu agenda" }
+
+describe("estados de una integración", () => {
+  it("reduce los cinco de la API a tres", () => {
+    const { container } = render(
+      <>{(["connected", "platform", "disconnected", "unconfigured", "error"] as const).map((s) => <IntegrationStatusBadge key={s} state={s} detail="none" />)}</>,
+    )
+    expect([...container.children].map((c) => c.textContent)).toEqual(["Conectado", "Conectado", "Sin conectar", "Sin conectar", "Error"])
+  })
+
+  it("quién lo gestiona sale como texto", () => {
+    render(<IntegrationStatusBadge state="platform" />)
+    expect(screen.getByText("Lo gestiona Autonex")).toBeTruthy()
+  })
+
+  it("la tarjeta y la cabecera enseñan el error, o la cuenta y quién lo gestiona", () => {
+    const { rerender } = render(<IntegrationCard {...servicio} state="error" error="La sesión ha caducado" account="hola@ejemplo.es" />)
+    expect(screen.getByText("La sesión ha caducado")).toBeTruthy()
+    rerender(<IntegrationCard {...servicio} state="platform" account="hola@ejemplo.es" meta="Última sincronización hace 5 min" />)
+    expect(screen.getByText("Lo gestiona Autonex · hola@ejemplo.es · Última sincronización hace 5 min")).toBeTruthy()
+    rerender(<IntegrationDetailHeader {...servicio} state="error" error="La sesión ha caducado" />)
+    expect(screen.getByText("La sesión ha caducado")).toBeTruthy()
+  })
+})

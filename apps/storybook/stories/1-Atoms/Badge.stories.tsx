@@ -8,7 +8,6 @@ import {
   GateBadge,
   IntegrationStatusBadge,
   MandateStatus,
-  MarginStatusBadge,
   MoneyCell,
   RapVerdictBadge,
   ScoreBadge,
@@ -144,10 +143,9 @@ export const Cobros: Story = {
       </div>
 
       <Grupo titulo="Domiciliación">
-        <MandateStatus status="active" last4="4821" layout="inline" />
+        <MandateStatus status="active" last4="4821" detail="inline" />
         <MandateStatus status="pending" />
-        <MandateStatus status="none" />
-        <MandateStatus status="inactive" />
+        <MandateStatus status="inactive" detail="inline" />
       </Grupo>
     </div>
   ),
@@ -187,11 +185,19 @@ export const CobrosEnTabla: Story = {
 
 export const Integraciones: Story = {
   name: 'Estados de integraciones',
+  parameters: {
+    docs: {
+      description: {
+        story: '`IntegrationStatusBadge`: tres estados. Quién lo gestiona, la cuenta o el error van en gris al lado o debajo (`detail`).',
+      },
+    },
+  },
   render: () => (
-    <div className="flex flex-wrap gap-2">
-      {(['connected', 'disconnected', 'error', 'platform', 'unconfigured'] as const).map((s) => (
-        <IntegrationStatusBadge key={s} state={s} />
-      ))}
+    <div className="flex flex-col gap-3">
+      <IntegrationStatusBadge state="connected" account="ana@example.com" detail="inline" />
+      <IntegrationStatusBadge state="platform" detail="inline" />
+      <IntegrationStatusBadge state="disconnected" />
+      <IntegrationStatusBadge state="error" error="La sesión ha caducado" detail="inline" />
     </div>
   ),
 };
@@ -214,21 +220,13 @@ export const Notas: Story = {
   parameters: {
     docs: {
       description: {
-        story: '`ScoreBadge`: desde el 80 % de la escala verde, desde el 60 % ámbar y el resto rojo. Sin nota, un guion.',
+        story: '`ScoreBadge`: desde el 80 % de la escala verde, desde el 60 % ámbar y el resto rojo. Sin nota, un guion. La escala se elige con `scale` (5, 10 o 100).',
       },
     },
   },
   render: () => (
-    <div className="flex flex-col gap-6">
-      <Grupo titulo="De 1 a 5">
-        {[5, 4, 3, 2, 1, null].map((n) => <ScoreBadge key={String(n)} score={n} scale={5} />)}
-      </Grupo>
-      <Grupo titulo="De 0 a 10">
-        {[9.2, 6.5, 3.1].map((n) => <ScoreBadge key={n} score={n} scale={10} />)}
-      </Grupo>
-      <Grupo titulo="De 0 a 100">
-        {[95, 72, 45].map((n) => <ScoreBadge key={n} score={n} />)}
-      </Grupo>
+    <div className="flex flex-wrap items-center gap-2">
+      {[9.2, 6.5, 3.1, null].map((n) => <ScoreBadge key={String(n)} score={n} scale={10} />)}
     </div>
   ),
 };
@@ -236,53 +234,49 @@ export const Notas: Story = {
 export const Calidad: Story = {
   name: 'Estados de calidad',
   parameters: {
-    docs: { description: { story: '`GateBadge`, `RapVerdictBadge` y `SeverityBadge`. Una puerta sin medir va en gris, nunca como cerrada.' } },
-  },
-  render: () => (
-    <div className="flex flex-col gap-6">
-      <Grupo titulo="Puertas">
-        <GateBadge state={true} />
-        <GateBadge state={false} />
-        <GateBadge state={null} />
-        <GateBadge state={false} label="Sin recontacto" lowConfidence />
-      </Grupo>
-      <Grupo titulo="Veredicto">
-        {(['pass', 'fail', 'indeterminate', 'no_basis', null] as const).map((v) => <RapVerdictBadge key={String(v)} verdict={v} />)}
-      </Grupo>
-      <Grupo titulo="Gravedad">
-        {(['critical', 'high', 'medium', 'low', 'clean'] as const).map((s) => <SeverityBadge key={s} severity={s} />)}
-      </Grupo>
-    </div>
-  ),
-};
-
-export const MargenesYServicios: Story = {
-  name: 'Márgenes y servicios',
-  parameters: {
     docs: {
       description: {
-        story: '`MarginStatusBadge`: menos del 20 % rojo, hasta el 50 % ámbar y por encima verde. `ServiceReviewBadges`: lo que hay que revisar de un servicio; a partir del tercero se resume en «+N».',
+        story:
+          '`GateBadge`, `RapVerdictBadge` y `SeverityBadge`. Una puerta sin medir va en gris, nunca como cerrada. ' +
+          '`rapVerdictState` da el estado que se enseña de un veredicto, para ordenar y filtrar por él.',
       },
     },
   },
   render: () => (
     <div className="flex flex-col gap-6">
-      <Grupo titulo="Margen en porcentaje">
-        {[6, 40, 68].map((p) => <MarginStatusBadge key={p} percent={p} />)}
+      <Grupo titulo="Puertas">
+        <GateBadge state={true} />
+        <GateBadge state={null} />
+        <GateBadge state={false} label="Sin recontacto" lowConfidence detail="inline" />
       </Grupo>
-      <Grupo titulo="Margen en texto">
-        {[6, 40, 68].map((p) => <MarginStatusBadge key={p} percent={p} showPercent={false} />)}
-      </Grupo>
-      <Grupo titulo="Revisión de un servicio">
-        <ServiceReviewBadges
-          issues={[
-            { kind: 'borrador', label: 'Borrador' },
-            { kind: 'cero', label: '0 € en Retiro' },
-            { kind: 'sin-precio', label: 'Sin precio en Serrano' },
-            { kind: 'distinto', label: 'Precio distinto en Chamberí' },
-          ]}
-        />
+      <div className="flex flex-col gap-3">
+        <p className="text-sm text-muted-foreground">Veredicto</p>
+        {(['pass', 'fail', 'indeterminate', 'no_basis'] as const).map((v) => <RapVerdictBadge key={v} verdict={v} detail="inline" />)}
+      </div>
+      <Grupo titulo="Gravedad">
+        {(['critical', 'high', 'medium', 'low'] as const).map((s) => <SeverityBadge key={s} severity={s} />)}
       </Grupo>
     </div>
+  ),
+};
+
+export const RevisionDeServicio: Story = {
+  name: 'Revisión de un servicio',
+  parameters: {
+    docs: {
+      description: {
+        story: '`ServiceReviewBadges`: «Borrador» es el estado del servicio; todos los avisos son una sola etiqueta, con el primero en texto y cuántos quedan.',
+      },
+    },
+  },
+  render: () => (
+    <ServiceReviewBadges
+      issues={[
+        { kind: 'borrador', label: 'Borrador' },
+        { kind: 'sin-precio', label: 'Sin precio en Serrano' },
+        { kind: 'distinto', label: 'Precio distinto en Chamberí' },
+        { kind: 'cero', label: '0 € en Retiro' },
+      ]}
+    />
   ),
 };

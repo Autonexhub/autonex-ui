@@ -3,11 +3,15 @@ export {
   GateBadge,
   RapVerdictBadge,
   SeverityBadge,
+  rapVerdictState,
   DEFAULT_GATE_LABELS,
+  DEFAULT_LOW_CONFIDENCE_LABEL,
   DEFAULT_RAP_VERDICT_LABELS,
   DEFAULT_SEVERITY_LABELS,
 } from "./badges";
-export type { GateState, GateBadgeProps, GateBadgeLabels, RapVerdict, RapVerdictBadgeProps, Severity, SeverityBadgeProps } from "./badges";
+export type {
+  GateState, GateBadgeProps, GateBadgeLabels, RapVerdict, RapVerdictState, RapVerdictLabels, RapVerdictBadgeProps, Severity, SeverityBadgeProps,
+} from "./badges";
 export { GateRow } from "./gate-row";
 export type { GateRowProps, EvidenceQuote } from "./gate-row";
 export { DimensionBars, RAP_DIMENSIONS } from "./dimension-bars";

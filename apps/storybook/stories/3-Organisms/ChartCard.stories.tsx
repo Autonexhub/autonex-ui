@@ -82,8 +82,7 @@ const meta: Meta = {
 Tarjeta contenedora de gráficas: título y acción opcional sobre un \`ChartContainer\`.
 
 > **Patrón documentado, no componente compartido.** No existe un \`ChartCard\` exportado en
-> \`src/components\`: el de esta story es una copia local del patrón (hay otra equivalente dentro
-> de \`components/margins/MarginCharts.tsx\`). Lo que sí es oficial y se importa es
+> \`src/components\`: el de esta story es una copia local del patrón. Lo que sí es oficial y se importa es
 > \`ChartContainer\` / \`ChartTooltip\` / \`ChartLegend\` de \`@autonexhub/react\` y \`Card\`.
 
 ## Patrón
