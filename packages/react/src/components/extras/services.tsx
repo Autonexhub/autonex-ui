@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Check, Plus, Warning } from "@phosphor-icons/react"
+import { CaretDown, Check, Plus, Warning } from "@phosphor-icons/react"
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert"
 import { Badge } from "../ui/badge"
 import { Button } from "../ui/button"
@@ -8,12 +8,11 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Input } from "../ui/input"
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "../ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table"
+import { PropSelect } from "../molecules/prop-select"
 import { DEFAULT_EXTRAS_LOCALE, formatMoney } from "./format"
 import { inheritedPrice, priceKey, type ReviewIssue } from "./service-prices"
 
 // ---------------------------------------------------------------- FamilySelect
-
-const NUEVA = "__nueva__"
 
 export interface FamilySelectLabels {
   /** aria-label del desplegable. */
@@ -25,6 +24,7 @@ export interface FamilySelectLabels {
   nameAriaLabel: string
   cancel: string
   createButton: string
+  search: string
 }
 
 export const DEFAULT_FAMILY_SELECT_LABELS: FamilySelectLabels = {
@@ -36,6 +36,7 @@ export const DEFAULT_FAMILY_SELECT_LABELS: FamilySelectLabels = {
   nameAriaLabel: "Nombre de la familia",
   cancel: "Cancelar",
   createButton: "Crear familia",
+  search: "Buscar familia…",
 }
 
 export interface FamilySelectProps {
@@ -56,6 +57,7 @@ export interface FamilySelectProps {
  */
 export function FamilySelect({ families, value, onValueChange, onCreateFamily, ariaLabel, labels }: FamilySelectProps) {
   const l = { ...DEFAULT_FAMILY_SELECT_LABELS, ...labels }
+  const elegida = families.find((f) => String(f.id) === value)
   const [creando, setCreando] = useState(false)
   const [nombre, setNombre] = useState("")
   const [busy, setBusy] = useState(false)
@@ -81,26 +83,21 @@ export function FamilySelect({ families, value, onValueChange, onCreateFamily, a
 
   return (
     <>
-      <Select value={value} onValueChange={(v) => (v === NUEVA ? setCreando(true) : onValueChange(v))}>
-        <SelectTrigger className="w-full" aria-label={ariaLabel ?? l.ariaLabel}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="none">{l.noFamily}</SelectItem>
-          {families.map((f) => (
-            <SelectItem key={f.id} value={String(f.id)}>
-              {f.name}
-            </SelectItem>
-          ))}
-          <SelectSeparator />
-          <SelectItem value={NUEVA}>
-            <span className="flex items-center gap-2">
-              <Plus className="h-4 w-4" />
-              {l.createFamily}
-            </span>
-          </SelectItem>
-        </SelectContent>
-      </Select>
+      <PropSelect<string>
+        value={elegida ? { id: String(elegida.id), label: elegida.name } : null}
+        options={families.map((f) => ({ id: String(f.id), label: f.name }))}
+        onChange={(id) => onValueChange(id ?? "none")}
+        emptyLabel={l.noFamily}
+        ariaLabel={ariaLabel ?? l.ariaLabel}
+        searchPlaceholder={l.search}
+        actions={[{ label: l.createFamily, icon: <Plus />, onSelect: () => setCreando(true) }]}
+        trigger={
+          <Button variant="outline" className="w-full justify-between font-normal">
+            <span className="truncate">{elegida?.name ?? l.noFamily}</span>
+            <CaretDown className="text-muted-foreground" />
+          </Button>
+        }
+      />
 
       <Dialog
         open={creando}

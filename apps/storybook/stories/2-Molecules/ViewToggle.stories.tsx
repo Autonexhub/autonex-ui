@@ -9,8 +9,7 @@ const meta: Meta<typeof ViewToggle> = {
   parameters: {
     docs: {
       description: {
-        component:
-          'Toggle tablero/lista para páginas del CRM con doble vista (Tareas y Negocios). Compone con ButtonGroup oficial (regla Forms: los clusters segmentados no se montan a mano). La vista activa va rellena (bg-muted + foreground), la inactiva en muted-foreground — regla Selected States.',
+        component: 'Tablero o lista, en las pantallas que tienen las dos vistas. Es el `ToggleGroup` original con sus dos iconos.',
       },
     },
   },
@@ -19,16 +18,10 @@ const meta: Meta<typeof ViewToggle> = {
 export default meta;
 type Story = StoryObj<typeof ViewToggle>;
 
-function DemoToggle() {
-  const [view, setView] = useState<'board' | 'list'>('board');
-  return <ViewToggle value={view} onChange={setView} boardLabel="Vista tablero" listLabel="Vista lista" />;
-}
-
 export const Default: Story = {
-  name: 'Interactivo',
-  render: () => <DemoToggle />,
-};
-
-export const VistaLista: Story = {
-  render: () => <ViewToggle value="list" onChange={() => {}} boardLabel="Vista tablero" listLabel="Vista lista" />,
+  name: 'Por defecto',
+  render: function Default() {
+    const [view, setView] = useState<'board' | 'list'>('board');
+    return <ViewToggle value={view} onChange={setView} boardLabel="Vista tablero" listLabel="Vista lista" />;
+  },
 };

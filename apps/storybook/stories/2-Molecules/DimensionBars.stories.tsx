@@ -8,7 +8,6 @@ const meta: Meta<typeof DimensionBars> = {
   tags: ['autodocs'],
   decorators: [(S) => <div className="w-[32rem]"><S /></div>],
   args: { values: { ve: 86, pr: 64, co: 42, te: null }, showWeights: true },
-  decorators: [(S) => <div className="max-w-md"><S /></div>],
 };
 export default meta;
 export const Default: StoryObj<typeof DimensionBars> = {};

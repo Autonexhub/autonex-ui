@@ -4,7 +4,7 @@ import { Button } from '../ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { DatePicker } from '../ui/date-picker';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { TimeSelect, type TimeSelectLabels } from './search-select';
+import { TimeSelect, type TimeSelectLabels } from './time-select';
 import { dateLong } from '../../lib/booking-time';
 
 /**

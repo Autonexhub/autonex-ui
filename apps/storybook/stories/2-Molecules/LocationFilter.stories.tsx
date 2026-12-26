@@ -23,8 +23,7 @@ const meta: Meta<typeof LocationFilter> = {
     docs: {
       description: {
         component:
-          'Filtro por centro de métricas, conversaciones y contactos: un botón propio junto a los demás filtros que abre casillas para marcar ' +
-          'uno o varios centros y "Sin centro". El botón resume lo elegido ("Centro: Serrano, Santander"); sin nada marcado, todo lo permitido. ' +
+          'Filtro por centro de métricas, conversaciones y contactos: el botón y la lista de los demás filtros, con "Sin centro". El botón resume lo elegido ("Centro: Serrano, Santander"); sin nada marcado, todo lo permitido. ' +
           'El valor es lo que va en `?location_id=` (`all` o `3,7,none`). Si la organización tiene `location_label` (Sedes, Clubs…) se usa como nombre. ' +
           'Un `user` solo ve sus centros. Sin centros activos no se pinta. `useLocationFilter` guarda el valor en `sessionStorage` por organización.',
       },
@@ -64,10 +63,10 @@ export const SeccionSuelta: Story = {
   render: () => {
     const [valor, setValor] = useState('1,3');
     return (
-      <div className="w-64 rounded-md border border-border bg-popover p-1 shadow-elev">
+      <div className="w-64 rounded-3xl ring-1 ring-foreground/10">
         <LocationFilterSection locations={CENTROS} value={valor} onChange={setValor} />
       </div>
     );
   },
-  parameters: { docs: { description: { story: 'Solo las casillas, sin el botón: es la pieza que se monta dentro del popover del botón y dentro del popover "Filtrar".' } } },
+  parameters: { docs: { description: { story: 'Solo la lista, sin el botón: para meterla dentro de otro popover.' } } },
 };

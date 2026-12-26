@@ -1,33 +1,33 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
-import { PRIORITY_ORDER, PriorityIcon, PrioritySelect, type Priority } from '@autonexhub/react';
+import { PRIORITY_META, PRIORITY_ORDER, PriorityIcon, PrioritySelect, type Priority } from '@autonexhub/react';
 
-/** Priority (Plane style): icon in a colored square + selector with search. Labels default to Spanish; `labels` overrides them. */
+/** El icono de cada prioridad y su selector (`PropSelect` con esos iconos). Los textos se cambian con `labels`. */
 const meta: Meta = { title: '2-Molecules/Priority', tags: ['autodocs'] };
 export default meta;
+type Story = StoryObj;
 
-export const Icons: StoryObj = {
+export const Iconos: Story = {
   render: () => (
-    <div className="flex items-center gap-6">
-      {PRIORITY_ORDER.map((p) => <span key={p} className="flex items-center gap-2 text-sm"><PriorityIcon priority={p} size={22} />{p}</span>)}
+    <div className="flex flex-wrap items-center gap-6">
+      {PRIORITY_ORDER.map((p) => (
+        <span key={p} className="flex items-center gap-2 text-sm">
+          <PriorityIcon priority={p} />
+          {PRIORITY_META[p].label}
+        </span>
+      ))}
     </div>
   ),
 };
 
-function SelectDemo({ english = false }: { english?: boolean }) {
-  const [value, setValue] = useState<Priority | null>('high');
-  return (
-    <div className="flex items-center gap-3 text-sm">
-      <PrioritySelect
-        value={value}
-        onChange={setValue}
-        labels={english ? { urgent: 'Urgent', high: 'High', medium: 'Medium', low: 'Low', none: 'No priority' } : undefined}
-        searchPlaceholder={english ? 'Search' : undefined}
-      />
-      <span className="text-muted-foreground">{value ?? 'none'}</span>
-    </div>
-  );
-}
-
-export const Selector: StoryObj = { render: () => <SelectDemo /> };
-export const SelectorEnglish: StoryObj = { render: () => <SelectDemo english /> };
+export const Selector: Story = {
+  render: function Selector() {
+    const [value, setValue] = useState<Priority | null>('high');
+    return (
+      <div className="flex items-center gap-3 text-sm">
+        <PrioritySelect value={value} onChange={setValue} />
+        <span className="text-muted-foreground">{PRIORITY_META[value ?? 'none'].label}</span>
+      </div>
+    );
+  },
+};

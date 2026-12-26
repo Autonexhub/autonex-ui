@@ -1,9 +1,8 @@
-import { useMemo } from "react"
 import { CaretUpDown } from "@phosphor-icons/react"
 import { cn } from "../../lib/utils"
-import { Combobox, type ComboboxOption } from "../ui/combobox"
 import { Skeleton } from "../ui/skeleton"
 import { OrganizationAvatar } from "../molecules/organization-avatar"
+import { PropSelect } from "../molecules/prop-select"
 
 export interface WorkspaceOrganization {
   id: string
@@ -54,17 +53,6 @@ export function WorkspaceSwitcher({
 }: WorkspaceSwitcherProps) {
   const l = { ...DEFAULT_WORKSPACE_SWITCHER_LABELS, ...labels }
 
-  // Opciones del Combobox oficial (buscador integrado, lista y check).
-  const options: ComboboxOption[] = useMemo(
-    () =>
-      organizations.map((o) => ({
-        value: o.id,
-        label: o.name,
-        icon: <OrganizationAvatar name={o.name} logoUrl={o.logoUrl} className="h-5 w-5" />,
-      })),
-    [organizations],
-  )
-
   // Sin permiso de cambio: se ve el nombre, sin desplegable.
   if (!canSwitch) {
     return (
@@ -97,18 +85,24 @@ export function WorkspaceSwitcher({
   )
 
   return (
-    <Combobox
-      options={options}
-      value={current ? current.id : null}
+    <PropSelect
+      value={current ? { id: current.id, label: current.name } : null}
+      options={organizations.map((o) => ({
+        id: o.id,
+        label: o.name,
+        icon: <OrganizationAvatar name={o.name} logoUrl={o.logoUrl} className="size-5" />,
+      }))}
       onChange={(id) => {
         const org = organizations.find((o) => o.id === id)
         if (org) onSelect?.(org)
       }}
-      placeholder={l.search}
-      emptyText={loading ? l.loading : l.noResults}
-      align="start"
-      width={256}
+      allowEmpty={false}
+      emptyLabel={l.selectOrg}
+      ariaLabel={current ? `${l.selectOrg}: ${current.name}` : l.selectOrg}
       searchThreshold={0}
+      searchPlaceholder={l.search}
+      noResultsLabel={loading ? l.loading : l.noResults}
+      noOptionsLabel={loading ? l.loading : l.noResults}
       trigger={
         <button
           type="button"

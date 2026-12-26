@@ -1,10 +1,6 @@
-import { useState } from "react";
-import { CaretDown, MapPin } from "@phosphor-icons/react";
-import { Button } from "../ui/button";
-import { Checkbox } from "../ui/checkbox";
+import { MapPin } from "@phosphor-icons/react";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
-import { Separator } from "../ui/separator";
-import { cn } from "../../lib/utils";
+import { FilterList, FilterTrigger, type FilterOption } from "./filter-popover";
 
 /**
  * 'all' = todo lo permitido · si no, lista separada por comas de ids de centro
@@ -79,127 +75,55 @@ export function countLocationFilter(value: LocationFilterValue | null | undefine
 
 type SectionProps = Pick<LocationFilterProps, "locations" | "value" | "onChange" | "label" | "restricted" | "labels">;
 
-/**
- * Sección de casillas (centros + "Sin centro" + limpiar), sin botón propio:
- * se usa dentro del popover de un botón y dentro del popover "Filtrar".
- * Sin centros activos no se pinta.
- */
+const optionsOf = (locations: LocationFilterOption[], none: string): FilterOption[] => [
+  ...locations.map((l) => ({ id: String(l.id), label: l.name })),
+  { id: LOCATION_FILTER_NONE, label: none, empty: true },
+];
+
+/** Solo la lista, sin botón: para meterla en otro popover. Sin centros activos no se pinta. */
 export function LocationFilterSection({ locations, value, onChange, label, restricted = false, labels }: SectionProps) {
   const l = { ...DEFAULT_LOCATION_FILTER_LABELS, ...labels };
   if (locations.length === 0) return null;
 
-  const nombre = label?.trim() || l.button;
-  const opciones = [
-    ...locations.map((loc) => ({ value: String(loc.id), label: loc.name })),
-    { value: LOCATION_FILTER_NONE, label: l.none },
-  ];
-  const elegidos = new Set(parseLocationFilter(value));
-  const hayMarcadas = opciones.some((o) => elegidos.has(o.value));
-
-  const alternar = (opcion: string, marcado: boolean) => {
-    const siguiente = opciones
-      .filter((o) => (o.value === opcion ? marcado : elegidos.has(o.value)))
-      .map((o) => o.value);
-    onChange(siguiente.length > 0 ? siguiente.join(",") : LOCATION_FILTER_ALL);
-  };
-
-  const casilla = (o: { value: string; label: string }) => (
-    <label
-      key={o.value}
-      className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-muted"
-    >
-      <Checkbox checked={elegidos.has(o.value)} onCheckedChange={(v) => alternar(o.value, v === true)} />
-      <span className="truncate">{o.label}</span>
-    </label>
-  );
-
   return (
-    <div>
-      <p className="px-2 py-1.5 text-xs font-medium text-muted-foreground">{nombre}</p>
-      {restricted && <p className="px-2 pb-1.5 text-xs text-muted-foreground">{l.restrictedHint}</p>}
-      <div className="max-h-72 overflow-y-auto">
-        {opciones.slice(0, -1).map(casilla)}
-        <Separator className="my-1" />
-        {casilla(opciones[opciones.length - 1])}
-      </div>
-      {hayMarcadas && (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="mt-1 w-full justify-start text-muted-foreground"
-          onClick={() => onChange(LOCATION_FILTER_ALL)}
-        >
-          {restricted ? l.clearMine : l.clear}
-        </Button>
-      )}
-    </div>
+    <FilterList
+      options={optionsOf(locations, l.none)}
+      selected={parseLocationFilter(value)}
+      onChange={(ids) => onChange(sanitizeLocationFilter(ids.join(","), locations))}
+      heading={label?.trim() || l.button}
+      hint={restricted ? l.restrictedHint : undefined}
+      clearLabel={restricted ? l.clearMine : l.clear}
+    />
   );
 }
 
 /**
- * Filtro por centro (spec 2026-10-19): un botón propio junto a los demás
- * filtros que abre una lista de casillas para marcar uno o varios centros y
- * "Sin centro". El botón resume lo elegido ("Centro: Serrano, Santander").
- * Sin centros activos no se pinta.
+ * Filtro por centro: el botón y la lista de los demás filtros, con "Sin centro" y el resumen de lo elegido en el botón
+ * ("Centro: Serrano, Santander"). Sin centros activos no se pinta.
  */
-export function LocationFilter({
-  locations,
-  value,
-  onChange,
-  label,
-  restricted = false,
-  align = "end",
-  className,
-  labels,
-}: LocationFilterProps) {
+export function LocationFilter({ align = "end", className, ...section }: LocationFilterProps) {
+  const { locations, value, label, labels } = section;
   const l = { ...DEFAULT_LOCATION_FILTER_LABELS, ...labels };
-  const [abierto, setAbierto] = useState(false);
   if (locations.length === 0) return null;
 
-  const nombre = label?.trim() || l.button;
-  const opciones = [
-    ...locations.map((loc) => ({ value: String(loc.id), label: loc.name })),
-    { value: LOCATION_FILTER_NONE, label: l.none },
-  ];
-  const elegidos = new Set(parseLocationFilter(value));
-  const marcadas = opciones.filter((o) => elegidos.has(o.value));
-  const resumen =
-    marcadas.length === 0
-      ? null
-      : marcadas.length <= 2
-        ? marcadas.map((o) => o.label).join(", ")
-        : l.summaryMore(marcadas.slice(0, 2).map((o) => o.label).join(", "), marcadas.length - 2);
+  const name = label?.trim() || l.button;
+  const chosen = new Set(parseLocationFilter(value));
+  const names = optionsOf(locations, l.none).filter((o) => chosen.has(o.id)).map((o) => o.label);
+  const summary = names.length > 2 ? l.summaryMore(names.slice(0, 2).join(", "), names.length - 2) : names.join(", ");
 
   return (
-    <Popover open={abierto} onOpenChange={setAbierto}>
+    <Popover>
       <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          aria-label={resumen ? `${nombre}: ${resumen}` : nombre}
-          className={cn("h-10 max-w-80 gap-2", marcadas.length > 0 && "border-primary", className)}
-        >
-          <MapPin className="h-4 w-4 shrink-0 text-muted-foreground" />
-          <span className="truncate">
-            {resumen ? (
-              <>
-                <span className="text-muted-foreground">{nombre}:</span> {resumen}
-              </>
-            ) : (
-              nombre
-            )}
-          </span>
-          <CaretDown className="h-4 w-4 shrink-0 text-muted-foreground" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-64 p-1" align={align}>
-        <LocationFilterSection
-          locations={locations}
-          value={value}
-          onChange={onChange}
-          label={label}
-          restricted={restricted}
-          labels={labels}
+        <FilterTrigger
+          icon={<MapPin />}
+          label={name}
+          value={summary || undefined}
+          aria-label={summary ? `${name}: ${summary}` : name}
+          className={className}
         />
+      </PopoverTrigger>
+      <PopoverContent className="w-64 p-0" align={align}>
+        <LocationFilterSection {...section} />
       </PopoverContent>
     </Popover>
   );

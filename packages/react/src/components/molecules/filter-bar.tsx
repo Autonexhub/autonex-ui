@@ -5,22 +5,21 @@ import {
   CaretDown,
   CaretLeft,
   CaretRight,
-  Check,
   Columns,
   Funnel,
   MagnifyingGlass,
   Rows,
 } from "@phosphor-icons/react";
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "../ui/command";
-import { Button } from "../ui/button";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
-import { Checkbox } from "../ui/checkbox";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
-import { Badge } from "../ui/badge";
-import { DatePicker } from "../ui/date-picker";
 import { cn } from "../../lib/utils";
+import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
+import { Command, CommandGroup, CommandItem, CommandList } from "../ui/command";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { ActiveFilters, type ActiveFilter } from "./active-filters";
+import { DateRangePanel, dateRangePopoverClass, defaultDateOperatorLabels, type DateOperatorLabels } from "./date-range-panel";
+import { FilterList, FilterPopover, FilterTrigger, type FilterListProps, type FilterOption } from "./filter-popover";
 
 /* ─────────────────────────────── Tipos ─────────────────────────────── */
 
@@ -114,19 +113,17 @@ export interface FilterBarLabels {
   clearFilter: string;
   moreFilters: string;
   back: string;
-  groupBy: (label: string) => string;
-  none: string;
+  group: string;
   sort: string;
   columns: string;
   date: string;
   field: string;
-  from: string;
-  to: string;
-  pickDate: string;
   clearAll: string;
   remove: string;
   edit: string;
   datePresets: Record<FilterDatePreset, string>;
+  /** Rango a medida: «Está entre», «Es», «Antes de» y «Después de». */
+  dateOperators: DateOperatorLabels;
 }
 
 export const defaultFilterBarLabels: FilterBarLabels = {
@@ -139,15 +136,11 @@ export const defaultFilterBarLabels: FilterBarLabels = {
   clearFilter: "Limpiar filtro",
   moreFilters: "Más filtros",
   back: "Volver",
-  groupBy: (l) => `Agrupar: ${l}`,
-  none: "Ninguno",
+  group: "Agrupar",
   sort: "Orden",
   columns: "Columnas",
   date: "Fecha",
   field: "Campo",
-  from: "Desde",
-  to: "Hasta",
-  pickDate: "Elegir fecha",
   clearAll: "Limpiar todo",
   remove: "Quitar",
   edit: "Cambiar",
@@ -161,6 +154,7 @@ export const defaultFilterBarLabels: FilterBarLabels = {
     last_month: "Mes pasado",
     custom: "Personalizado",
   },
+  dateOperators: defaultDateOperatorLabels,
 };
 
 export interface FilterBarProps<S extends FilterBarState = FilterBarState> {
@@ -194,7 +188,6 @@ const DATE_KEY = "__date__";
 const QUERY_CHIP = "query";
 const DATE_CHIP = "date";
 const EXTRA_PREFIX = "x:";
-const activeClass = "bg-muted/50 border-foreground/20 text-foreground";
 
 /* ─────────────────────────────── FilterBar ─────────────────────────────── */
 
@@ -205,7 +198,7 @@ const activeClass = "bg-muted/50 border-foreground/20 text-foreground";
  * - Pulsar una píldora reabre ese filtro para cambiarlo (como Linear), aunque viva en "Más filtros".
  * - Los botones NO se mueven al marcar: el texto no cambia, solo aparece un número en un hueco reservado; el orden
  *   de los campos es fijo.
- * - Todos los menús son `Command` del sistema; el buscador sale solo con más de 7 opciones.
+ * - Todos los menús son la lista de `FilterPopover`; el buscador sale solo con más de 7 opciones.
  *
  * Controlado: `value` + `onChange`. Los textos llegan por `labels` (el paquete no depende de i18n).
  */
@@ -236,20 +229,7 @@ export function FilterBar<S extends FilterBarState = FilterBarState>({
   const [openKey, setOpenKey] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  const toggleValue = (key: string, val: FilterValue) => {
-    const current = value.values[key] ?? [];
-    const multi = fields.find((f) => f.key === key)?.multi ?? true;
-    const next = multi
-      ? current.includes(val) ? current.filter((v) => v !== val) : [...current, val]
-      : current.includes(val) ? [] : [val];
-    onChange({ ...value, values: { ...value.values, [key]: next } });
-  };
-
-  const clearField = (key: string) => {
-    const next = { ...value.values };
-    delete next[key];
-    onChange({ ...value, values: next });
-  };
+  const setField = (key: string, next: FilterValue[]) => onChange({ ...value, values: { ...value.values, [key]: next } });
 
   const clearAll = () => {
     let next: S = { ...value, values: {}, query: undefined, dateRange: { preset: "all" } };
@@ -304,16 +284,30 @@ export function FilterBar<S extends FilterBarState = FilterBarState>({
   const inlineFields = [...looseFields.slice(0, inlineLimit), ...pinnedFields];
   const overflowFields = looseFields.slice(inlineLimit);
 
+  /** Lo que cada campo le da a la lista: sus opciones, "Sin …" y los textos. */
+  const listProps = (f: FilterField) => ({
+    options: [
+      ...(f.defaultValue === undefined && f.nullable !== false ? [{ id: FILTER_NULL, label: labels.withoutField(f.label), empty: true }] : []),
+      ...f.options.map((o) => ({ id: o.value, label: o.label, icon: o.icon, color: o.color })),
+    ] as FilterOption<FilterValue>[],
+    multi: f.multi ?? true,
+    // Un campo fijo siempre tiene valor: volver a pulsar el elegido no lo quita.
+    required: f.defaultValue !== undefined,
+    clearLabel: labels.clearSelection,
+    searchPlaceholder: labels.searchField(f.label),
+    noResultsLabel: labels.noResults,
+    searchThreshold,
+  });
+
   return (
     <div className={cn("mb-6", className)}>
       {/* UNA fila: buscador que crece → leadingSlot → filtros de datos → (ml-auto) vista. Si no cabe, flex-wrap la
-          parte en dos filas coherentes; nunca scroll horizontal. Altura canónica: buscador h-10 y botones por
-          defecto del átomo. */}
+          parte en dos filas coherentes; nunca scroll horizontal. */}
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         {!hideSearch && (
-          <InputGroup className="relative h-10 min-w-[180px] flex-1">
-            <InputGroupAddon className="pl-2">
-              <MagnifyingGlass className="h-4 w-4" />
+          <InputGroup className="min-w-[180px] flex-1">
+            <InputGroupAddon>
+              <MagnifyingGlass />
             </InputGroupAddon>
             <InputGroupInput
               ref={searchRef}
@@ -328,20 +322,23 @@ export function FilterBar<S extends FilterBarState = FilterBarState>({
 
         {leadingSlot}
 
-        {inlineFields.map((f) => (
-          <FieldFilter
-            key={f.key}
-            field={f}
-            selected={value.values[f.key] ?? []}
-            onToggle={(v) => toggleValue(f.key, v)}
-            onClear={() => clearField(f.key)}
-            open={openKey === f.key}
-            onOpenChange={(o) => setOpenKey(o ? f.key : null)}
-            labels={labels}
-            searchThreshold={searchThreshold}
-            disabled={disabled}
-          />
-        ))}
+        {inlineFields.map((f) => {
+          const chosen = value.values[f.key] ?? [];
+          const pinned = f.defaultValue !== undefined;
+          return (
+            <FilterPopover
+              key={f.key}
+              {...listProps(f)}
+              icon={f.icon}
+              label={f.label}
+              selected={pinned && chosen.length === 0 ? [f.defaultValue as FilterValue] : chosen}
+              onChange={(next) => setField(f.key, next)}
+              open={openKey === f.key}
+              onOpenChange={(o) => setOpenKey(o ? f.key : null)}
+              disabled={disabled}
+            />
+          );
+        })}
 
         {dateFields && dateFields.length > 0 && (
           <DateFilter
@@ -358,21 +355,29 @@ export function FilterBar<S extends FilterBarState = FilterBarState>({
 
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {groupBys && groupBys.length > 0 && (
-            <ChoiceMenu
-              trigger={<><Rows className="h-4 w-4" /> {labels.groupBy(groupBys.find((g) => g.value === value.groupBy)?.label ?? labels.none)}</>}
-              items={groupBys}
-              selected={value.groupBy}
-              onSelect={(v) => onChange({ ...value, groupBy: v === value.groupBy ? undefined : v })}
+            <FilterPopover
+              icon={<Rows />}
+              label={labels.group}
+              options={groupBys.map(toOption)}
+              selected={value.groupBy ? [value.groupBy] : []}
+              onChange={([groupBy]) => onChange({ ...value, groupBy })}
+              multi={false}
+              showValue
+              align="end"
               disabled={disabled}
             />
           )}
 
           {sorts && sorts.length > 0 && (
-            <ChoiceMenu
-              trigger={<><ArrowsDownUp className="h-4 w-4" /> {sorts.find((s) => s.value === value.sort)?.label ?? labels.sort}</>}
-              items={sorts}
-              selected={value.sort}
-              onSelect={(v) => onChange({ ...value, sort: v })}
+            <FilterPopover
+              icon={<ArrowsDownUp />}
+              label={labels.sort}
+              options={sorts.map(toOption)}
+              selected={value.sort ? [value.sort] : []}
+              onChange={([sort]) => onChange({ ...value, sort })}
+              multi={false}
+              required
+              align="end"
               disabled={disabled}
             />
           )}
@@ -380,36 +385,19 @@ export function FilterBar<S extends FilterBarState = FilterBarState>({
           {columns && columns.length > 0 && (
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="outline" className="gap-1" disabled={disabled}>
-                  <Columns className="h-4 w-4" /> {labels.columns}
-                  <CaretDown className="h-4 w-4 opacity-50" />
+                <Button variant="outline" className="font-normal" disabled={disabled}>
+                  <Columns /> {labels.columns}
+                  <CaretDown className="text-muted-foreground" />
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-56 p-0" align="end">
-                <Command>
-                  <CommandList>
-                    <CommandGroup>
-                      {columns.map((c) => {
-                        const current = value.visibleColumns ?? columns.map((x) => x.key);
-                        const visible = current.includes(c.key);
-                        return (
-                          <CommandItem
-                            key={c.key}
-                            value={`${c.label} ${c.key}`}
-                            aria-checked={visible}
-                            onSelect={() => {
-                              const next = visible ? current.filter((k) => k !== c.key) : [...current, c.key];
-                              onChange({ ...value, visibleColumns: next });
-                            }}
-                          >
-                            <Checkbox checked={visible} tabIndex={-1} aria-hidden className="pointer-events-none" />
-                            <span className="flex-1 truncate">{c.label}</span>
-                          </CommandItem>
-                        );
-                      })}
-                    </CommandGroup>
-                  </CommandList>
-                </Command>
+                <FilterList
+                  options={columns.map((c) => ({ id: c.key, label: c.label }))}
+                  selected={value.visibleColumns ?? columns.map((c) => c.key)}
+                  onChange={(visibleColumns) => onChange({ ...value, visibleColumns })}
+                  required
+                  searchThreshold={searchThreshold}
+                />
               </PopoverContent>
             </Popover>
           )}
@@ -418,12 +406,11 @@ export function FilterBar<S extends FilterBarState = FilterBarState>({
             <OverflowFilters
               fields={overflowFields}
               values={value.values}
-              onToggle={toggleValue}
-              onClear={clearField}
+              onChange={setField}
+              listProps={listProps}
               focusKey={openKey && overflowFields.some((f) => f.key === openKey) ? openKey : null}
               onFocusConsumed={() => setOpenKey(null)}
               labels={labels}
-              searchThreshold={searchThreshold}
               disabled={disabled}
             />
           )}
@@ -456,195 +443,19 @@ function dateChipLabel(range: FilterDateRange, labels: FilterBarLabels) {
   return labels.datePresets[range.preset ?? "all"];
 }
 
+const toOption = (o: SortOption | GroupByOption): FilterOption => ({ id: o.value, label: o.label, icon: o.icon });
+
 /* ─────────────────────────────── Piezas ─────────────────────────────── */
 
-/** Menú de una sola elección (Ordenar, Agrupar por) con ítems del sistema (`CommandItem`). */
-function ChoiceMenu({ trigger, items, selected, onSelect, disabled }: {
-  trigger: ReactNode;
-  items: Array<{ value: string; label: string; icon?: ReactNode }>;
-  selected?: string;
-  onSelect: (value: string) => void;
-  disabled?: boolean;
-}) {
-  const [open, setOpen] = useState(false);
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button variant="outline" className="gap-1" disabled={disabled}>
-          {trigger}
-          <CaretDown className="h-4 w-4 opacity-50" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-56 p-0" align="end">
-        <Command>
-          <CommandList>
-            <CommandGroup>
-              {items.map((it) => (
-                <CommandItem
-                  key={it.value}
-                  value={`${it.label} ${it.value}`}
-                  onSelect={() => { onSelect(it.value); setOpen(false); }}
-                >
-                  {it.icon}
-                  <span className="flex-1">{it.label}</span>
-                  {selected === it.value && <Check className="h-3.5 w-3.5" />}
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          </CommandList>
-        </Command>
-      </PopoverContent>
-    </Popover>
-  );
-}
-
-/** Lista de opciones de un campo (botón en línea o paso 2 de "Más filtros"). */
-function FieldOptions({ field, selected, onToggle, onClear, onPicked, pinned, labels, searchThreshold }: {
-  field: FilterField;
-  selected: FilterValue[];
-  onToggle: (v: FilterValue) => void;
-  onClear: () => void;
-  /** Tras elegir en un campo de una sola opción (para cerrar). */
-  onPicked?: () => void;
-  pinned?: boolean;
-  labels: FilterBarLabels;
-  searchThreshold: number;
-}) {
-  const single = field.multi === false;
-  const shown = selected.length > 0 ? selected : pinned ? [field.defaultValue as FilterValue] : [];
-  const active = selected.length > 0;
-  return (
-    <>
-      {field.options.length > searchThreshold && <CommandInput placeholder={labels.searchField(field.label)} />}
-      <CommandList>
-        <CommandEmpty>{labels.noResults}</CommandEmpty>
-        <CommandGroup>
-          {!pinned && field.nullable !== false && (
-            <CommandItem
-              value={`${labels.withoutField(field.label)} ${FILTER_NULL}`}
-              aria-checked={selected.includes(FILTER_NULL)}
-              onSelect={() => { onToggle(FILTER_NULL); if (single) onPicked?.(); }}
-            >
-              {!single && <Checkbox checked={selected.includes(FILTER_NULL)} tabIndex={-1} aria-hidden className="pointer-events-none" />}
-              <span className="flex-1 italic text-muted-foreground">{labels.withoutField(field.label)}</span>
-              {single && selected.includes(FILTER_NULL) && <Check className="h-3.5 w-3.5" />}
-            </CommandItem>
-          )}
-          {field.options.map((opt) => {
-            const isSel = shown.includes(opt.value);
-            return (
-              <CommandItem
-                key={String(opt.value)}
-                value={`${opt.label} ${String(opt.value)}`}
-                aria-checked={isSel}
-                onSelect={() => {
-                  // Un campo fijo siempre tiene valor: volver a pulsar el elegido no lo quita.
-                  if (!(single && pinned && isSel)) onToggle(opt.value);
-                  if (single) onPicked?.();
-                }}
-              >
-                {/* Una sola opción: check a la derecha, como Agrupar y Ordenar; las casillas son para elegir varias. */}
-                {!single && <Checkbox checked={isSel} tabIndex={-1} aria-hidden className="pointer-events-none" />}
-                {opt.color && <span className="size-2 shrink-0 rounded-full" style={{ background: opt.color }} aria-hidden />}
-                {opt.icon}
-                <span className="flex-1 truncate">{opt.label}</span>
-                {single && isSel && <Check className="h-3.5 w-3.5" />}
-              </CommandItem>
-            );
-          })}
-        </CommandGroup>
-      </CommandList>
-      {active && !pinned && (
-        <div className="border-t p-1">
-          <Button variant="ghost" size="sm" className="w-full text-muted-foreground" onClick={onClear}>
-            {labels.clearSelection}
-          </Button>
-        </div>
-      )}
-    </>
-  );
-}
-
-function FieldFilter({ field, selected, onToggle, onClear, open, onOpenChange, labels, searchThreshold, disabled }: {
-  field: FilterField;
-  selected: FilterValue[];
-  onToggle: (v: FilterValue) => void;
-  onClear: () => void;
-  open: boolean;
-  onOpenChange: (o: boolean) => void;
-  labels: FilterBarLabels;
-  searchThreshold: number;
-  disabled?: boolean;
-}) {
-  const pinned = field.defaultValue !== undefined;
-  const shown = selected.length > 0 ? selected : pinned ? [field.defaultValue as FilterValue] : [];
-  const selectedOpts = field.options.filter((o) => shown.includes(o.value));
-  const active = selected.length > 0;
-  return (
-    <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          disabled={disabled}
-          className={cn("max-w-[220px] gap-1.5 font-normal", active && !pinned && activeClass)}
-        >
-          {field.icon}
-          {/* Botón QUIETO (como Linear/HubSpot): el texto no cambia al marcar, solo sale un número en un hueco que
-              existe siempre (invisible sin filtro). Excepción: un campo fijo enseña su valor (no tiene píldora). */}
-          {!pinned ? (
-            <span className="inline-flex items-center gap-1.5">
-              <span className={active ? "text-foreground" : "text-muted-foreground/90"}>{field.label}</span>
-              <Badge
-                variant="secondary"
-                aria-hidden={!active}
-                className={cn("h-4 min-w-4 justify-center px-1 text-[10px] tabular-nums", !active && "invisible")}
-              >
-                {active ? selected.length : 0}
-              </Badge>
-            </span>
-          ) : shown.length === 1 ? (
-            <span className="inline-flex min-w-0 items-center gap-1.5">
-              <span className="text-muted-foreground">{field.label}:</span>
-              {selectedOpts[0]?.icon}
-              <span className="truncate">{selectedOpts[0]?.label}</span>
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5">
-              <span className="text-muted-foreground">{field.label}:</span>
-              <Badge variant="secondary" className="h-4 px-1 text-[10px] tabular-nums">{shown.length}</Badge>
-            </span>
-          )}
-          <CaretDown className="h-4 w-4 opacity-50" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-64 p-0" align="start">
-        <Command>
-          <FieldOptions
-            field={field}
-            selected={selected}
-            onToggle={onToggle}
-            onClear={onClear}
-            onPicked={() => onOpenChange(false)}
-            pinned={pinned}
-            labels={labels}
-            searchThreshold={searchThreshold}
-          />
-        </Command>
-      </PopoverContent>
-    </Popover>
-  );
-}
-
-function OverflowFilters({ fields, values, onToggle, onClear, focusKey, onFocusConsumed, labels, searchThreshold, disabled }: {
+function OverflowFilters({ fields, values, onChange, listProps, focusKey, onFocusConsumed, labels, disabled }: {
   fields: FilterField[];
   values: Record<string, FilterValue[]>;
-  onToggle: (key: string, v: FilterValue) => void;
-  onClear: (key: string) => void;
+  onChange: (key: string, next: FilterValue[]) => void;
+  listProps: (f: FilterField) => Omit<FilterListProps<FilterValue>, "selected" | "onChange">;
   /** Campo a abrir directamente (píldora pulsada). */
   focusKey: string | null;
   onFocusConsumed: () => void;
   labels: FilterBarLabels;
-  searchThreshold: number;
   disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -656,29 +467,14 @@ function OverflowFilters({ fields, values, onToggle, onClear, focusKey, onFocusC
     setInnerField(focusKey);
     onFocusConsumed();
   }, [focusKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  const totalActive = fields.reduce((n, f) => n + ((values[f.key]?.length ?? 0) > 0 ? 1 : 0), 0);
+  const active = fields.filter((f) => (values[f.key]?.length ?? 0) > 0).length;
   const current = innerField ? fields.find((f) => f.key === innerField) : null;
   return (
     <Popover open={open} onOpenChange={(v) => { setOpen(v); if (!v) setInnerField(null); }}>
       <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          aria-label={labels.moreFilters}
-          disabled={disabled}
-          className={cn("gap-1.5 font-normal", totalActive > 0 && activeClass)}
-        >
-          <Funnel className="h-4 w-4" />
-          <span className={totalActive > 0 ? "text-foreground" : "text-muted-foreground/90"}>{labels.moreFilters}</span>
-          <Badge
-            variant="secondary"
-            aria-hidden={totalActive === 0}
-            className={cn("h-4 min-w-4 justify-center px-1 text-[10px] tabular-nums", totalActive === 0 && "invisible")}
-          >
-            {totalActive}
-          </Badge>
-        </Button>
+        <FilterTrigger icon={<Funnel />} label={labels.moreFilters} aria-label={labels.moreFilters} count={active} disabled={disabled} />
       </PopoverTrigger>
-      <PopoverContent className="w-64 p-0" align="end">
+      <PopoverContent className="w-64 gap-0 p-0" align="end">
         {!current ? (
           <Command>
             <CommandList>
@@ -686,11 +482,11 @@ function OverflowFilters({ fields, values, onToggle, onClear, focusKey, onFocusC
                 {fields.map((f) => {
                   const n = values[f.key]?.length ?? 0;
                   return (
-                    <CommandItem key={f.key} value={`${f.label} ${f.key}`} onSelect={() => setInnerField(f.key)}>
+                    <CommandItem key={f.key} value={`${f.label} ${f.key}`} className="[&>svg:last-child]:hidden" onSelect={() => setInnerField(f.key)}>
                       {f.icon}
                       <span className="flex-1">{f.label}</span>
-                      {n > 0 && <Badge variant="secondary" className="h-4 px-1 text-[10px] tabular-nums">{n}</Badge>}
-                      <CaretRight className="h-3.5 w-3.5 opacity-50" />
+                      {n > 0 && <Badge variant="secondary" className="min-w-5 px-1.5 tabular-nums">{n}</Badge>}
+                      <CaretRight className="text-muted-foreground" />
                     </CommandItem>
                   );
                 })}
@@ -698,23 +494,21 @@ function OverflowFilters({ fields, values, onToggle, onClear, focusKey, onFocusC
             </CommandList>
           </Command>
         ) : (
-          <Command key={current.key}>
-            <div className="flex items-center gap-1 px-1 pt-1">
-              <Button variant="ghost" size="sm" onClick={() => setInnerField(null)} className="gap-1 px-2">
-                <CaretLeft className="h-3.5 w-3.5" />
+          <>
+            <div className="flex items-center gap-1 px-2.5 pt-2.5">
+              <Button variant="ghost" size="sm" onClick={() => setInnerField(null)}>
+                <CaretLeft />
                 {labels.back}
               </Button>
               <span className="truncate text-sm font-medium">{current.label}</span>
             </div>
-            <FieldOptions
-              field={current}
+            <FilterList
+              key={current.key}
+              {...listProps(current)}
               selected={values[current.key] ?? []}
-              onToggle={(v) => onToggle(current.key, v)}
-              onClear={() => onClear(current.key)}
-              labels={labels}
-              searchThreshold={searchThreshold}
+              onChange={(next) => onChange(current.key, next)}
             />
-          </Command>
+          </>
         )}
       </PopoverContent>
     </Popover>
@@ -732,26 +526,21 @@ function DateFilter({ dateFields, field, range, onChange, open, onOpenChange, la
   disabled?: boolean;
 }) {
   const active = !!range.preset && range.preset !== "all";
-  const fieldLabel = dateFields.find((d) => d.value === field)?.label ?? labels.date;
+  const toDate = (iso?: string) => (iso ? new Date(`${iso}T00:00:00`) : undefined);
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
-        <Button variant="outline" disabled={disabled} className={cn("gap-1.5 font-normal", active && activeClass)}>
-          <CalendarBlank className="h-4 w-4" />
-          {active ? (
-            <span className="truncate">
-              <span className="text-muted-foreground">{fieldLabel}:</span> {dateChipLabel(range, labels)}
-            </span>
-          ) : (
-            <span className="text-muted-foreground/90">{labels.date}</span>
-          )}
-          <CaretDown className="h-4 w-4 opacity-50" />
-        </Button>
+        <FilterTrigger
+          icon={<CalendarBlank />}
+          label={active ? (dateFields.find((d) => d.value === field)?.label ?? labels.date) : labels.date}
+          value={active ? dateChipLabel(range, labels) : undefined}
+          disabled={disabled}
+        />
       </PopoverTrigger>
-      <PopoverContent className="w-72 p-0" align="end">
+      <PopoverContent className={dateRangePopoverClass} align="end">
         {dateFields.length > 1 && (
-          <div className="border-b px-3 py-2">
-            <div className="mb-1.5 text-xs font-medium text-muted-foreground">{labels.field}</div>
+          <div className="flex flex-col gap-2 border-b p-3">
+            <p className="text-xs font-medium text-muted-foreground">{labels.field}</p>
             <Select value={field} onValueChange={(v) => onChange(v, range)}>
               <SelectTrigger size="sm" className="w-full" aria-label={labels.field}>
                 <SelectValue />
@@ -764,63 +553,21 @@ function DateFilter({ dateFields, field, range, onChange, open, onOpenChange, la
             </Select>
           </div>
         )}
-
-        <Command>
-          <CommandList>
-            <CommandGroup>
-              {DATE_PRESETS.map((p) => {
-                const selected = (range.preset ?? "all") === p;
-                return (
-                  <CommandItem
-                    key={p}
-                    value={`${labels.datePresets[p]} ${p}`}
-                    aria-checked={selected}
-                    onSelect={() => {
-                      if (p === "custom") {
-                        onChange(field, { preset: "custom", from: range.from, to: range.to });
-                      } else {
-                        onChange(field, { preset: p });
-                        onOpenChange(false);
-                      }
-                    }}
-                  >
-                    <span className="flex-1">{labels.datePresets[p]}</span>
-                    {selected && <Check className="h-3.5 w-3.5" />}
-                  </CommandItem>
-                );
-              })}
-            </CommandGroup>
-          </CommandList>
-        </Command>
-
-        {/* Rango a medida: el DatePicker del sistema (nunca <input type="date">). */}
-        {range.preset === "custom" && (
-          <div className="space-y-2 border-t px-3 pb-3 pt-2">
-            <div className="space-y-1">
-              <div className="text-xs font-medium text-muted-foreground">{labels.from}</div>
-              <DatePicker
-                size="field"
-                value={range.from ?? null}
-                max={range.to}
-                placeholder={labels.pickDate}
-                onChange={(v) => onChange(field, { ...range, preset: "custom", from: v ?? undefined })}
-              />
-            </div>
-            <div className="space-y-1">
-              <div className="text-xs font-medium text-muted-foreground">{labels.to}</div>
-              <DatePicker
-                size="field"
-                value={range.to ?? null}
-                min={range.from}
-                placeholder={labels.pickDate}
-                onChange={(v) => onChange(field, { ...range, preset: "custom", to: v ?? undefined })}
-              />
-            </div>
-          </div>
-        )}
-
+        <DateRangePanel
+          presets={DATE_PRESETS.map((id) => ({ id, label: labels.datePresets[id] }))}
+          selected={range.preset ?? "all"}
+          onPreset={(id) => {
+            if (id === "custom") return onChange(field, { preset: "custom", from: range.from, to: range.to });
+            onChange(field, { preset: id as FilterDatePreset });
+            onOpenChange(false);
+          }}
+          customId="custom"
+          range={{ from: toDate(range.from), to: toDate(range.to) }}
+          onRange={(r) => onChange(field, { preset: "custom", from: r?.from && isoDay(r.from), to: r?.to && isoDay(r.to) })}
+          operatorLabels={labels.dateOperators}
+        />
         {active && (
-          <div className="border-t p-1">
+          <div className="border-t p-1.5">
             <Button variant="ghost" size="sm" className="w-full text-muted-foreground" onClick={() => onChange(field, { preset: "all" })}>
               {labels.clearFilter}
             </Button>

@@ -1,20 +1,28 @@
-import { useState } from "react";
-import { CaretDown, MapPin } from "@phosphor-icons/react";
-import { Badge } from "../ui/badge";
-import { Button } from "../ui/button";
-import { Checkbox } from "../ui/checkbox";
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { cn } from "../../lib/utils";
+import {
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxValue,
+  useComboboxAnchor,
+} from "../ui/combobox";
 import type { LocationFilterOption } from "./location-filter";
 
 export interface LocationMultiSelectLabels {
   placeholder: string;
   empty: string;
+  noResults: string;
 }
 
 const DEFAULT_LABELS: LocationMultiSelectLabels = {
   placeholder: "Sin centros",
   empty: "Esta organización no tiene centros activos",
+  noResults: "Sin resultados",
 };
 
 export interface LocationMultiSelectProps {
@@ -27,55 +35,46 @@ export interface LocationMultiSelectProps {
   labels?: Partial<LocationMultiSelectLabels>;
 }
 
-/** Varios centros en etiquetas: los de un contacto o los de un usuario. */
+/** Varios centros en etiquetas (los de un contacto o los de un usuario): `Combobox` múltiple. */
 export function LocationMultiSelect({ locations, value, onChange, disabled = false, placeholder, className, labels }: LocationMultiSelectProps) {
   const text = { ...DEFAULT_LABELS, ...labels };
-  const [abierto, setAbierto] = useState(false);
-  const elegidos = locations.filter((l) => value.includes(l.id));
-
-  const alternar = (id: number, marcado: boolean) => {
-    const siguiente = marcado ? Array.from(new Set([...value, id])) : value.filter((v) => v !== id);
-    onChange(siguiente.sort((a, b) => a - b));
-  };
+  const anchor = useComboboxAnchor();
 
   return (
-    <Popover open={abierto} onOpenChange={setAbierto}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          disabled={disabled}
-          className={cn("h-auto min-h-10 w-full justify-between gap-2 py-1.5", className)}
-        >
-          <span className="flex flex-wrap items-center gap-1">
-            {elegidos.length === 0 ? (
-              <span className="text-muted-foreground">{placeholder ?? text.placeholder}</span>
-            ) : (
-              elegidos.map((l) => (
-                <Badge key={l.id} variant="outline">
-                  <MapPin />
+    <Combobox
+      multiple
+      items={locations}
+      value={locations.filter((l) => value.includes(l.id))}
+      onValueChange={(chosen) => onChange(chosen.map((l) => l.id).sort((a, b) => a - b))}
+      itemToStringLabel={(l: LocationFilterOption) => l.name}
+      isItemEqualToValue={(a: LocationFilterOption, b: LocationFilterOption) => a.id === b.id}
+      autoHighlight
+      disabled={disabled}
+    >
+      <ComboboxChips ref={anchor} className={cn("w-full", disabled && "opacity-50", className)}>
+        <ComboboxValue>
+          {(chosen: LocationFilterOption[]) => (
+            <>
+              {chosen.map((l) => (
+                <ComboboxChip key={l.id} aria-label={l.name} showRemove={!disabled}>
                   {l.name}
-                </Badge>
-              ))
-            )}
-          </span>
-          <CaretDown className="h-4 w-4 shrink-0 text-muted-foreground" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-64 p-1" align="start">
-        {locations.length === 0 ? (
-          <p className="px-2 py-1.5 text-sm text-muted-foreground">{text.empty}</p>
-        ) : (
-          locations.map((l) => (
-            <label
-              key={l.id}
-              className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-muted"
-            >
-              <Checkbox checked={value.includes(l.id)} onCheckedChange={(v) => alternar(l.id, v === true)} />
+                </ComboboxChip>
+              ))}
+              <ComboboxChipsInput disabled={disabled} placeholder={chosen.length === 0 ? (placeholder ?? text.placeholder) : undefined} />
+            </>
+          )}
+        </ComboboxValue>
+      </ComboboxChips>
+      <ComboboxContent anchor={anchor}>
+        <ComboboxEmpty>{locations.length === 0 ? text.empty : text.noResults}</ComboboxEmpty>
+        <ComboboxList>
+          {(l: LocationFilterOption) => (
+            <ComboboxItem key={l.id} value={l}>
               {l.name}
-            </label>
-          ))
-        )}
-      </PopoverContent>
-    </Popover>
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
   );
 }

@@ -11,7 +11,7 @@ const meta: Meta<typeof FamilySelect> = {
     docs: {
       description: {
         component:
-          'Desplegable de familia de un servicio con "Crear familia…" al final: al elegirlo abre el diálogo "Nueva familia" (el mismo de la pestaña Familias) y la familia creada queda elegida. ' +
+          'Familia de un servicio (`PropSelect`) con "Crear familia…" al pie: al pulsarlo abre el diálogo "Nueva familia" (el mismo de la pestaña Familias) y la familia creada queda elegida. ' +
           'Se usa en el formulario de crear servicio y en la ficha del servicio.',
       },
     },

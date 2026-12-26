@@ -1,112 +1,185 @@
-import { ReactNode } from 'react';
-import { Button } from "../ui/button";
+import { useState, type ComponentProps, type ReactNode } from "react";
+import { CaretDown } from "@phosphor-icons/react";
+import { cn } from "../../lib/utils";
 import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "../ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
-import { Funnel as Filter } from "@phosphor-icons/react";
 
-export interface FilterOption {
-  id: string;
+export interface FilterOption<V extends string | number = string> {
+  id: V;
   label: string;
   count?: number;
-}
-
-export interface FilterPopoverProps {
-  label: string;
-  options: FilterOption[];
-  selected: string[];
-  onChange: (selected: string[]) => void;
   icon?: ReactNode;
-  /** Texto del botón "limpiar" (default: "Limpiar filtros"). */
-  clearLabel?: string;
-  /** A partir de cuántas opciones sale el buscador (default 8). */
-  searchThreshold?: number;
-  /** Placeholder del buscador (default: "Buscar..."). */
-  searchPlaceholder?: string;
-  /** Texto cuando la búsqueda no da resultados (default: "Sin resultados"). */
-  noResultsLabel?: string;
+  /** Punto de color delante del texto. */
+  color?: string;
+  /** La opción "Sin …": va en gris para no confundirla con un valor. */
+  empty?: boolean;
 }
 
-/**
- * Filtro multi-selección oficial. Con muchas opciones la lista tiene altura
- * máxima con scroll propio y un buscador arriba.
- */
-export function FilterPopover({
-  label,
+export interface FilterListProps<V extends string | number = string> {
+  options: FilterOption<V>[];
+  selected: V[];
+  onChange: (selected: V[]) => void;
+  /** Varias a la vez (casillas) o una sola (check a la derecha). Por defecto, varias. */
+  multi?: boolean;
+  /** Siempre hay algo elegido: no se puede desmarcar ni limpiar. */
+  required?: boolean;
+  /** Título de la lista. */
+  heading?: ReactNode;
+  /** Aclaración en gris encima de la lista. */
+  hint?: ReactNode;
+  clearLabel?: string;
+  /** Buscador solo con MÁS de este número de opciones. Por defecto 7. */
+  searchThreshold?: number;
+  searchPlaceholder?: string;
+  noResultsLabel?: string;
+  /** Tras elegir en una lista de una sola opción (para cerrar). */
+  onPicked?: () => void;
+}
+
+/** La lista de todos los filtros: `Command` con casillas, buscador si hace falta y limpiar al pie. */
+export function FilterList<V extends string | number = string>({
   options,
   selected,
   onChange,
-  icon,
-  clearLabel = 'Limpiar filtros',
-  searchThreshold = 8,
-  searchPlaceholder = 'Buscar...',
-  noResultsLabel = 'Sin resultados',
-}: FilterPopoverProps) {
-  const withSearch = options.length > searchThreshold;
-
-  const toggleOption = (id: string) => {
-    onChange(
-      selected.includes(id)
-        ? selected.filter((s) => s !== id)
-        : [...selected, id]
-    );
+  multi = true,
+  required = false,
+  heading,
+  hint,
+  clearLabel = "Limpiar selección",
+  searchThreshold = 7,
+  searchPlaceholder = "Buscar…",
+  noResultsLabel = "Sin resultados",
+  onPicked,
+}: FilterListProps<V>) {
+  const pick = (id: V) => {
+    const on = selected.includes(id);
+    if (multi) onChange(on ? selected.filter((s) => s !== id) : [...selected, id]);
+    else {
+      if (!on) onChange([id]);
+      else if (!required) onChange([]);
+      onPicked?.();
+    }
   };
 
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="outline" className="gap-2">
-          {icon || <Filter className="h-4 w-4" />}
-          {label}
-          {selected.length > 0 && (
-            <Badge variant="secondary" className="ml-1 h-5 px-1.5">
-              {selected.length}
-            </Badge>
-          )}
+    <Command>
+      {options.length > searchThreshold && <CommandInput placeholder={searchPlaceholder} />}
+      {hint && <p className="px-3 pt-2 text-xs text-muted-foreground">{hint}</p>}
+      <CommandList>
+        <CommandEmpty>{noResultsLabel}</CommandEmpty>
+        <CommandGroup heading={heading}>
+          {options.map((o) => {
+            const on = selected.includes(o.id);
+            return (
+              <CommandItem
+                key={String(o.id)}
+                value={`${o.label} ${o.id}`}
+                aria-checked={on}
+                data-checked={!multi && on}
+                // El original deja hueco para su check: con casillas sobra.
+                className={cn(multi && "[&>svg:last-child]:hidden")}
+                onSelect={() => pick(o.id)}
+              >
+                {multi && <Checkbox checked={on} tabIndex={-1} aria-hidden className="pointer-events-none" />}
+                {o.color && <span className="size-2 shrink-0 rounded-full" style={{ background: o.color }} aria-hidden />}
+                {o.icon}
+                <span className={cn("flex-1 truncate", o.empty && "text-muted-foreground")}>{o.label}</span>
+                {o.count !== undefined && <span className="text-xs text-muted-foreground tabular-nums">{o.count}</span>}
+              </CommandItem>
+            );
+          })}
+        </CommandGroup>
+      </CommandList>
+      {multi && !required && selected.length > 0 && (
+        <Button variant="ghost" size="sm" className="mt-1 w-full text-muted-foreground" onClick={() => onChange([])}>
+          {clearLabel}
         </Button>
+      )}
+    </Command>
+  );
+}
+
+export interface FilterTriggerProps extends Omit<ComponentProps<typeof Button>, "value"> {
+  icon?: ReactNode;
+  label: ReactNode;
+  /** Cuántos valores hay elegidos. Su hueco existe siempre: el botón no se mueve al marcar. */
+  count?: number;
+  /** Lo elegido, en lugar del número: «Tarifa: Abonado». */
+  value?: ReactNode;
+}
+
+/** El botón de todos los filtros. */
+export function FilterTrigger({ icon, label, count = 0, value, className, ...props }: FilterTriggerProps) {
+  return (
+    <Button variant="outline" className={cn("max-w-80 font-normal", className)} {...props}>
+      {icon}
+      {value ? (
+        <span className="truncate">
+          <span className="text-muted-foreground">{label}:</span> {value}
+        </span>
+      ) : (
+        <>
+          {label}
+          <Badge variant="secondary" aria-hidden={count === 0} className={cn("min-w-5 px-1.5 tabular-nums", count === 0 && "invisible")}>
+            {count}
+          </Badge>
+        </>
+      )}
+      <CaretDown className="text-muted-foreground" />
+    </Button>
+  );
+}
+
+export interface FilterPopoverProps<V extends string | number = string> extends Omit<FilterListProps<V>, "heading" | "onPicked"> {
+  label: string;
+  icon?: ReactNode;
+  /** Enseñar en el botón lo elegido («Tarifa: Abonado») en lugar del número. Por defecto, solo con `required`. */
+  showValue?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  align?: "start" | "center" | "end";
+  disabled?: boolean;
+  className?: string;
+}
+
+/**
+ * Un filtro suelto: el mismo botón y la misma lista que usa `FilterBar`. Para varios filtros a la vez, con búsqueda y
+ * píldoras de lo elegido, `FilterBar`.
+ */
+export function FilterPopover<V extends string | number = string>({
+  label,
+  icon,
+  showValue,
+  open: openProp,
+  onOpenChange,
+  align = "start",
+  disabled,
+  className,
+  ...list
+}: FilterPopoverProps<V>) {
+  const [openState, setOpenState] = useState(false);
+  const open = openProp ?? openState;
+  const setOpen = onOpenChange ?? setOpenState;
+  const { options, selected, required } = list;
+  const chosen = options.filter((o) => selected.includes(o.id));
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <FilterTrigger
+          icon={icon}
+          label={label}
+          count={selected.length}
+          value={(showValue ?? required) && chosen.length > 0 ? chosen.map((o) => o.label).join(", ") : undefined}
+          disabled={disabled}
+          className={className}
+        />
       </PopoverTrigger>
-      <PopoverContent className="w-64 p-0" align="start">
-        <Command>
-          {withSearch && <CommandInput placeholder={searchPlaceholder} className="h-9" />}
-          <CommandList className="max-h-72 overflow-y-auto">
-            <CommandEmpty>{noResultsLabel}</CommandEmpty>
-            <CommandGroup>
-              {options.map((option) => (
-                <CommandItem
-                  key={option.id}
-                  value={option.label}
-                  aria-checked={selected.includes(option.id)}
-                  onSelect={() => toggleOption(option.id)}
-                  className="cursor-pointer gap-2"
-                >
-                  <Checkbox
-                    checked={selected.includes(option.id)}
-                    tabIndex={-1}
-                    aria-hidden
-                    className="pointer-events-none"
-                  />
-                  <span className="flex-1 truncate">{option.label}</span>
-                  {option.count !== undefined && (
-                    <span className="text-muted-foreground text-xs">{option.count}</span>
-                  )}
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          </CommandList>
-        </Command>
-        {selected.length > 0 && (
-          <div className="border-t p-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="w-full text-muted-foreground"
-              onClick={() => onChange([])}
-            >
-              {clearLabel}
-            </Button>
-          </div>
-        )}
+      <PopoverContent className="w-64 p-0" align={align}>
+        <FilterList {...list} onPicked={() => setOpen(false)} />
       </PopoverContent>
     </Popover>
   );

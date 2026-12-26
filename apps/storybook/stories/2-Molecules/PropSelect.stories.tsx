@@ -4,9 +4,9 @@ import { Gear, MagicWand } from '@phosphor-icons/react';
 import { PersonAvatar, PropSelect, TagChip, type PropOption } from '@autonexhub/react';
 
 /**
- * PropSelect — propiedad editable de una ficha (Responsable, Departamento, Centro, Categoría): chip clicable con el
- * valor que abre un menú del sistema (`Command`) con grupos, "Sin …" y check en el elegido. Buscador solo con más
- * de 7 opciones. Sin `onChange` (o con `disabled`) es solo lectura.
+ * Elegir un valor de una lista desde un botón: el `Combobox` original con el buscador dentro del menú, más grupos,
+ * "Sin …" y acciones al pie. El buscador se ve solo con más de 7 opciones. Sin `onChange` (o con `disabled`) es solo
+ * lectura. `PrioritySelect`, `FamilySelect` y `WorkspaceSwitcher` son esta pieza con sus opciones.
  */
 const meta: Meta<typeof PropSelect> = { title: '2-Molecules/PropSelect', component: PropSelect, tags: ['autodocs'] };
 export default meta;

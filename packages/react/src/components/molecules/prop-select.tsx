@@ -1,16 +1,18 @@
-import { useState, type ReactNode } from "react";
-import { Check } from "@phosphor-icons/react";
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  CommandSeparator,
-} from "../ui/command";
+import { useMemo, useState, type ReactElement, type ReactNode } from "react";
+import { Combobox as ComboboxPrimitive } from "@base-ui/react";
 import { cn } from "../../lib/utils";
+import { Button } from "../ui/button";
+import {
+  Combobox,
+  ComboboxCollection,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxGroup,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxLabel,
+  ComboboxList,
+} from "../ui/combobox";
 import { PersonAvatar, type PersonAvatarPerson } from "./person-avatar";
 
 export type PropOptionId = string | number;
@@ -49,8 +51,8 @@ export interface PropSelectProps<Id extends PropOptionId = PropOptionId> {
   ariaLabel: string;
   /** Cómo se pinta el valor en el disparador (por defecto, su texto). */
   renderValue?: ReactNode;
-  /** Disparador propio (p. ej. un `TagChip`). Debe aceptar ref y onClick (lo envuelve un `asChild`). */
-  trigger?: ReactNode;
+  /** Disparador propio (un `TagChip`, un `Button`…). Tiene que pintar un botón y aceptar sus props. */
+  trigger?: ReactElement<Record<string, unknown>>;
   /** Ofrecer "Sin …" en el menú. Por defecto, sí. */
   allowEmpty?: boolean;
   disabled?: boolean;
@@ -67,10 +69,14 @@ export interface PropSelectProps<Id extends PropOptionId = PropOptionId> {
   className?: string;
 }
 
+/** Lo que recorre el menú: una opción o la de "sin valor". */
+type Row<Id extends PropOptionId> = { id: Id | null } & Omit<PropOption<Id>, "id">;
+type RowGroup<Id extends PropOptionId> = { value: string; items: Row<Id>[] };
+
 /**
- * Propiedad editable de una ficha (Responsable, Departamento, Centro, Categoría…): un chip clicable con el valor
- * actual que abre un menú del sistema (`Command`) con grupos, "Sin …" y check en el elegido. El buscador sale solo
- * con más de 7 opciones.
+ * Elegir un valor de una lista desde un botón: Responsable, Centro, Categoría, prioridad, familia, organización…
+ * Es el `Combobox` con el buscador dentro del menú, más grupos, "Sin …" y acciones al pie. El buscador sale solo con
+ * más de 7 opciones; con menos no se ve, pero escribir filtra igual.
  */
 export function PropSelect<Id extends PropOptionId = PropOptionId>({
   value,
@@ -91,87 +97,96 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
   className,
 }: PropSelectProps<Id>) {
   const [open, setOpen] = useState(false);
+  const groups = useMemo<RowGroup<Id>[]>(() => {
+    const names = [...new Set(options.map((o) => o.group ?? ""))];
+    const byGroup: RowGroup<Id>[] = names.map((g) => ({ value: g, items: options.filter((o) => (o.group ?? "") === g) }));
+    return allowEmpty ? [{ value: "__empty__", items: [{ id: null, label: emptyLabel }] }, ...byGroup] : byGroup;
+  }, [options, allowEmpty, emptyLabel]);
+
   const shown = renderValue ?? (value ? value.label : <span className="text-muted-foreground">{emptyLabel}</span>);
   if (!onChange || disabled) {
     return <span className={cn("inline-flex max-w-full items-center gap-2 truncate", disabled && "opacity-60", className)}>{shown}</span>;
   }
 
-  const pick = (id: Id | null) => {
-    onChange(id);
-    setOpen(false);
-  };
-  const groups = [...new Set(options.map((o) => o.group ?? ""))];
-  const withSearch = options.length > searchThreshold;
-
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        {trigger ?? (
-          <button
-            type="button"
-            aria-label={ariaLabel}
-            className={cn(
-              "-mx-2 inline-flex max-w-full items-center gap-2 truncate rounded-full px-2 py-0.5 text-left transition-colors hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
-              className,
-            )}
-          >
-            {shown}
-          </button>
+    <Combobox
+      items={groups}
+      open={open}
+      onOpenChange={setOpen}
+      value={(value ?? { id: null, label: emptyLabel }) as Row<Id>}
+      onValueChange={(row) => row && onChange(row.id)}
+      itemToStringLabel={(row: Row<Id>) => row.label}
+      isItemEqualToValue={(a: Row<Id>, b: Row<Id>) => a.id === b.id}
+      autoHighlight
+    >
+      <ComboboxPrimitive.Trigger
+        data-slot="combobox-trigger"
+        aria-label={ariaLabel}
+        // Dentro de una fila pulsable, abrir el menú no pulsa la fila.
+        onClick={(e) => e.stopPropagation()}
+        render={
+          trigger ?? (
+            <button
+              type="button"
+              className={cn(
+                "-mx-2 inline-flex max-w-full items-center gap-2 truncate rounded-full px-2 py-0.5 text-left transition-colors hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+                className,
+              )}
+            >
+              {shown}
+            </button>
+          )
+        }
+      />
+      <ComboboxContent align={align} className="w-64" onClick={(e) => e.stopPropagation()}>
+        {options.length > searchThreshold ? (
+          <ComboboxInput showTrigger={false} placeholder={searchPlaceholder} />
+        ) : (
+          // El teclado del menú vive en el campo: con pocas opciones está, pero no se ve.
+          <div className="sr-only">
+            <ComboboxInput showTrigger={false} aria-label={searchPlaceholder} />
+          </div>
         )}
-      </PopoverTrigger>
-      <PopoverContent align={align} className="w-64 p-0" onClick={(e) => e.stopPropagation()}>
-        <Command>
-          {withSearch && <CommandInput placeholder={searchPlaceholder} />}
-          <CommandList>
-            {withSearch && <CommandEmpty>{noResultsLabel}</CommandEmpty>}
-            {allowEmpty && (
-              <CommandGroup>
-                <CommandItem value={`__empty__ ${emptyLabel}`} onSelect={() => pick(null)} className="text-muted-foreground">
-                  <span className="flex-1">{emptyLabel}</span>
-                  {value === null && <Check className="size-4" />}
-                </CommandItem>
-              </CommandGroup>
-            )}
-            {options.length === 0 && <div className="px-3 py-2 text-sm text-muted-foreground">{noOptionsLabel}</div>}
-            {groups.map((g) => (
-              <CommandGroup key={g || "_"} heading={g || undefined}>
-                {options
-                  .filter((o) => (o.group ?? "") === g)
-                  .map((o) => (
-                    <CommandItem key={`${g}-${o.id}`} value={`${o.label} ${o.id}`} onSelect={() => pick(o.id)}>
-                      {o.person && <PersonAvatar person={o.person} size="xs" />}
-                      {o.color && <span className="size-2 shrink-0 rounded-full" style={{ background: o.color }} aria-hidden />}
-                      {o.icon}
-                      <span className="flex-1 truncate">{o.label}</span>
-                      {o.hint && <span className="text-xs font-normal text-muted-foreground">{o.hint}</span>}
-                      {value?.id === o.id && <Check className="size-4" />}
-                    </CommandItem>
-                  ))}
-              </CommandGroup>
+        <ComboboxEmpty>{noResultsLabel}</ComboboxEmpty>
+        <ComboboxList>
+          {(group: RowGroup<Id>) => (
+            <ComboboxGroup key={group.value} items={group.items}>
+              {group.value && group.value !== "__empty__" && <ComboboxLabel>{group.value}</ComboboxLabel>}
+              <ComboboxCollection>
+                {(row: Row<Id>) => (
+                  <ComboboxItem key={String(row.id)} value={row}>
+                    {row.person && <PersonAvatar person={row.person} size="xs" />}
+                    {row.color && <span className="size-2 shrink-0 rounded-full" style={{ background: row.color }} aria-hidden />}
+                    {row.icon}
+                    <span className={cn("flex-1 truncate", row.id === null && "text-muted-foreground")}>{row.label}</span>
+                    {row.hint && <span className="text-xs font-normal text-muted-foreground">{row.hint}</span>}
+                  </ComboboxItem>
+                )}
+              </ComboboxCollection>
+            </ComboboxGroup>
+          )}
+        </ComboboxList>
+        {options.length === 0 && <p className="px-4.5 pb-3 text-sm text-muted-foreground">{noOptionsLabel}</p>}
+        {actions && actions.length > 0 && (
+          <div className="border-t p-1.5">
+            {actions.map((a) => (
+              <Button
+                key={a.label}
+                variant="ghost"
+                size="sm"
+                className="w-full justify-start"
+                onClick={() => {
+                  setOpen(false);
+                  a.onSelect();
+                }}
+              >
+                {a.icon}
+                {a.label}
+              </Button>
             ))}
-            {actions && actions.length > 0 && (
-              <>
-                <CommandSeparator />
-                <CommandGroup>
-                  {actions.map((a) => (
-                    <CommandItem
-                      key={a.label}
-                      value={`__action__ ${a.label}`}
-                      onSelect={() => {
-                        setOpen(false);
-                        a.onSelect();
-                      }}
-                    >
-                      {a.icon}
-                      <span className="flex-1">{a.label}</span>
-                    </CommandItem>
-                  ))}
-                </CommandGroup>
-              </>
-            )}
-          </CommandList>
-        </Command>
-      </PopoverContent>
-    </Popover>
+          </div>
+        )}
+      </ComboboxContent>
+    </Combobox>
   );
 }

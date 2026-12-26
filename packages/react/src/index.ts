@@ -370,8 +370,24 @@ export {
 } from "./components/ui/chart"
 export type { ChartConfig } from "./components/ui/chart"
 
-export { Combobox, ComboboxTrigger } from "./components/ui/combobox"
-export type { ComboboxOption } from "./components/ui/combobox"
+export {
+  Combobox,
+  ComboboxInput,
+  ComboboxContent,
+  ComboboxList,
+  ComboboxItem,
+  ComboboxGroup,
+  ComboboxLabel,
+  ComboboxCollection,
+  ComboboxEmpty,
+  ComboboxSeparator,
+  ComboboxChips,
+  ComboboxChip,
+  ComboboxChipsInput,
+  ComboboxTrigger,
+  ComboboxValue,
+  useComboboxAnchor,
+} from "./components/ui/combobox"
 
 export {
   Command,
@@ -540,8 +556,8 @@ export * from "./components/finance"
 export * from "./components/extras"
 // Calidad (RAP): puertas, veredicto, gravedad, dimensiones, hallazgos, transcripción con evidencia, herramientas, sparkline
 export * from "./components/molecules/quality"
-export { SearchSelect, TimeSelect, defaultMatch, timeMatch, defaultTimeSelectLabels } from "./components/molecules/search-select"
-export type { SearchSelectOption, SearchSelectProps, TimeSelectLabels } from "./components/molecules/search-select"
+export { TimeSelect, timeMatch, defaultTimeSelectLabels } from "./components/molecules/time-select"
+export type { TimeSelectProps, TimeSelectLabels } from "./components/molecules/time-select"
 export {
   BookingProgress, BookingHeader, BookingHostStep, BookingDateStep, BookingTimeStep, BookingDetailsStep, BookingConfirmation, defaultBookingLabels,
 } from "./components/molecules/booking"
