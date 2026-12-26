@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest"
-import { formatDate, formatDateRange, formatDay, formatNumber, formatPercent } from "./format"
+import { formatDate, formatDateRange, formatDay, formatMoney, formatMoneyCents, formatNumber, formatPercent } from "./format"
 import { calendarLocale, getLocale, setLocale } from "./locale"
 
 const plain = (s: string) => s.replace(/\u00a0/g, " ")
@@ -31,6 +31,24 @@ describe("formatNumber", () => {
   })
   it("con decimales fijos", () => {
     expect(formatNumber(3, { minimumFractionDigits: 2, maximumFractionDigits: 2 })).toBe("3,00")
+  })
+})
+
+describe("signos", () => {
+  it("el menos es el de las cifras, y lo que redondea a cero no lleva signo", () => {
+    expect(formatNumber(-3.2)).toBe("−3,2")
+    expect(formatNumber(-0.01)).toBe("0")
+    expect(formatNumber(3, { signDisplay: "exceptZero" })).toBe("+3")
+    expect(formatNumber(-0.01, { signDisplay: "exceptZero" })).toBe("0")
+  })
+})
+
+describe("importes", () => {
+  it("en euros o en céntimos, con dos decimales y miles agrupados", () => {
+    expect(plain(formatMoney(1234.5))).toBe("1.234,50 €")
+    expect(plain(formatMoney(0.075))).toBe("0,08 €")
+    expect(plain(formatMoneyCents(-123456))).toBe("−1.234,56 €")
+    expect(plain(formatMoney(3, "USD"))).toBe("3,00 US$")
   })
 })
 

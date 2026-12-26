@@ -7,10 +7,12 @@ const meta: Meta<typeof FamilyServiceMatrix> = {
   component: FamilyServiceMatrix,
   tags: ['autodocs'],
   parameters: {
+    layout: 'padded',
     docs: {
       description: {
         component:
-          'Grid de servicios (agrupados por familia, plegable) × trabajadores. Cada familia lleva un checkbox tri-estado: activa/desactiva toda la familia de una vez y muestra un guion cuando solo algunas celdas están activas. Controlado: no hace fetch ni guarda copia local del estado.',
+          'Quién presta cada servicio: los servicios, agrupados por familia, y una columna por persona. La casilla de una familia los marca o desmarca todos y enseña un guion si solo hay algunos. ' +
+          'Un servicio cuya familia ya no existe sale en «Sin familia».',
       },
     },
   },
@@ -31,6 +33,7 @@ const services = [
   { id: 10, family_id: 1, name: 'Lavado + secado' },
   { id: 11, family_id: 1, name: 'Lavado técnico' },
   { id: 12, family_id: 2, name: 'Mechas balayage' },
+  { id: 13, family_id: 999, name: 'Peinado de fiesta' },
 ].map((s) => ({
   ...s,
   organization_id: 9,
@@ -51,28 +54,6 @@ const services = [
   created_at: '2026-09-20',
 }));
 
-const serviceHuerfano = {
-  id: 13,
-  family_id: 999, // id ausente de `families`: debe caer en "Sin familia", no desaparecer
-  name: 'Servicio con familia borrada',
-  organization_id: 9,
-  description: null,
-  price: 20,
-  currency: 'EUR',
-  billing: 'one_off' as const,
-  payment_link: null,
-  is_active: true,
-  kind: 'service' as const,
-  vat: 21,
-  duration_minutes: null,
-  is_bookable: true,
-  sort_order: 0,
-  external_source: null,
-  external_id: null,
-  synced_at: null,
-  created_at: '2026-09-20',
-};
-
 const alternarPlegado = (prev: Set<number>, id: number) => {
   const next = new Set(prev);
   if (next.has(id)) {
@@ -83,7 +64,8 @@ const alternarPlegado = (prev: Set<number>, id: number) => {
   return next;
 };
 
-export const ConMezclaEnUnaFamilia: StoryObj<typeof FamilyServiceMatrix> = {
+export const PorPersona: StoryObj<typeof FamilyServiceMatrix> = {
+  name: 'Servicios de cada persona',
   render: function Render() {
     const [value, setValue] = useState(new Map<string, boolean>([[matrixKey(2, 10), false]]));
     const [collapsed, setCollapsed] = useState(new Set<number>());
@@ -95,68 +77,6 @@ export const ConMezclaEnUnaFamilia: StoryObj<typeof FamilyServiceMatrix> = {
         families={families}
         value={value}
         defaultEnabled
-        collapsed={collapsed}
-        onToggleFamily={(id) => setCollapsed((prev) => alternarPlegado(prev, id))}
-        onChange={(w, s, next) => setValue((prev) => new Map(prev).set(matrixKey(w, s), next))}
-        onChangeMany={(cambios) =>
-          setValue((prev) => {
-            const next = new Map(prev);
-            for (const c of cambios) next.set(matrixKey(c.workerId, c.serviceId), c.next);
-            return next;
-          })
-        }
-      />
-    );
-  },
-};
-
-export const ServicioConFamiliaInexistente: StoryObj<typeof FamilyServiceMatrix> = {
-  render: function Render() {
-    const [value, setValue] = useState(new Map<string, boolean>());
-    const [collapsed, setCollapsed] = useState(new Set<number>());
-
-    return (
-      <FamilyServiceMatrix
-        workers={workers}
-        services={[...services, serviceHuerfano]}
-        families={families}
-        value={value}
-        defaultEnabled
-        collapsed={collapsed}
-        onToggleFamily={(id) => setCollapsed((prev) => alternarPlegado(prev, id))}
-        onChange={(w, s, next) => setValue((prev) => new Map(prev).set(matrixKey(w, s), next))}
-        onChangeMany={(cambios) =>
-          setValue((prev) => {
-            const next = new Map(prev);
-            for (const c of cambios) next.set(matrixKey(c.workerId, c.serviceId), c.next);
-            return next;
-          })
-        }
-      />
-    );
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Un servicio con `family_id` que ya no existe en `families` (familia filtrada o borrada entre las dos llamadas de la página) sigue apareciendo, agrupado en "Sin familia" — nunca desaparece del grid.',
-      },
-    },
-  },
-};
-
-export const TodoDesactivado: StoryObj<typeof FamilyServiceMatrix> = {
-  render: function Render() {
-    const [value, setValue] = useState(new Map<string, boolean>());
-    const [collapsed, setCollapsed] = useState(new Set<number>());
-
-    return (
-      <FamilyServiceMatrix
-        workers={workers}
-        services={services}
-        families={families}
-        value={value}
-        defaultEnabled={false}
         collapsed={collapsed}
         onToggleFamily={(id) => setCollapsed((prev) => alternarPlegado(prev, id))}
         onChange={(w, s, next) => setValue((prev) => new Map(prev).set(matrixKey(w, s), next))}

@@ -3,7 +3,7 @@ import { lastRealIndex } from "./chart-data";
 import { ChartFrame, EndLabel, LegendRow, todayLine, TooltipBox } from "./chart-kit";
 import { endLabelOffsets } from "./finance-data";
 import { arrTrajectoryRows } from "./forecast-view";
-import { capFirst, formatCentsCompact, formatCentsRound, formatCentsThousands, formatMonthAxis, formatMonthLong, milestoneLabel } from "./format";
+import { capFirst, formatCentsCompact, formatCentsRound, formatMonthAxis, formatMonthLong, milestoneLabel } from "./format";
 import { PLAN_SCENARIOS, type ActualArrPoint, type PlanMilestone, type PlanScenarioKey, type PlanSimulation } from "./types";
 import { CHART_AXIS, CHART_CURSOR_LINE, CHART_GRID, DASH_FORECAST, PLAN_COLORS, SCENARIO_COLORS, chartActiveDot, lastDot } from "./ui";
 
@@ -74,7 +74,7 @@ export function ArrTrajectoryChart({
   const endLabels = shown.flatMap((s) => {
     const i = lastRealIndex(rows, s);
     const v = i >= 0 ? (rows[i][s] as number) : null;
-    return v === null ? [] : [{ key: s, value: v, text: `${labels.scenarios[s]} ${formatCentsThousands(v)}` }];
+    return v === null ? [] : [{ key: s, value: v, text: `${labels.scenarios[s]} ${formatCentsCompact(v)}` }];
   });
   const values = [...rows.flatMap((r) => [r.actual, ...shown.map((s) => r[s])]), ...marks.map((m) => m.arr_cents)].filter((v): v is number => v !== null);
   const span = Math.max(0, ...values) - Math.min(0, ...values);

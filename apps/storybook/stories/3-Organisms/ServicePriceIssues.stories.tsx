@@ -11,8 +11,8 @@ const meta: Meta<typeof ServicePriceIssues> = {
     docs: {
       description: {
         component:
-          'Precios de un servicio que avisan en su ficha: un centro que cobra distinto que los demás en la misma tarifa, o un precio de 0 €. ' +
-          'Cada uno tiene "Es correcto": darlo por bueno apaga el aviso en la ficha, la lista y la matriz, pero solo para ese precio; si cambia, vuelve a avisar. Sin avisos no pinta nada.',
+          'Los precios de un servicio que conviene mirar: un centro que cobra distinto que los demás en la misma tarifa o un precio de 0 €. ' +
+          '«Es correcto» quita el aviso para ese precio; si cambia, vuelve a salir. Sin nada que mirar no se pinta.',
       },
     },
   },
@@ -42,9 +42,4 @@ function Interactivo() {
   );
 }
 
-export const Default: Story = { name: 'Por defecto', render: () => <Interactivo /> };
-
-export const SinAvisos: Story = {
-  args: { issues: [], currency: 'EUR', onConfirm: async () => {} },
-  parameters: { docs: { description: { story: 'Sin nada que revisar no se pinta nada.' } } },
-};
+export const PorRevisar: Story = { name: 'Precios por revisar', render: () => <Interactivo /> };

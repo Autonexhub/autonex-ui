@@ -1,16 +1,17 @@
 import { Fragment, useState, type ReactNode } from "react";
-import { ArrowSquareOut, CaretRight } from "@phosphor-icons/react";
-import { cn } from "../../lib/utils";
-import { Badge, type BadgeProps } from "../ui/badge";
-import { SortButton } from "../molecules/sortable-table-head";
-import { ariaSortOf, sortRows, useSort } from "../molecules/sort-rows";
-import { Button } from "../ui/button";
-import { Card } from "../ui/card";
-import { AgingFigures, type AgingFiguresLabels } from "./aging-figures";
-import { agingFiveBuckets, type AgingFiveKey } from "./chart-data";
-import { FinanceStatStrip, type FinanceStatProps } from "./finance-stat";
-import { formatAccounting, formatCentsRound, formatDayShort } from "./format";
+import { ArrowSquareOut } from "@phosphor-icons/react";
+import { formatDay } from "../../lib/format";
 import { getLocale } from "../../lib/locale";
+import { cn } from "../../lib/utils";
+import { sortRows, useSort } from "../molecules/sort-rows";
+import { SortableTableHead } from "../molecules/sortable-table-head";
+import { StatCard, StatCardGrid } from "../molecules/stat-card";
+import { RowToggle, TableCard, TableRowHead } from "../molecules/table-card";
+import { Badge, type BadgeProps } from "../ui/badge";
+import { Button } from "../ui/button";
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
+import { agingFiveBuckets, type AgingFiveKey } from "./chart-data";
+import { formatAccounting, formatCentsRound } from "./format";
 import { invoiceTermDays, isDeposited, receivableRows, type ReceivableRow, type ReceivableStatus } from "./receivables";
 import type { AgingDocument, DocumentFlag, FinanceAging, FinanceBillingMethod } from "./types";
 
@@ -70,6 +71,8 @@ export interface ReceivablesPanelLabels {
   daysLate: (count: number) => string;
   byAge: string;
   byAgeNote: string;
+  /** Lo que no vence, bajo la antigüedad: «Sin vencimiento: 200 € en 1 factura». */
+  noDueTotal: (amount: string, docs: string) => string;
   buckets: Record<AgingFiveKey, string>;
   col: { pending: string; overdue: string; oldest: string; method: string; status: string; action: string };
   status: Record<ReceivableStatus, string>;
@@ -82,7 +85,6 @@ export interface ReceivablesPanelLabels {
   noDue: string;
   openInHolded: string;
   methods: Record<FinanceBillingMethod, string>;
-  aging: Partial<AgingFiguresLabels>;
 }
 
 const plural = (n: number, one: string, other: string) => `${n} ${n === 1 ? one : other}`;
@@ -115,11 +117,12 @@ export const DEFAULT_RECEIVABLES_PANEL_LABELS: ReceivablesPanelLabels = {
   due30: "Vence en 30 días",
   byDueDate: "Por vencimiento de factura",
   dso: "Días medios de cobro",
-  dsoHint: "Days Sales Outstanding: días medios entre la emisión de la factura y su cobro (cuentas a cobrar ÷ ventas × días del periodo).",
+  dsoHint: "Días que pasan de media entre emitir la factura y cobrarla: lo pendiente de cobro, entre las ventas, por los días del periodo.",
   invoiceTerm: (days) => `Plazo en factura: ${days}`,
   daysLate: (count) => plural(count, "día de retraso", "días de retraso"),
   byAge: "Por antigüedad",
-  byAgeNote: "Según fecha de vencimiento",
+  byAgeNote: "Según la fecha de vencimiento",
+  noDueTotal: (amount, docs) => `Sin vencimiento: ${amount} en ${docs}`,
   buckets: { por_vencer: "Por vencer", "1_30": "1–30 días", "31_60": "31–60 días", "60_mas": "Más de 60 días", sin_vencimiento: "Sin vencimiento" },
   col: { pending: "Pendiente", overdue: "Vencido", oldest: "Más antigua", method: "Método", status: "Estado", action: "Acción" },
   status: { overdue: "Vencida", unreconciled: "Posible cobro sin conciliar", test_amount: "Importe de prueba", no_due: "Sin vencimiento", on_time: "En plazo", deposited: "En el banco" },
@@ -131,7 +134,6 @@ export const DEFAULT_RECEIVABLES_PANEL_LABELS: ReceivablesPanelLabels = {
   noDue: "Sin vencimiento",
   openInHolded: "Abrir en Holded",
   methods: { sepa: "SEPA", transfer: "Transferencia", none: "Sin método" },
-  aging: {},
 };
 
 /**
@@ -154,12 +156,6 @@ export function depositedNoteText(aging: Pick<FinanceAging, "deposited_cents">, 
   return cents > 0 ? label(formatCentsRound(cents)) : null;
 }
 
-const METHOD_DOT: Record<FinanceBillingMethod, string> = {
-  sepa: "var(--chart-1)",
-  transfer: "var(--muted-foreground)",
-  none: "var(--warning)",
-};
-
 /** Fecha de calendario `yyyy-MM-dd` → «18 oct» (con el año si no es el actual). */
 const defaultFormatDate = (ymd: string | null | undefined): string => {
   const m = ymd ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd) : null;
@@ -170,17 +166,11 @@ const defaultFormatDate = (ymd: string | null | undefined): string => {
 };
 
 /**
- * «Cobros pendientes» / «A pagar» (spec v3 §4.4): cuatro cifras (pendiente de cobro estimado, vencido, vence en 30
- * días y días medios de cobro), la antigüedad en cuatro cifras y una tabla por cliente con pendiente, vencido, factura más
- * antigua, método de cobro (de Cobros), estado y acción. Cada fila se despliega con sus documentos.
- * En «A pagar» no hay método ni días medios de cobro. `renderMethod` pinta la celda de método (la app la enlaza a
- * la cuenta de cobros); por defecto, punto de color + nombre.
+ * «Cobros pendientes» / «A pagar»: las cifras, la antigüedad de la deuda y una tabla por cliente. Cada cliente se
+ * despliega en sus documentos, uno por fila y con sus importes en las mismas columnas.
  *
- * Documentos cobrados en banco (`cobrado_en_banco`, payout de Stripe aún sin conciliar en Holded): siguen en la
- * tabla con la etiqueta «En el banco», el día del ingreso en texto y sin retraso; el cliente que solo
- * tiene esos queda «en el banco», al final. `renderDocumentDetail` pinta bajo cada documento desplegado lo que la app
- * quiera (p. ej. el desglose del ingreso). `note` va encima de las cifras y solo si se pasa (sin nota por defecto:
- * la app decide; `depositedNoteText` da «X € ya están en el banco y solo falta conciliarlos en Holded»).
+ * Lo ya cobrado en banco y sin conciliar en Holded (`cobrado_en_banco`) sigue en la tabla como «En el banco», con el
+ * día del ingreso y sin retraso; el cliente que solo tiene de eso va al final.
  */
 export function ReceivablesPanel({
   aging,
@@ -193,15 +183,13 @@ export function ReceivablesPanel({
 }: {
   aging: FinanceAging;
   kind: "receivable" | "payable";
+  /** Celda del método de cobro, por si la app la enlaza a la cuenta de cobros. */
   renderMethod?: (row: ReceivableRow) => ReactNode;
   /** Fecha de calendario `yyyy-MM-dd` de los documentos desplegados. */
   formatDate?: (ymd: string | null | undefined) => string;
-  /** Contenido bajo un documento desplegado (null = nada), p. ej. el desglose de su ingreso en banco. */
+  /** Lo que la app quiera bajo un documento desplegado (null = nada), p. ej. el desglose de su ingreso en banco. */
   renderDocumentDetail?: (doc: AgingDocument) => ReactNode;
-  /**
-   * Nota encima de las cifras; sin la prop, ninguna. Para lo ya cobrado en banco, p. ej.
-   * `note={labels.ar.depositedNote(formatCentsRound(aging.deposited_cents))}` (o `depositedNoteText(aging)`).
-   */
+  /** Nota encima de las cifras. Para lo ya cobrado en banco, `depositedNoteText(aging)`. */
   note?: ReactNode;
   /** Textos; los grupos (`ar`, `status`, `flag`…) se completan con los de por defecto, también las claves nuevas. */
   labels?: { [K in keyof ReceivablesPanelLabels]?: ReceivablesPanelLabels[K] extends (...args: never[]) => unknown ? ReceivablesPanelLabels[K] : Partial<ReceivablesPanelLabels[K]> };
@@ -241,212 +229,193 @@ export function ReceivablesPanel({
   const term = ar ? invoiceTermDays(docs) : null;
 
   const real = aging.estimated_real_cents ?? aging.total_cents;
-  const cancelled = aging.cancelled_cents ?? 0;
   const matched = aging.matched_unreconciled_cents ?? 0;
-  // Una sola cifra de pendiente de cobro: el estimado real. Holded y lo ya cobrado sin conciliar, en la nota y el tooltip.
-  const pendingStat: FinanceStatProps = ar
-    ? {
-        label: labels.ar.pending,
-        value: formatCentsRound(real),
-        note: [labels.ar.holdedNote(formatCentsRound(aging.total_cents)), ...(matched > 0 ? [labels.ar.matchedNote(formatCentsRound(matched))] : [])].join(", "),
-        info: labels.ar.tip({
-          holded: formatCentsRound(aging.total_cents),
-          cancelled: formatCentsRound(cancelled),
-          matched: formatCentsRound(matched),
-          real: formatCentsRound(real),
-        }),
-      }
-    : {
-        label: labels.ap.pending,
-        value: formatCentsRound(aging.total_cents),
-        note: labels.ap.pendingNote({ docs: labels.invoices(docCount), contacts: labels.ap.contacts(rows.length) }),
-      };
+  const buckets = agingFiveBuckets(aging, labels.buckets);
+  const noDue = buckets.find((b) => b.key === "sin_vencimiento");
 
-  const stats: FinanceStatProps[] = [
-    pendingStat,
-    {
-      label: labels.overdue,
-      value: formatCentsRound(overdueCents),
-      negative: overdueCents > 0,
-      note: overdueDocs.length > 0 ? labels.overdueNote({ docs: labels.invoices(overdueDocs.length), days: labels.daysN(oldestDays) }) : labels.nothingOverdue,
-    },
-    {
-      label: ar ? labels.due30 : labels.ap.expected30,
-      value: aging.expected_30d_cents === undefined ? "—" : formatCentsRound(aging.expected_30d_cents),
-      note: labels.byDueDate,
-    },
-  ];
-  if (ar) {
-    stats.push({
-      label: labels.dso,
-      info: labels.dsoHint,
-      value: aging.dso_days === null ? "—" : labels.daysN(Math.round(aging.dso_days)),
-      note: term !== null ? labels.invoiceTerm(labels.daysN(term)) : undefined,
-    });
-  }
-
-  /** Que no tenga vencimiento ya lo dice la columna Estado. */
-  const oldestText = (r: ReceivableRow) => {
-    if (r.max_days_overdue > 0) return labels.daysLate(r.max_days_overdue);
-    return r.oldest?.due_date ? labels.dueOn(formatDayShort(r.oldest.due_date)) : null;
-  };
+  const lateText = (due: string | null | undefined, days: number, format: (ymd: string) => string) =>
+    [due ? labels.dueOn(format(due)) : null, days > 0 ? labels.daysLate(days) : null].filter(Boolean).join(", ");
 
   const method = (r: ReceivableRow) =>
-    renderMethod ? (
-      renderMethod(r)
-    ) : (
-      <span className="inline-flex w-fit items-center gap-1.5 whitespace-nowrap text-sm leading-5 text-foreground">
-        <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ background: METHOD_DOT[r.method] }} />
-        {labels.methods[r.method]}
-      </span>
-    );
+    renderMethod ? renderMethod(r) : r.method === "none" ? <Badge variant="warning">{labels.methods.none}</Badge> : labels.methods[r.method];
 
-  const cols = ar ? 7 : 6;
+  const documentRow = (d: AgingDocument) => {
+    const banked = isDeposited(d);
+    const late = banked ? 0 : (d.days_overdue ?? 0);
+    const detail = renderDocumentDetail?.(d);
+    const flags = d.flags.filter((f): f is keyof ReceivablesPanelLabels["flag"] => f !== "sin_vencimiento" && f !== "cobrado_en_banco");
+    return (
+      <Fragment key={d.holded_id}>
+        <TableRow>
+          <TableCell>
+            <div className="pl-5">
+              <a href={holdedDocumentUrl(d, kind)} target="_blank" rel="noreferrer" className="underline-offset-4 hover:underline">
+                {d.number}
+              </a>
+              <p className="text-xs text-muted-foreground">{formatDate(d.date)}</p>
+            </div>
+          </TableCell>
+          <TableCell className="text-right">{formatAccounting(d.pending_cents)}</TableCell>
+          <TableCell className={cn("text-right", late > 0 ? "text-destructive" : "text-muted-foreground")}>
+            {formatAccounting(late > 0 ? d.pending_cents : 0)}
+          </TableCell>
+          <TableCell className="text-muted-foreground">{lateText(d.due_date, late, formatDate) || labels.noDue}</TableCell>
+          {ar && <TableCell />}
+          <TableCell colSpan={2} className="text-muted-foreground">
+            {banked && <Badge variant={STATUS_VARIANT.deposited}>{labels.status.deposited}</Badge>}
+            {banked && <p className="text-xs">{labels.depositedFlag(d.deposit?.arrival_date ? formatDate(d.deposit.arrival_date) : null)}</p>}
+            {flags.map((f) => labels.flag[f]).join(", ")}
+          </TableCell>
+        </TableRow>
+        {detail != null && detail !== false && (
+          <TableRow>
+            <TableCell colSpan={ar ? 7 : 6} className="whitespace-normal">
+              <div className="pl-5">{detail}</div>
+            </TableCell>
+          </TableRow>
+        )}
+      </Fragment>
+    );
+  };
 
   return (
-    <div className="flex flex-col gap-4">
-      {note != null && note !== false && <div className="-mb-1 text-xs text-muted-foreground">{note}</div>}
-      <FinanceStatStrip items={stats} />
-      <Card className="gap-0 overflow-hidden p-0">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 px-4 pt-4">
-          <h3 className="flex items-center gap-1 text-sm font-medium text-foreground">{labels.byAge}</h3>
-          <span className="text-xs text-muted-foreground">{labels.byAgeNote}</span>
-        </div>
-        <div className="px-4 pb-4 pt-3">
-          <AgingFigures
-            buckets={agingFiveBuckets(aging, labels.buckets)}
-            labels={{ invoices: labels.invoices, ...labels.aging }}
+    <div className="flex flex-col gap-6">
+      {note != null && note !== false && <div className="text-sm text-muted-foreground">{note}</div>}
+      <StatCardGrid>
+        {ar ? (
+          // Una sola cifra de pendiente: el estimado real. Lo que dice Holded y lo ya cobrado sin conciliar, en palabras.
+          <StatCard
+            label={labels.ar.pending}
+            value={formatCentsRound(real)}
+            hint={[labels.ar.holdedNote(formatCentsRound(aging.total_cents)), ...(matched > 0 ? [labels.ar.matchedNote(formatCentsRound(matched))] : [])].join(", ")}
+            info={labels.ar.tip({
+              holded: formatCentsRound(aging.total_cents),
+              cancelled: formatCentsRound(aging.cancelled_cents ?? 0),
+              matched: formatCentsRound(matched),
+              real: formatCentsRound(real),
+            })}
           />
-        </div>
-        {rows.length === 0 ? (
-          <p className="border-t px-4 py-4 text-sm text-muted-foreground">{k.empty}</p>
         ) : (
-          <div className="overflow-x-auto border-t">
-            <table className="w-full border-collapse text-sm tabular-nums">
-              <caption className="sr-only">{k.caption}</caption>
-              <thead>
-                <tr className="border-b bg-muted/50 text-xs text-muted-foreground">
-                  <th scope="col" aria-sort={ariaSortOf(sort, "contact")} className="px-4 py-2 text-left font-medium">
-                    <SortButton k="contact" sort={sort} onToggle={onToggle}>{k.contact}</SortButton>
-                  </th>
-                  <th scope="col" aria-sort={ariaSortOf(sort, "pending")} className="px-3 py-2 text-right font-medium">
-                    <SortButton k="pending" sort={sort} onToggle={onToggle}>{labels.col.pending}</SortButton>
-                  </th>
-                  <th scope="col" aria-sort={ariaSortOf(sort, "overdue")} className="px-3 py-2 text-right font-medium">
-                    <SortButton k="overdue" sort={sort} onToggle={onToggle}>{labels.col.overdue}</SortButton>
-                  </th>
-                  <th scope="col" aria-sort={ariaSortOf(sort, "oldest")} className="px-3 py-2 text-left font-medium">
-                    <SortButton k="oldest" sort={sort} onToggle={onToggle}>{labels.col.oldest}</SortButton>
-                  </th>
-                  {ar && (
-                    <th scope="col" aria-sort={ariaSortOf(sort, "method")} className="px-3 py-2 text-left font-medium">
-                      <SortButton k="method" sort={sort} onToggle={onToggle}>{labels.col.method}</SortButton>
-                    </th>
-                  )}
-                  <th scope="col" aria-sort={ariaSortOf(sort, "status")} className="px-3 py-2 text-left font-medium">
-                    <SortButton k="status" sort={sort} onToggle={onToggle}>{labels.col.status}</SortButton>
-                  </th>
-                  <th scope="col" className="px-4 py-2 text-right font-medium">
-                    <span className="sr-only">{labels.col.action}</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => {
-                  const isOpen = open === r.contact_id;
-                  return (
-                    <Fragment key={r.contact_id}>
-                      <tr className={cn("border-b last:border-b-0", isOpen && "bg-muted/30")}>
-                        <th scope="row" className="px-4 py-2 text-left font-medium text-foreground">
-                          <button
-                            type="button"
-                            onClick={() => setOpen(isOpen ? null : r.contact_id)}
-                            aria-expanded={isOpen}
-                            className="inline-flex max-w-[16rem] items-center gap-2 text-left"
-                          >
-                            <CaretRight className={cn("size-3 shrink-0 text-muted-foreground transition-transform", isOpen && "rotate-90")} />
-                            <span className="truncate">{r.contact_name}</span>
-                            <span className="shrink-0 text-xs font-normal text-muted-foreground">{labels.docs(r.count)}</span>
-                          </button>
-                        </th>
-                        <td className="whitespace-nowrap px-3 py-2 text-right text-foreground">{formatAccounting(r.pending_cents)}</td>
-                        <td className={cn("whitespace-nowrap px-3 py-2 text-right", r.overdue_cents > 0 ? "font-medium text-destructive" : "text-muted-foreground")}>
-                          {formatAccounting(r.overdue_cents)}
-                        </td>
-                        <td className="px-3 py-2 whitespace-nowrap">
-                          <span className="flex gap-3">
-                            {r.oldest_number}
-                            <span className="text-muted-foreground">{oldestText(r)}</span>
-                          </span>
-                        </td>
-                        {ar && <td className="whitespace-nowrap px-3 py-2">{method(r)}</td>}
-                        <td className="whitespace-nowrap px-3 py-2">
-                          <Badge variant={STATUS_VARIANT[r.status]}>{labels.status[r.status]}</Badge>
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-1.5 text-right">
-                          {r.oldest && (
-                            <Button asChild variant="ghost" size="icon-sm" title={labels.openInHolded}>
-                              <a href={holdedDocumentUrl(r.oldest, kind)} target="_blank" rel="noreferrer" aria-label={`${labels.openInHolded}: ${r.contact_name}`}>
-                                <ArrowSquareOut className="size-4" />
-                              </a>
-                            </Button>
-                          )}
-                        </td>
-                      </tr>
-                      {isOpen && (
-                        <tr className="border-b bg-muted/30">
-                          <td colSpan={cols} className="px-4 pb-2 pl-10 pt-0">
-                            {r.documents.length === 0 ? (
-                              <p className="py-1.5 text-sm text-muted-foreground">{labels.noDocs}</p>
-                            ) : (
-                              <ul className="divide-y">
-                                {r.documents.map((d) => {
-                                  const banked = isDeposited(d);
-                                  const late = banked ? 0 : (d.days_overdue ?? 0);
-                                  const detail = renderDocumentDetail?.(d);
-                                  return (
-                                    <li key={d.holded_id} className="py-1.5 text-sm">
-                                      <div className="flex flex-wrap items-baseline gap-x-4">
-                                        <a href={holdedDocumentUrl(d, kind)} target="_blank" rel="noreferrer" className="tabular-nums text-foreground underline-offset-4 hover:underline">
-                                          {d.number}
-                                        </a>
-                                        <span className="text-xs text-muted-foreground">{formatDate(d.date)}</span>
-                                        <span className={cn("text-xs", late > 0 ? "text-destructive" : "text-muted-foreground")}>
-                                          {d.due_date ? labels.dueOn(formatDate(d.due_date)) : labels.noDue}
-                                          {late > 0 && `, ${labels.daysLate(late)}`}
-                                        </span>
-                                        {banked && (
-                                          <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                                            <Badge variant={STATUS_VARIANT.deposited}>{labels.status.deposited}</Badge>
-                                            {labels.depositedFlag(d.deposit?.arrival_date ? formatDate(d.deposit.arrival_date) : null)}
-                                          </span>
-                                        )}
-                                        {d.flags
-                                          .filter((f): f is Exclude<DocumentFlag, "sin_vencimiento" | "cobrado_en_banco"> => f !== "sin_vencimiento" && f !== "cobrado_en_banco")
-                                          .map((f) => (
-                                            <span key={f} className="text-xs text-muted-foreground">
-                                              {labels.flag[f]}
-                                            </span>
-                                          ))}
-                                        <span className="ml-auto tabular-nums text-foreground">{formatCentsRound(d.pending_cents)}</span>
-                                      </div>
-                                      {detail != null && detail !== false && <div className="mt-1.5">{detail}</div>}
-                                    </li>
-                                  );
-                                })}
-                              </ul>
-                            )}
-                          </td>
-                        </tr>
-                      )}
-                    </Fragment>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <StatCard
+            label={labels.ap.pending}
+            value={formatCentsRound(aging.total_cents)}
+            hint={labels.ap.pendingNote({ docs: labels.invoices(docCount), contacts: labels.ap.contacts(rows.length) })}
+          />
         )}
-      </Card>
+        <StatCard
+          label={labels.overdue}
+          value={formatCentsRound(overdueCents)}
+          negative={overdueCents > 0}
+          hint={overdueDocs.length > 0 ? labels.overdueNote({ docs: labels.invoices(overdueDocs.length), days: labels.daysN(oldestDays) }) : labels.nothingOverdue}
+        />
+        <StatCard
+          label={ar ? labels.due30 : labels.ap.expected30}
+          value={aging.expected_30d_cents === undefined ? "—" : formatCentsRound(aging.expected_30d_cents)}
+          hint={labels.byDueDate}
+        />
+        {ar && (
+          <StatCard
+            label={labels.dso}
+            info={labels.dsoHint}
+            value={aging.dso_days === null ? "—" : labels.daysN(Math.round(aging.dso_days))}
+            hint={term !== null ? labels.invoiceTerm(labels.daysN(term)) : undefined}
+          />
+        )}
+      </StatCardGrid>
+      <section className="flex flex-col gap-3">
+        <div>
+          <h3 className="text-base font-medium">{labels.byAge}</h3>
+          <p className="text-sm text-muted-foreground">{labels.byAgeNote}</p>
+        </div>
+        <StatCardGrid>
+          {buckets
+            .filter((b) => b !== noDue)
+            .map((b) => (
+              <StatCard
+                key={b.key}
+                label={b.label}
+                value={formatCentsRound(b.cents)}
+                negative={b.key !== "por_vencer" && b.cents > 0}
+                hint={labels.invoices(b.count ?? 0)}
+              />
+            ))}
+        </StatCardGrid>
+        {noDue && noDue.cents > 0 && (
+          <p className="text-sm text-muted-foreground tabular-nums">{labels.noDueTotal(formatCentsRound(noDue.cents), labels.invoices(noDue.count ?? 0))}</p>
+        )}
+      </section>
+      {rows.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{k.empty}</p>
+      ) : (
+        <TableCard>
+          <Table className="tabular-nums">
+            <TableCaption className="sr-only">{k.caption}</TableCaption>
+            <TableHeader>
+              <TableRow>
+                <SortableTableHead k="contact" sort={sort} onToggle={onToggle}>{k.contact}</SortableTableHead>
+                <SortableTableHead k="pending" sort={sort} onToggle={onToggle} className="text-right">{labels.col.pending}</SortableTableHead>
+                <SortableTableHead k="overdue" sort={sort} onToggle={onToggle} className="text-right">{labels.col.overdue}</SortableTableHead>
+                <SortableTableHead k="oldest" sort={sort} onToggle={onToggle}>{labels.col.oldest}</SortableTableHead>
+                {ar && <SortableTableHead k="method" sort={sort} onToggle={onToggle}>{labels.col.method}</SortableTableHead>}
+                <SortableTableHead k="status" sort={sort} onToggle={onToggle}>{labels.col.status}</SortableTableHead>
+                <TableHead className="w-0">
+                  <span className="sr-only">{labels.col.action}</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((r) => {
+                const isOpen = open === r.contact_id;
+                return (
+                  <Fragment key={r.contact_id}>
+                    <TableRow>
+                      <TableRowHead>
+                        <RowToggle open={isOpen} onClick={() => setOpen(isOpen ? null : r.contact_id)}>
+                          <span className="max-w-64 truncate">{r.contact_name}</span>
+                          <span className="font-normal text-muted-foreground">{labels.docs(r.count)}</span>
+                        </RowToggle>
+                      </TableRowHead>
+                      <TableCell className="text-right">{formatAccounting(r.pending_cents)}</TableCell>
+                      <TableCell className={cn("text-right", r.overdue_cents > 0 ? "font-medium text-destructive" : "text-muted-foreground")}>
+                        {formatAccounting(r.overdue_cents)}
+                      </TableCell>
+                      <TableCell>
+                        {r.oldest_number}
+                        <p className="text-xs text-muted-foreground">
+                          {r.max_days_overdue > 0 ? labels.daysLate(r.max_days_overdue) : lateText(r.oldest?.due_date, 0, formatDay)}
+                        </p>
+                      </TableCell>
+                      {ar && <TableCell>{method(r)}</TableCell>}
+                      <TableCell>
+                        <Badge variant={STATUS_VARIANT[r.status]}>{labels.status[r.status]}</Badge>
+                      </TableCell>
+                      <TableCell className="py-0">
+                        {r.oldest && (
+                          <Button asChild variant="ghost" size="icon-sm" title={labels.openInHolded}>
+                            <a href={holdedDocumentUrl(r.oldest, kind)} target="_blank" rel="noreferrer" aria-label={`${labels.openInHolded}: ${r.contact_name}`}>
+                              <ArrowSquareOut />
+                            </a>
+                          </Button>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                    {isOpen &&
+                      (r.documents.length > 0 ? (
+                        r.documents.map(documentRow)
+                      ) : (
+                        <TableRow>
+                          <TableCell colSpan={ar ? 7 : 6} className="text-muted-foreground">
+                            {labels.noDocs}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                  </Fragment>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </TableCard>
+      )}
     </div>
   );
 }

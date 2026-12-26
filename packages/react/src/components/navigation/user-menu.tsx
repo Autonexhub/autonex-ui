@@ -3,7 +3,7 @@ import { cn } from "../../lib/utils"
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "../ui/dropdown-menu"
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip"
-import { defaultRenderLink, type SidebarLinkRenderer } from "./sidebar-nav-item"
+import { defaultRenderLink, type RenderLink } from "../../lib/render-link"
 
 export interface UserMenuUser {
   /** Nombre completo mostrado. */
@@ -65,7 +65,7 @@ export interface UserMenuProps {
   onLanguageChange?: (code: string) => void
   onLogout?: () => void
   labels?: Partial<UserMenuLabels>
-  renderLink?: SidebarLinkRenderer
+  renderLink?: RenderLink
 }
 
 const THEMES = [

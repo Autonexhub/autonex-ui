@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { Plus, Trash } from "@phosphor-icons/react";
+import { flushTable } from "../molecules/table-card";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
+import { FieldError } from "../ui/field";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 import { milestonesError, milestonesServerError } from "./forecast-view";
 import { centsToEurosText, monthChoices } from "./form-inputs";
 import { capFirst, formatMonthLong, parseEurosToCents } from "./format";
@@ -33,11 +36,11 @@ export interface MilestonesDialogLabels {
 
 export const DEFAULT_MILESTONES_DIALOG_LABELS: MilestonesDialogLabels = {
   title: "Hitos del plan",
-  description: "ARR objetivo a final de mes. Se guardan ordenados por mes y el ARR tiene que subir de un hito al siguiente.",
+  description: "Lo que se quiere ingresar al año a final de cada mes. Se guardan por orden de mes y cada uno tiene que ser mayor que el anterior.",
   month: "Mes",
-  arr: "ARR objetivo",
+  arr: "Ingreso anual",
   monthN: (n) => `Mes del hito ${n}`,
-  arrN: (n) => `ARR del hito ${n}`,
+  arrN: (n) => `Ingreso anual del hito ${n}`,
   remove: (n) => `Quitar el hito ${n}`,
   add: "Añadir hito",
   save: "Guardar hitos",
@@ -46,7 +49,7 @@ export const DEFAULT_MILESTONES_DIALOG_LABELS: MilestonesDialogLabels = {
   errors: {
     count: "Hace falta entre 1 y 24 hitos.",
     months: "Hay dos hitos en el mismo mes.",
-    arr: "El ARR tiene que ser mayor que 0 y subir de un hito al siguiente.",
+    arr: "El ingreso tiene que ser mayor que 0 y subir de un hito al siguiente.",
     amount: (month) => `Importe no válido en ${month}.`,
     server: "No se han podido guardar los hitos. Inténtalo de nuevo.",
   },
@@ -55,11 +58,7 @@ export const DEFAULT_MILESTONES_DIALOG_LABELS: MilestonesDialogLabels = {
 type Draft = { month: string; arr: string; label?: string | null };
 const MAX_CENTS = 100_000_000_000;
 
-/**
- * Hitos de ARR del plan (PUT /plan/milestones): una lista sencilla mes + ARR. Se guardan ordenados por mes;
- * el ARR tiene que subir de un hito al siguiente. Presentacional: guarda con `onSubmit` (los errores de la
- * API salen en el diálogo).
- */
+/** Los hitos del plan: un mes y lo que se quiere ingresar al año en cada fila. Los errores de la API salen en el diálogo. */
 export function MilestonesDialog({
   open,
   onOpenChange,
@@ -123,28 +122,25 @@ export function MilestonesDialog({
           <DialogDescription>{labels.description}</DialogDescription>
         </DialogHeader>
         <form
-          className="flex flex-col gap-3"
+          className="flex flex-col gap-4"
           onSubmit={(e) => {
             e.preventDefault();
             void submit();
           }}
         >
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b text-xs text-muted-foreground">
-                <th scope="col" className="pb-1.5 text-left font-medium">
-                  {labels.month}
-                </th>
-                <th scope="col" className="pb-1.5 pl-2 text-right font-medium">
-                  {labels.arr}
-                </th>
-                <th className="w-9" />
-              </tr>
-            </thead>
-            <tbody>
+          <Table className={flushTable}>
+            <TableCaption className="sr-only">{labels.title}</TableCaption>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{labels.month}</TableHead>
+                <TableHead>{labels.arr}</TableHead>
+                <TableHead className="w-0" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((r, i) => (
-                <tr key={i} className="border-b last:border-b-0">
-                  <td className="py-1.5">
+                <TableRow key={i}>
+                  <TableCell>
                     <Select value={r.month} onValueChange={(v) => set(i, { month: v })}>
                       <SelectTrigger className="w-full" aria-label={labels.monthN(i + 1)}>
                         <SelectValue />
@@ -157,9 +153,9 @@ export function MilestonesDialog({
                         ))}
                       </SelectContent>
                     </Select>
-                  </td>
-                  <td className="py-1.5 pl-2">
-                    <InputGroup className="h-9">
+                  </TableCell>
+                  <TableCell>
+                    <InputGroup>
                       <InputGroupInput
                         inputMode="decimal"
                         className="text-right tabular-nums"
@@ -169,44 +165,38 @@ export function MilestonesDialog({
                       />
                       <InputGroupAddon align="inline-end">€</InputGroupAddon>
                     </InputGroup>
-                  </td>
-                  <td className="py-1.5 pl-1 text-right">
+                  </TableCell>
+                  <TableCell>
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="size-8"
                       disabled={rows.length <= 1}
                       onClick={() => setRows((x) => x.filter((_, j) => j !== i))}
                       aria-label={labels.remove(i + 1)}
                     >
-                      <Trash className="size-4" />
+                      <Trash />
                     </Button>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-          <div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              disabled={rows.length >= 24}
-              onClick={() => {
-                const next = monthChoices().find((m) => !last || m > last) ?? last ?? "";
-                setRows((x) => [...x, { month: next, arr: "" }]);
-              }}
-            >
-              <Plus className="size-4" />
-              {labels.add}
-            </Button>
-          </div>
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
+            </TableBody>
+          </Table>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="self-start"
+            disabled={rows.length >= 24}
+            onClick={() => {
+              const next = monthChoices().find((m) => !last || m > last) ?? last ?? "";
+              setRows((x) => [...x, { month: next, arr: "" }]);
+            }}
+          >
+            <Plus data-icon="inline-start" />
+            {labels.add}
+          </Button>
+          {error && <FieldError>{error}</FieldError>}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>
               {labels.cancel}

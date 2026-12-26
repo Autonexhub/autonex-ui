@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import { Bird, CaretRight, Megaphone, Sidebar as SidebarGlyph } from "@phosphor-icons/react"
 import { cn } from "../../lib/utils"
 import { Button } from "../ui/button"
-import { defaultRenderLink, type SidebarLinkRenderer } from "./sidebar-nav-item"
+import { defaultRenderLink, type RenderLink } from "../../lib/render-link"
 
 export interface AppShellLabels {
   /** aria-label del botón que pliega/abre la sidebar. */
@@ -47,7 +47,7 @@ export interface AppShellProps {
   pageHref?: string
   /** Tercer segmento (fichas de detalle). */
   entityLabel?: string
-  renderLink?: SidebarLinkRenderer
+  renderLink?: RenderLink
 
   /** Botón "Comentarios" de la cabecera; sin callback no se pinta. */
   onFeedback?: () => void

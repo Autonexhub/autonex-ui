@@ -46,7 +46,8 @@ describe("CashPeriodDetail: orden", () => {
       { kind: "fixed_cost", direction: "out", label: "Alquiler", amount_cents: -1000, date: "2026-12-01", href: null },
     ],
   } as unknown as CashPeriod;
-  const ins = () => within(screen.getByRole("region", { name: "Cobros previstos" })).getAllByRole("listitem").map((li) => li.textContent?.split("Factura")[0]);
+  const table = (name: string) => within(screen.getByRole("table", { name }));
+  const ins = () => table("Cobros previstos").getAllByRole("rowheader").map((th) => th.textContent?.split("Factura")[0]);
 
   it("por concepto, fecha (vacías al final) e importe", () => {
     wrap(<CashPeriodDetail period={period} />);
@@ -61,18 +62,21 @@ describe("CashPeriodDetail: orden", () => {
     expect(ins()).toEqual(["Ávila F-2", "Zamora F-10", "barcelona F-7"]);
   });
 
-  it("fuera de un <th>, el botón anuncia su orden: aria-pressed y «(ascendente)/(descendente)»", () => {
+  it("la cabecera de las dos tablas anuncia el orden", () => {
     wrap(<CashPeriodDetail period={period} />);
-    const concept = () => screen.getAllByRole("button", { name: /^Concepto/ })[0];
-    expect(concept().getAttribute("aria-pressed")).toBe("false");
+    const sort = (name: string) => table(name).getByRole("columnheader", { name: /^Concepto/ }).getAttribute("aria-sort");
+    expect(sort("Cobros previstos")).toBeNull();
     click(/^Concepto/);
-    expect(concept().getAttribute("aria-pressed")).toBe("true");
-    expect(concept().textContent).toContain("(ascendente)");
+    expect([sort("Cobros previstos"), sort("Pagos previstos")]).toEqual(["ascending", "ascending"]);
     click(/^Concepto/);
-    expect(concept().textContent).toContain("(descendente)");
+    expect(sort("Pagos previstos")).toBe("descending");
     click(/^Concepto/);
-    expect(concept().getAttribute("aria-pressed")).toBe("false");
-    expect(concept().textContent).not.toContain("ascendente");
+    expect(sort("Cobros previstos")).toBeNull();
+  });
+
+  it("una previsión lo dice con la palabra entera", () => {
+    wrap(<CashPeriodDetail period={{ ...period, lines: [{ ...period.lines[0], is_estimate: true }] } as CashPeriod} />);
+    expect(screen.getByRole("rowheader").textContent).toBe("Zamora F-10Factura, estimado");
   });
 });
 
@@ -103,10 +107,8 @@ describe("FixedCosts: orden", () => {
     click(/Importe/);
     click(/Importe/);
     expect(names()).toEqual(["Álava Gestoría", "agua", "Zoom"]);
-    const amount = screen.getByRole("button", { name: /Importe/ });
-    expect(amount.getAttribute("aria-pressed")).toBe("true");
-    expect(amount.textContent).toContain("(descendente)");
-    expect(screen.getByRole("button", { name: /^Coste/ }).getAttribute("aria-pressed")).toBe("false");
+    expect(screen.getByRole("columnheader", { name: /Importe/ }).getAttribute("aria-sort")).toBe("descending");
+    expect(screen.getByRole("columnheader", { name: /^Coste/ }).getAttribute("aria-sort")).toBeNull();
   });
 });
 

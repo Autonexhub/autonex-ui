@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
-import { BillingStatusBadge, MandateStatus, billingState, billingStatusDetail } from "./billing"
+import { BillingStatusBadge, InvoiceBreakdown, MandateStatus, billingState, billingStatusDetail } from "./billing"
 
 afterEach(cleanup)
 
@@ -31,6 +31,30 @@ describe("estados de una factura", () => {
     expect(screen.getByText("Falta enlazar el contacto de Holded")).toBeTruthy()
     rerender(<BillingStatusBadge status="issued" blocked="no_contact" detail="none" />)
     expect(screen.queryByText("Falta enlazar el contacto de Holded")).toBeNull()
+  })
+})
+
+describe("InvoiceBreakdown", () => {
+  it("cada línea con su porqué y, al pie, base, IVA y total", () => {
+    render(
+      <InvoiceBreakdown
+        lines={[
+          { id: 1, description: "Cuota", explanation: "Del 18 de octubre al 17 de noviembre", amount_cents: 18000 },
+          { id: 2, description: "Descuento", amount_cents: -1234 },
+        ]}
+        subtotalCents={16766}
+        taxCents={3521}
+        totalCents={20287}
+      />,
+    )
+    const rows = screen.getAllByRole("row").map((r) => Array.from(r.children).map((c) => c.textContent?.replace(/[\u00a0\u202f]/g, " ")))
+    expect(rows).toEqual([
+      ["CuotaDel 18 de octubre al 17 de noviembre", "180,00 €"],
+      ["Descuento", "−12,34 €"],
+      ["Base imponible", "167,66 €"],
+      ["IVA 21 %", "35,21 €"],
+      ["Total", "202,87 €"],
+    ])
   })
 })
 

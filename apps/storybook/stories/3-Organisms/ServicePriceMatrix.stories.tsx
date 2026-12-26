@@ -18,9 +18,9 @@ const meta: Meta<typeof ServicePriceMatrix> = {
     docs: {
       description: {
         component:
-          'Matriz de precios: servicios (agrupados por familia, plegables) × centros o × tarifas. Controlada y sin datos propios. ' +
-          'Una celda es un precio propio, un precio heredado en gris (la tarifa no tiene uno y cobra el de la tarifa por defecto del centro o el precio base), "Sin precio" (se presta pero ninguna capa tiene precio) o "—" (no se presta en ese centro). ' +
-          'Enseña todos los centros y todas las tarifas a la vez, con doble cabecera (centro arriba, tarifas debajo); para ver menos se filtran los centros. En cada tarifa se resalta en ámbar el centro que cobra distinto que los demás y en rojo el precio de 0 €; pulsar una de esas celdas abre un recuadro que explica el aviso con "Es correcto" (deja de avisar) y "Cambiar precio". Pulsa cualquier otra celda para editarla: Intro guarda, Escape cancela y vaciarla quita el precio.',
+          'Los precios de todos los servicios, agrupados por familia, en cada centro y cada tarifa. Una celda es un precio propio, uno heredado en gris (el de la tarifa por defecto o el precio base), «Sin precio» o una raya si ahí no se presta. ' +
+          'En ámbar, el centro que cobra distinto que los demás; en rojo, un precio de 0 €: al pulsarlos se explica el aviso y se puede dar por bueno o cambiar. ' +
+          'Cualquier otra celda se edita al pulsarla: Intro guarda, Escape cancela y vaciarla quita el precio. Para ver menos, se le pasan menos centros.',
       },
     },
   },
@@ -57,7 +57,7 @@ const services: CatalogService[] = [
   svc(101, 1, 'Aquagym, 2 días a la semana'),
   svc(200, 2, 'Sesión de 1 hora'),
   svc(201, 2, 'Bono de 5 horas'),
-  svc(202, 2, 'Valoración funcional (borrador)', false),
+  svc(202, 2, 'Valoración funcional', false),
 ];
 
 let nextId = 1;
@@ -110,28 +110,13 @@ function Interactive(args: Story['args']) {
 
 const base = { services, families, locations, tariffs, prices: initialPrices, collapsed: new Set<number>(), onToggleFamily: () => {} };
 
-export const TodosLosCentrosYTarifas: Story = {
-  args: { ...base },
+export const TodosLosCentros: Story = {
+  name: 'Todos los centros y tarifas',
+  args: base,
   render: (args) => <Interactive {...args} />,
-  parameters: { docs: { description: { story: 'Todos los centros con todas sus tarifas a la vez, con doble cabecera. Nada queda escondido: Natación cobra distinto en Chamberí (naranja) y Entrenamiento hereda el precio General en Abonado y No abonado (gris).' } } },
-};
-
-export const UnCentro: Story = {
-  args: { ...base, locations: [locations[2]] },
-  render: (args) => <Interactive {...args} />,
-  parameters: { docs: { description: { story: 'Con el filtro de Centro se pasan solo esos centros: la tabla se estrecha, pero sigue enseñando todas sus tarifas.' } } },
-};
-
-export const UnaSolaTarifa: Story = {
-  args: { ...base, tariffs: [tariffs[2]] },
-  render: (args) => <Interactive {...args} />,
-  parameters: { docs: { description: { story: 'Con una sola tarifa la cabecera es de una línea: solo los centros.' } } },
 };
 
 export const SoloLectura: Story = {
-  args: { ...base },
-};
-
-export const SinTarifas: Story = {
-  args: { ...base, tariffs: [] },
+  name: 'Una sola tarifa, sin poder editar',
+  args: { ...base, tariffs: [tariffs[2]] },
 };

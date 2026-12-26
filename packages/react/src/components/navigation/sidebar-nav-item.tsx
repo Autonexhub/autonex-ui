@@ -1,5 +1,6 @@
-import type { ComponentType, MouseEvent, MouseEventHandler, ReactElement, ReactNode } from "react"
+import type { ComponentType, MouseEvent, ReactElement, ReactNode } from "react"
 import { PushPin, PushPinSlash } from "@phosphor-icons/react"
+import { defaultRenderLink, type RenderLink } from "../../lib/render-link"
 import { cn } from "../../lib/utils"
 import { Badge } from "../ui/badge"
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip"
@@ -16,24 +17,6 @@ export type SidebarIcon = ComponentType<{
   className?: string
   weight?: "thin" | "light" | "regular" | "bold" | "fill" | "duotone"
 }>
-
-/** Props que recibe `renderLink`: aplícalas tal cual al enlace del router. */
-export interface SidebarLinkProps {
-  href: string
-  className: string
-  children: ReactNode
-  onClick?: MouseEventHandler<HTMLElement>
-}
-
-/**
- * Cómo se pinta un enlace. El paquete no conoce el router: por defecto es un
- * `<a href>`; la app pasa `(p) => <Link to={p.href} className={p.className} …>`.
- * Debe devolver UN elemento que reenvíe `ref` y props (como `Link` de
- * react-router): con la sidebar plegada el tooltip se monta encima.
- */
-export type SidebarLinkRenderer = (props: SidebarLinkProps) => ReactElement
-
-export const defaultRenderLink: SidebarLinkRenderer = ({ href, ...rest }) => <a href={href} {...rest} />
 
 export interface SidebarNavItemLabels {
   /** Chincheta cuando el módulo no está marcado. */
@@ -66,7 +49,7 @@ export interface SidebarNavItemProps {
   /** Se llama al pulsar la chincheta; el módulo no se mueve de su sección. */
   onToggleBookmark?: () => void
   labels?: Partial<SidebarNavItemLabels>
-  renderLink?: SidebarLinkRenderer
+  renderLink?: RenderLink
 }
 
 /**

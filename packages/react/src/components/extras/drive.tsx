@@ -1,32 +1,49 @@
-import { type MouseEvent, type ReactNode } from "react"
+import { Fragment, type ComponentType, type ReactNode } from "react"
 import {
-  Archive,
-  DotsThreeVertical,
-  DownloadSimple,
-  Eye,
-  FileCode,
-  FileText,
-  Folder,
-  FolderOpen,
-  Image as ImageIcon,
-  LinkSimple,
-  MusicNote,
-  Trash,
-  VideoCamera,
+  ArchiveIcon,
+  DotsThreeVerticalIcon,
+  DownloadSimpleIcon,
+  FileCodeIcon,
+  FileTextIcon,
+  FolderIcon,
+  FolderOpenIcon,
+  ImageIcon,
+  LinkSimpleIcon,
+  MusicNoteIcon,
+  PencilSimpleIcon,
+  TrashIcon,
+  VideoCameraIcon,
+  type Icon,
 } from "@phosphor-icons/react"
-import { Card } from "../ui/card"
-import { Button } from "../ui/button"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu"
+import {
+  Attachment,
+  AttachmentAction,
+  AttachmentActions,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentMedia,
+  AttachmentTitle,
+  AttachmentTrigger,
+} from "../ui/attachment"
 import {
   ContextMenu,
   ContextMenuContent,
+  ContextMenuGroup,
   ContextMenuItem,
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from "../ui/context-menu"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "../ui/dropdown-menu"
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty"
 import { getLocale } from "../../lib/locale"
-import { cn } from "../../lib/utils"
+import { formatNumber } from "../../lib/format"
 
 /** Archivo del Drive. */
 export interface DriveFile {
@@ -47,103 +64,14 @@ export interface DriveFolder {
   file_count?: number
 }
 
-export interface FileContextMenuLabels {
+export interface FileCardLabels {
   open: string
-  preview: string
   rename: string
   download: string
   share: string
   delete: string
-}
-
-export const DEFAULT_FILE_CONTEXT_MENU_LABELS: FileContextMenuLabels = {
-  open: "Abrir",
-  preview: "Vista previa",
-  rename: "Renombrar",
-  download: "Descargar",
-  share: "Compartir",
-  delete: "Eliminar",
-}
-
-export interface FileContextMenuProps {
-  children: ReactNode
-  type: "file" | "folder"
-  onOpen: () => void
-  onRename?: () => void
-  onDownload?: () => void
-  onShare?: () => void
-  onDelete?: () => void
-  onPreview?: () => void
-  labels?: Partial<FileContextMenuLabels>
-}
-
-export function FileContextMenu({
-  children,
-  type,
-  onOpen,
-  onRename,
-  onDownload,
-  onShare,
-  onDelete,
-  onPreview,
-  labels,
-}: FileContextMenuProps) {
-  const l = { ...DEFAULT_FILE_CONTEXT_MENU_LABELS, ...labels }
-  return (
-    <ContextMenu>
-      <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
-      <ContextMenuContent className="w-56">
-        <ContextMenuItem onClick={onOpen}>
-          <FolderOpen className="mr-2 h-4 w-4" />
-          {l.open}
-        </ContextMenuItem>
-
-        {onPreview && type === "file" && (
-          <ContextMenuItem onClick={onPreview}>
-            <Eye className="mr-2 h-4 w-4" />
-            {l.preview}
-          </ContextMenuItem>
-        )}
-
-        {onRename && (
-          <ContextMenuItem onClick={onRename}>
-            <FileText className="mr-2 h-4 w-4" />
-            {l.rename}
-          </ContextMenuItem>
-        )}
-
-        {onDownload && type === "file" && (
-          <>
-            <ContextMenuSeparator />
-            <ContextMenuItem onClick={onDownload}>
-              <DownloadSimple className="mr-2 h-4 w-4" />
-              {l.download}
-            </ContextMenuItem>
-          </>
-        )}
-
-        {onShare && type === "file" && (
-          <ContextMenuItem onClick={onShare}>
-            <LinkSimple className="mr-2 h-4 w-4" />
-            {l.share}
-          </ContextMenuItem>
-        )}
-
-        {onDelete && (
-          <>
-            <ContextMenuSeparator />
-            <ContextMenuItem onClick={onDelete} className="text-destructive focus:text-destructive">
-              <Trash className="mr-2 h-4 w-4" />
-              {l.delete}
-            </ContextMenuItem>
-          </>
-        )}
-      </ContextMenuContent>
-    </ContextMenu>
-  )
-}
-
-export interface FileCardLabels extends FileContextMenuLabels {
+  /** Nombre del botón de los tres puntos: «Acciones de Logo.png». */
+  actions: (name: string) => string
   today: string
   yesterday: string
   /** "Hace 3 días" */
@@ -153,11 +81,16 @@ export interface FileCardLabels extends FileContextMenuLabels {
 }
 
 export const DEFAULT_FILE_CARD_LABELS: FileCardLabels = {
-  ...DEFAULT_FILE_CONTEXT_MENU_LABELS,
+  open: "Abrir",
+  rename: "Renombrar",
+  download: "Descargar",
+  share: "Compartir",
+  delete: "Eliminar",
+  actions: (name) => `Acciones de ${name}`,
   today: "Hoy",
   yesterday: "Ayer",
   daysAgo: (days) => `Hace ${days} días`,
-  filesCount: (count) => `${count} archivos`,
+  filesCount: (count) => (count === 1 ? "1 archivo" : `${count} archivos`),
 }
 
 export interface FileCardProps {
@@ -169,183 +102,120 @@ export interface FileCardProps {
   onDelete?: (item: DriveFile | DriveFolder) => void
   onRename?: (item: DriveFile | DriveFolder) => void
   labels?: Partial<FileCardLabels>
-  /** Etiqueta BCP-47 para las fechas (por defecto es-ES). */
-  locale?: string
 }
 
-const getFileIcon = (item: DriveFile | DriveFolder, type: "file" | "folder") => {
-  if (type === "folder") {
-    return <Folder className="w-8 h-8 text-muted-foreground" />
-  }
-
-  const file = item as DriveFile
-  const mime = file.mime_type || ""
-
-  if (mime.startsWith("image/")) return <ImageIcon className="w-8 h-8 text-muted-foreground" />
-  if (mime.startsWith("audio/")) return <MusicNote className="w-8 h-8 text-muted-foreground" />
-  if (mime.startsWith("video/")) return <VideoCamera className="w-8 h-8 text-muted-foreground" />
-  if (mime.includes("pdf")) return <FileText className="w-8 h-8 text-muted-foreground" />
-  if (mime.includes("zip") || mime.includes("rar") || mime.includes("tar")) {
-    return <Archive className="w-8 h-8 text-muted-foreground" />
-  }
-  if (mime.includes("javascript") || mime.includes("json") || mime.includes("xml")) {
-    return <FileCode className="w-8 h-8 text-muted-foreground" />
-  }
-  return <FileText className="w-8 h-8 text-muted-foreground" />
-}
+const MIME_ICONS: [RegExp, Icon][] = [
+  [/^image\//, ImageIcon],
+  [/^audio\//, MusicNoteIcon],
+  [/^video\//, VideoCameraIcon],
+  [/zip|rar|tar/, ArchiveIcon],
+  [/javascript|json|xml/, FileCodeIcon],
+]
 
 const formatFileSize = (bytes: number): string => {
-  if (bytes === 0) return "0 B"
-  const k = 1024
-  const sizes = ["B", "KB", "MB", "GB"]
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return `${(bytes / Math.pow(k, i)).toFixed(1)} ${sizes[i]}`
+  const units = ["B", "KB", "MB", "GB"]
+  const i = bytes > 0 ? Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1) : 0
+  return `${formatNumber(bytes / 1024 ** i)} ${units[i]}`
 }
 
-const formatDate = (dateString: string, l: FileCardLabels, locale: string): string => {
-  const date = new Date(dateString)
+const formatUpdated = (iso: string, l: FileCardLabels): string => {
+  const date = new Date(iso)
   const now = new Date()
-  const diffMs = now.getTime() - date.getTime()
-  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24))
-
-  if (diffDays === 0) return l.today
-  if (diffDays === 1) return l.yesterday
-  if (diffDays < 7) return l.daysAgo(diffDays)
-
-  return date.toLocaleDateString(locale, {
+  const days = Math.floor((now.getTime() - date.getTime()) / 86_400_000)
+  if (days === 0) return l.today
+  if (days === 1) return l.yesterday
+  if (days < 7) return l.daysAgo(days)
+  return new Intl.DateTimeFormat(getLocale(), {
     day: "numeric",
     month: "short",
     year: date.getFullYear() !== now.getFullYear() ? "numeric" : undefined,
-  })
+  }).format(date)
 }
 
-export function FileCard({
-  item,
-  type,
-  onOpen,
-  onDownload,
-  onShare,
-  onDelete,
-  onRename,
-  labels,
-  locale = getLocale(),
-}: FileCardProps) {
-  const l = { ...DEFAULT_FILE_CARD_LABELS, ...labels }
+interface FileAction {
+  label: string
+  icon: ReactNode
+  run: () => void
+  destructive?: boolean
+}
 
-  const handleCardClick = (e: MouseEvent) => {
-    // Don't trigger if clicking on menu
-    if ((e.target as HTMLElement).closest("[data-dropdown-trigger]")) {
-      return
-    }
-    onOpen(item)
+/** El mismo menú con las piezas del desplegable y con las del clic derecho. */
+function FileActions({
+  groups,
+  parts: { Group, Item, Separator },
+}: {
+  groups: FileAction[][]
+  parts: {
+    Group: ComponentType<{ children: ReactNode }>
+    Item: ComponentType<{ children: ReactNode; variant?: "default" | "destructive"; onSelect?: () => void }>
+    Separator: ComponentType
   }
+}) {
+  return groups.map((actions, i) => (
+    <Fragment key={actions[0].label}>
+      {i > 0 && <Separator />}
+      <Group>
+        {actions.map((a) => (
+          <Item key={a.label} variant={a.destructive ? "destructive" : "default"} onSelect={a.run}>
+            {a.icon}
+            {a.label}
+          </Item>
+        ))}
+      </Group>
+    </Fragment>
+  ))
+}
 
-  const displayName = type === "folder" ? (item as DriveFolder).name : (item as DriveFile).original_name
-  const fileSize = type === "file" ? (item as DriveFile).file_size : 0
-  const fileCount = type === "folder" ? (item as DriveFolder).file_count : undefined
+/** Un archivo o una carpeta del Drive. Se abre al pulsarla; lo demás está en los tres puntos y en el clic derecho. */
+export function FileCard({ item, type, onOpen, onDownload, onShare, onDelete, onRename, labels }: FileCardProps) {
+  const l = { ...DEFAULT_FILE_CARD_LABELS, ...labels }
+  const file = type === "file" ? (item as DriveFile) : null
+  const count = file ? undefined : (item as DriveFolder).file_count
+  const name = file ? file.original_name : (item as DriveFolder).name
+  const MediaIcon = file ? (MIME_ICONS.find(([mime]) => mime.test(file.mime_type ?? ""))?.[1] ?? FileTextIcon) : FolderIcon
+  const detail = file ? formatFileSize(file.file_size) : count === undefined ? null : l.filesCount(count)
+
+  const open: FileAction[] = [{ label: l.open, icon: <FolderOpenIcon />, run: () => onOpen(item) }]
+  if (onRename) open.push({ label: l.rename, icon: <PencilSimpleIcon />, run: () => onRename(item) })
+  const send: FileAction[] = []
+  if (file && onDownload) send.push({ label: l.download, icon: <DownloadSimpleIcon />, run: () => onDownload(file) })
+  if (file && onShare) send.push({ label: l.share, icon: <LinkSimpleIcon />, run: () => onShare(file) })
+  const remove: FileAction[] = onDelete ? [{ label: l.delete, icon: <TrashIcon />, run: () => onDelete(item), destructive: true }] : []
+  const groups = [open, send, remove].filter((g) => g.length > 0)
 
   return (
-    <FileContextMenu
-      type={type}
-      labels={l}
-      onOpen={() => onOpen(item)}
-      onRename={onRename ? () => onRename(item) : undefined}
-      onDownload={onDownload && type === "file" ? () => onDownload(item as DriveFile) : undefined}
-      onShare={onShare && type === "file" ? () => onShare(item as DriveFile) : undefined}
-      onDelete={onDelete ? () => onDelete(item) : undefined}
-      onPreview={type === "file" ? () => onOpen(item) : undefined}
-    >
-      <Card
-        className={cn("group relative cursor-pointer transition-all hover:border-primary/50", "flex flex-col overflow-hidden")}
-        onClick={handleCardClick}
-      >
-        {/* Thumbnail area */}
-        <div className="aspect-square bg-muted/30 flex items-center justify-center relative overflow-hidden">
-          {/* Menu button */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild data-dropdown-trigger>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-background/80 backdrop-blur-xs z-10 h-8 w-8"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <DotsThreeVertical className="w-4 h-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onOpen(item)
-                }}
-              >
-                {l.open}
-              </DropdownMenuItem>
-              {onRename && (
-                <DropdownMenuItem
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    onRename(item)
-                  }}
-                >
-                  {l.rename}
-                </DropdownMenuItem>
-              )}
-              {onShare && type === "file" && (
-                <DropdownMenuItem
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    onShare(item as DriveFile)
-                  }}
-                >
-                  {l.share}
-                </DropdownMenuItem>
-              )}
-              {onDownload && type === "file" && (
-                <DropdownMenuItem
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    onDownload(item as DriveFile)
-                  }}
-                >
-                  {l.download}
-                </DropdownMenuItem>
-              )}
-              {onDelete && (
-                <DropdownMenuItem
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    onDelete(item)
-                  }}
-                  className="text-destructive focus:text-destructive"
-                >
-                  {l.delete}
-                </DropdownMenuItem>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          {/* Icon (will be replaced with thumbnails in Phase 2) */}
-          <div className="transition-transform group-hover:scale-110">{getFileIcon(item, type)}</div>
-        </div>
-
-        {/* File info */}
-        <div className="p-3 space-y-1">
-          <p className="text-sm font-medium truncate" title={displayName}>
-            {displayName}
-          </p>
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>{formatDate(item.updated_at, l, locale)}</span>
-            {type === "file" ? (
-              <span>{formatFileSize(fileSize)}</span>
-            ) : (
-              fileCount !== undefined && <span>{l.filesCount(fileCount)}</span>
-            )}
-          </div>
-        </div>
-      </Card>
-    </FileContextMenu>
+    <ContextMenu>
+      <ContextMenuTrigger asChild>
+        <Attachment orientation="vertical" className="has-data-[slot=attachment-content]:w-full">
+          <AttachmentMedia>
+            <MediaIcon />
+          </AttachmentMedia>
+          <AttachmentContent className="w-full">
+            <AttachmentTitle title={name}>{name}</AttachmentTitle>
+            <AttachmentDescription className="flex flex-wrap justify-between gap-x-2">
+              <span>{formatUpdated(item.updated_at, l)}</span>
+              {detail && <span>{detail}</span>}
+            </AttachmentDescription>
+          </AttachmentContent>
+          <AttachmentTrigger aria-label={`${l.open} ${name}`} onClick={() => onOpen(item)} />
+          <AttachmentActions>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <AttachmentAction variant="secondary" aria-label={l.actions(name)}>
+                  <DotsThreeVerticalIcon />
+                </AttachmentAction>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <FileActions groups={groups} parts={{ Group: DropdownMenuGroup, Item: DropdownMenuItem, Separator: DropdownMenuSeparator }} />
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </AttachmentActions>
+        </Attachment>
+      </ContextMenuTrigger>
+      <ContextMenuContent>
+        <FileActions groups={groups} parts={{ Group: ContextMenuGroup, Item: ContextMenuItem, Separator: ContextMenuSeparator }} />
+      </ContextMenuContent>
+    </ContextMenu>
   )
 }
 
@@ -368,11 +238,11 @@ export interface GridViewProps {
   onDeleteFolder?: (folder: DriveFolder) => void
   onRenameFile?: (file: DriveFile) => void
   onRenameFolder?: (folder: DriveFolder) => void
-  /** Textos del grid y de las tarjetas. */
+  /** Textos de la rejilla y de las tarjetas. */
   labels?: Partial<GridViewLabels & FileCardLabels>
-  locale?: string
 }
 
+/** El Drive en cuadrícula: primero las carpetas y luego los archivos. */
 export function GridView({
   folders,
   files,
@@ -385,50 +255,42 @@ export function GridView({
   onRenameFile,
   onRenameFolder,
   labels,
-  locale,
 }: GridViewProps) {
-  const emptyTitle = labels?.emptyTitle ?? DEFAULT_GRID_VIEW_LABELS.emptyTitle
-
   if (folders.length === 0 && files.length === 0) {
     return (
       <Empty>
         <EmptyHeader>
           <EmptyMedia variant="icon">
-            <FolderOpen />
+            <FolderOpenIcon />
           </EmptyMedia>
-          <EmptyTitle>{emptyTitle}</EmptyTitle>
+          <EmptyTitle>{labels?.emptyTitle ?? DEFAULT_GRID_VIEW_LABELS.emptyTitle}</EmptyTitle>
         </EmptyHeader>
       </Empty>
     )
   }
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
-      {/* Folders first */}
+    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
       {folders.map((folder) => (
         <FileCard
           key={`folder-${folder.id}`}
           item={folder}
           type="folder"
           labels={labels}
-          locale={locale}
           onOpen={() => onOpenFolder(folder.id)}
           onDelete={onDeleteFolder ? () => onDeleteFolder(folder) : undefined}
           onRename={onRenameFolder ? () => onRenameFolder(folder) : undefined}
         />
       ))}
-
-      {/* Then files */}
       {files.map((file) => (
         <FileCard
           key={`file-${file.id}`}
           item={file}
           type="file"
           labels={labels}
-          locale={locale}
           onOpen={() => onOpenFile(file)}
-          onDownload={onDownload ? () => onDownload(file) : undefined}
-          onShare={onShare ? () => onShare(file) : undefined}
+          onDownload={onDownload}
+          onShare={onShare}
           onDelete={onDeleteFile ? () => onDeleteFile(file) : undefined}
           onRename={onRenameFile ? () => onRenameFile(file) : undefined}
         />

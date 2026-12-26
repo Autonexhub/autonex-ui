@@ -1,24 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { Skeleton } from '@autonexhub/react';
+import { Card, CardContent, CardHeader, Skeleton } from '@autonexhub/react';
 
 const meta: Meta<typeof Skeleton> = {
   title: '1-Atoms/Skeleton',
   component: Skeleton,
   tags: ['autodocs'],
   argTypes: {
-    className: {
-      control: 'text',
-      description: 'Clases de tamaño y forma: h-* w-* para el tamaño, rounded-* para las esquinas.',
-      table: {
-        defaultValue: { summary: 'rounded-2xl' },
-      },
-    },
+    className: { control: 'text', description: 'Tamaño y, si no es una barra, la forma: `size-10 rounded-full`.' },
   },
   parameters: {
     docs: {
       description: {
         component:
-          'Marcador de carga con animate-pulse (animate-shimmer queda reservado para barridos de progreso). Se usa en las zonas de contenido mientras cargan los datos.',
+          'El hueco que ocupará algo mientras carga. Los de tablas, listas, tarjetas y páginas enteras ya están hechos: ver 3-Organisms/Skeletons.',
       },
     },
   },
@@ -27,50 +21,29 @@ const meta: Meta<typeof Skeleton> = {
 export default meta;
 type Story = StoryObj<typeof Skeleton>;
 
-export const Default: Story = {
-  name: 'Por defecto',
-  args: {
-    className: 'h-4 w-48',
-  },
-};
-
-export const Shapes: Story = {
-  name: 'Formas',
+export const Persona: Story = {
+  name: 'Avatar y texto',
   render: () => (
-    <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <span className="text-sm w-20">Texto:</span>
-        <Skeleton className="h-4 w-48" />
-      </div>
-      <div className="flex items-center gap-2">
-        <span className="text-sm w-20">Círculo:</span>
-        <Skeleton className="h-10 w-10 rounded-full" />
-      </div>
-      <div className="flex items-center gap-2">
-        <span className="text-sm w-20">Tarjeta:</span>
-        <Skeleton className="h-24 w-48 rounded-lg" />
-      </div>
-      <div className="flex items-center gap-2">
-        <span className="text-sm w-20">Botón:</span>
-        <Skeleton className="h-9 w-24 rounded-4xl" />
+    <div className="flex items-center gap-4">
+      <Skeleton className="size-12 rounded-full" />
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-4 w-64" />
+        <Skeleton className="h-4 w-52" />
       </div>
     </div>
   ),
 };
 
-export const CardSkeleton: Story = {
-  name: 'Tarjeta en carga',
+export const Tarjeta: Story = {
   render: () => (
-    <div className="rounded-lg border bg-card p-4 w-64 space-y-3">
-      <div className="flex items-center gap-3">
-        <Skeleton className="h-10 w-10 rounded-full" />
-        <div className="space-y-2">
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-3 w-16" />
-        </div>
-      </div>
-      <Skeleton className="h-3 w-full" />
-      <Skeleton className="h-3 w-4/5" />
-    </div>
+    <Card className="w-80">
+      <CardHeader>
+        <Skeleton className="h-4 w-2/3" />
+        <Skeleton className="h-4 w-1/2" />
+      </CardHeader>
+      <CardContent>
+        <Skeleton className="aspect-video w-full" />
+      </CardContent>
+    </Card>
   ),
 };

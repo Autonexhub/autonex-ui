@@ -3,7 +3,7 @@ import { barShape } from "./bar-shape";
 import { lastRealIndex } from "./chart-data";
 import { cashChartRows, TODAY_KEY, type CashChartRow } from "./cash-chart";
 import { ChartFrame, EndLabel, LegendRow, todayLine, TooltipBox } from "./chart-kit";
-import { formatCentsCompact, formatCentsRound, formatCentsSigned, formatCentsThousands, formatDayShort, formatPeriodAxis } from "./format";
+import { formatCentsCompact, formatCentsRound, formatCentsSigned, formatDayShort, formatPeriodAxis } from "./format";
 import { cushionMargin } from "./receivables";
 import type { CashPeriod, FinanceTreasury } from "./types";
 import { CASH_COLORS, CHART_AXIS, CHART_BAR_SIZE, CHART_CURSOR_BAR, CHART_GRID, CUSHION_LINE, DASH_FORECAST, FINANCE_COLORS, chartActiveDot, lastDot } from "./ui";
@@ -84,7 +84,7 @@ export function CashFlowChart({
   const top = Math.max(0, ...rows.flatMap((r) => [r.closing_cents, r.collections, r.out_abs]));
   const lowAbove = !!lowRow && lowRow.closing_cents - Math.min(0, ...rows.map((r) => r.closing_cents)) < top * 0.18;
   const lastClosing = rows.length ? rows[rows.length - 1].closing_cents : null;
-  const endText = lastClosing === null ? null : `${labels.balance} ${formatCentsThousands(lastClosing)}`;
+  const endText = lastClosing === null ? null : `${labels.balance} ${formatCentsCompact(lastClosing)}`;
   const rightMargin = Math.max(96, Math.ceil((endText?.length ?? 0) * 6.5 + 12));
   const lowName = (r: Row) => (data.horizon === "months" ? axis(r).toLocaleLowerCase() : formatDayShort(r.start));
 

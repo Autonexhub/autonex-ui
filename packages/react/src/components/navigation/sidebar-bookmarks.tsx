@@ -30,7 +30,8 @@ import {
 import { Separator } from "../ui/separator"
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip"
 import { useSidebarArmed } from "./sidebar-armed"
-import { defaultRenderLink, type SidebarIcon, type SidebarLinkRenderer } from "./sidebar-nav-item"
+import { defaultRenderLink, type RenderLink } from "../../lib/render-link"
+import { type SidebarIcon } from "./sidebar-nav-item"
 import {
   sidebarIconClass,
   sidebarItemActive,
@@ -88,7 +89,7 @@ export interface SidebarBookmarksItemProps {
   /** Fuerza el estado "armada"; por defecto lo da `SidebarShell` vía contexto. */
   armed?: boolean
   labels?: Partial<SidebarBookmarksLabels>
-  renderLink?: SidebarLinkRenderer
+  renderLink?: RenderLink
 }
 
 /**

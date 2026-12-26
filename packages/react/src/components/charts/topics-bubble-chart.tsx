@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { hierarchy, pack } from "d3-hierarchy"
 import { Plus, Minus, ArrowCounterClockwise } from "@phosphor-icons/react"
 import { ChartEmpty } from "./chart-empty"
@@ -55,23 +55,22 @@ export const TopicsBubbleChart = ({
   labels: labelsProp,
 }: TopicsBubbleChartProps) => {
   const labels = { ...DEFAULT_TOPICS_BUBBLE_CHART_LABELS, ...labelsProp }
-  const containerRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
   const drag = useRef<{ x: number; y: number } | null>(null)
   const [size, setSize] = useState(380)
   const [transform, setTransform] = useState({ k: 1, x: 0, y: 0 })
 
-  useEffect(() => {
-    const updateSize = () => {
-      if (containerRef.current) {
-        const width = containerRef.current.offsetWidth
-        setSize(Math.min(width, height))
-      }
-    }
-    updateSize()
-    window.addEventListener("resize", updateSize)
-    return () => window.removeEventListener("resize", updateSize)
-  }, [height])
+  // Oculta (una pestaña sin abrir) no tiene ancho: las burbujas esperan a que lo tenga.
+  const containerRef = useCallback(
+    (el: HTMLDivElement) => {
+      const measure = () => setSize(Math.min(el.offsetWidth, height))
+      measure()
+      const observer = new ResizeObserver(measure)
+      observer.observe(el)
+      return () => observer.disconnect()
+    },
+    [height],
+  )
 
   useEffect(() => {
     const el = svgRef.current
@@ -102,7 +101,7 @@ export const TopicsBubbleChart = ({
   const topics = useMemo(() => data.map((d) => ({ topic: d.name, value: d.count })), [data])
 
   const nodes = useMemo(() => {
-    if (topics.length === 0) return []
+    if (topics.length === 0 || size === 0) return []
     const root = hierarchy<Datum>({ children: topics }).sum((d) => d.value ?? 0)
     return pack<Datum>().size([size, size]).padding(4)(root).leaves()
   }, [topics, size])

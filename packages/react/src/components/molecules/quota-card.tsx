@@ -1,6 +1,9 @@
+import { useId } from "react";
+import { formatNumber, formatPercent } from "../../lib/format";
 import { cn } from "../../lib/utils";
+import { Field, FieldGroup, FieldLabel } from "../ui/field";
+import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from "../ui/popover";
 import { Progress } from "../ui/progress";
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 
 export interface QuotaView {
   pack_minutes: number;
@@ -24,7 +27,8 @@ export interface QuotaLabels {
   title: string;
   currentMonth: string;
   used: string;
-  usedValue: (used: number, total: number, pct: number) => string;
+  /** «1.247 de 2.000 min, 62 %»: los tres llegan ya escritos. */
+  usedValue: (used: string, total: string, pct: string) => string;
   perOrg: (count: number) => string;
 }
 
@@ -40,20 +44,13 @@ export const defaultQuotaLabels: QuotaLabels = {
   title: "Cuota",
   currentMonth: "Mes en curso",
   used: "Consumido",
-  usedValue: (used, total, pct) => `${used} / ${total} min (${pct}%)`,
+  usedValue: (used, total, pct) => `${used} de ${total} min, ${pct}`,
   perOrg: (n) => `Por organización (${n})`,
 };
 
-// ─── Presentación (también la consume la story) ─────────────────────────────
+const whole = (n: number) => formatNumber(Math.round(n), { maximumFractionDigits: 0 });
 
-const fmt = new Intl.NumberFormat('es-ES');
-
-/**
- * Días hasta el próximo corte del ciclo. El backend no devuelve la fecha de
- * renovación: `period_start` del bar es el inicio del ciclo en curso y su día
- * del mes es el día de corte (anchor de `data_start_date`, o el 1). Se calcula
- * en cliente sin llamadas extra. Devuelve null si no hay dato.
- */
+/** Días hasta el próximo corte: el día del mes en que empezó el ciclo en curso. Sin ese dato, null. */
 function daysUntilRenewal(periodStart: string | null | undefined, today = new Date()): number | null {
   if (!periodStart) return null;
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(periodStart);
@@ -80,93 +77,65 @@ interface QuotaCardProps {
   labels?: QuotaLabels;
 }
 
-export function QuotaCard({ view: data, collapsed, today, labels = defaultQuotaLabels }: QuotaCardProps) {
-  const l = labels;
-  const isAggregate = Array.isArray(data.per_org);
+/** Los minutos que quedan del plan, en el pie de la barra lateral. Al pulsar, lo consumido (y, al equipo, cada organización). */
+export function QuotaCard({ view: data, collapsed, today, labels: l = defaultQuotaLabels }: QuotaCardProps) {
+  const orgs = data.per_org;
   const total = data.pack_minutes ?? 0;
-  const used  = Math.round(data.minutes_used);
-  const extra = Math.round(data.extra_minutes);
   if (total <= 0) return null;
-  const pct = Math.min(100, Math.round((used / total) * 100));
+  const used = Math.round(data.minutes_used);
+  const extra = Math.round(data.extra_minutes);
   const over = extra > 0;
-  const remaining = Math.max(0, total - used);
-  const tone: RingTone = over ? 'destructive' : pct >= 80 ? 'warning' : 'success';
-  const barColor = progressTone[tone];
+  const pct = Math.min(100, Math.round((used / total) * 100));
+  const tone = quotaTone(pct, over);
+  const minutes = whole(over ? extra : Math.max(0, total - used));
 
-  const days = isAggregate ? null : daysUntilRenewal(data.period_start, today);
-  const subline = isAggregate
-    ? l.orgsWithPack(data.per_org?.length ?? 0)
-    : days === null
-      ? l.monthlyCycle
-      : l.renewsIn(days);
-
-  const headline = over
-    ? <span className="text-destructive">{l.overPlan(fmt.format(extra))}</span>
-    : <>{l.remaining(fmt.format(remaining))}</>;
+  const days = orgs ? null : daysUntilRenewal(data.period_start, today);
+  const subline = orgs ? l.orgsWithPack(orgs.length) : days === null ? l.monthlyCycle : l.renewsIn(days);
 
   return (
     <Popover>
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label={over
-            ? l.a11yOverPlan(fmt.format(extra))
-            : l.a11yRemaining(fmt.format(remaining))}
-          // Sin tarjeta (decisión Bruno 02/09): fila hermana del perfil — anillo a la
-          // izquierda (32px, como el avatar) + dos líneas; hover en píldora como los módulos.
+          aria-label={over ? l.a11yOverPlan(minutes) : l.a11yRemaining(minutes)}
           className={cn(
             'w-full text-left rounded-md transition-colors hover:bg-sidebar-accent/60',
             collapsed ? 'flex items-center justify-center p-1' : 'flex items-center gap-2 px-2 py-2',
           )}
         >
-          {collapsed ? (
-            <ProgressRing pct={pct} tone={tone} size={28} />
-          ) : (
-            <>
-              <ProgressRing pct={pct} tone={tone} size={32} />
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-medium text-foreground tabular-nums">{headline}</div>
-                <div className="truncate text-xs text-muted-foreground">{subline}</div>
+          <ProgressRing pct={pct} tone={tone} size={collapsed ? 28 : 32} />
+          {!collapsed && (
+            <div className="min-w-0 flex-1">
+              <div className={cn("truncate text-sm font-medium tabular-nums", over && "text-destructive")}>
+                {over ? l.overPlan(minutes) : l.remaining(minutes)}
               </div>
-            </>
+              <div className="truncate text-xs text-muted-foreground">{subline}</div>
+            </div>
           )}
         </button>
       </PopoverTrigger>
-      <PopoverContent className="w-72 p-0 overflow-hidden" align="start" side="right">
-        <div className="px-3 py-2.5 border-b">
-          <div className="text-sm font-medium">{isAggregate ? l.globalTitle : (data.pack_name ?? l.title)}</div>
-          <div className="mt-0.5 text-xs text-muted-foreground">{l.currentMonth}</div>
-        </div>
-        <div className="px-3 py-2.5 border-b bg-muted/20">
-          <div className="flex items-baseline justify-between">
-            <span className="text-xs text-muted-foreground">{l.used}</span>
-            <span className="tabular-nums font-medium">{l.usedValue(used, total, pct)}</span>
-          </div>
-          <Progress value={pct} aria-label={l.used} aria-valuenow={pct} className={cn('mt-2', barColor)} />
-          {over && (
-            <div className="mt-2 text-xs tabular-nums text-destructive">{l.overPlan(fmt.format(extra))}</div>
-          )}
-        </div>
-        {isAggregate && data.per_org && data.per_org.length > 0 && (
-          <div className="py-1 max-h-[40vh] overflow-y-auto">
-            <div className="px-3 py-1 text-xs text-muted-foreground">{l.perOrg(data.per_org.length)}</div>
-            {data.per_org.map((o) => {
-              const pctOrg = o.pack_minutes > 0 ? Math.min(100, Math.round((o.minutes_used / o.pack_minutes) * 100)) : 0;
-              return (
-                <div key={o.id} className="px-3 py-1.5">
-                  <div className="flex items-baseline justify-between">
-                    <span className="truncate text-xs">{o.name}</span>
-                    <span className="text-xs tabular-nums text-muted-foreground">{Math.round(o.minutes_used)}/{o.pack_minutes}</span>
-                  </div>
-                  <Progress
-                    value={pctOrg}
-                    aria-label={o.name}
-                    aria-valuenow={pctOrg}
-                    className={cn('mt-1', progressTone[pctOrg >= 100 ? 'destructive' : pctOrg >= 80 ? 'warning' : 'success'])}
-                  />
-                </div>
-              );
-            })}
+      <PopoverContent className="w-80" align="end" side="right">
+        <PopoverHeader>
+          <PopoverTitle>{orgs ? l.globalTitle : (data.pack_name ?? l.title)}</PopoverTitle>
+          <PopoverDescription>{l.currentMonth}</PopoverDescription>
+        </PopoverHeader>
+        <QuotaBar label={l.used} used={used} total={total} tone={tone} labels={l} />
+        {over && <p className="text-destructive tabular-nums">{l.overPlan(minutes)}</p>}
+        {orgs && orgs.length > 0 && (
+          <div className="flex min-h-0 flex-col gap-3">
+            <p className="text-muted-foreground">{l.perOrg(orgs.length)}</p>
+            <FieldGroup className="-mr-4 max-h-[40vh] gap-4 overflow-y-auto pr-4">
+              {orgs.map((o) => (
+                <QuotaBar
+                  key={o.id}
+                  label={o.name}
+                  used={o.minutes_used}
+                  total={o.pack_minutes}
+                  tone={quotaTone(o.pack_minutes > 0 ? (o.minutes_used / o.pack_minutes) * 100 : 0, o.minutes_used > o.pack_minutes)}
+                  labels={l}
+                />
+              ))}
+            </FieldGroup>
           </div>
         )}
       </PopoverContent>
@@ -174,22 +143,40 @@ export function QuotaCard({ view: data, collapsed, today, labels = defaultQuotaL
   );
 }
 
-type RingTone = 'success' | 'warning' | 'destructive';
+/** Una barra con su nombre y lo consumido encima. */
+function QuotaBar({ label, used, total, tone, labels }: { label: string; used: number; total: number; tone: QuotaTone; labels: QuotaLabels }) {
+  const id = useId();
+  return (
+    <Field className="gap-2">
+      <FieldLabel htmlFor={id} className="w-full justify-between gap-3">
+        <span className="truncate">{label}</span>
+        <span className="shrink-0 font-normal text-muted-foreground tabular-nums">
+          {labels.usedValue(whole(used), whole(total), formatPercent(used, total))}
+        </span>
+      </FieldLabel>
+      <Progress id={id} aria-label={label} value={total > 0 ? Math.min(100, (used / total) * 100) : 0} className={progressTone[tone]} />
+    </Field>
+  );
+}
 
-const progressTone: Record<RingTone, string> = {
-  success: '*:data-[slot=progress-indicator]:bg-success',
+/** Con sitio de sobra, el color de siempre; ámbar a partir del 80 % y rojo al pasarse del plan. */
+type QuotaTone = 'default' | 'warning' | 'destructive';
+const quotaTone = (pct: number, over: boolean): QuotaTone => (over ? 'destructive' : pct >= 80 ? 'warning' : 'default');
+
+const progressTone: Record<QuotaTone, string> = {
+  default: '',
   warning: '*:data-[slot=progress-indicator]:bg-warning',
   destructive: '*:data-[slot=progress-indicator]:bg-destructive',
 };
 
-const ringStroke: Record<RingTone, string> = {
-  success: 'stroke-success',
+const ringStroke: Record<QuotaTone, string> = {
+  default: 'stroke-primary',
   warning: 'stroke-warning',
   destructive: 'stroke-destructive',
 };
 
-/** Anillo de progreso: pista `stroke-border`, trazo 4px redondeado, arranca arriba. */
-function ProgressRing({ pct, tone, size = 36, strokeWidth = 4 }: { pct: number; tone: RingTone; size?: number; strokeWidth?: number }) {
+/** Anillo de progreso, que empieza arriba. */
+function ProgressRing({ pct, tone, size = 36, strokeWidth = 4 }: { pct: number; tone: QuotaTone; size?: number; strokeWidth?: number }) {
   const r = (size - strokeWidth) / 2;
   const c = 2 * Math.PI * r;
   const offset = c * (1 - Math.min(100, Math.max(0, pct)) / 100);

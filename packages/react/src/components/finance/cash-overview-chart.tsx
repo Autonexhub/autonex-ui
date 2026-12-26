@@ -5,7 +5,7 @@ import { Checkbox } from "../ui/checkbox";
 import { lastRealIndex } from "./chart-data";
 import { ChartFrame, EndLabel, LegendRow, todayLine, TooltipBox } from "./chart-kit";
 import { cashTodayMonth, endLabelOffsets, type CashMonthRow } from "./finance-data";
-import { capFirst, formatCentsCompact, formatCentsRound, formatCentsThousands, formatMonthAxis, formatMonthLong } from "./format";
+import { capFirst, formatCentsCompact, formatCentsRound, formatMonthAxis, formatMonthLong } from "./format";
 import { PLAN_SCENARIOS, type PlanScenarioKey } from "./types";
 import { CASH_COLORS, CHART_AXIS, CHART_CURSOR_LINE, CHART_GRID, CUSHION_LINE, DASH_FORECAST, SCENARIO_COLORS, chartActiveDot, lastDot } from "./ui";
 
@@ -82,7 +82,7 @@ export function CashOverviewChart({
   const endLabels = shown.flatMap((sc) => {
     const i = lastRealIndex(series, KEY_OF[sc]);
     const v = i >= 0 ? series[i][KEY_OF[sc]] : null;
-    return v === null ? [] : [{ key: sc, value: v, text: `${labels.scenarios[sc]} ${formatCentsThousands(v)}` }];
+    return v === null ? [] : [{ key: sc, value: v, text: `${labels.scenarios[sc]} ${formatCentsCompact(v)}` }];
   });
   const allValues = [cushionCents, ...series.flatMap((r) => [r.actual_cents, ...shown.map((sc) => r[KEY_OF[sc]])]).filter((v): v is number => v !== null)];
   const span = Math.max(...allValues) - Math.min(...allValues);

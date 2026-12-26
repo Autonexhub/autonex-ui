@@ -6,12 +6,13 @@ import { Button } from "../ui/button"
 import { Checkbox } from "../ui/checkbox"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog"
 import { Input } from "../ui/input"
-import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "../ui/select"
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "../ui/item"
+import { Label } from "../ui/label"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table"
-import { getLocale } from "../../lib/locale"
+import { formatMoney } from "../../lib/format"
 import { BadgeWithDetail } from "../molecules/badge-with-detail"
 import { PropSelect } from "../molecules/prop-select"
-import { formatMoney } from "./format"
+import { TableCard, TableRowHead } from "../molecules/table-card"
 import { inheritedPrice, priceKey, type ReviewIssue } from "./service-prices"
 
 // ---------------------------------------------------------------- FamilySelect
@@ -170,11 +171,7 @@ export interface ServicePriceEditorProps {
   onToggleLocation: (locationId: number, checked: boolean) => void
   onChangePrice: (locationId: number, tariffId: number, value: string) => void
   labels?: Partial<ServicePriceEditorLabels>
-  /** Etiqueta BCP-47 para formatear el precio heredado. */
-  locale?: string
 }
-
-const money = (n: number | null, currency: string, locale: string) => (n == null ? "—" : formatMoney(n, currency, locale))
 
 /**
  * Editor de los precios de UN servicio: una fila por centro (con la casilla de si
@@ -198,19 +195,18 @@ export function ServicePriceEditor({
   onToggleLocation,
   onChangePrice,
   labels,
-  locale = getLocale(),
 }: ServicePriceEditorProps) {
   const l = { ...DEFAULT_SERVICE_PRICE_EDITOR_LABELS, ...labels }
   const variasTarifas = columns.length > 1
 
   return (
-    <div className="max-w-3xl overflow-hidden rounded-xl border">
+    <TableCard>
       <Table>
         <TableHeader>
           <TableRow>
             <TableHead>{l.servedIn}</TableHead>
             {columns.map((c) => (
-              <TableHead key={c.id} className="w-36 text-right">
+              <TableHead key={c.id} className="text-right">
                 {c.name}
               </TableHead>
             ))}
@@ -222,33 +218,28 @@ export function ServicePriceEditor({
             const textoPorDefecto = inputs.get(priceKey(loc.id, defaultTariffId)) ?? ""
             return (
               <TableRow key={loc.id}>
-                <TableCell>
-                  <label className="flex items-center gap-2 font-medium">
+                <TableRowHead>
+                  <Label>
                     <Checkbox
                       checked={presta}
                       onCheckedChange={(checked) => onToggleLocation(loc.id, checked === true)}
                       aria-label={l.servedInAria(loc.name)}
                     />
                     {loc.name}
-                  </label>
-                </TableCell>
+                  </Label>
+                </TableRowHead>
                 {presta ? (
                   columns.map((c) => {
-                    const heredado = inheritedPrice({
-                      basePrice,
-                      tariffId: c.id,
-                      defaultTariffId,
-                      defaultText: textoPorDefecto,
-                    })
+                    const heredado = inheritedPrice({ basePrice, tariffId: c.id, defaultTariffId, defaultText: textoPorDefecto })
                     return (
-                      <TableCell key={c.id} className="text-right">
+                      <TableCell key={c.id} className="py-1.5 text-right">
                         <Input
                           type="number"
                           inputMode="decimal"
                           step="0.01"
                           min="0"
-                          placeholder={money(heredado, currency, locale)}
-                          className="ml-auto h-9 w-28 text-right"
+                          placeholder={heredado === null ? "—" : formatMoney(heredado, currency)}
+                          className="w-28 text-right"
                           value={inputs.get(priceKey(loc.id, c.id)) ?? ""}
                           onChange={(e) => onChangePrice(loc.id, c.id, e.target.value)}
                           aria-label={variasTarifas ? l.priceAria(c.name, loc.name) : l.ownPriceAria(loc.name)}
@@ -257,8 +248,8 @@ export function ServicePriceEditor({
                     )
                   })
                 ) : (
-                  <TableCell colSpan={columns.length} className="text-right">
-                    <span className="text-sm text-muted-foreground">{l.notServed}</span>
+                  <TableCell colSpan={columns.length} className="text-right text-muted-foreground">
+                    {l.notServed}
                   </TableCell>
                 )}
               </TableRow>
@@ -266,7 +257,7 @@ export function ServicePriceEditor({
           })}
         </TableBody>
       </Table>
-    </div>
+    </TableCard>
   )
 }
 
@@ -288,7 +279,7 @@ export interface ServicePriceIssuesLabels {
   title: (count: number) => string
   hint: string
   zero: string
-  /** " — los demás centros cobran 10,45 €" */
+  /** «Los demás centros cobran 10,45 €» */
   othersCharge: (amount: string) => string
   different: string
   confirm: string
@@ -297,9 +288,9 @@ export interface ServicePriceIssuesLabels {
 export const DEFAULT_SERVICE_PRICE_ISSUES_LABELS: ServicePriceIssuesLabels = {
   title: (count) => (count === 1 ? "1 precio por revisar" : `${count} precios por revisar`),
   hint: "Si el precio es correcto, márcalo y dejará de avisar. Si no, corrígelo en la tabla de abajo.",
-  zero: " — precio a 0 €",
-  othersCharge: (amount) => ` — los demás centros cobran ${amount}`,
-  different: " — distinto al resto de centros",
+  zero: "¿Es gratis de verdad?",
+  othersCharge: (amount) => `Los demás centros cobran ${amount}`,
+  different: "Distinto al resto de centros",
   confirm: "Es correcto",
 }
 
@@ -309,7 +300,6 @@ export interface ServicePriceIssuesProps {
   /** Da por bueno ese precio; mientras dura, su botón queda bloqueado. */
   onConfirm: (issue: PriceIssueRow) => Promise<void>
   labels?: Partial<ServicePriceIssuesLabels>
-  locale?: string
 }
 
 /**
@@ -318,7 +308,7 @@ export interface ServicePriceIssuesProps {
  * el aviso aquí, en la lista y en la matriz, pero solo para ese precio: si alguien lo
  * cambia, vuelve a avisar. Sin avisos no pinta nada.
  */
-export function ServicePriceIssues({ issues, currency, onConfirm, labels, locale = getLocale() }: ServicePriceIssuesProps) {
+export function ServicePriceIssues({ issues, currency, onConfirm, labels }: ServicePriceIssuesProps) {
   const l = { ...DEFAULT_SERVICE_PRICE_ISSUES_LABELS, ...labels }
   const [enCurso, setEnCurso] = useState<string | null>(null)
   if (issues.length === 0) return null
@@ -334,33 +324,31 @@ export function ServicePriceIssues({ issues, currency, onConfirm, labels, locale
 
   return (
     <Alert variant="warning">
-      <Warning className="h-4 w-4" />
+      <Warning />
       <AlertTitle>{l.title(issues.length)}</AlertTitle>
       <AlertDescription>
         <p>{l.hint}</p>
-        <ul className="mt-2 divide-y divide-border">
+        <ItemGroup className="gap-3">
           {issues.map((i) => (
-            <li key={i.key} className="flex flex-wrap items-center justify-between gap-2 py-2">
-              <span className="text-foreground">
-                <span className="font-medium">{i.locationName}</span>
-                {i.tariffName && <span className="text-muted-foreground">, {i.tariffName}</span>}
-                {": "}
-                <span className="tabular-nums">{formatMoney(i.price, currency, locale)}</span>
-                <span className="text-muted-foreground">
-                  {i.kind === "cero"
-                    ? l.zero
-                    : i.usual !== null
-                      ? l.othersCharge(formatMoney(i.usual, currency, locale))
-                      : l.different}
-                </span>
-              </span>
-              <Button size="sm" variant="outline" disabled={enCurso !== null} onClick={() => void confirmar(i)}>
-                <Check className="mr-1.5 h-4 w-4" />
-                {l.confirm}
-              </Button>
-            </li>
+            <Item key={i.key} role="listitem" size="xs" className="p-0">
+              <ItemContent className="tabular-nums">
+                <ItemTitle>
+                  {i.locationName}
+                  {i.tariffName && `, ${i.tariffName}`}: {formatMoney(i.price, currency)}
+                </ItemTitle>
+                <ItemDescription className="text-foreground">
+                  {i.kind === "cero" ? l.zero : i.usual !== null ? l.othersCharge(formatMoney(i.usual, currency)) : l.different}
+                </ItemDescription>
+              </ItemContent>
+              <ItemActions>
+                <Button size="sm" variant="outline" disabled={enCurso !== null} onClick={() => void confirmar(i)}>
+                  <Check data-icon="inline-start" />
+                  {l.confirm}
+                </Button>
+              </ItemActions>
+            </Item>
           ))}
-        </ul>
+        </ItemGroup>
       </AlertDescription>
     </Alert>
   )

@@ -2,13 +2,10 @@ export * from "./sidebar-styles"
 export { SidebarArmedContext, useSidebarArmed } from "./sidebar-armed"
 export {
   SidebarNavItem,
-  defaultRenderLink,
   DEFAULT_SIDEBAR_NAV_ITEM_LABELS,
 } from "./sidebar-nav-item"
 export type {
   SidebarIcon,
-  SidebarLinkProps,
-  SidebarLinkRenderer,
   SidebarNavItemLabels,
   SidebarNavItemProps,
 } from "./sidebar-nav-item"

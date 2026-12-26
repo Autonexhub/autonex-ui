@@ -1,13 +1,15 @@
 import { Fragment, useState, type ReactElement } from "react";
-import { CaretRight } from "@phosphor-icons/react";
 import { cn } from "../../lib/utils";
+import { TableCard, TreeRowHead, stickyCell, stickyRow } from "../molecules/table-card";
+import { Button } from "../ui/button";
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 import { cashCell } from "./cash-chart";
 import { formatPeriodAxis, formatSignedPlain } from "./format";
 import type { CashTableRow, FinanceTreasury } from "./types";
 
 export interface CashFlowTableLabels {
   caption: string;
-  /** Cabecera de la primera columna («€»). */
+  /** Cabecera de la primera columna. */
   concept: string;
   total: string;
   /** Tooltip de un saldo final bajo el colchón. */
@@ -16,8 +18,8 @@ export interface CashFlowTableLabels {
 }
 
 export const DEFAULT_CASH_FLOW_TABLE_LABELS: CashFlowTableLabels = {
-  caption: "Cash flow directo",
-  concept: "€",
+  caption: "Entradas y salidas de caja por periodo",
+  concept: "Importes en euros",
   total: "Total",
   belowCushion: "Por debajo del colchón mínimo",
   margin: "Margen sobre el colchón",
@@ -27,10 +29,10 @@ export const DEFAULT_CASH_FLOW_TABLE_LABELS: CashFlowTableLabels = {
 const OUTFLOW = /^(payments|vat)/;
 
 /**
- * Cash flow directo (formato de tesorería) tal como lo da la API en `table`: saldo inicial, cobros por tipo,
- * pagos por tipo, IVA 303, flujo neto y saldo final; una columna por periodo y el total del horizonte. Pagos
- * entre paréntesis; saldos finales bajo el colchón, marcados. Debajo, «Margen sobre el colchón» (saldo final −
- * colchón, en tinta y con signo: §4.8 reserva el rojo para variaciones y estados). Clic en la cabecera de un periodo → `onPeriodClick` (detalle de ese periodo).
+ * Movimientos de caja por periodo, tal como los da la API en `table`: saldo inicial, cobros y pagos por tipo, IVA,
+ * flujo neto y saldo final, y a la derecha el total. Lo que sale va entre paréntesis. Debajo, el margen sobre el
+ * colchón (saldo final menos colchón) con su signo; un saldo final por debajo del colchón va además en ámbar.
+ * Con `onPeriodClick`, la cabecera de cada periodo abre su detalle.
  */
 export function CashFlowTable({
   data,
@@ -59,6 +61,13 @@ export function CashFlowTable({
     return r.values.reduce((s, v) => s + signed(r, v), 0);
   };
 
+  const toggle = (key: string) =>
+    setOpen((s) => {
+      const n = new Set(s);
+      if (!n.delete(key)) n.add(key);
+      return n;
+    });
+
   const renderRow = (r: CashTableRow, depth: number): ReactElement | null => {
     // Detalle a cero en todo el horizonte: fuera, para no llenar la tabla de guiones.
     if (depth > 0 && r.values.every((v) => v === 0)) return null;
@@ -67,116 +76,74 @@ export function CashFlowTable({
     const strong = depth === 0;
     const isClosing = r.key === "closing";
     const tot = total(r);
-    const totCell = tot === null ? null : cashCell(r.key, tot);
     return (
       <Fragment key={r.key}>
-        <tr className={cn("border-b last:border-b-0", isClosing && "bg-muted/40", r.key === "net" && "border-t-2 border-t-border")}>
-          <th
-            scope="row"
-            className={cn(
-              "sticky left-0 z-10 whitespace-nowrap px-3 py-1.5 text-left",
-              isClosing ? "bg-muted" : "bg-card",
-              strong ? "font-medium text-foreground" : "font-normal text-foreground/80",
-            )}
-          >
-            <span className="flex items-center gap-1.5" style={{ paddingLeft: depth * 16 }}>
-              {kids ? (
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  onClick={() =>
-                    setOpen((s) => {
-                      const n = new Set(s);
-                      if (n.has(r.key)) n.delete(r.key);
-                      else n.add(r.key);
-                      return n;
-                    })
-                  }
-                  className="inline-flex items-center gap-1.5"
-                >
-                  <CaretRight className={cn("size-3 text-muted-foreground transition-transform", isOpen && "rotate-90")} />
-                  {r.label}
-                </button>
-              ) : (
-                <span className="pl-[18px]">{r.label}</span>
-              )}
-            </span>
-          </th>
+        <TableRow className={isClosing ? "bg-muted hover:bg-muted" : stickyRow}>
+          <TreeRowHead depth={depth} open={isOpen} onToggle={kids ? () => toggle(r.key) : undefined} className={cn(stickyCell, strong ? "font-medium" : "text-muted-foreground")}>
+            {r.label}
+          </TreeRowHead>
           {r.values.map((v, i) => {
-            const cell = cashCell(r.key, signed(r, v));
+            const { text, tone } = cashCell(r.key, signed(r, v));
             const low = isClosing && below(i);
             return (
-              <td
+              <TableCell
                 key={columns[i]?.start ?? i}
                 className={cn(
-                  "whitespace-nowrap px-2.5 py-1.5 text-right",
-                  cell.tone === "bad" ? "text-destructive" : strong ? "text-foreground" : "text-foreground/80",
-                  strong && "font-medium",
-                  low && "bg-warning-soft font-medium",
-                  selected === columns[i]?.start && !low && "bg-muted/60",
+                  "text-right",
+                  strong ? "font-medium" : "text-muted-foreground",
+                  selected === columns[i]?.start && "bg-muted",
+                  low && "bg-warning-soft text-warning",
+                  tone === "bad" && "text-destructive",
                 )}
                 title={low ? labels.belowCushion : undefined}
               >
-                {cell.text}
-              </td>
+                {text}
+              </TableCell>
             );
           })}
-          <td className={cn("whitespace-nowrap border-l px-3 py-1.5 text-right", strong && "font-medium", totCell?.tone === "bad" ? "text-destructive" : "text-foreground")}>
-            {totCell?.text ?? ""}
-          </td>
-        </tr>
+          <TableCell className={cn("text-right", strong ? "font-medium" : "text-muted-foreground")}>{tot === null ? "" : cashCell(r.key, tot).text}</TableCell>
+        </TableRow>
         {kids && isOpen && r.children!.map((c) => renderRow(c, depth + 1))}
       </Fragment>
     );
   };
 
   return (
-    <div className="overflow-x-auto rounded-xl border bg-card">
-      <table className="w-full min-w-max border-collapse text-sm tabular-nums">
-        <caption className="sr-only">{labels.caption}</caption>
-        <thead>
-          <tr className="border-b bg-muted/50 text-xs text-muted-foreground">
-            <th scope="col" className="sticky left-0 z-10 bg-muted px-3 py-2 text-left font-medium">
-              {labels.concept}
-            </th>
+    <TableCard>
+      <Table className="tabular-nums">
+        <TableCaption className="sr-only">{labels.caption}</TableCaption>
+        <TableHeader>
+          <TableRow className="bg-card hover:bg-card">
+            <TableHead className={cn(stickyCell, "font-normal text-muted-foreground")}>{labels.concept}</TableHead>
             {columns.map((c) => (
-              <th key={c.start} scope="col" className={cn("px-2.5 py-2 text-right font-medium", selected === c.start && "bg-muted text-foreground")}>
+              <TableHead key={c.start} className={cn("text-right", selected === c.start && "bg-muted")}>
                 {onPeriodClick ? (
-                  <button type="button" onClick={() => onPeriodClick(c.start)} className="whitespace-nowrap underline-offset-4 hover:text-foreground hover:underline">
+                  <Button variant="ghost" size="sm" className="-mr-3" onClick={() => onPeriodClick(c.start)}>
                     {colLabel(c)}
-                  </button>
+                  </Button>
                 ) : (
-                  <span className="whitespace-nowrap">{colLabel(c)}</span>
+                  colLabel(c)
                 )}
-              </th>
+              </TableHead>
             ))}
-            <th scope="col" className="border-l px-3 py-2 text-right font-medium">
-              {labels.total}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
+            <TableHead className="text-right">{labels.total}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {rows.map((r) => renderRow(r, 0))}
           {margins && (
-            <tr className="border-t">
-              <th scope="row" className="sticky left-0 z-10 whitespace-nowrap bg-card px-3 py-1.5 text-left font-normal italic text-foreground">
-                <span className="pl-[18px]">{labels.margin}</span>
-              </th>
+            <TableRow className={stickyRow}>
+              <TreeRowHead className={cn(stickyCell, "text-muted-foreground")}>{labels.margin}</TreeRowHead>
               {margins.map((m, i) => (
-                <td
-                  key={columns[i]?.start ?? i}
-                  className={cn("whitespace-nowrap px-2.5 py-1.5 text-right text-foreground", selected === columns[i]?.start && "bg-muted/60")}
-                >
+                <TableCell key={columns[i]?.start ?? i} className={cn("text-right text-muted-foreground", selected === columns[i]?.start && "bg-muted")}>
                   {formatSignedPlain(m)}
-                </td>
+                </TableCell>
               ))}
-              <td className="whitespace-nowrap border-l px-3 py-1.5 text-right text-foreground">
-                {margins.length > 0 ? formatSignedPlain(margins[margins.length - 1]) : ""}
-              </td>
-            </tr>
+              <TableCell className="text-right text-muted-foreground">{margins.length > 0 ? formatSignedPlain(margins[margins.length - 1]) : ""}</TableCell>
+            </TableRow>
           )}
-        </tbody>
-      </table>
-    </div>
+        </TableBody>
+      </Table>
+    </TableCard>
   );
 }

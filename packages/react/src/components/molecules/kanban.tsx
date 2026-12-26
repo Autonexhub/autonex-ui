@@ -89,7 +89,8 @@ export function KanbanColumnTitle({ label, variant = 'secondary', dotClassName }
 
 interface KanbanColumnProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   title: ReactNode;
-  count: number;
+  /** Sin él (mientras carga) no se pinta. */
+  count?: number;
   /** A la derecha de la cabecera: importe, botón "+"… */
   extra?: ReactNode;
   footer?: ReactNode;
@@ -111,10 +112,10 @@ export function KanbanColumn({ title, count, extra, footer, isDropTarget, bodyRe
     >
       <header className="flex h-12 shrink-0 items-center gap-2 px-3">
         {title}
-        <span className="text-sm text-muted-foreground tabular-nums">{count}</span>
+        {count !== undefined && <span className="text-sm text-muted-foreground tabular-nums">{count}</span>}
         {extra && <span className="ml-auto flex shrink-0 items-center gap-1 text-xs text-muted-foreground tabular-nums">{extra}</span>}
       </header>
-      <div ref={bodyRef} className="min-h-0 flex-1 space-y-2 overflow-y-auto px-2 pt-px pb-2">
+      <div ref={bodyRef} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pt-px pb-2">
         {children}
       </div>
       {footer && (

@@ -4,31 +4,7 @@
 export * from "./types";
 
 // Formato y utilidades de presentación
-export { formatCents, parseEurosToCents } from "./format";
-export type { EurosInputError } from "./format";
-export {
-  formatBp,
-  formatMonthsNumber,
-  formatCentsCompact,
-  formatCentsThousands,
-  formatCentsRound,
-  formatMonthShort,
-  capFirst,
-  formatMonthLong,
-  formatDayShort,
-  formatMetricValue,
-  formatMonthAxis,
-  formatMonthName,
-  formatDeltaPct,
-  formatPctPoints,
-  formatCentsSigned,
-  formatAccounting,
-  formatOneDecimal,
-  formatPeriodAxis,
-  formatArrShort,
-  milestoneLabel,
-  formatSignedPlain,
-} from "./format";
+export * from "./format";
 export * from "./ui";
 
 // Lógica de presentación (series, filas, árboles) con la que se alimentan los componentes
@@ -48,15 +24,8 @@ export type { LegendItem, TooltipRow } from "./chart-kit";
 export { barShape } from "./bar-shape";
 
 // Componentes
-export { InfoTip } from "./info-tip";
-export { KpiTile, KpiStrip, KpiStripSkeleton, DEFAULT_KPI_TILE_LABELS } from "./kpi-tile";
-export type { KpiTileProps, KpiTileLabels, FinanceRenderLink } from "./kpi-tile";
-export { FinanceStat, FinanceStatStrip, statKeys } from "./finance-stat";
-export type { FinanceStatProps } from "./finance-stat";
 export { FreshnessLine, DEFAULT_FRESHNESS_LINE_LABELS } from "./freshness-line";
 export type { FreshnessLineLabels } from "./freshness-line";
-export { AgingFigures, DEFAULT_AGING_FIGURES_LABELS } from "./aging-figures";
-export type { AgingFiguresProps, AgingFiguresLabels } from "./aging-figures";
 export { MilestoneProgress, DEFAULT_MILESTONE_PROGRESS_LABELS } from "./milestone-progress";
 export type { MilestoneProgressLabels, MilestoneProgressValue } from "./milestone-progress";
 export { ForecastTable, DEFAULT_FORECAST_TABLE_LABELS } from "./forecast-table";
