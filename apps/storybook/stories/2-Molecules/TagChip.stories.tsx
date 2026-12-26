@@ -55,12 +55,3 @@ export const Truncated: Story = {
 };
 
 export const Disabled: Story = { args: { onClick: () => {}, disabled: true } };
-
-export const Dark: Story = {
-  render: () => (
-    <div className="dark flex gap-2 rounded-[10px] bg-background p-4">
-      <TagChip label="Facturación" color="var(--chart-1)" />
-      <TagChip emptyLabel="Sin categoría" />
-    </div>
-  ),
-};

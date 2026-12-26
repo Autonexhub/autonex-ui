@@ -12,13 +12,13 @@ import {
 } from '@autonexhub/react';
 
 /**
- * FilterBar — la barra de filtros de una lista (Incidencias, Contactos, Tareas…).
+ * La barra de filtros de una lista (Incidencias, Contactos, Tareas…): el buscador, el filtro que más se usa, «Más
+ * filtros» con los demás y «Vista», que guarda agrupar, orden y columnas.
  *
- * - Lo filtrado sale debajo como píldoras con aspa y "Limpiar todo".
- * - Pulsar una píldora reabre su filtro (como Linear), aunque viva dentro de "Más filtros".
- * - Los botones no se mueven al marcar: solo aparece un número en un hueco reservado; el orden es fijo.
- * - Todos los menús son la lista de `FilterPopover`; buscador solo con más de 7 opciones.
- * - Las fechas son las de `DateRangeFilter`: rangos rápidos y, a medida, `Calendar` con su operador.
+ * - Lo filtrado sale debajo como píldoras: el texto reabre su filtro, el aspa lo quita y «Limpiar todo» las quita todas.
+ * - Los botones no se mueven al marcar: solo aparece un número en un hueco reservado, y el orden es fijo.
+ * - Con `inlineLimit` una pantalla deja más filtros a la vista; si solo sobra uno, va en la fila.
+ * - Todos los menús son la lista de `FilterPopover`, con buscador solo a partir de 8 opciones.
  * - Los textos van por `labels`; con `disabled` se apaga entera.
  */
 const meta: Meta<typeof FilterBar> = {
@@ -102,10 +102,6 @@ function Demo({ initial, ...rest }: { initial: FilterBarState } & Partial<Compon
   );
 }
 
-/** Los botones reservan el hueco del número. «Centro» tiene 10 opciones: su lista sale con buscador (más de 7). */
-export const Empty: Story = { name: 'Sin nada filtrado', render: () => <Demo initial={{ values: {} }} /> };
-
-/** Con valores: píldoras debajo; pulsar una la reabre, el aspa la quita. "Categoría" y "Canal" viven en "Más filtros". */
 export const WithValues: Story = {
   name: 'Con filtros',
   render: () => (
@@ -156,15 +152,6 @@ export const ExtraChips: Story = {
       />
     );
   },
-};
-
-export const Dark: Story = {
-  name: 'En oscuro',
-  render: () => (
-    <div className="dark rounded-[10px] bg-background p-4 text-foreground">
-      <Demo initial={{ values: { status: ['pending'], category: ['billing'] } }} />
-    </div>
-  ),
 };
 
 const rows = [

@@ -80,17 +80,10 @@ function Swatches() {
   );
 }
 
-/** Los seis tonos financieros + neto y plan, en claro y en oscuro (spec §4.8). */
+/** Los seis tonos financieros, neto y plan (spec §4.8). */
 export const TokensFinancieros: Story = {
   render: () => (
-    <div className="grid gap-4 md:grid-cols-2">
-      <div className="rounded-[10px] border border-border bg-background p-4">
-        <Swatches />
-      </div>
-      <div className="dark rounded-[10px] border border-border bg-background p-4">
-        <Swatches />
-      </div>
-    </div>
+    <Swatches />
   ),
 };
 
@@ -141,22 +134,6 @@ export const BarrasPareadasIngresosYGastos: Story = {
   ),
 };
 
-/** Todo junto en modo oscuro: los tonos fuertes se aclaran y los de apilar se oscurecen. */
-export const ComponentesBaseOscuro: Story = {
-  render: () => (
-    <div className="dark space-y-4 rounded-[10px] bg-background p-4 text-foreground">
-      <FinanceStatStrip items={resumenOctubre} columns={5} />
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Ingresos y gastos de 12 meses">
-          <PairedBarsChart rows={pairedRows} incompleteMonths={incomplete} />
-        </Card>
-      </div>
-      <Card title="Por antigüedad">
-        <AgingFigures buckets={agingFiveBuckets(treasuryFixture.receivable)} />
-      </Card>
-    </div>
-  ),
-};
 
 /* ---------- Cuenta de resultados (spec §4.3) ---------- */
 

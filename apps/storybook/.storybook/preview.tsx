@@ -1,3 +1,4 @@
+import { withThemeByClassName } from "@storybook/addon-themes";
 import type { Preview } from "@storybook/react";
 import { TooltipProvider } from "@autonexhub/react";
 import "../src/index.css";
@@ -9,16 +10,12 @@ const preview: Preview = {
         <Story />
       </TooltipProvider>
     ),
+    // El botón de la barra de arriba pone cualquier historia en claro o en oscuro: ninguna necesita la suya.
+    withThemeByClassName({ themes: { Claro: "", Oscuro: "dark" }, defaultTheme: "Claro" }),
   ],
   parameters: {
-    backgrounds: {
-      default: "light",
-      values: [
-        { name: "light", value: "#ffffff" },
-        { name: "muted", value: "#F5F5F5" },
-        { name: "dark", value: "#0a0a0a" },
-      ],
-    },
+    // El fondo es el del tema.
+    backgrounds: { disable: true },
     layout: "centered",
   },
 };

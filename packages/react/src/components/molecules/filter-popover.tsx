@@ -18,7 +18,7 @@ export interface FilterOption<V extends string | number = string> {
   empty?: boolean;
 }
 
-export interface FilterListProps<V extends string | number = string> {
+export interface FilterOptionsProps<V extends string | number = string> {
   options: FilterOption<V>[];
   selected: V[];
   onChange: (selected: V[]) => void;
@@ -26,34 +26,22 @@ export interface FilterListProps<V extends string | number = string> {
   multi?: boolean;
   /** Siempre hay algo elegido: no se puede desmarcar ni limpiar. */
   required?: boolean;
-  /** Título de la lista. */
-  heading?: ReactNode;
-  /** Aclaración en gris encima de la lista. */
-  hint?: ReactNode;
-  clearLabel?: string;
-  /** Buscador solo con MÁS de este número de opciones. Por defecto 7. */
-  searchThreshold?: number;
-  searchPlaceholder?: string;
-  noResultsLabel?: string;
+  /** Título del bloque. */
+  heading?: string;
   /** Tras elegir en una lista de una sola opción (para cerrar). */
   onPicked?: () => void;
 }
 
-/** La lista de todos los filtros: `Command` con casillas, buscador si hace falta y limpiar al pie. */
-export function FilterList<V extends string | number = string>({
+/** Las opciones de un filtro, dentro de un `Command`. */
+export function FilterOptions<V extends string | number = string>({
   options,
   selected,
   onChange,
   multi = true,
   required = false,
   heading,
-  hint,
-  clearLabel = "Limpiar selección",
-  searchThreshold = 7,
-  searchPlaceholder = "Buscar…",
-  noResultsLabel = "Sin resultados",
   onPicked,
-}: FilterListProps<V>) {
+}: FilterOptionsProps<V>) {
   const pick = (id: V) => {
     const on = selected.includes(id);
     if (multi) onChange(on ? selected.filter((s) => s !== id) : [...selected, id]);
@@ -65,33 +53,58 @@ export function FilterList<V extends string | number = string>({
   };
 
   return (
+    <CommandGroup heading={heading}>
+      {options.map((o) => {
+        const on = selected.includes(o.id);
+        return (
+          <CommandItem
+            key={String(o.id)}
+            value={[heading, o.label, o.id].filter((part) => part !== undefined).join(" ")}
+            aria-checked={on}
+            data-checked={!multi && on}
+            // El original deja hueco para su check: con casillas sobra.
+            className={cn(multi && "[&>svg:last-child]:hidden")}
+            onSelect={() => pick(o.id)}
+          >
+            {multi && <Checkbox checked={on} tabIndex={-1} aria-hidden className="pointer-events-none" />}
+            {o.color && <span className="size-2 shrink-0 rounded-full" style={{ background: o.color }} aria-hidden />}
+            {o.icon}
+            <span className={cn("flex-1 truncate", o.empty && "text-muted-foreground")}>{o.label}</span>
+            {o.count !== undefined && <span className="text-xs text-muted-foreground tabular-nums">{o.count}</span>}
+          </CommandItem>
+        );
+      })}
+    </CommandGroup>
+  );
+}
+
+export interface FilterListProps<V extends string | number = string> extends FilterOptionsProps<V> {
+  /** Aclaración en gris encima de la lista. */
+  hint?: ReactNode;
+  clearLabel?: string;
+  /** Buscador solo con MÁS de este número de opciones. Por defecto 7. */
+  searchThreshold?: number;
+  searchPlaceholder?: string;
+  noResultsLabel?: string;
+}
+
+/** La lista de todos los filtros: `Command` con sus opciones, buscador si hace falta y limpiar al pie. */
+export function FilterList<V extends string | number = string>({
+  hint,
+  clearLabel = "Limpiar selección",
+  searchThreshold = 7,
+  searchPlaceholder = "Buscar…",
+  noResultsLabel = "Sin resultados",
+  ...group
+}: FilterListProps<V>) {
+  const { options, selected, onChange, multi = true, required = false } = group;
+  return (
     <Command>
       {options.length > searchThreshold && <CommandInput placeholder={searchPlaceholder} />}
       {hint && <p className="px-3 pt-2 text-xs text-muted-foreground">{hint}</p>}
       <CommandList>
         <CommandEmpty>{noResultsLabel}</CommandEmpty>
-        <CommandGroup heading={heading}>
-          {options.map((o) => {
-            const on = selected.includes(o.id);
-            return (
-              <CommandItem
-                key={String(o.id)}
-                value={`${o.label} ${o.id}`}
-                aria-checked={on}
-                data-checked={!multi && on}
-                // El original deja hueco para su check: con casillas sobra.
-                className={cn(multi && "[&>svg:last-child]:hidden")}
-                onSelect={() => pick(o.id)}
-              >
-                {multi && <Checkbox checked={on} tabIndex={-1} aria-hidden className="pointer-events-none" />}
-                {o.color && <span className="size-2 shrink-0 rounded-full" style={{ background: o.color }} aria-hidden />}
-                {o.icon}
-                <span className={cn("flex-1 truncate", o.empty && "text-muted-foreground")}>{o.label}</span>
-                {o.count !== undefined && <span className="text-xs text-muted-foreground tabular-nums">{o.count}</span>}
-              </CommandItem>
-            );
-          })}
-        </CommandGroup>
+        <FilterOptions {...group} />
       </CommandList>
       {multi && !required && selected.length > 0 && (
         <Button variant="ghost" size="sm" className="mt-1 w-full text-muted-foreground" onClick={() => onChange([])}>
