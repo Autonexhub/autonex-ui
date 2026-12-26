@@ -26,29 +26,31 @@
   --accent: #F5F5F5;
   --accent-foreground: #2C2E33;
 
+  /* Rojo, azul, ámbar y verde llevan un tono propio en letra (`-text`), para que se lea también sobre su fondo suave. */
+
   /* Destructive */
   --destructive: #B3392E;
   --destructive-foreground: #ffffff;
   --destructive-soft: #F7E5E2;
+  --destructive-text: #B3392E;
 
   /* Brand */
   --brand: #2F75FF;
   --brand-soft: #E4EEFF;
   --brand-foreground: #ffffff;
-  /* El azul en letra: el de la marca no llega a leerse sobre blanco (4,1 de contraste). */
   --brand-text: #2461DB;
 
   /* Warning */
   --warning: #B4741A;
   --warning-foreground: #ffffff;
   --warning-soft: #FDEEDD;
-  /* El ámbar en letra, por lo mismo. */
   --warning-text: #96500C;
 
   /* Success */
   --success: #1E7A5A;
   --success-foreground: #ffffff;
   --success-soft: #E2F0EA;
+  --success-text: #1B7254;
 
   /* AI */
   --ai: #7532DD;
@@ -108,10 +110,11 @@
   --destructive: #db2627;
   --destructive-foreground: oklch(0.985 0 0);
   --destructive-soft: rgba(179, 57, 46, 0.22);
+  --destructive-text: #FF6467;
   --brand: #4C87F0;
   --brand-soft: rgba(76, 135, 240, 0.18);
   --brand-foreground: #ffffff;
-  --brand-text: #4C87F0;
+  --brand-text: #7AA7F7;
   --warning: #f59e0b;
   --warning-foreground: oklch(0.205 0 0);
   --warning-soft: rgba(180, 116, 26, 0.22);
@@ -119,6 +122,7 @@
   --success: #069668;
   --success-foreground: oklch(0.985 0 0);
   --success-soft: rgba(30, 122, 90, 0.22);
+  --success-text: #34B587;
   --ai: #A98AF0;
   --ai-soft: rgba(117, 50, 221, 0.22);
   --border: oklch(1 0 0 / 10%);

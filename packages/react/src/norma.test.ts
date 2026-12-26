@@ -55,32 +55,55 @@ describe("montaje", () => {
   })
 })
 
-describe("contraste del tema claro", () => {
-  const css = readFileSync(join(repo, "packages/tokens/src/index.css"), "utf8")
-  const light = css.slice(css.indexOf(":root"), css.indexOf(".dark"))
-  const token = (name: string) => new RegExp(`--${name}: (#[0-9A-Fa-f]{6});`).exec(light)?.[1] ?? `falta --${name}`
-  const luminance = (hex: string) => {
-    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+describe.each(["claro", "oscuro"])("contraste del tema %s", (theme) => {
+  const [light, dark] = readFileSync(join(repo, "packages/tokens/src/index.css"), "utf8").split("\n.dark {")
+  const rules = theme === "claro" ? light : dark
+  const toLinear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+  const fromLinear = (v: number) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055)
+
+  /** Un color del tema, de 0 a 1: «#B3392E», «rgba(179, 57, 46, 0.22)» o un gris, «oklch(0.205 0 0)». */
+  const color = (name: string): { rgb: number[]; alpha: number } => {
+    const value = new RegExp(`--${name}: ([^;]+);`).exec(rules)?.[1] ?? "no está"
+    const hex = /^#(..)(..)(..)$/.exec(value)
+    if (hex) return { rgb: hex.slice(1).map((v) => parseInt(v, 16) / 255), alpha: 1 }
+    const grey = /^oklch\((\S+) 0 0\)$/.exec(value)
+    if (grey) return { rgb: Array<number>(3).fill(fromLinear(Number(grey[1]) ** 3)), alpha: 1 }
+    const soft = /^rgba\((\d+), (\d+), (\d+), (\S+)\)$/.exec(value)
+    if (soft) return { rgb: soft.slice(1, 4).map((v) => Number(v) / 255), alpha: Number(soft[4]) }
+    throw new Error(`--${name}: ${value}`)
+  }
+  /** Lo que se ve al pintar `background` encima de `surface`. «success/20» es ese color al 20 %. */
+  const painted = (background: string, surface: string): number[] => {
+    const [name, percent] = background.split("/")
+    const [top, under] = [color(name), color(surface)]
+    const alpha = percent ? Number(percent) / 100 : top.alpha
+    return top.rgb.map((v, i) => v * alpha + under.rgb[i] * (1 - alpha))
+  }
+  const luminance = (rgb: number[]) => {
+    const [r, g, b] = rgb.map(toLinear)
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
   }
-  const contrast = (a: string, b: string) => {
-    const [hi, lo] = [luminance(token(a)), luminance(token(b))].sort((x, y) => y - x)
-    return Math.round(((hi + 0.05) / (lo + 0.05)) * 10) / 10
-  }
-  it.each([
-    ["foreground", "background"],
-    ["foreground", "muted"],
-    ["muted-foreground", "background"],
-    ["muted-foreground", "muted"],
-    ["brand-text", "background"],
-    ["brand-text", "brand-soft"],
-    ["warning-text", "background"],
-    ["warning-text", "warning-soft"],
-    ["foreground", "warning-soft"],
-    ["destructive", "destructive-soft"],
-    ["success", "success-soft"],
-    ["ai", "ai-soft"],
-  ])("%s sobre %s se lee (4,5 o más)", (text, background) => {
-    expect(contrast(text, background)).toBeGreaterThanOrEqual(4.5)
+
+  // Una etiqueta también sale en la fila elegida, que es gris.
+  const surfaces = ["background", "card", "muted"]
+  const tint = theme === "claro" ? 10 : 20
+  it.each(
+    [
+      ["foreground", ...surfaces, "brand-soft", "warning-soft"],
+      ["muted-foreground", ...surfaces],
+      ["destructive-text", ...surfaces, "destructive-soft", `destructive/${tint}`],
+      ["success-text", ...surfaces, "success-soft", `success/${tint}`],
+      ["brand-text", ...surfaces, "brand-soft", `brand/${tint}`],
+      ["warning-text", ...surfaces, "warning-soft"],
+      ["ai", ...surfaces, "ai-soft"],
+    ].flatMap(([text, ...backgrounds]) => backgrounds.map((background) => [text, background])),
+  )("%s sobre %s se lee (4,5 o más)", (text, background) => {
+    const worst = Math.min(
+      ...surfaces.map((surface) => {
+        const [hi, lo] = [luminance(color(text).rgb), luminance(painted(background, surface))].sort((x, y) => y - x)
+        return (hi + 0.05) / (lo + 0.05)
+      }),
+    )
+    expect(Math.round(worst * 10) / 10).toBeGreaterThanOrEqual(4.5)
   })
 })
