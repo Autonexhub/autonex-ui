@@ -1,13 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { AssistantSidePanel, TooltipProvider } from '@autonexhub/react';
-import { ANSWER_WITH_RESULTS, USER_Q } from '../assistant-mocks';
+import { hilo, TURNOS } from '../assistant-mocks';
 import { fakeVoice } from '../voice-mocks';
 
 const noop = () => undefined;
 
 /**
- * Panel lateral de Rambo IA (estilo Hostinger, Bruno 29/10). Componente
- * presentacional: la app aporta mensajes, estado `pending` y callbacks.
+ * El panel lateral de Rambo IA. Los mensajes y sus estados son los de AssistantChat.
  */
 const meta: Meta<typeof AssistantSidePanel> = {
   title: '3-Organisms/AssistantSidePanel',
@@ -18,22 +17,13 @@ const meta: Meta<typeof AssistantSidePanel> = {
     docs: {
       description: {
         component: `
-**Rambo IA a la derecha de todas las páginas con organización.** Tarjeta de **400px** (mismo radio,
-borde y \`shadow-elev\` que las demás) que **estrecha** la tarjeta de contenido; 8px de aire.
+**Rambo IA a la derecha de todas las páginas con organización.** Mide 400 px y estrecha la tarjeta de contenido.
 
-- **Se abre** con el botón lila **Rambo IA** de la cabecera (\`bg-ai-soft text-ai\`, igual abierto
-  que cerrado) o con Rambo IA del rail; se cierra con la X. El estado se recuerda por navegador.
-- **Cabecera h-12**: pájaro en la tinta del texto (no lila) + "Rambo IA" + historial + chat nuevo
-  (solo con hilo) + cerrar.
-- **Reposo**: pájaro grande en **lila** (\`text-ai\`), "¿Qué necesitas de {organización}?" y la
-  caja de escribir abajo con el aviso.
-- **Con hilo**: \`AssistantChat\` en modo \`compact\` (menos aire, sin su fila de botones).
-- **Mismo asistente** que la página Rambo IA. Al navegar recupera el chat abierto de la organización.
-  Los resultados de conversación navegan a su ficha.
-- **No sale** en la propia página Rambo IA (\`/ops/dashboard\`), sin organización ni en móvil
-  (allí el botón lleva a la página).
-- **\`voice\`**: dictado con el micro dentro de la caja (reposo y con hilo), ondas mientras se habla; el texto vuelve a la caja. \`composerAddon\`: hueco bajo la caja para controles propios.
-- Textos configurables con \`labels\` (por defecto en español).
+- Se abre con el botón lila **Rambo IA** de la cabecera o desde el rail y se cierra con la X. Cada navegador recuerda
+  si estaba abierto.
+- Es el mismo asistente que la página de Rambo IA: al navegar recupera el chat abierto de la organización.
+- No sale en la propia página de Rambo IA, sin organización ni en móvil (allí el botón lleva a la página).
+- \`composerAddon\`: hueco bajo la caja para controles propios.
         `,
       },
     },
@@ -62,32 +52,19 @@ borde y \`shadow-elev\` que las demás) que **estrecha** la tarjeta de contenido
 export default meta;
 type Story = StoryObj<typeof AssistantSidePanel>;
 
-export const Reposo: Story = {};
+export const Reposo: Story = { name: 'En reposo', args: { voice: fakeVoice() } };
 
-export const ConRespuesta: Story = {
-  name: 'Con respuesta y resultados',
+export const ConConversacion: Story = {
+  name: 'Con una conversación',
   args: {
     active: true,
-    messages: ANSWER_WITH_RESULTS.map((m) => (m.role === 'assistant' ? { ...m, revealed: true } : m)),
+    messages: hilo(TURNOS.busca, TURNOS.cambia),
+    onRetry: noop,
+    onProposal: noop,
   },
 };
 
-export const Pensando: Story = {
-  args: { active: true, pending: true, messages: [USER_Q] },
-};
-
 export const SinOrganizacion: Story = {
-  name: 'Sin organización (no se puede escribir)',
+  name: 'Sin organización, no se puede escribir',
   args: { orgName: null },
-};
-
-/** `voice`: micro dentro de la caja (reposo y con hilo); al hablar, ondas + tiempo; el texto vuelve a la caja. */
-export const ConDictado: Story = {
-  name: 'Con dictado por voz',
-  args: { voice: fakeVoice() },
-};
-
-export const ConDictadoConHilo: Story = {
-  name: 'Con dictado por voz y hilo',
-  args: { voice: fakeVoice(), active: true, messages: ANSWER_WITH_RESULTS.map((m) => (m.role === 'assistant' ? { ...m, revealed: true } : m)) },
 };

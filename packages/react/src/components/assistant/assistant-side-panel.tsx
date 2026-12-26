@@ -1,17 +1,16 @@
-import type { ReactNode } from "react";
 import { BirdIcon, XIcon } from "@phosphor-icons/react";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import {
   AssistantChat,
   AssistantChatActions,
   DEFAULT_ASSISTANT_CHAT_LABELS,
   type AssistantChatLabels,
+  type AssistantChatProps,
 } from "./assistant-chat";
 import { AssistantComposer } from "./assistant-composer";
-import type { AssistantVoiceController } from "./assistant-voice-bar";
-import type { AssistantThreadMessage, AssistantThreadResult } from "./types";
 
 export type AssistantSidePanelLabels = AssistantChatLabels & {
   close: string;
@@ -21,34 +20,20 @@ export type AssistantSidePanelLabels = AssistantChatLabels & {
   subtitle: string;
 };
 
-export const DEFAULT_ASSISTANT_SIDE_PANEL_LABELS: AssistantSidePanelLabels = {
+export const DEFAULT_ASSISTANT_SIDE_PANEL_LABELS = {
   ...DEFAULT_ASSISTANT_CHAT_LABELS,
   close: "Cerrar",
-  greeting: (name) => `¿Qué necesitas de ${name}?`,
+  greeting: (name: string) => `¿Qué necesitas de ${name}?`,
   subtitle: "Pregunta por conversaciones o métricas de tu organización",
 };
 
-export interface AssistantSidePanelProps {
+export interface AssistantSidePanelProps extends Omit<AssistantChatProps, "compact" | "labels"> {
   /** Nombre de la organización (saludo en reposo). Sin él no se puede escribir. */
   orgName?: string | null;
-  messages: AssistantThreadMessage[];
-  pending?: boolean;
   /** Hay hilo en curso: se pinta el chat en vez del reposo. */
   active: boolean;
-  onSend: (question: string) => void;
-  onRetry?: (question: string) => void;
-  onReset: () => void;
-  onRevealed?: (id: string) => void;
-  onOpenResult?: (result: AssistantThreadResult) => void;
-  /** Abre el historial de chats. Sin él, el botón no se pinta. */
-  onOpenChats?: () => void;
   onClose: () => void;
-  /** Se pinta bajo la caja de entrada, en reposo y con hilo (controles propios de la app). */
-  composerAddon?: ReactNode;
-  /** Dictado en la caja (reposo y con hilo): micro junto a enviar, ondas mientras se habla. */
-  voice?: AssistantVoiceController;
   labels?: Partial<AssistantSidePanelLabels>;
-  className?: string;
 }
 
 /**
@@ -56,23 +41,7 @@ export interface AssistantSidePanelProps {
  * Cabecera h-12 con el pájaro en la tinta del texto; en reposo, el pájaro
  * grande en lila (`text-ai`), saludo con la organización y la caja abajo.
  */
-export function AssistantSidePanel({
-  orgName,
-  messages,
-  pending = false,
-  active,
-  onSend,
-  onRetry,
-  onReset,
-  onRevealed,
-  onOpenResult,
-  onOpenChats,
-  onClose,
-  composerAddon,
-  voice,
-  labels,
-  className,
-}: AssistantSidePanelProps) {
+export function AssistantSidePanel({ orgName, active, onClose, labels, className, ...chat }: AssistantSidePanelProps) {
   const l = { ...DEFAULT_ASSISTANT_SIDE_PANEL_LABELS, ...labels };
 
   return (
@@ -88,18 +57,12 @@ export function AssistantSidePanel({
         <BirdIcon weight="light" className="size-[18px] shrink-0 text-foreground" />
         <span className="flex-1 truncate text-sm font-medium text-foreground">{l.assistantName}</span>
         {orgName && (
-          <AssistantChatActions onOpenChats={onOpenChats} onNewChat={onReset} showNewChat={active} labels={l} />
+          <AssistantChatActions onOpenChats={chat.onOpenChats} onNewChat={chat.onReset} showNewChat={active} labels={l} />
         )}
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="text-muted-foreground"
-              onClick={onClose}
-              aria-label={l.close}
-            >
-              <XIcon className="h-4 w-4" />
+            <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label={l.close}>
+              <XIcon />
             </Button>
           </TooltipTrigger>
           <TooltipContent side="bottom">{l.close}</TooltipContent>
@@ -107,33 +70,22 @@ export function AssistantSidePanel({
       </header>
 
       {active ? (
-        <AssistantChat
-          compact
-          className="flex-1"
-          messages={messages}
-          pending={pending}
-          onSend={onSend}
-          onRetry={onRetry}
-          onReset={onReset}
-          onRevealed={onRevealed}
-          onOpenResult={onOpenResult}
-          composerAddon={composerAddon}
-          voice={voice}
-          labels={l}
-        />
+        <AssistantChat compact className="flex-1" labels={l} {...chat} />
       ) : (
         // Reposo: saludo centrado y la caja de escribir abajo.
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
-            <BirdIcon weight="light" className="mb-4 size-8 text-ai" />
-            <p className="text-base font-medium text-foreground">
-              {orgName ? l.greeting(orgName) : l.assistantName}
-            </p>
-            <p className="mt-1 max-w-[280px] text-balance text-sm text-muted-foreground">{l.subtitle}</p>
-          </div>
+          <Empty className="p-6">
+            <EmptyHeader>
+              <EmptyMedia className="text-ai">
+                <BirdIcon weight="light" className="size-8" />
+              </EmptyMedia>
+              <EmptyTitle>{orgName ? l.greeting(orgName) : l.assistantName}</EmptyTitle>
+              <EmptyDescription>{l.subtitle}</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
           <div className="shrink-0 px-3 pb-3">
-            <AssistantComposer onSend={onSend} disabled={!orgName} voice={voice} labels={l} />
-            {composerAddon && <div data-slot="assistant-composer-addon" className="mt-2">{composerAddon}</div>}
+            <AssistantComposer onSend={chat.onSend} disabled={!orgName} voice={chat.voice} labels={l} />
+            {chat.composerAddon && <div data-slot="assistant-composer-addon" className="mt-2">{chat.composerAddon}</div>}
             <p className="mt-2 text-center text-xs text-muted-foreground">{l.disclaimer}</p>
           </div>
         </div>

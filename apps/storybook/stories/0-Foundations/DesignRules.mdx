@@ -401,50 +401,28 @@ El **checkbox de selección de la cabecera** va SIEMPRE con `className="border-b
   "agentes IA". El resumen que el agente usa antes de la siguiente conversación se llama
   **"Resumen para agente IA"**; el análisis para el humano sigue siendo "Resumen de conversaciones".
 
-## Asistente (chat) — Buscador con IA v1 (decisión Bruno 03/09)
+## Rambo IA (el asistente)
 
-El Inicio es "como Claude, lo más simple posible": HOME (saludo + caja de chat + chips) y CHAT en la
-misma página, sin navegar. Componentes en `components/assistant/`; story 4-Templates/AssistantChat.
+Usa los patrones de shadcn para agentes ([AI Elements](https://ui.shadcn.com/docs/ai-elements)): su diseño y sus
+animaciones, con nuestros textos. Se ve en 4-Templates/AssistantChat.
 
-- **Caja de entrada** (`AssistantComposer`): `Textarea` auto-crecible de 1 a 4 líneas en un contenedor
-  `rounded-2xl border bg-card shadow-elev`; botón de enviar redondo `bg-primary` (ArrowUp) que solo se
-  activa con texto. Enter envía, Shift+Enter salta línea. Ayuda discreta debajo en `text-xs text-muted-foreground`.
-- **Usuario**: a la derecha, `Bubble variant="default"` (negro neutro del sistema).
-- **Asistente**: a la izquierda, **sin burbuja** — texto plano `text-sm leading-relaxed text-foreground`
-  con encabezado `MagicWand text-ai` + "Rambo IA" (`text-xs text-ai`) solo cuando cambia el turno
-  (regla Agrupado). Los resultados van debajo como `Item`s clicables (ChatCircle / ChartLineUp).
-- **Espera**: sin skeleton. Fila `MagicWand text-ai` + palabra que rota cada ~1,5 s (Pensando, Reflexionando,
-  Consultando, Buscando, Repasando, Ordenando ideas) + tres puntos `animate-pulse` escalonados
-  (`motion-reduce:animate-none`).
-- **Revelado por palabras** (`useWordReveal`): la respuesta llega completa y se pinta a ~25 ms por palabra;
-  los resultados aparecen al terminar. Con `prefers-reduced-motion` sale entera al instante.
-- **Errores**: mensaje del asistente "No he podido responder ahora mismo. Inténtalo de nuevo." + "Reintentar"
-  (ghost sm). Sin toasts. `scope: unsupported` se pinta como una respuesta normal sin resultados.
-- **Aviso bajo la caja**: centrado en `text-xs text-muted-foreground`, en HOME y en CHAT — "Rambo IA puede
-  cometer errores. Comprueba la información importante." (`dashboard:assistant.disclaimer`, es/en/ca).
-- **Corte del scroll**: el hilo NO se corta en seco bajo la cabecera. El área de scroll lleva una máscara
-  de degradado en su borde superior — `mask-[linear-gradient(to_bottom,transparent_0,black_24px)]`
-  (con su gemela `-webkit-mask-image`) — y **solo cuando hay scroll** (`scrollTop > 4`), para que arriba
-  del todo la primera línea se vea entera. Máscara, no un degradado `from-background` superpuesto: así
-  funciona sobre cualquier fondo y no tapa nada cuando el hilo está arriba.
-- **Acciones del asistente** (decisión Bruno 03/09): arriba a la derecha del área de chat, dos botones de
-  SOLO ICONO `ghost size="icon-sm" text-muted-foreground` (32px) sin texto visible, con `aria-label` y
-  Tooltip — `SidebarSimple` ("Chats", el mismo lenguaje visual que el toggle de la sidebar del chasis) y
-  `Plus` ("Nueva conversación"). Componente único `AssistantChatActions`, igual en HOME y en CHAT para que
-  el historial no quede fuera de alcance.
-- **Historial de Chats** (decisión Bruno 03/09): panel lateral DERECHO en la variante flotante `inline`
-  del `Sheet` — la misma del detalle de conversación, sin velo, cierra al clicar fuera y con Esc — de
-  360px con: título "Chats" + icono `Info` h-3.5 muted con el aviso de privacidad (30 días, visible para
-  todo el equipo), buscador `InputGroup h-10` que filtra por `q`, la fila destacada "Nueva conversación"
-  (`Plus`) arriba de la lista — con el panel abierto el botón "+" de la cabecera queda tapado, así que la
-  entrada vive también aquí: crea el chat y cierra el panel — y la lista (título + `text-xs
-  text-muted-foreground` con quién lo creó y la fecha relativa). Al hover de cada fila, renombrar
-  (`PencilSimple`, edición en línea) y borrar (`Trash` + `AlertDialog` que NOMBRA el chat).
-- **Resultados**: un resultado de tipo `conversation` abre el detalle SIN salir de Rambo IA
-  (`UnifiedConversationDetailPanel` en un `Sheet inline`); `metrics` sigue navegando a su página.
-- **Naming**: el turno del asistente se firma "Rambo IA" (`MagicWand text-ai`); en UI genérica se sigue
-  diciendo "agente IA". El hilo se vacía con "Nueva conversación" o al cambiar de organización, pero
-  cada turno se guarda en el historial de chats (`persist` / `chat_id`) para poder recuperarlo.
+- **Página**: al entrar, el saludo y la caja de escribir en el centro. Al preguntar, el hilo arriba y la caja abajo, sin
+  cambiar de página.
+- **Quién habla**: la persona a la derecha en burbuja negra. El asistente a la izquierda sin burbuja, con el pájaro y
+  "Rambo IA" en lila (`text-ai`) solo al empezar su turno.
+- **Mientras trabaja** dice qué está haciendo, en palabras y nunca con el nombre técnico de la herramienta. Sin
+  esqueleto. Al responder, los pasos se pliegan.
+- **Un cambio** no se hace sin permiso: Cancelar o Confirmar. Contestado, queda en una línea.
+- **Una duda** se contesta con botones, todos a la vista.
+- **Lo que ha usado** va plegado bajo la respuesta y son enlaces. Una conversación se abre sin salir de Rambo IA.
+- **Acciones de la respuesta**: copiar, reintentar (solo la última) y los pulgares si la app los guarda.
+- **Si no puede responder** lo dice con Reintentar debajo. Sin toasts.
+- **Movimiento**: la pregunta entra desde abajo, el texto del paso en marcha brilla y su icono gira, los pasos se
+  despliegan y se pliegan, y la respuesta sale palabra a palabra. Quien pide menos movimiento no ve nada de eso.
+- **Arriba a la derecha**: historial y conversación nueva, dos botones de solo icono con su tooltip.
+- **Historial**: panel derecho (`Sheet` con `inline`) con buscador, "Nueva conversación" y la lista. Al pasar por una
+  fila, renombrar y borrar. Los chats duran 30 días y los ve todo el equipo: lo dice el icono junto al título.
+- **Nombre**: "Rambo IA" firma los turnos. En el resto de la aplicación se dice "agente IA".
 
 ## Excepciones de color documentadas
 

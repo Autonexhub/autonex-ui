@@ -15,7 +15,7 @@ import {
   TableRow,
 } from '@autonexhub/react';
 import { AppShellFrame } from './AppShellFrame';
-import { ANSWER_WITH_RESULTS } from '../assistant-mocks';
+import { hilo, TURNOS } from '../assistant-mocks';
 
 const noop = () => undefined;
 
@@ -263,7 +263,7 @@ export const ConRamboConversacion: Story = {
           className="h-full w-full"
           orgName="Joyas y Sangría"
           active
-          messages={ANSWER_WITH_RESULTS.map((m) => (m.role === 'assistant' ? { ...m, revealed: true } : m))}
+          messages={hilo(TURNOS.busca)}
           onSend={noop}
           onReset={noop}
           onOpenChats={noop}

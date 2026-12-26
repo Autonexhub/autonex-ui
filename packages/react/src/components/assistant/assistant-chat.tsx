@@ -1,14 +1,12 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { PlusIcon, SidebarSimpleIcon } from "@phosphor-icons/react";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import type { AssistantVoiceController } from "./assistant-voice-bar";
 import { AssistantComposer, DEFAULT_ASSISTANT_COMPOSER_LABELS, type AssistantComposerLabels } from "./assistant-composer";
-import { DEFAULT_ASSISTANT_MESSAGE_LABELS, type AssistantMessageLabels } from "./assistant-message";
-import { AssistantThread } from "./assistant-thread";
-import { DEFAULT_ASSISTANT_THINKING_LABELS, type AssistantThinkingLabels } from "./assistant-thinking";
-import type { AssistantThreadMessage, AssistantThreadResult } from "./types";
+import { DEFAULT_ASSISTANT_REPLY_LABELS, type AssistantReplyLabels } from "./assistant-reply";
+import { AssistantThread, type AssistantThreadProps } from "./assistant-thread";
 
 export interface AssistantChatActionsLabels {
   /** Botón/tooltip del historial. */
@@ -55,12 +53,11 @@ export function AssistantChatActions({
             <Button
               variant="ghost"
               size="icon-sm"
-              className="text-muted-foreground"
               onClick={onOpenChats}
               aria-label={l.chats}
               data-testid="assistant-chats-trigger"
             >
-              <SidebarSimpleIcon className="h-4 w-4" />
+              <SidebarSimpleIcon />
             </Button>
           </TooltipTrigger>
           <TooltipContent side="bottom">{l.chats}</TooltipContent>
@@ -72,12 +69,11 @@ export function AssistantChatActions({
             <Button
               variant="ghost"
               size="icon-sm"
-              className="text-muted-foreground"
               onClick={onNewChat}
               aria-label={l.newChat}
               data-testid="assistant-new-chat"
             >
-              <PlusIcon className="h-4 w-4" />
+              <PlusIcon />
             </Button>
           </TooltipTrigger>
           <TooltipContent side="bottom">{l.newChat}</TooltipContent>
@@ -89,29 +85,21 @@ export function AssistantChatActions({
 
 export type AssistantChatLabels = AssistantChatActionsLabels &
   AssistantComposerLabels &
-  AssistantMessageLabels &
-  AssistantThinkingLabels & {
+  AssistantReplyLabels & {
     /** Aviso bajo la caja de escritura. */
     disclaimer: string;
   };
 
-export const DEFAULT_ASSISTANT_CHAT_LABELS: AssistantChatLabels = {
+export const DEFAULT_ASSISTANT_CHAT_LABELS = {
   ...DEFAULT_ASSISTANT_CHAT_ACTIONS_LABELS,
   ...DEFAULT_ASSISTANT_COMPOSER_LABELS,
-  ...DEFAULT_ASSISTANT_MESSAGE_LABELS,
-  ...DEFAULT_ASSISTANT_THINKING_LABELS,
+  ...DEFAULT_ASSISTANT_REPLY_LABELS,
   disclaimer: "Rambo IA puede cometer errores. Comprueba la información importante.",
 };
 
-export interface AssistantChatProps {
-  messages: AssistantThreadMessage[];
-  pending?: boolean;
-  thinkingWord?: string;
+export interface AssistantChatProps extends Omit<AssistantThreadProps, "labels"> {
   onSend: (question: string) => void;
-  onRetry?: (question: string) => void;
   onReset: () => void;
-  onRevealed?: (id: string) => void;
-  onOpenResult?: (result: AssistantThreadResult) => void;
   /** Abre el panel de Chats (historial). Sin él, el botón no se pinta. */
   onOpenChats?: () => void;
   /** Panel lateral derecho: menos aire y sin la fila de botones. */
@@ -125,30 +113,22 @@ export interface AssistantChatProps {
 }
 
 /**
- * Estado CHAT: los dos botones de icono (historial + chat nuevo) arriba a la
- * derecha, hilo con scroll interno y la caja de entrada fija abajo con el aviso
- * de errores debajo. Ocupa el alto del contenedor (`h-full`, nunca 100vh).
+ * La conversación con el asistente: los dos botones de icono (historial y chat nuevo) arriba a la derecha, el hilo con
+ * su scroll y la caja de escribir fija abajo. Ocupa el alto del contenedor (`h-full`, nunca 100vh).
  */
 export function AssistantChat({
-  messages,
-  pending = false,
-  thinkingWord,
   onSend,
-  onRetry,
   onReset,
-  onRevealed,
-  onOpenResult,
   onOpenChats,
+  onOption = (option) => onSend(option.label),
   compact = false,
   composerAddon,
   voice,
   labels,
   className,
+  ...thread
 }: AssistantChatProps) {
   const l = { ...DEFAULT_ASSISTANT_CHAT_LABELS, ...labels };
-  // El degradado del borde superior solo se aplica cuando hay scroll: arriba
-  // del todo la primera línea se ve entera.
-  const [scrolled, setScrolled] = useState(false);
 
   return (
     <div data-slot="assistant-chat" className={cn("flex h-full min-h-0 flex-col", className)}>
@@ -158,29 +138,13 @@ export function AssistantChat({
         </div>
       )}
 
-      <div
-        onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 4)}
-        className={cn(
-          "min-h-0 flex-1 overflow-y-auto",
-          compact ? "px-4 py-4" : "px-10 py-6",
-          scrolled &&
-            "[-webkit-mask-image:linear-gradient(to_bottom,transparent_0,black_24px)] mask-[linear-gradient(to_bottom,transparent_0,black_24px)]",
-        )}
-      >
-        <AssistantThread
-          messages={messages}
-          pending={pending}
-          thinkingWord={thinkingWord}
-          onRevealed={onRevealed}
-          onRetry={onRetry}
-          onOpenResult={onOpenResult}
-          labels={l}
-        />
+      <div className="min-h-0 flex-1">
+        <AssistantThread compact={compact} onOption={onOption} labels={l} {...thread} />
       </div>
 
       <div className={cn("shrink-0 pt-2", compact ? "px-3 pb-3" : "px-10 pb-6")}>
         <div className="mx-auto w-full max-w-3xl">
-          <AssistantComposer onSend={onSend} disabled={pending} autoFocus voice={voice} labels={l} />
+          <AssistantComposer onSend={onSend} disabled={thread.pending} autoFocus voice={voice} labels={l} />
           {composerAddon && <div data-slot="assistant-composer-addon" className="mt-2">{composerAddon}</div>}
           <p className="mt-2 text-center text-xs text-muted-foreground">{l.disclaimer}</p>
         </div>

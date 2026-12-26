@@ -7,24 +7,17 @@ import {
   AssistantComposer,
   DEFAULT_ASSISTANT_CHAT_LABELS,
   TooltipProvider,
+  type AssistantProposal,
+  type AssistantStep,
   type AssistantThreadMessage,
 } from '@autonexhub/react';
-import {
-  ANSWER_WITH_RESULTS,
-  ASSISTANT_ERROR_TEXT,
-  MOCK_CHATS,
-  UNSUPPORTED_AND_ERROR,
-  USER_Q,
-  mockAssistantQuery,
-} from '../assistant-mocks';
+import { hilo, MOCK_CHATS, responde, TURNOS } from '../assistant-mocks';
 
 const noop = () => undefined;
 
-/** Estado HOME de la página Rambo IA: saludo + subtítulo arriba, la caja de
- *  escribir en el centro exacto y el aviso debajo. */
+/** La página al entrar: saludo, la caja de escribir en el centro exacto y el aviso debajo. */
 const HomeState = ({ onSend = noop, onOpenChats }: { onSend?: (q: string) => void; onOpenChats?: () => void }) => (
   <div className="relative flex min-h-full flex-col px-10 py-6">
-    {/* Mismos dos botones de icono que en el estado CHAT. */}
     <AssistantChatActions className="absolute right-10 top-4 z-10" onOpenChats={onOpenChats} onNewChat={noop} showNewChat={false} />
     <div className="grid min-h-[560px] flex-1 grid-rows-[1fr_auto_1fr] items-center justify-items-center">
       <div className="flex flex-col items-center justify-end self-end pb-10">
@@ -43,111 +36,107 @@ const HomeState = ({ onSend = noop, onOpenChats }: { onSend?: (q: string) => voi
   </div>
 );
 
-const meta: Meta = {
+const meta: Meta<typeof AssistantChat> = {
   title: '4-Templates/AssistantChat',
+  component: AssistantChat,
   tags: ['autodocs'],
   parameters: {
     layout: 'fullscreen',
     docs: {
       description: {
         component: `
-Buscador con IA v1 del Inicio (UX aprobada por Bruno 03/09, "como Claude, lo más simple posible").
-Se muestra DENTRO de una tarjeta de contenido (aquí, un marco con alto fijo).
+Rambo IA con los patrones de shadcn para agentes ([AI Elements](https://ui.shadcn.com/docs/ai-elements)): su diseño y
+sus animaciones, con nuestros textos.
 
-- **HOME**: saludo + subtítulo + caja de chat (\`AssistantComposer\`: Textarea 1-4 líneas, botón
-  redondo \`bg-primary\` con ArrowUp activo solo con texto; Enter envía, Shift+Enter salta línea).
-- **CHAT** (misma página): hilo \`max-w-3xl mx-auto\` con scroll interno y la caja fija abajo.
-  Usuario a la derecha en \`Bubble variant="default"\`; asistente a la izquierda SIN burbuja, texto
-  plano con encabezado pájaro \`text-ai\` + "Rambo IA" solo cuando cambia el turno.
-- **Cargando**: fila pájaro \`text-ai\` + palabra que rota (Pensando, Reflexionando, Consultando,
-  Buscando, Repasando, Ordenando ideas) + tres puntos \`animate-pulse\` escalonados. Sin skeleton.
-- **Respuesta**: revelado por palabras (~25 ms/palabra; instantáneo con
-  \`prefers-reduced-motion\`); los resultados (\`Item\` clicables) aparecen al terminar.
-- **Unsupported / error**: la respuesta se pinta igual sin resultados; el error añade "Reintentar" (ghost sm). Sin toasts.
-- **Acciones (arriba a la derecha)**: dos botones de SOLO ICONO \`ghost icon-sm text-muted-foreground\` (32px),
-  sin texto visible — \`SidebarSimple\` (aria-label + Tooltip "Chats", abre el historial) y \`Plus\`
-  (aria-label + Tooltip "Nueva conversación"). Iguales en HOME y en CHAT (\`AssistantChatActions\`).
-- **Textos**: todos configurables con \`labels\` (Partial sobre los valores en español por defecto).
+- **Pasos** (Task): \`steps\` lleva las herramientas en el orden en que las usa y aquí salen en palabras. Abiertos
+  mientras trabaja; al llegar la respuesta se pliegan solos.
+- **Cambio que pide permiso** (Confirmation): \`proposal\` en el mensaje y \`onProposal\` para el sí o el no.
+- **Duda** (Suggestion): \`options\` en el mensaje; la elegida se envía como respuesta.
+- **Acciones** (Message): copiar siempre, reintentar en la última y los pulgares solo con \`onFeedback\`.
+- **Fuentes** (Sources): \`results\`, plegado bajo la respuesta. Son enlaces.
+- **Hilo** (Chat): la pregunta nueva entra desde abajo y se coloca arriba; la respuesta se escribe debajo sin mover lo
+  que se está leyendo.
 
-Regla corta en DesignRules › "Asistente (chat)".
+Todo se queda quieto para quien pide menos movimiento en su sistema. Los textos se cambian con \`labels\`.
         `,
       },
     },
   },
   decorators: [
-    (Story) => (
+    (Story, { parameters }) => (
       <TooltipProvider>
-        {/* Marco de la tarjeta de contenido; `relative` es el ancla del panel de Chats. */}
-        <div className="relative h-[720px] overflow-y-auto bg-background">
+        {/* La tarjeta de contenido; \`relative\` es el ancla del panel de Chats. */}
+        <div className="relative overflow-y-auto bg-background" style={{ height: parameters.alto ?? 560 }}>
           <Story />
         </div>
       </TooltipProvider>
     ),
   ],
+  args: { onSend: noop, onReset: noop },
 };
 export default meta;
 
-type Story = StoryObj;
+type Story = StoryObj<typeof AssistantChat>;
 
-export const Home: Story = {
-  name: 'Inicio',
+export const Inicio: Story = {
+  parameters: { alto: 720 },
   render: () => <HomeState />,
 };
 
-export const Cargando: Story = {
-  name: 'Pensando',
-  render: () => (
-    <AssistantChat messages={[USER_Q]} pending thinkingWord="Pensando" onSend={noop} onReset={noop} />
-  ),
+const [preguntaCubre] = hilo(TURNOS.cubre);
+
+/** Los pasos dados y el que está dando. Antes del primero solo dice «Pensando». */
+export const Trabajando: Story = {
+  args: { messages: [preguntaCubre!], pending: true, steps: TURNOS.cubre[1].steps },
 };
 
-export const RespuestaConResultados: Story = {
-  name: 'Respuesta con resultados',
-  render: () => (
-    <AssistantChat
-      messages={ANSWER_WITH_RESULTS}
-      onSend={noop}
-      onReset={noop}
-      onOpenResult={(r) => alert(`Navegaría a ${r.url}`)}
-    />
-  ),
+export const PideConfirmacion: Story = {
+  name: 'Pide permiso para un cambio',
+  args: { messages: hilo(TURNOS.cambia), onProposal: noop },
 };
 
-export const UnsupportedYError: Story = {
-  name: 'Pregunta no soportada y error',
-  render: () => (
-    <AssistantChat
-      messages={UNSUPPORTED_AND_ERROR}
-      onSend={noop}
-      onReset={noop}
-      onRetry={(q) => alert(`Reenviaría: ${q}`)}
-    />
-  ),
+export const PreguntaUnaDuda: Story = {
+  name: 'Pregunta una duda',
+  args: { messages: hilo(TURNOS.duda) },
 };
 
-/** Flujo completo contra un mock (1-2 s de espera, luego revelado por palabras). */
-const InteractiveDemo = () => {
+export const ConFuentes: Story = {
+  name: 'Con lo que ha usado',
+  args: {
+    messages: hilo(TURNOS.busca),
+    onRetry: noop,
+    onFeedback: noop,
+    onOpenResult: (r) => alert(`Navegaría a ${r.url}`),
+  },
+};
+
+export const NoHaPodido: Story = {
+  name: 'No ha podido responder',
+  args: { messages: hilo(TURNOS.falla), onRetry: noop },
+};
+
+/** Todo junto y en marcha, contra respuestas de mentira. */
+const Demo = () => {
   const [messages, setMessages] = useState<AssistantThreadMessage[]>([]);
+  const [steps, setSteps] = useState<AssistantStep[]>([]);
   const [pending, setPending] = useState(false);
 
-  const send = async (question: string, history: AssistantThreadMessage[] = messages) => {
-    const base: AssistantThreadMessage[] = [...history, { id: `u-${Date.now()}`, role: 'user', content: question }];
-    setMessages(base);
+  const send = async (question: string, base = messages) => {
+    setMessages([...base, { id: `u${base.length}`, role: 'user', content: question }]);
+    setSteps([]);
     setPending(true);
-    try {
-      const res = await mockAssistantQuery(question);
-      setMessages([
-        ...base,
-        { id: `a-${Date.now()}`, role: 'assistant', content: res.answer, results: res.results, scope: res.scope, question },
-      ]);
-    } catch {
-      setMessages([
-        ...base,
-        { id: `e-${Date.now()}`, role: 'assistant', content: ASSISTANT_ERROR_TEXT, results: [], scope: 'ok', error: true, question },
-      ]);
-    } finally {
-      setPending(false);
-    }
+    const respuesta = await responde(question, (step) => setSteps((prev) => [...prev, step]));
+    setPending(false);
+    setMessages((prev) => [...prev, { id: `a${base.length}`, role: 'assistant', question, ...respuesta }]);
+  };
+
+  const estado = (id: AssistantProposal['id'], status: AssistantProposal['status']) =>
+    setMessages((prev) => prev.map((m) =>
+      m.role === 'assistant' && m.proposal?.id === id ? { ...m, proposal: { ...m.proposal, status } } : m));
+
+  const contesta = (proposal: AssistantProposal, confirmed: boolean) => {
+    estado(proposal.id, confirmed ? 'running' : 'cancelled');
+    if (confirmed) setTimeout(() => estado(proposal.id, 'confirmed'), 1500);
   };
 
   if (messages.length === 0) return <HomeState onSend={(q) => void send(q)} />;
@@ -155,9 +144,12 @@ const InteractiveDemo = () => {
     <AssistantChat
       messages={messages}
       pending={pending}
+      steps={steps}
       onSend={(q) => void send(q)}
       onRetry={(q) => void send(q, messages.slice(0, -2))}
       onReset={() => setMessages([])}
+      onProposal={contesta}
+      onFeedback={noop}
       onRevealed={(id) => setMessages((prev) => prev.map((m) => (m.id === id && m.role === 'assistant' ? { ...m, revealed: true } : m)))}
       onOpenResult={(r) => alert(`Navegaría a ${r.url}`)}
     />
@@ -165,19 +157,17 @@ const InteractiveDemo = () => {
 };
 
 export const Interactivo: Story = {
-  name: 'Interactivo',
   parameters: {
+    alto: 720,
     docs: {
       description: {
-        story:
-          'Escribe "llamadas" (métricas), "conversaciones" (resultados), "error" (fallo con Reintentar) o cualquier otra cosa (unsupported).',
+        story: 'Prueba «¿Quién puede cubrir a Marta el jueves?», después «Pon a Carlos en su clase» y «Cámbiale la clase a Marta». Con «llamadas» falla.',
       },
     },
   },
-  render: () => <InteractiveDemo />,
+  render: () => <Demo />,
 };
 
-/** Estado CHAT con el panel de Chats abierto (buscador + lista + acciones). */
 const ChatsPanelDemo = () => {
   const [open, setOpen] = useState(true);
   const [query, setQuery] = useState('');
@@ -186,7 +176,7 @@ const ChatsPanelDemo = () => {
 
   return (
     <>
-      <AssistantChat messages={ANSWER_WITH_RESULTS} onSend={noop} onReset={noop} onOpenChats={() => setOpen(true)} />
+      <AssistantChat messages={hilo(TURNOS.busca)} onSend={noop} onReset={noop} onOpenChats={() => setOpen(true)} />
       <AssistantChatsPanel
         open={open}
         onOpenChange={setOpen}
@@ -209,15 +199,9 @@ const ChatsPanelDemo = () => {
   );
 };
 
+/** El historial, a la derecha: buscar, abrir, renombrar y borrar. */
 export const PanelDeChats: Story = {
   name: 'Historial de chats',
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Historial a la derecha en la variante flotante `inline` del Sheet: buscador (`InputGroup h-10`), fila destacada "Nueva conversación" (`Plus`) arriba de la lista —con el panel abierto el botón "+" de la cabecera queda tapado—, y la lista con título + quién lo creó y cuándo; al hover, renombrar (edición en línea) y borrar (AlertDialog que nombra el chat). El icono `Info` junto al título lleva el aviso de privacidad (30 días, visible para todo el equipo).',
-      },
-    },
-  },
+  parameters: { alto: 640 },
   render: () => <ChatsPanelDemo />,
 };
