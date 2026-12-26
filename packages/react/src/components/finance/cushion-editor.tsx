@@ -93,7 +93,7 @@ export function CushionEditor({
             {cents === null && <FieldError>{labels.error}</FieldError>}
           </Field>
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>
+            <Button type="button" variant="outline" size="sm" onClick={() => setOpen(false)}>
               {labels.cancel}
             </Button>
             <Button type="submit" size="sm" disabled={cents === null || saving}>

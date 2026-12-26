@@ -33,8 +33,6 @@
 
   /* Brand */
   --brand: #2F75FF;
-  --brand-hover: #4F88FF;
-  --brand-active: #3F7CF2;
   --brand-soft: #E4EEFF;
   --brand-foreground: #ffffff;
   /* El azul en letra: el de la marca no llega a leerse sobre blanco (4,1 de contraste). */

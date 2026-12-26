@@ -2,8 +2,11 @@
 import { withThemeByClassName } from "@storybook/addon-themes";
 import { Controls, Description, Markdown, Stories, Title, useOf } from "@storybook/blocks";
 import type { Preview } from "@storybook/react";
+import { themes } from "storybook/internal/theming";
 import { TooltipProvider } from "@autonexhub/react";
 import report from "../../../packages/react/SHADCN.md?raw";
+// La misma letra que la app: sin ella, cada ordenador pondría la suya.
+import "@fontsource-variable/inter";
 import "../src/index.css";
 
 /** De cada componente base, qué cambia respecto al original; vacío si es idéntico. Lo escribe `pnpm shadcn:check`. */
@@ -34,6 +37,7 @@ const preview: Preview = {
     backgrounds: { disable: true },
     layout: "centered",
     docs: {
+      theme: { ...themes.light, fontBase: '"Inter Variable", system-ui, sans-serif' },
       // La página que trae Storybook enseña la primera historia dos veces: arriba y otra vez en la lista.
       page: () => (
         <>

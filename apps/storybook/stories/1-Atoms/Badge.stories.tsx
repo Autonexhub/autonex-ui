@@ -196,7 +196,7 @@ export const Integraciones: Story = {
   ),
 };
 
-const CANALES = ['voice', 'web', 'whatsapp', 'instagram', 'facebook', 'manual'] as const;
+const CANALES = ['voice', 'whatsapp', 'web', 'instagram', 'facebook', 'manual'] as const;
 
 export const Canales: Story = {
   parameters: {

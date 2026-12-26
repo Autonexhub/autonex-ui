@@ -509,7 +509,7 @@ export function ForecastDrivers({
           {saving ? labels.saving : labels.save(scenarioName)}
         </Button>
         {dirty && (
-          <Button variant="ghost" onClick={onReset}>
+          <Button variant="outline" onClick={onReset}>
             {labels.reset}
           </Button>
         )}
