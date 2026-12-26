@@ -250,7 +250,7 @@ export function MeetingRecordingCard({ title, meta, summary, actions, url, loadT
       <CardHeader>
         <CardTitle className="flex items-start gap-2">
           <VideoCameraIcon className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
-          {title}
+          <h4 className="min-w-0 wrap-anywhere">{title}</h4>
         </CardTitle>
         {meta && <CardDescription className="col-start-1">{meta}</CardDescription>}
         {url && (
