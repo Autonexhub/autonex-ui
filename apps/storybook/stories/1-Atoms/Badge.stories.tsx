@@ -4,6 +4,7 @@ import {
   Badge,
   BillingStatusBadge,
   ChannelBadge,
+  DEFAULT_BILLING_STATUS_BADGE_LABELS,
   GateBadge,
   IntegrationStatusBadge,
   MandateStatus,
@@ -12,7 +13,6 @@ import {
   ScoreBadge,
   ServiceReviewBadges,
   SeverityBadge,
-  type BillingBlockedReason,
   type BillingInvoiceStatus,
 } from '@autonexhub/react';
 import { CheckCircle, WarningCircle, XCircle } from '@phosphor-icons/react';
@@ -93,39 +93,62 @@ export const WithIcons: Story = {
 const FACTURAS: BillingInvoiceStatus[] = [
   'draft', 'issuing', 'issued', 'payment_pending', 'awaiting_transfer', 'paid', 'failed', 'disputed', 'refunded', 'cancelled',
 ];
-const BLOQUEOS: BillingBlockedReason[] = [
-  'no_mandate', 'no_contact', 'total_mismatch', 'permanent_error', 'missing_account', 'stale_charge_attempt', 'below_minimum',
-];
+
+/** Una etiqueta y, al lado, qué significa. */
+function Significado({ etiqueta, children }: { etiqueta: ReactNode; children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-[9rem_1fr] items-start gap-3 text-sm">
+      <div>{etiqueta}</div>
+      <div className="text-muted-foreground">{children}</div>
+    </div>
+  );
+}
+
+const { below_minimum: MINIMO, ...BLOQUEOS } = DEFAULT_BILLING_STATUS_BADGE_LABELS.blockedReasons;
 
 export const Cobros: Story = {
   name: 'Estados de Cobros',
   parameters: {
     docs: {
       description: {
-        story:
-          '`BillingStatusBadge` y `MandateStatus`. El cliente ve otras frases que el equipo. Con bloqueo gana «Con bloqueo» y el motivo sale al pasar el ratón; por debajo del mínimo va en ámbar.',
+        story: '`BillingStatusBadge` y `MandateStatus`. El motivo de un bloqueo sale al pasar el ratón por la etiqueta.',
       },
     },
   },
   render: () => (
-    <div className="flex flex-col gap-6">
-      <Grupo titulo="Lo que ve el equipo">
+    <div className="flex max-w-3xl flex-col gap-8">
+      <Grupo titulo="Factura">
         {FACTURAS.map((s) => <BillingStatusBadge key={s} status={s} />)}
       </Grupo>
-      <Grupo titulo="Lo que ve el cliente">
-        {FACTURAS.map((s) => <BillingStatusBadge key={s} status={s} audience="client" />)}
-      </Grupo>
-      <Grupo titulo="Con bloqueo, según el motivo">
-        {BLOQUEOS.map((b) => <BillingStatusBadge key={b} status="draft" blocked={b} />)}
-      </Grupo>
+
+      <div className="flex flex-col gap-3">
+        <p className="text-sm text-muted-foreground">Lo que cambia para el cliente (en disputa la ve como «Devuelta»; el resto, igual)</p>
+        <Significado etiqueta={<BillingStatusBadge status="issued" audience="client" />}>
+          En lugar de «Por revisar», «Emitiendo» o «Emitida»
+        </Significado>
+        <Significado etiqueta={<BillingStatusBadge status="awaiting_transfer" audience="client" />}>
+          En lugar de «Esperando transferencia»
+        </Significado>
+        <Significado etiqueta={<BillingStatusBadge status="failed" audience="client" />}>
+          En lugar de «Cobro fallido»
+        </Significado>
+      </div>
+
+      <div className="flex flex-col gap-3">
+        <p className="text-sm text-muted-foreground">Factura bloqueada: en rojo si hay que arreglar algo, en ámbar si solo hay que esperar</p>
+        <Significado etiqueta={<BillingStatusBadge status="draft" blocked="no_mandate" />}>
+          <ul className="flex flex-col gap-1">
+            {Object.values(BLOQUEOS).map((motivo) => <li key={motivo}>{motivo}</li>)}
+          </ul>
+        </Significado>
+        <Significado etiqueta={<BillingStatusBadge status="draft" blocked="below_minimum" />}>{MINIMO}</Significado>
+      </div>
+
       <Grupo titulo="Domiciliación">
         <MandateStatus status="active" last4="4821" layout="inline" />
         <MandateStatus status="pending" />
         <MandateStatus status="none" />
         <MandateStatus status="inactive" />
-      </Grupo>
-      <Grupo titulo="Domiciliación en una celda de tabla">
-        <MandateStatus status="active" last4="4821" />
       </Grupo>
     </div>
   ),
