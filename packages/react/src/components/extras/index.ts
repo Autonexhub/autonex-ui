@@ -3,8 +3,6 @@ export { formatMoneyCents, formatMoney, DEFAULT_EXTRAS_LOCALE } from "./format"
 export { ColumnsButton, useColumnPrefs, DEFAULT_COLUMNS_BUTTON_LABELS } from "./columns-button"
 export type { ColumnDef, ColumnsButtonProps, ColumnsButtonLabels } from "./columns-button"
 
-export { WhatsAppIcon } from "./whatsapp-icon"
-export type { WhatsAppIconProps } from "./whatsapp-icon"
 
 export {
   FileCard,

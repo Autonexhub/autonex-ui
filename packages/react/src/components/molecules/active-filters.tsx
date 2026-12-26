@@ -1,6 +1,5 @@
-import { X } from "@phosphor-icons/react";
-import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
+import { TagChip } from "./tag-chip";
 
 export interface ActiveFilter {
   id: string;
@@ -28,7 +27,7 @@ export interface ActiveFiltersProps {
 
 /**
  * Lo que hay filtrado ahora mismo, en píldoras con su aspa. Acompañante de
- * `FilterPopover` / `FilterBar`: el popover cerrado solo enseña un número y con eso no se
+ * `FilterBar`: el popover cerrado solo enseña un número y con eso no se
  * sabe POR QUÉ falta media lista; aquí se lee de un vistazo y se quita de
  * uno en uno. Los textos llegan por props (el paquete no depende de i18n).
  */
@@ -49,31 +48,17 @@ export function ActiveFilters({
       {filters.map((filter) => {
         const editable = !!onSelect && (isSelectable ? isSelectable(filter.id) : true);
         return (
-          <Badge key={filter.id} variant="secondary" className="gap-1 pr-1">
-            {editable ? (
-              <button
-                type="button"
-                onClick={() => onSelect?.(filter.id)}
-                className="rounded-sm hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label={`${editLabel} ${filter.label}`}
-              >
-                {filter.label}
-              </button>
-            ) : (
-              filter.label
-            )}
-            <button
-              type="button"
-              onClick={() => onRemove(filter.id)}
-              className="ml-1 rounded-full hover:bg-muted-foreground/20 p-0.5"
-              aria-label={`${removeLabel} ${filter.label}`}
-            >
-              <X className="h-3 w-3" />
-            </button>
-          </Badge>
+          <TagChip
+            key={filter.id}
+            label={filter.label}
+            onRemove={() => onRemove(filter.id)}
+            removeLabel={removeLabel}
+            onClick={editable ? () => onSelect?.(filter.id) : undefined}
+            aria-label={editable ? `${editLabel} ${filter.label}` : undefined}
+          />
         );
       })}
-      <Button variant="ghost" size="sm" onClick={onClearAll} className="text-muted-foreground">
+      <Button variant="ghost" size="sm" onClick={onClearAll}>
         {clearAllLabel}
       </Button>
     </div>

@@ -395,13 +395,13 @@ export function ServiceReviewBadges({ issues, max = 2 }: ServiceReviewBadgesProp
         <Badge
           key={i.label}
           variant={i.kind === "borrador" ? "outline" : i.kind === "cero" ? "destructive" : "warning"}
-          className="text-xs font-normal"
+         
         >
           {i.label}
         </Badge>
       ))}
       {resto.length > 0 && (
-        <Badge variant="outline" className="text-xs font-normal" title={resto.map((i) => i.label).join(" · ")}>
+        <Badge variant="outline" title={resto.map((i) => i.label).join(" · ")}>
           +{resto.length}
         </Badge>
       )}

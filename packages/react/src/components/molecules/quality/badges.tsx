@@ -22,14 +22,13 @@ export interface GateBadgeProps {
   labels?: GateBadgeLabels;
   /** Texto del aviso de baja confianza. */
   lowConfidenceLabel?: string;
-  size?: "sm" | "md";
   className?: string;
 }
 
 export const DEFAULT_GATE_LABELS: Required<GateBadgeLabels> = { open: "Abierta", closed: "Cerrada", unmeasured: "Sin medir" };
 
 /** Estado de una puerta RAP: abierta (verde), cerrada (roja) o sin medir (gris). */
-export function GateBadge({ state, lowConfidence, label, labels, lowConfidenceLabel = "baja confianza", size = "sm", className }: GateBadgeProps) {
+export function GateBadge({ state, lowConfidence, label, labels, lowConfidenceLabel = "baja confianza", className }: GateBadgeProps) {
   const l = { ...DEFAULT_GATE_LABELS, ...labels };
   const text = state === true ? l.open : state === false ? l.closed : l.unmeasured;
   const variant = state === true ? "success" : state === false ? "destructive" : "secondary";
@@ -39,9 +38,9 @@ export function GateBadge({ state, lowConfidence, label, labels, lowConfidenceLa
       data-slot="gate-badge"
       data-state={state === true ? "open" : state === false ? "closed" : "unmeasured"}
       title={lowConfidence ? `${text} (${lowConfidenceLabel})` : undefined}
-      className={cn(state === null && "text-muted-foreground", size === "md" && "h-6 px-2.5 text-sm", className)}
+      className={className}
     >
-      {label ? <span className="font-normal opacity-80">{label} ·</span> : null}
+      {label ? <span>{label} ·</span> : null}
       {text}
       {lowConfidence ? (
         <span className="inline-flex items-center gap-0.5 text-warning" aria-label={lowConfidenceLabel}>
@@ -81,7 +80,7 @@ export function RapVerdictBadge({ verdict, labels, className }: RapVerdictBadgeP
   const known = verdict && verdict in DEFAULT_RAP_VERDICT_LABELS ? (verdict as RapVerdict) : null;
   if (!known) {
     return (
-      <Badge variant="secondary" data-slot="rap-verdict" className={cn("text-muted-foreground", className)}>
+      <Badge variant="secondary" data-slot="rap-verdict" className={className}>
         —
       </Badge>
     );
@@ -92,7 +91,7 @@ export function RapVerdictBadge({ verdict, labels, className }: RapVerdictBadgeP
       variant={VERDICT_VARIANT[known]}
       data-slot="rap-verdict"
       data-verdict={known}
-      className={cn(known === "no_basis" && "text-muted-foreground", className)}
+      className={className}
     >
       {text}
     </Badge>
@@ -130,7 +129,7 @@ export function SeverityBadge({ severity, labels, className }: SeverityBadgeProp
   const known = severity && severity in DEFAULT_SEVERITY_LABELS ? (severity as Severity) : null;
   const text = known ? { ...DEFAULT_SEVERITY_LABELS, ...labels }[known] : severity || "—";
   return (
-    <Badge variant="outline" data-slot="severity-badge" data-severity={known ?? undefined} className={cn("gap-1.5 font-normal", className)}>
+    <Badge variant="outline" data-slot="severity-badge" data-severity={known ?? undefined} className={className}>
       <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full", known ? SEVERITY_DOT[known] : "bg-muted-foreground/60")} />
       {text}
     </Badge>

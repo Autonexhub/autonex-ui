@@ -3,7 +3,7 @@ import { ArrowRight, Plugs } from '@phosphor-icons/react';
 import { cn } from '../../lib/utils';
 import { Button } from '../ui/button';
 import { Skeleton } from '../ui/skeleton';
-import { StatusDot, type StatusDotVariant } from './status-dot';
+import { Badge, type BadgeProps } from '../ui/badge';
 
 /**
  * Integraciones (Marta › Integraciones): una tarjeta por servicio externo, su estado, la cabecera de su página y el
@@ -21,7 +21,7 @@ export const defaultIntegrationStatusLabels: IntegrationStatusLabels = {
   platform: 'Configurado por Autonex',
   unconfigured: 'Sin configurar',
 };
-const VARIANT: Record<IntegrationState, StatusDotVariant> = {
+const VARIANT: Record<IntegrationState, BadgeProps['variant']> = {
   connected: 'success', disconnected: 'secondary', error: 'destructive', platform: 'info', unconfigured: 'warning',
 };
 
@@ -29,7 +29,7 @@ export function IntegrationStatusBadge({ state, labels, className }: {
   state: IntegrationState; labels?: Partial<IntegrationStatusLabels>; className?: string;
 }) {
   const l = { ...defaultIntegrationStatusLabels, ...labels };
-  return <StatusDot variant={VARIANT[state]} className={className} data-state={state}>{l[state]}</StatusDot>;
+  return <Badge variant={VARIANT[state]} className={className} data-state={state}>{l[state]}</Badge>;
 }
 
 /** Cuadro del icono del servicio: mismo tamaño en tarjeta, cabecera y aviso. */

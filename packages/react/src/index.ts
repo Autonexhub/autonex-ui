@@ -511,8 +511,6 @@ export { ColumnManager, mergeColumnOrder, useColumnOrder, useColumnManager } fro
 export type { ColumnDefinition } from "./components/molecules/column-manager"
 export { TableSkeleton, TableRowSkeleton, AudioPlayerSkeleton, CardGridSkeleton, FormSkeleton, ListSkeleton } from "./components/molecules/skeletons"
 export { SectionHeader } from "./components/molecules/section-header"
-export { StatusDot } from "./components/molecules/status-dot"
-export type { StatusDotVariant, StatusDotProps } from "./components/molecules/status-dot"
 export { StatCard, StatCardGrid } from "./components/molecules/stat-card"
 export type { StatCardProps } from "./components/molecules/stat-card"
 export { OrganizationAvatar, initialsFromName } from "./components/molecules/organization-avatar"

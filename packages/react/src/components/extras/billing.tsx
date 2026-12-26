@@ -1,4 +1,4 @@
-import { StatusDot, type StatusDotVariant } from "../molecules/status-dot"
+import { Badge } from "../ui/badge"
 import { cn } from "../../lib/utils"
 import { DEFAULT_EXTRAS_LOCALE, formatMoneyCents } from "./format"
 
@@ -184,19 +184,19 @@ export function BillingStatusBadge({
   if (blocked && audience === "admin") {
     const reason = blockedReasons[blocked]
     return (
-      <StatusDot variant={blocked === "below_minimum" ? "warning" : "destructive"} className={className} title={reason}>
+      <Badge variant={blocked === "below_minimum" ? "warning" : "destructive"} className={className} title={reason}>
         {labels?.blocked ?? d.blocked}
         <span className="sr-only">. {reason}</span>
-      </StatusDot>
+      </Badge>
     )
   }
 
   const client = audience === "client"
   const label = client ? clientStatuses[status] : statuses[status]
   return (
-    <StatusDot variant={(!client && variant) || (client ? CLIENT_VARIANT : STATUS_VARIANT)[status]} className={className}>
+    <Badge variant={(!client && variant) || (client ? CLIENT_VARIANT : STATUS_VARIANT)[status]} className={className}>
       {label}
-    </StatusDot>
+    </Badge>
   )
 }
 
@@ -207,7 +207,7 @@ const MANDATE_VARIANT = {
   pending: "warning",
   none: "warning",
   inactive: "secondary",
-} as const satisfies Record<BillingMandateStatus, StatusDotVariant>
+} as const satisfies Record<BillingMandateStatus, BillingStatusVariant>
 
 export interface MandateStatusLabels {
   statuses: Record<BillingMandateStatus, string>
@@ -243,7 +243,7 @@ export function MandateStatus({ status, last4 = null, layout = "stack", classNam
       className={cn(layout === "stack" ? "flex flex-col items-start gap-0.5" : "flex items-center gap-2", className)}
       title={digits ? l.summary(label, digits) : undefined}
     >
-      <StatusDot variant={MANDATE_VARIANT[status]}>{label}</StatusDot>
+      <Badge variant={MANDATE_VARIANT[status]}>{label}</Badge>
       {digits && <span className="text-xs text-muted-foreground tabular-nums">{l.last4(digits)}</span>}
     </div>
   )

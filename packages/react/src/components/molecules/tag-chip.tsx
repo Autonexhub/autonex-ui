@@ -19,60 +19,60 @@ export interface TagChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 /**
- * Etiqueta con punto de color (categoría, tipo, fase…): Badge `secondary` + punto + texto truncado
- * (DesignRules › Badge: etiqueta neutra). Con `onClick` (o dentro de un `asChild`, p. ej. el disparador de
- * `PropSelect`) es un botón; sin él, un span. Con `onRemove` lleva aspa.
+ * Etiqueta con punto de color (categoría, tipo, fase…): Badge `secondary` + punto + texto truncado, u `outline` si
+ * está vacía. Con `onClick` (o dentro de un `asChild`, p. ej. el disparador de `PropSelect`) es un botón; con
+ * `onRemove` lleva aspa, y entonces lo que se pulsa es solo el texto.
  */
 export const TagChip = forwardRef<HTMLButtonElement, TagChipProps>(
   ({ label, color, suffix, emptyLabel, onRemove, removeLabel = "Quitar", className, onClick, disabled, type, ...rest }, ref) => {
     const empty = label == null || label === "";
+    const variant = empty ? "outline" : "secondary";
     const content = empty ? (
       <span className="truncate">{emptyLabel}</span>
     ) : (
       <>
-        {color && <span className="size-2 shrink-0 rounded-full" style={{ background: color }} aria-hidden />}
+        {color && <span className="size-1.5 shrink-0 rounded-full" style={{ background: color }} aria-hidden />}
         <span className="truncate">{label}</span>
         {suffix}
       </>
     );
-    const badgeClass = cn(
-      "max-w-full gap-1.5 font-normal",
-      empty && "text-muted-foreground",
-      onRemove && "pr-1",
-    );
-    const variant = empty ? "outline" : "secondary";
 
     // Interactiva: el propio Badge es el botón (o lo es el `asChild` de fuera, que le pasa onClick y ref).
     if (!onRemove && onClick) {
       return (
-        <button
-          ref={ref}
-          type={type ?? "button"}
-          onClick={onClick}
-          disabled={disabled}
-          className={cn(
-            "inline-flex max-w-full rounded-3xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
-            className,
-          )}
-          {...rest}
-        >
-          <Badge variant={variant} className={cn(badgeClass, "cursor-pointer hover:bg-muted")}>{content}</Badge>
-        </button>
+        <Badge asChild variant={variant} className={cn("max-w-full disabled:opacity-50", className)}>
+          <button ref={ref} type={type ?? "button"} onClick={onClick} disabled={disabled} {...rest}>
+            {content}
+          </button>
+        </Badge>
       );
     }
 
     return (
-      <Badge variant={variant} className={cn(badgeClass, className)} title={rest.title}>
-        {content}
+      <Badge variant={variant} className={cn("max-w-full", className)} title={rest.title}>
+        {onClick ? (
+          <button
+            ref={ref}
+            type={type ?? "button"}
+            onClick={onClick}
+            disabled={disabled}
+            aria-label={rest["aria-label"]}
+            className="inline-flex min-w-0 items-center gap-1 rounded-sm outline-hidden hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            {content}
+          </button>
+        ) : (
+          content
+        )}
         {onRemove && (
           <button
             type="button"
             onClick={onRemove}
             disabled={disabled}
-            className="ml-0.5 rounded-full p-0.5 hover:bg-muted-foreground/20 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            className="-mr-1 shrink-0 rounded-full p-0.5 outline-hidden hover:bg-foreground/10 focus-visible:ring-3 focus-visible:ring-ring/50"
             aria-label={`${removeLabel} ${typeof label === "string" ? label : ""}`.trim()}
           >
-            <X className="h-3 w-3" />
+            <X className="size-3" />
           </button>
         )}
       </Badge>

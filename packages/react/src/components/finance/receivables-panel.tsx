@@ -1,7 +1,7 @@
 import { Fragment, useState, type ReactNode } from "react";
 import { ArrowSquareOut, CaretRight } from "@phosphor-icons/react";
 import { cn } from "../../lib/utils";
-import { StatusDot, type StatusDotVariant } from "../molecules/status-dot";
+import { Badge, type BadgeProps } from "../ui/badge";
 import { SortButton } from "../molecules/sortable-table-head";
 import { ariaSortOf, sortRows, useSort } from "../molecules/sort-rows";
 import { Button } from "../ui/button";
@@ -25,7 +25,7 @@ const STATUS_RANK: Record<ReceivableStatus, number> = {
 
 type RowSortKey = "contact" | "pending" | "overdue" | "oldest" | "method" | "status";
 
-const STATUS_DOT: Record<ReceivableStatus, StatusDotVariant> = {
+const STATUS_VARIANT: Record<ReceivableStatus, BadgeProps["variant"]> = {
   overdue: "destructive",
   unreconciled: "warning",
   test_amount: "secondary",
@@ -379,7 +379,7 @@ export function ReceivablesPanel({
                         </td>
                         {ar && <td className="whitespace-nowrap px-3 py-2">{method(r)}</td>}
                         <td className="whitespace-nowrap px-3 py-2">
-                          <StatusDot variant={STATUS_DOT[r.status]}>{labels.status[r.status]}</StatusDot>
+                          <Badge variant={STATUS_VARIANT[r.status]}>{labels.status[r.status]}</Badge>
                         </td>
                         <td className="whitespace-nowrap px-4 py-1.5 text-right">
                           {r.oldest && (
@@ -415,7 +415,7 @@ export function ReceivablesPanel({
                                         </span>
                                         {banked && (
                                           <span className="text-xs text-foreground">
-                                            <StatusDot variant={STATUS_DOT.deposited}>{labels.depositedFlag(d.deposit?.arrival_date ? formatDate(d.deposit.arrival_date) : null)}</StatusDot>
+                                            <Badge variant={STATUS_VARIANT.deposited}>{labels.depositedFlag(d.deposit?.arrival_date ? formatDate(d.deposit.arrival_date) : null)}</Badge>
                                           </span>
                                         )}
                                         {d.flags

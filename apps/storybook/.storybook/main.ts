@@ -1,5 +1,8 @@
 import tailwindcss from "@tailwindcss/vite";
 import type { StorybookConfig } from "@storybook/react-vite";
+import { mergeConfig } from "vite";
+
+const src = new URL("../../../packages/react/src", import.meta.url).pathname;
 
 const config: StorybookConfig = {
   // `public/` ships as-is into storybook-static (it carries the .htaccess with the cache rules).
@@ -15,8 +18,11 @@ const config: StorybookConfig = {
     options: {},
   },
   viteFinal: (config) => {
-    config.plugins = [...(config.plugins ?? []), tailwindcss()];
-    return config;
+    return mergeConfig(config, {
+      plugins: [tailwindcss()],
+      // Se lee el código de la librería, no su `dist`: los cambios se ven al momento y sin construir antes.
+      resolve: { alias: { "@autonexhub/react": `${src}/index.ts`, "@": src }, dedupe: ["react", "react-dom"] },
+    });
   },
 };
 

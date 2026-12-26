@@ -1,6 +1,20 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { Badge } from '@autonexhub/react';
-import { ScoreBadge } from '@autonexhub/react';
+import type { ReactNode } from 'react';
+import {
+  Badge,
+  BillingStatusBadge,
+  ChannelBadge,
+  GateBadge,
+  IntegrationStatusBadge,
+  MandateStatus,
+  MarginStatusBadge,
+  RapVerdictBadge,
+  ScoreBadge,
+  ServiceReviewBadges,
+  SeverityBadge,
+  type BillingBlockedReason,
+  type BillingInvoiceStatus,
+} from '@autonexhub/react';
 import { CheckCircle, WarningCircle, XCircle } from '@phosphor-icons/react';
 
 const meta: Meta<typeof Badge> = {
@@ -10,27 +24,17 @@ const meta: Meta<typeof Badge> = {
   argTypes: {
     variant: {
       control: 'select',
-      options: [
-        'default',
-        'secondary',
-        'destructive',
-        'success',
-        'warning',
-        'info',
-        'destructive-solid',
-        'success-solid',
-        'warning-solid',
-        'outline',
-        'ghost',
-        'link',
-      ],
+      options: ['default', 'secondary', 'destructive', 'outline', 'ghost', 'link', 'success', 'warning', 'info'],
       description: 'Estilo visual del badge',
     },
   },
   parameters: {
     docs: {
       description: {
-        component: 'Indicadores de estado y etiquetas. Color = significado (verde OK, rojo error, gris neutro).',
+        component:
+          'La única pieza para estados y etiquetas. Es el original de shadcn/ui con tres variantes añadidas: `success`, `warning` e `info`. ' +
+          'Los estados de cada módulo (Cobros, integraciones, canales, calidad…) no tienen diseño propio: solo eligen la variante y el texto. ' +
+          'Verde = bien, azul = en curso, ámbar = pendiente, rojo = error, gris = neutro o cerrado.',
       },
     },
   },
@@ -39,56 +43,38 @@ const meta: Meta<typeof Badge> = {
 export default meta;
 type Story = StoryObj<typeof Badge>;
 
+/** Un grupo de estados con su nombre. */
+function Grupo({ titulo, children }: { titulo: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-sm text-muted-foreground">{titulo}</p>
+      <div className="flex flex-wrap items-center gap-2">{children}</div>
+    </div>
+  );
+}
+
 export const Default: Story = {
   name: 'Por defecto',
-  args: {
-    children: 'Etiqueta',
-    variant: 'default',
-  },
-};
-
-export const SoftVariants: Story = {
-  name: 'Variantes suaves (por defecto)',
-  render: () => (
-    <div className="flex flex-wrap gap-2">
-      <Badge variant="success">Completada</Badge>
-      <Badge variant="destructive">Fallida</Badge>
-      <Badge variant="warning">Esperando Agente</Badge>
-      <Badge variant="info">Activa</Badge>
-      <Badge variant="secondary">Archivada</Badge>
-      <Badge variant="outline">Pendiente</Badge>
-    </div>
-  ),
-};
-
-export const SolidVariants: Story = {
-  name: 'Variantes sólidas (énfasis)',
-  render: () => (
-    <div className="flex flex-wrap gap-2">
-      <Badge variant="success-solid">Activa</Badge>
-      <Badge variant="warning-solid">Caduca pronto</Badge>
-      <Badge variant="destructive-solid">Impago</Badge>
-      <Badge variant="default">Nuevo</Badge>
-    </div>
-  ),
+  args: { children: 'Etiqueta', variant: 'default' },
 };
 
 export const AllVariants: Story = {
   name: 'Todas las variantes',
   render: () => (
-    <div className="flex flex-wrap items-center gap-2">
-      <Badge variant="default">Default</Badge>
-      <Badge variant="secondary">Secondary</Badge>
-      <Badge variant="outline">Outline</Badge>
-      <Badge variant="success">Success</Badge>
-      <Badge variant="warning">Warning</Badge>
-      <Badge variant="destructive">Destructive</Badge>
-      <Badge variant="info">Info</Badge>
-      <Badge variant="success-solid">Success solid</Badge>
-      <Badge variant="warning-solid">Warning solid</Badge>
-      <Badge variant="destructive-solid">Destructive solid</Badge>
-      <Badge variant="ghost">Ghost</Badge>
-      <Badge variant="link">Link</Badge>
+    <div className="flex flex-col gap-6">
+      <Grupo titulo="Originales">
+        <Badge>Default</Badge>
+        <Badge variant="secondary">Secondary</Badge>
+        <Badge variant="destructive">Destructive</Badge>
+        <Badge variant="outline">Outline</Badge>
+        <Badge variant="ghost">Ghost</Badge>
+        <Badge variant="link">Link</Badge>
+      </Grupo>
+      <Grupo titulo="Añadidas">
+        <Badge variant="success">Success</Badge>
+        <Badge variant="warning">Warning</Badge>
+        <Badge variant="info">Info</Badge>
+      </Grupo>
     </div>
   ),
 };
@@ -97,31 +83,152 @@ export const WithIcons: Story = {
   name: 'Con iconos',
   render: () => (
     <div className="flex flex-wrap items-center gap-2">
-      <Badge variant="success"><CheckCircle /> Activa</Badge>
-      <Badge variant="warning"><WarningCircle /> Pendiente</Badge>
-      <Badge variant="destructive"><XCircle /> Error</Badge>
+      <Badge variant="success"><CheckCircle data-icon="inline-start" /> Activa</Badge>
+      <Badge variant="warning"><WarningCircle data-icon="inline-start" /> Pendiente</Badge>
+      <Badge variant="destructive"><XCircle data-icon="inline-start" /> Error</Badge>
     </div>
   ),
 };
 
-export const UsageExamples: Story = {
-  name: 'Ejemplos de uso',
+const FACTURAS: BillingInvoiceStatus[] = [
+  'draft', 'issuing', 'issued', 'payment_pending', 'awaiting_transfer', 'paid', 'failed', 'disputed', 'refunded', 'cancelled',
+];
+const BLOQUEOS: BillingBlockedReason[] = [
+  'no_mandate', 'no_contact', 'total_mismatch', 'permanent_error', 'missing_account', 'stale_charge_attempt', 'below_minimum',
+];
+
+export const Cobros: Story = {
+  name: 'Estados de Cobros',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`BillingStatusBadge` y `MandateStatus`. El cliente ve otras frases que el equipo. Con bloqueo gana «Con bloqueo» y el motivo sale al pasar el ratón; por debajo del mínimo va en ámbar.',
+      },
+    },
+  },
   render: () => (
-    <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <span className="text-sm">Estado:</span>
-        <Badge variant="success">Completada</Badge>
-      </div>
-      <div className="flex items-center gap-2">
-        <span className="text-sm">Temas:</span>
-        <Badge variant="secondary">horarios</Badge>
-        <Badge variant="secondary">reservas</Badge>
-        <Badge variant="secondary">tarifas</Badge>
-      </div>
-      <div className="flex items-center gap-2">
-        <span className="text-sm">Puntuación:</span>
-        <ScoreBadge score={8.5} scale={10} />
-      </div>
+    <div className="flex flex-col gap-6">
+      <Grupo titulo="Lo que ve el equipo">
+        {FACTURAS.map((s) => <BillingStatusBadge key={s} status={s} />)}
+      </Grupo>
+      <Grupo titulo="Lo que ve el cliente">
+        {FACTURAS.map((s) => <BillingStatusBadge key={s} status={s} audience="client" />)}
+      </Grupo>
+      <Grupo titulo="Con bloqueo, según el motivo">
+        {BLOQUEOS.map((b) => <BillingStatusBadge key={b} status="draft" blocked={b} />)}
+      </Grupo>
+      <Grupo titulo="Domiciliación">
+        <MandateStatus status="active" last4="4821" layout="inline" />
+        <MandateStatus status="pending" />
+        <MandateStatus status="none" />
+        <MandateStatus status="inactive" />
+      </Grupo>
+      <Grupo titulo="Domiciliación en una celda de tabla">
+        <MandateStatus status="active" last4="4821" />
+      </Grupo>
+    </div>
+  ),
+};
+
+export const Integraciones: Story = {
+  name: 'Estados de integraciones',
+  render: () => (
+    <div className="flex flex-wrap gap-2">
+      {(['connected', 'disconnected', 'error', 'platform', 'unconfigured'] as const).map((s) => (
+        <IntegrationStatusBadge key={s} state={s} />
+      ))}
+    </div>
+  ),
+};
+
+const CANALES = ['voice', 'web', 'whatsapp', 'instagram', 'facebook', 'manual'] as const;
+
+export const Canales: Story = {
+  parameters: {
+    docs: { description: { story: '`ChannelBadge`: punto del color del canal y su nombre. Sin texto se pinta el icono, con el nombre al pasar el ratón.' } },
+  },
+  render: () => (
+    <div className="flex flex-col gap-6">
+      <Grupo titulo="Con texto">{CANALES.map((c) => <ChannelBadge key={c} channel={c} />)}</Grupo>
+      <Grupo titulo="Solo icono">{CANALES.map((c) => <ChannelBadge key={c} channel={c} showLabel={false} />)}</Grupo>
+    </div>
+  ),
+};
+
+export const Notas: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: '`ScoreBadge`: desde el 80 % de la escala verde, desde el 60 % ámbar y el resto rojo. Sin nota, un guion.',
+      },
+    },
+  },
+  render: () => (
+    <div className="flex flex-col gap-6">
+      <Grupo titulo="De 1 a 5">
+        {[5, 4, 3, 2, 1, null].map((n) => <ScoreBadge key={String(n)} score={n} scale={5} />)}
+      </Grupo>
+      <Grupo titulo="De 0 a 10">
+        {[9.2, 6.5, 3.1].map((n) => <ScoreBadge key={n} score={n} scale={10} />)}
+      </Grupo>
+      <Grupo titulo="De 0 a 100">
+        {[95, 72, 45].map((n) => <ScoreBadge key={n} score={n} />)}
+      </Grupo>
+    </div>
+  ),
+};
+
+export const Calidad: Story = {
+  name: 'Estados de calidad',
+  parameters: {
+    docs: { description: { story: '`GateBadge`, `RapVerdictBadge` y `SeverityBadge`. Una puerta sin medir va en gris, nunca como cerrada.' } },
+  },
+  render: () => (
+    <div className="flex flex-col gap-6">
+      <Grupo titulo="Puertas">
+        <GateBadge state={true} />
+        <GateBadge state={false} />
+        <GateBadge state={null} />
+        <GateBadge state={false} label="Sin recontacto" lowConfidence />
+      </Grupo>
+      <Grupo titulo="Veredicto">
+        {(['pass', 'fail', 'indeterminate', 'no_basis', null] as const).map((v) => <RapVerdictBadge key={String(v)} verdict={v} />)}
+      </Grupo>
+      <Grupo titulo="Gravedad">
+        {(['critical', 'high', 'medium', 'low', 'clean'] as const).map((s) => <SeverityBadge key={s} severity={s} />)}
+      </Grupo>
+    </div>
+  ),
+};
+
+export const MargenesYServicios: Story = {
+  name: 'Márgenes y servicios',
+  parameters: {
+    docs: {
+      description: {
+        story: '`MarginStatusBadge`: menos del 20 % rojo, hasta el 50 % ámbar y por encima verde. `ServiceReviewBadges`: lo que hay que revisar de un servicio; a partir del tercero se resume en «+N».',
+      },
+    },
+  },
+  render: () => (
+    <div className="flex flex-col gap-6">
+      <Grupo titulo="Margen en porcentaje">
+        {[6, 40, 68].map((p) => <MarginStatusBadge key={p} percent={p} />)}
+      </Grupo>
+      <Grupo titulo="Margen en texto">
+        {[6, 40, 68].map((p) => <MarginStatusBadge key={p} percent={p} showPercent={false} />)}
+      </Grupo>
+      <Grupo titulo="Revisión de un servicio">
+        <ServiceReviewBadges
+          issues={[
+            { kind: 'borrador', label: 'Borrador' },
+            { kind: 'cero', label: '0 € en Retiro' },
+            { kind: 'sin-precio', label: 'Sin precio en Serrano' },
+            { kind: 'distinto', label: 'Precio distinto en Chamberí' },
+          ]}
+        />
+      </Grupo>
     </div>
   ),
 };
