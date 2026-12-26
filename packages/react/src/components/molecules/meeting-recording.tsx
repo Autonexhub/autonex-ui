@@ -293,7 +293,7 @@ export function MeetingRecordingCard({ title, meta, summary, actions, url, loadT
                   ) : (
                     <CircleIcon role="img" aria-label={l.pending} className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                   )}
-                  <span className="flex min-w-0 flex-wrap gap-x-2 wrap-break-word">
+                  <span className="flex min-w-0 flex-wrap gap-x-2 wrap-anywhere">
                     {action.url && /^https?:\/\//i.test(action.url) ? (
                       <a href={action.url} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">
                         {action.description}
