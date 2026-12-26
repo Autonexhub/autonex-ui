@@ -4,7 +4,8 @@
 //   pnpm shadcn:check button   enseña las diferencias de un componente
 //
 // Los originales los descarga la herramienta oficial con nuestro components.json
-// (mismo estilo e iconos), así que solo aparece lo que hemos cambiado nosotros.
+// (mismo estilo e iconos) y se les ponen los textos en español de shadcn-texts.json,
+// así que solo aparece lo que hemos cambiado nosotros.
 // Falla si un componente difiere y no lleva ningún comentario `Autonex:`.
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -15,6 +16,7 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const ours = join(root, "src/components/ui");
 const only = process.argv[2];
+const texts = JSON.parse(readFileSync(join(root, "scripts/shadcn-texts.json"), "utf8"));
 
 const tmp = mkdtempSync(join(tmpdir(), "shadcn-"));
 const theirs = join(tmp, "src/components/ui");
@@ -37,6 +39,16 @@ try {
     cwd: tmp,
     stdio: ["ignore", "ignore", "inherit"],
   });
+  for (const [name, pairs] of Object.entries(texts)) {
+    const file = join(theirs, `${name}.tsx`);
+    if (!existsSync(file)) continue;
+    let source = readFileSync(file, "utf8");
+    for (const [from, to] of pairs) {
+      if (!source.includes(from)) console.error(`${name}: el original ya no tiene ${from}; revisa shadcn-texts.json`);
+      source = source.replaceAll(from, to);
+    }
+    writeFileSync(file, source);
+  }
 
   if (only) {
     spawnSync("git", ["diff", "--no-index", join(theirs, `${only}.tsx`), join(ours, `${only}.tsx`)], { stdio: "inherit" });

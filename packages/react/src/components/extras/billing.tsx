@@ -1,7 +1,8 @@
 import type { ReactNode } from "react"
+import { getLocale } from "../../lib/locale"
 import { cn } from "../../lib/utils"
 import { BadgeWithDetail, type BadgeDetail } from "../molecules/badge-with-detail"
-import { DEFAULT_EXTRAS_LOCALE, formatMoneyCents } from "./format"
+import { formatMoneyCents } from "./format"
 
 // ---------------------------------------------------------------------- tipos
 
@@ -55,7 +56,7 @@ export interface MoneyCellProps {
 }
 
 /** Importe de una fila: total y la base debajo, alineados a la derecha. Solo formatea. */
-export function MoneyCell({ totalCents, subtotalCents = null, className, labels, locale = DEFAULT_EXTRAS_LOCALE }: MoneyCellProps) {
+export function MoneyCell({ totalCents, subtotalCents = null, className, labels, locale = getLocale() }: MoneyCellProps) {
   const l = { ...DEFAULT_MONEY_CELL_LABELS, ...labels }
 
   if (totalCents === null) {
@@ -304,7 +305,7 @@ export function InvoiceBreakdown({
   compact = false,
   className,
   labels,
-  locale = DEFAULT_EXTRAS_LOCALE,
+  locale = getLocale(),
 }: InvoiceBreakdownProps) {
   const l = { ...DEFAULT_INVOICE_BREAKDOWN_LABELS, ...labels }
   const rate = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(taxRateBp / 100)
@@ -405,7 +406,7 @@ const defaultTimelineDate = (iso: string, locale: string): string => {
  * Historial de una factura, del más reciente al más antiguo: la frase que da la API, la fecha y hora
  * en Madrid y quién lo hizo (sin actor = automático).
  */
-export function InvoiceTimeline({ events, className, labels, formatDate, locale = DEFAULT_EXTRAS_LOCALE }: InvoiceTimelineProps) {
+export function InvoiceTimeline({ events, className, labels, formatDate, locale = getLocale() }: InvoiceTimelineProps) {
   const l = { ...DEFAULT_INVOICE_TIMELINE_LABELS, ...labels }
 
   if (events.length === 0) {

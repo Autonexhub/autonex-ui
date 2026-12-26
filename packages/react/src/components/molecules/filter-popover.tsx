@@ -105,16 +105,23 @@ export function FilterList<V extends string | number = string>({
 export interface FilterTriggerProps extends Omit<ComponentProps<typeof Button>, "value"> {
   icon?: ReactNode;
   label: ReactNode;
-  /** Cuántos valores hay elegidos. Su hueco existe siempre: el botón no se mueve al marcar. */
+  /** Cuántos valores hay elegidos. Con número (0 incluido) su hueco existe siempre: el botón no se mueve al marcar. */
   count?: number;
   /** Lo elegido, en lugar del número: «Tarifa: Abonado». */
   value?: ReactNode;
+  /** Está filtrando: el botón se queda en gris. Por defecto, si hay algo elegido. */
+  active?: boolean;
 }
 
 /** El botón de todos los filtros. */
-export function FilterTrigger({ icon, label, count = 0, value, className, ...props }: FilterTriggerProps) {
+export function FilterTrigger({ icon, label, count, value, active = !!count || !!value, className, ...props }: FilterTriggerProps) {
   return (
-    <Button variant="outline" className={cn("max-w-80 font-normal", className)} {...props}>
+    <Button
+      variant="outline"
+      data-active={active || undefined}
+      className={cn("max-w-80 font-normal data-active:border-foreground/20 data-active:bg-muted", className)}
+      {...props}
+    >
       {icon}
       {value ? (
         <span className="truncate">
@@ -123,9 +130,11 @@ export function FilterTrigger({ icon, label, count = 0, value, className, ...pro
       ) : (
         <>
           {label}
-          <Badge variant="secondary" aria-hidden={count === 0} className={cn("min-w-5 px-1.5 tabular-nums", count === 0 && "invisible")}>
-            {count}
-          </Badge>
+          {count !== undefined && (
+            <Badge variant="secondary" aria-hidden={count === 0} className={cn("min-w-5 bg-background px-1.5 tabular-nums", count === 0 && "invisible")}>
+              {count}
+            </Badge>
+          )}
         </>
       )}
       <CaretDown className="text-muted-foreground" />
@@ -174,6 +183,7 @@ export function FilterPopover<V extends string | number = string>({
           label={label}
           count={selected.length}
           value={(showValue ?? required) && chosen.length > 0 ? chosen.map((o) => o.label).join(", ") : undefined}
+          active={!required && selected.length > 0}
           disabled={disabled}
           className={className}
         />

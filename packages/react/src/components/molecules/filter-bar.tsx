@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowsDownUp,
   CalendarBlank,
-  CaretDown,
   CaretLeft,
   CaretRight,
   Columns,
@@ -10,6 +9,7 @@ import {
   MagnifyingGlass,
   Rows,
 } from "@phosphor-icons/react";
+import { formatDateRange } from "../../lib/format";
 import { cn } from "../../lib/utils";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
@@ -363,7 +363,6 @@ export function FilterBar<S extends FilterBarState = FilterBarState>({
               onChange={([groupBy]) => onChange({ ...value, groupBy })}
               multi={false}
               showValue
-              align="end"
               disabled={disabled}
             />
           )}
@@ -377,7 +376,6 @@ export function FilterBar<S extends FilterBarState = FilterBarState>({
               onChange={([sort]) => onChange({ ...value, sort })}
               multi={false}
               required
-              align="end"
               disabled={disabled}
             />
           )}
@@ -385,12 +383,9 @@ export function FilterBar<S extends FilterBarState = FilterBarState>({
           {columns && columns.length > 0 && (
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="outline" className="font-normal" disabled={disabled}>
-                  <Columns /> {labels.columns}
-                  <CaretDown className="text-muted-foreground" />
-                </Button>
+                <FilterTrigger icon={<Columns />} label={labels.columns} disabled={disabled} />
               </PopoverTrigger>
-              <PopoverContent className="w-56 p-0" align="end">
+              <PopoverContent className="w-56 p-0" align="start">
                 <FilterList
                   options={columns.map((c) => ({ id: c.key, label: c.label }))}
                   selected={value.visibleColumns ?? columns.map((c) => c.key)}
@@ -437,8 +432,7 @@ export function FilterBar<S extends FilterBarState = FilterBarState>({
 
 function dateChipLabel(range: FilterDateRange, labels: FilterBarLabels) {
   if (range.preset === "custom" && (range.from || range.to)) {
-    const fmt = (iso?: string) => (iso ? new Date(`${iso}T00:00:00`).toLocaleDateString() : "…");
-    return `${fmt(range.from)} – ${fmt(range.to)}`;
+    return formatDateRange(toDate(range.from), toDate(range.to));
   }
   return labels.datePresets[range.preset ?? "all"];
 }
@@ -474,7 +468,7 @@ function OverflowFilters({ fields, values, onChange, listProps, focusKey, onFocu
       <PopoverTrigger asChild>
         <FilterTrigger icon={<Funnel />} label={labels.moreFilters} aria-label={labels.moreFilters} count={active} disabled={disabled} />
       </PopoverTrigger>
-      <PopoverContent className="w-64 gap-0 p-0" align="end">
+      <PopoverContent className="w-64 gap-0 p-0" align="start">
         {!current ? (
           <Command>
             <CommandList>
@@ -526,7 +520,6 @@ function DateFilter({ dateFields, field, range, onChange, open, onOpenChange, la
   disabled?: boolean;
 }) {
   const active = !!range.preset && range.preset !== "all";
-  const toDate = (iso?: string) => (iso ? new Date(`${iso}T00:00:00`) : undefined);
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
@@ -537,7 +530,7 @@ function DateFilter({ dateFields, field, range, onChange, open, onOpenChange, la
           disabled={disabled}
         />
       </PopoverTrigger>
-      <PopoverContent className={dateRangePopoverClass} align="end">
+      <PopoverContent className={dateRangePopoverClass} align="start">
         {dateFields.length > 1 && (
           <div className="flex flex-col gap-2 border-b p-3">
             <p className="text-xs font-medium text-muted-foreground">{labels.field}</p>
@@ -583,6 +576,8 @@ function DateFilter({ dateFields, field, range, onChange, open, onOpenChange, la
 /** "YYYY-MM-DD" en hora local (no UTC: `toISOString` corre un día hacia atrás en zonas UTC+). */
 const isoDay = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+const toDate = (iso?: string) => (iso ? new Date(`${iso}T00:00:00`) : undefined);
 
 /** Convierte un `FilterDateRange` en fechas absolutas `{ from, to }` ("YYYY-MM-DD", ambos incluidos). Semana = lunes a domingo. */
 export function resolveDateRange(r?: FilterDateRange, now: Date = new Date()): { from?: string; to?: string } {

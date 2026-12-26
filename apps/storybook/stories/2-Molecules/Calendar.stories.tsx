@@ -26,7 +26,7 @@ const meta: Meta<typeof Calendar> = {
   parameters: {
     docs: {
       description: {
-        component: 'Calendario para elegir fechas. Dentro de un Popover forma el patrón DatePicker.',
+        component: 'Calendario para elegir fechas, en el idioma de `setLocale` (español si no se pone). Dentro de un formulario se usa `DatePicker`; para filtrar, `DateRangeFilter`.',
       },
     },
   },
@@ -64,21 +64,6 @@ export const Range: Story = {
         onSelect={setRange as any}
         className="rounded-lg border"
         numberOfMonths={2}
-      />
-    );
-  },
-};
-
-export const Multiple: Story = {
-  name: 'Varias fechas',
-  render: function Render() {
-    const [dates, setDates] = React.useState<Date[] | undefined>([new Date()]);
-    return (
-      <Calendar
-        mode="multiple"
-        selected={dates}
-        onSelect={setDates}
-        className="rounded-lg border"
       />
     );
   },

@@ -10,7 +10,8 @@ import { Textarea } from "../ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "../ui/toggle-group";
 import { DEFAULT_COST_CATEGORY_LABELS, DEFAULT_FREQUENCY_LABELS } from "./fixed-costs";
 import { bpToPercentText, centsToEurosText, currentMonth, monthChoices, parseIntInRange, parsePercentToBp } from "./form-inputs";
-import { capFirst, formatCents, formatMonthLong, getFinanceLocale, parseEurosToCents, type EurosInputError } from "./format";
+import { capFirst, formatCents, formatMonthLong, parseEurosToCents, type EurosInputError } from "./format";
+import { getLocale } from "../../lib/locale";
 import {
   COST_CATEGORIES,
   RECURRING_FREQUENCIES,
@@ -115,7 +116,7 @@ export const DEFAULT_RECURRING_COST_DIALOG_LABELS: RecurringCostDialogLabels = {
 const NO_END = "__none__";
 const MAX_CENTS = 100_000_000_00; // 100 M€: tope de cordura, la API valida el suyo.
 
-const monthName = (m: number) => new Intl.DateTimeFormat(getFinanceLocale(), { month: "short" }).format(new Date(2026, m - 1, 1));
+const monthName = (m: number) => new Intl.DateTimeFormat(getLocale(), { month: "short" }).format(new Date(2026, m - 1, 1));
 
 /**
  * Alta y edición de un gasto recurrente (Supuestos). Formulario en diálogo centrado, como todos los del

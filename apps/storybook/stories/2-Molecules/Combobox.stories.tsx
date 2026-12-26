@@ -15,7 +15,6 @@ import {
   ComboboxLabel,
   ComboboxList,
   ComboboxSeparator,
-  ComboboxTrigger,
   ComboboxValue,
   Dialog,
   DialogContent,
@@ -34,7 +33,7 @@ const meta: Meta = {
     docs: {
       description: {
         component:
-          'Elegir de una lista larga escribiendo. Busca sin distinguir acentos ni mayúsculas. Es la base de todos los selectores con búsqueda: TimeSelect, PropSelect, PrioritySelect, FamilySelect, LocationMultiSelect y WorkspaceSwitcher. Con pocas opciones fijas se usa Select.\n\n' +
+          'Elegir de una lista larga escribiendo. Busca sin distinguir acentos ni mayúsculas. Es la base de todos los selectores con búsqueda: TimeSelect, PropSelect, PrioritySelect, FamilySelect, LocationMultiSelect y WorkspaceSwitcher. Con pocas opciones fijas se usa Select; para abrir la lista desde un botón, `PropSelect`.\n\n' +
           '```\nCombobox\n├── ComboboxInput\n└── ComboboxContent\n    ├── ComboboxEmpty\n    └── ComboboxList\n        └── ComboboxItem\n```',
       },
     },
@@ -84,28 +83,6 @@ export const ConBorrar: Story = {
         <Lista />
       </Combobox>
     </div>
-  ),
-};
-
-export const DesdeBoton: Story = {
-  name: 'Desde un botón',
-  render: () => (
-    <Combobox items={TECNICOS} defaultValue={TECNICOS[0]}>
-      <ComboboxTrigger render={<Button variant="outline" className="w-56 justify-between font-normal" />}>
-        <ComboboxValue />
-      </ComboboxTrigger>
-      <ComboboxContent>
-        <ComboboxInput showTrigger={false} placeholder="Buscar técnico" />
-        <ComboboxEmpty>Nadie con ese nombre</ComboboxEmpty>
-        <ComboboxList>
-          {(t: Tecnico) => (
-            <ComboboxItem key={t.value} value={t}>
-              {t.label}
-            </ComboboxItem>
-          )}
-        </ComboboxList>
-      </ComboboxContent>
-    </Combobox>
   ),
 };
 

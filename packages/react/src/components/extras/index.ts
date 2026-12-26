@@ -1,4 +1,4 @@
-export { formatMoneyCents, formatMoney, DEFAULT_EXTRAS_LOCALE } from "./format"
+export { formatMoneyCents, formatMoney } from "./format"
 
 
 

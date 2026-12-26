@@ -198,11 +198,11 @@ export const BuscadorInicio: Story = {
         </InputGroupAddon>
       </InputGroup>
       <div className="flex flex-wrap justify-center gap-2">
-        <Button variant="chip" size="sm">Conversaciones</Button>
-        <Button variant="chip" size="sm">Contactos</Button>
-        <Button variant="chip" size="sm">Métricas</Button>
+        <Button variant="outline" size="sm">Conversaciones</Button>
+        <Button variant="outline" size="sm">Contactos</Button>
+        <Button variant="outline" size="sm">Métricas</Button>
       </div>
     </div>
   ),
-  parameters: { docs: { description: { story: 'Patrón oficial del buscador del Inicio: la receta InputGroup del preset (textarea + addon block-end con enviar circular) y chips de acceso rápido (Button variant="chip").' } } },
+  parameters: { docs: { description: { story: 'Patrón oficial del buscador del Inicio: la receta InputGroup del preset (textarea + addon block-end con enviar circular) y accesos rápidos con `Button variant="outline" size="sm"`.' } } },
 };

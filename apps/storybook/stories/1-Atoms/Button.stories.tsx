@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { Button } from '@autonexhub/react';
-import { Plus, Trash, DownloadSimple, PaperPlaneTilt } from '@phosphor-icons/react';
+import { DownloadSimple, Plus, Trash } from '@phosphor-icons/react';
 
 const meta: Meta<typeof Button> = {
   title: '1-Atoms/Button',
@@ -9,12 +9,12 @@ const meta: Meta<typeof Button> = {
   argTypes: {
     variant: {
       control: 'select',
-      options: ['default', 'outline', 'ghost', 'destructive', 'success', 'brand', 'chip', 'link', 'secondary'],
+      options: ['default', 'outline', 'ghost', 'destructive', 'link'],
       description: 'Estilo visual del botón',
     },
     size: {
       control: 'select',
-      options: ['default', 'xs', 'sm', 'lg', 'icon', 'icon-xs', 'icon-sm', 'icon-lg'],
+      options: ['default', 'sm', 'icon'],
       description: 'Tamaño del botón',
     },
     disabled: {
@@ -28,7 +28,7 @@ const meta: Meta<typeof Button> = {
   parameters: {
     docs: {
       description: {
-        component: 'Elemento de acción. Forma de píldora (`rounded-4xl`) que se hunde 1px al pulsar. Máximo un botón `default` por bloque y un `brand` por pantalla.',
+        component: 'El original de shadcn/ui, sin variantes nuestras. Un solo botón `default` (negro) por bloque: la acción principal. El resto, `outline` o `ghost`; `destructive` solo para borrar. Tamaños que usamos: `default`, `sm` en barras y tablas, e `icon`.',
       },
     },
   },
@@ -46,65 +46,41 @@ export const Default: Story = {
 };
 
 export const AllVariants: Story = {
-  name: 'Todas las variantes',
+  name: 'Variantes',
   render: () => (
-    <div className="flex flex-wrap gap-4 items-center">
-      <Button variant="default">Default</Button>
-      <Button variant="outline">Outline</Button>
-      <Button variant="ghost">Ghost</Button>
-      <Button variant="destructive">Destructive</Button>
-      <Button variant="success">Success</Button>
-      <Button variant="brand">Brand</Button>
-      <Button variant="chip">Chip</Button>
-      <Button variant="link">Link</Button>
-      <Button variant="secondary">Secondary (evitar)</Button>
+    <div className="flex flex-wrap items-center gap-4">
+      <Button>Guardar</Button>
+      <Button variant="outline">Cancelar</Button>
+      <Button variant="ghost">Más</Button>
+      <Button variant="destructive">Borrar</Button>
+      <Button variant="link">Enlace</Button>
     </div>
   ),
 };
 
 export const AllSizes: Story = {
-  name: 'Todos los tamaños',
+  name: 'Tamaños',
   render: () => (
-    <div className="flex flex-wrap gap-4 items-center">
-      <Button size="xs">Muy pequeño</Button>
+    <div className="flex flex-wrap items-center gap-4">
+      <Button>Por defecto</Button>
       <Button size="sm">Pequeño</Button>
-      <Button size="default">Por defecto</Button>
-      <Button size="lg">Grande</Button>
-      <Button size="icon-xs" aria-label="Añadir"><Plus /></Button>
-      <Button size="icon-sm" aria-label="Añadir"><Plus /></Button>
       <Button size="icon" aria-label="Añadir"><Plus /></Button>
-      <Button size="icon-lg" aria-label="Añadir"><Plus /></Button>
     </div>
   ),
 };
 
 export const WithIcons: Story = {
-  name: 'Con iconos',
+  name: 'Con icono',
   render: () => (
-    <div className="flex flex-wrap gap-4 items-center">
-      <Button><Plus /> Crear</Button>
-      <Button variant="outline"><DownloadSimple /> Exportar</Button>
-      <Button variant="destructive"><Trash /> Eliminar</Button>
-      <Button variant="brand"><PaperPlaneTilt /> Enviar</Button>
+    <div className="flex flex-wrap items-center gap-4">
+      <Button><Plus data-icon="inline-start" /> Crear</Button>
+      <Button variant="outline"><DownloadSimple data-icon="inline-start" /> Exportar</Button>
+      <Button variant="destructive"><Trash data-icon="inline-start" /> Eliminar</Button>
     </div>
   ),
 };
 
 export const Disabled: Story = {
-  name: 'Deshabilitado',
-  args: {
-    children: 'Guardar',
-    disabled: true,
-  },
-};
-
-export const ButtonHierarchy: Story = {
-  name: 'Jerarquía (máx. 1 default por bloque)',
-  render: () => (
-    <div className="flex gap-2 p-4 border rounded-lg bg-card">
-      <Button variant="default">Guardar</Button>
-      <Button variant="outline">Vista previa</Button>
-      <Button variant="ghost">Cancelar</Button>
-    </div>
-  ),
+  name: 'Desactivado',
+  args: { children: 'Guardar', disabled: true },
 };

@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { CaretDown, Check, Plus, Warning } from "@phosphor-icons/react"
+import { Check, Plus, Warning } from "@phosphor-icons/react"
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert"
 import { Badge } from "../ui/badge"
 import { Button } from "../ui/button"
@@ -8,9 +8,10 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Input } from "../ui/input"
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "../ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table"
+import { getLocale } from "../../lib/locale"
 import { BadgeWithDetail } from "../molecules/badge-with-detail"
 import { PropSelect } from "../molecules/prop-select"
-import { DEFAULT_EXTRAS_LOCALE, formatMoney } from "./format"
+import { formatMoney } from "./format"
 import { inheritedPrice, priceKey, type ReviewIssue } from "./service-prices"
 
 // ---------------------------------------------------------------- FamilySelect
@@ -92,12 +93,7 @@ export function FamilySelect({ families, value, onValueChange, onCreateFamily, a
         ariaLabel={ariaLabel ?? l.ariaLabel}
         searchPlaceholder={l.search}
         actions={[{ label: l.createFamily, icon: <Plus />, onSelect: () => setCreando(true) }]}
-        trigger={
-          <Button variant="outline" className="w-full justify-between font-normal">
-            <span className="truncate">{elegida?.name ?? l.noFamily}</span>
-            <CaretDown className="text-muted-foreground" />
-          </Button>
-        }
+        size="field"
       />
 
       <Dialog
@@ -202,7 +198,7 @@ export function ServicePriceEditor({
   onToggleLocation,
   onChangePrice,
   labels,
-  locale = DEFAULT_EXTRAS_LOCALE,
+  locale = getLocale(),
 }: ServicePriceEditorProps) {
   const l = { ...DEFAULT_SERVICE_PRICE_EDITOR_LABELS, ...labels }
   const variasTarifas = columns.length > 1
@@ -322,7 +318,7 @@ export interface ServicePriceIssuesProps {
  * el aviso aquí, en la lista y en la matriz, pero solo para ese precio: si alguien lo
  * cambia, vuelve a avisar. Sin avisos no pinta nada.
  */
-export function ServicePriceIssues({ issues, currency, onConfirm, labels, locale = DEFAULT_EXTRAS_LOCALE }: ServicePriceIssuesProps) {
+export function ServicePriceIssues({ issues, currency, onConfirm, labels, locale = getLocale() }: ServicePriceIssuesProps) {
   const l = { ...DEFAULT_SERVICE_PRICE_ISSUES_LABELS, ...labels }
   const [enCurso, setEnCurso] = useState<string | null>(null)
   if (issues.length === 0) return null

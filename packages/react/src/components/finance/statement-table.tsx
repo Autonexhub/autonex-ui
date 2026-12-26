@@ -3,7 +3,8 @@ import { CaretRight } from "@phosphor-icons/react";
 import { cn } from "../../lib/utils";
 import { Skeleton } from "../ui/skeleton";
 import { statementTree, type StatementNode } from "./finance-data";
-import { capFirst, formatAccounting, formatMonthAxis, formatMonthLong, getFinanceLocale } from "./format";
+import { capFirst, formatAccounting, formatMonthAxis, formatMonthLong } from "./format";
+import { getLocale } from "../../lib/locale";
 import { InfoTip } from "./info-tip";
 import { columnIncomplete, defaultColumns, deltaCell, periodColumns, valueIndex, wideColumns, type CompareMode } from "./statement-columns";
 import type { StatementColumn, StatementRow } from "./types";
@@ -102,12 +103,12 @@ export function StatementTable({
 
   const loading = new Set(loadingMonths);
   const revenueRow = rows.find((r) => r.key === revenueKey);
-  const pctFmt = new Intl.NumberFormat(getFinanceLocale(), {
+  const pctFmt = new Intl.NumberFormat(getLocale(), {
     style: "percent",
     maximumFractionDigits: 1,
     minimumFractionDigits: 1,
   });
-  const ppFmt = new Intl.NumberFormat(getFinanceLocale(), {
+  const ppFmt = new Intl.NumberFormat(getLocale(), {
     maximumFractionDigits: 1,
     minimumFractionDigits: 1,
   });

@@ -1,22 +1,15 @@
+import { getLocale } from "../../lib/locale";
+
 /**
- * Formato de las cifras de Finanzas. Solo presentación: los valores llegan calculados de la API (céntimos,
- * puntos básicos, meses, días) y aquí únicamente se escriben. El idioma por defecto es español de España;
- * la app puede cambiarlo con `setFinanceLocale` (p. ej. «en-US», «ca-ES») antes de pintar.
+ * Formato de las cifras de Finanzas. Solo presentación: los valores llegan calculados de la API (céntimos, puntos
+ * básicos, meses, días) y aquí únicamente se escriben, en el idioma de `setLocale`.
  */
-
-let financeLocale = "es-ES";
-
-/** Etiqueta BCP-47 con la que se formatean importes y fechas de Finanzas. */
-export const setFinanceLocale = (tag: string): void => {
-  financeLocale = tag || "es-ES";
-};
-export const getFinanceLocale = (): string => financeLocale;
 
 const GROUP_ALWAYS = { useGrouping: "always" } as unknown as Intl.NumberFormatOptions;
 
 /** Céntimos enteros → «1.234,56 €» (agrupa también los números de 4 cifras). */
 export const formatCents = (cents: number, currency = "EUR"): string =>
-  new Intl.NumberFormat(financeLocale, { style: "currency", currency, ...GROUP_ALWAYS }).format(Math.round(cents) / 100);
+  new Intl.NumberFormat(getLocale(), { style: "currency", currency, ...GROUP_ALWAYS }).format(Math.round(cents) / 100);
 
 /** Importe escrito a mano («1.250,50») → céntimos enteros, sin pasar por coma flotante. */
 export type EurosInputError = "empty" | "format" | "decimals" | "notPositive" | "tooBig";
@@ -39,12 +32,7 @@ export function parseEurosToCents(
   return { cents, error: null };
 }
 
-/**
- * Formato de las cifras de Finanzas de dirección. Solo presentación: los valores llegan calculados
- * de la API (céntimos, puntos básicos, meses, días) y aquí únicamente se escriben.
- */
-
-const nf = (opts: Intl.NumberFormatOptions) => new Intl.NumberFormat(getFinanceLocale(), opts);
+const nf = (opts: Intl.NumberFormatOptions) => new Intl.NumberFormat(getLocale(), opts);
 
 /** Puntos básicos → «38,5 %». */
 export const formatBp = (bp: number | null | undefined, digits = 1): string =>
@@ -71,7 +59,7 @@ export const formatCentsRound = (cents: number): string =>
 export const formatMonthShort = (ym: string): string => {
   const m = /^(\d{4})-(\d{2})$/.exec(ym);
   if (!m) return ym;
-  return new Intl.DateTimeFormat(getFinanceLocale(), { month: 'short', year: 'numeric' }).format(new Date(Number(m[1]), Number(m[2]) - 1, 1));
+  return new Intl.DateTimeFormat(getLocale(), { month: 'short', year: 'numeric' }).format(new Date(Number(m[1]), Number(m[2]) - 1, 1));
 };
 
 /** Primera letra en mayúscula («Noviembre de 2026»), sin `capitalize` de CSS que pondría «De». */
@@ -81,14 +69,14 @@ export const capFirst = (s: string): string => (s ? s.charAt(0).toLocaleUpperCas
 export const formatMonthLong = (ym: string): string => {
   const m = /^(\d{4})-(\d{2})$/.exec(ym);
   if (!m) return ym;
-  return new Intl.DateTimeFormat(getFinanceLocale(), { month: 'long', year: 'numeric' }).format(new Date(Number(m[1]), Number(m[2]) - 1, 1));
+  return new Intl.DateTimeFormat(getLocale(), { month: 'long', year: 'numeric' }).format(new Date(Number(m[1]), Number(m[2]) - 1, 1));
 };
 
 /** «2026-11-03» → «3 nov». */
 export const formatDayShort = (ymd: string): string => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(ymd);
   if (!m) return ymd;
-  return new Intl.DateTimeFormat(getFinanceLocale(), { day: 'numeric', month: 'short' }).format(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return new Intl.DateTimeFormat(getLocale(), { day: 'numeric', month: 'short' }).format(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
 };
 
 /** Valor de una métrica según su unidad. `null` si no hay valor (la UI pinta N/D con su razón). */
@@ -114,14 +102,14 @@ export function formatMetricValue(unit: 'cents' | 'pct_bp' | 'months' | 'days' |
 export const formatMonthAxis = (ym: string): string => {
   const m = /^(\d{4})-(\d{2})$/.exec(ym);
   if (!m) return ym;
-  return new Intl.DateTimeFormat(getFinanceLocale(), { month: 'short', year: '2-digit' }).format(new Date(Number(m[1]), Number(m[2]) - 1, 1));
+  return new Intl.DateTimeFormat(getLocale(), { month: 'short', year: '2-digit' }).format(new Date(Number(m[1]), Number(m[2]) - 1, 1));
 };
 
 /** «2026-11» → «noviembre» (sin año, para frases del mes en curso). */
 export const formatMonthName = (ym: string): string => {
   const m = /^(\d{4})-(\d{2})$/.exec(ym);
   if (!m) return ym;
-  return new Intl.DateTimeFormat(getFinanceLocale(), { month: 'long' }).format(new Date(Number(m[1]), Number(m[2]) - 1, 1));
+  return new Intl.DateTimeFormat(getLocale(), { month: 'long' }).format(new Date(Number(m[1]), Number(m[2]) - 1, 1));
 };
 
 /** Variación en puntos porcentuales ya calculada por la API: 12.3 → «+12 %», -4 → «−4 %». */

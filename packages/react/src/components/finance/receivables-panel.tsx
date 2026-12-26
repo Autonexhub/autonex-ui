@@ -9,7 +9,8 @@ import { Card } from "../ui/card";
 import { AgingFigures, type AgingFiguresLabels } from "./aging-figures";
 import { agingFiveBuckets, type AgingFiveKey } from "./chart-data";
 import { FinanceStatStrip, type FinanceStatProps } from "./finance-stat";
-import { formatAccounting, formatCentsRound, formatDayShort, getFinanceLocale } from "./format";
+import { formatAccounting, formatCentsRound, formatDayShort } from "./format";
+import { getLocale } from "../../lib/locale";
 import { invoiceTermDays, isDeposited, receivableRows, type ReceivableRow, type ReceivableStatus } from "./receivables";
 import type { AgingDocument, DocumentFlag, FinanceAging, FinanceBillingMethod } from "./types";
 
@@ -165,7 +166,7 @@ const defaultFormatDate = (ymd: string | null | undefined): string => {
   if (!m) return "—";
   const date = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
   const sameYear = Number(m[1]) === new Date().getFullYear();
-  return new Intl.DateTimeFormat(getFinanceLocale(), sameYear ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" }).format(date);
+  return new Intl.DateTimeFormat(getLocale(), sameYear ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" }).format(date);
 };
 
 /**

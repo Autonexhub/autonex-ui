@@ -18,12 +18,6 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
-        // Autonex: variantes añadidas `brand`, `success` y `chip`
-        brand:
-          "bg-brand text-brand-foreground hover:bg-brand/90 focus-visible:ring-brand/30",
-        success:
-          "bg-success text-success-foreground hover:bg-success/90 focus-visible:ring-success/30",
-        chip: "border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground",
       },
       size: {
         default:

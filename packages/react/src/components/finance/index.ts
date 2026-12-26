@@ -4,7 +4,7 @@
 export * from "./types";
 
 // Formato y utilidades de presentación
-export { setFinanceLocale, getFinanceLocale, formatCents, parseEurosToCents } from "./format";
+export { formatCents, parseEurosToCents } from "./format";
 export type { EurosInputError } from "./format";
 export {
   formatBp,

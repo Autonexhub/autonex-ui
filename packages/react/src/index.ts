@@ -1,5 +1,6 @@
 // Utilities
 export { cn } from "./lib/utils"
+export { getLocale, setLocale } from "./lib/locale"
 
 // Hooks
 export { useIsMobile } from "./hooks/use-mobile"
@@ -401,7 +402,8 @@ export {
   CommandSeparator,
 } from "./components/ui/command"
 
-export { DatePicker } from "./components/ui/date-picker"
+export { DatePicker, type DatePickerProps } from "./components/molecules/date-picker"
+export { PickerTrigger, type PickerTriggerProps } from "./components/molecules/picker-trigger"
 
 export {
   Field,
@@ -463,7 +465,7 @@ export {
   ResizableHandle,
 } from "./components/ui/resizable"
 
-export { RichTextEditor } from "./components/ui/rich-text-editor"
+export { RichTextEditor } from "./components/molecules/rich-text-editor"
 
 export {
   Sidebar,

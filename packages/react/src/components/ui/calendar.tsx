@@ -11,6 +11,7 @@ import {
 
 import { Button, buttonVariants } from "@/components/ui/button"
 import { CaretLeftIcon, CaretRightIcon, CaretDownIcon } from "@phosphor-icons/react"
+import { calendarLocale } from "../../lib/locale"
 
 function Calendar({
   className,
@@ -18,7 +19,8 @@ function Calendar({
   showOutsideDays = true,
   captionLayout = "label",
   buttonVariant = "ghost",
-  locale,
+  // Autonex: en el idioma de `setLocale`
+  locale = calendarLocale(),
   formatters,
   components,
   ...props

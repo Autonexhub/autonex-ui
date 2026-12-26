@@ -1,5 +1,6 @@
 import { cn } from "../../lib/utils";
-import { formatCentsRound, formatCentsSigned, formatMonthAxis, getFinanceLocale } from "./format";
+import { formatCentsRound, formatCentsSigned, formatMonthAxis } from "./format";
+import { getLocale } from "../../lib/locale";
 import { planVsActualView, type PlanVsActualViewRow } from "./plan-vs-actual";
 import type { PlanVsActual } from "./types";
 
@@ -23,7 +24,7 @@ export const DEFAULT_PLAN_VS_ACTUAL_TABLE_LABELS: PlanVsActualTableLabels = {
   rows: { mrr: "MRR", new_mrr: "MRR nuevo neto", customers: "Clientes activos" },
 };
 
-const unitNf = () => new Intl.NumberFormat(getFinanceLocale(), { maximumFractionDigits: 0 });
+const unitNf = () => new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 0 });
 
 /**
  * «Vs plan Road to €1M ARR · escenario Cielo» del Resumen. La tabla puntuada es la del último mes cerrado: facturado

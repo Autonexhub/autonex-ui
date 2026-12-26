@@ -16,14 +16,14 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "../ui/popover";
-import { SquaresFour as LayoutGrid, DotsSix as GripHorizontal } from "@phosphor-icons/react";
+import { Columns, DotsSix as GripHorizontal } from "@phosphor-icons/react";
+import { FilterTrigger } from "./filter-popover";
 
 export interface ColumnDefinition {
   id: string;
@@ -142,13 +142,10 @@ export function ColumnManager({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="default" className="gap-2">
-          <LayoutGrid className="h-4 w-4" />
-          {label ?? 'Columnas'}
-        </Button>
+        <FilterTrigger icon={<Columns />} label={label ?? 'Columnas'} />
       </PopoverTrigger>
-      <PopoverContent className="w-56 p-2" align="end">
-        <div className="text-xs font-medium text-muted-foreground uppercase tracking-wider px-1 pb-2">
+      <PopoverContent className="w-56 gap-0 p-2" align="start">
+        <div className="px-1 pb-2 text-xs font-medium text-muted-foreground">
           {description ?? 'Arrastra para reordenar'}
         </div>
         <DndContext

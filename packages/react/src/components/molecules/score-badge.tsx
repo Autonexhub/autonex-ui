@@ -1,4 +1,4 @@
-import { formatNumber } from "../../lib/number";
+import { formatNumber } from "../../lib/format";
 import { Badge, type BadgeProps } from "../ui/badge";
 
 export interface ScoreBadgeProps extends Omit<BadgeProps, "variant" | "asChild" | "children"> {

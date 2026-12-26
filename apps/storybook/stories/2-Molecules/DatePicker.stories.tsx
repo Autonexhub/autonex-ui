@@ -1,45 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import * as React from 'react';
-import { format } from 'date-fns';
-import { es } from 'date-fns/locale';
-import { Calendar as CalendarIcon } from '@phosphor-icons/react';
-import { Button } from '@autonexhub/react';
-import { Calendar } from '@autonexhub/react';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@autonexhub/react';
-import { cn } from '@autonexhub/react';
-
-const DatePicker = () => {
-  const [date, setDate] = React.useState<Date>();
-
-  return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          className={cn(
-            'w-[240px] justify-start text-left font-normal',
-            !date && 'text-muted-foreground'
-          )}
-        >
-          <CalendarIcon className="mr-2 h-4 w-4" />
-          {date ? format(date, 'PPP', { locale: es }) : <span>Selecciona una fecha</span>}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start">
-        <Calendar
-          mode="single"
-          selected={date}
-          onSelect={setDate}
-          autoFocus
-        />
-      </PopoverContent>
-    </Popover>
-  );
-};
+import { useState, type ComponentProps } from 'react';
+import { DatePicker, Field, FieldLabel } from '@autonexhub/react';
 
 const meta: Meta<typeof DatePicker> = {
   title: '2-Molecules/DatePicker',
@@ -48,7 +9,9 @@ const meta: Meta<typeof DatePicker> = {
   parameters: {
     docs: {
       description: {
-        component: 'Selector de una fecha: botón `outline` que abre un `Calendar` dentro de un `Popover`, con la fecha formateada en español. Es el selector oficial: nunca `type="date"` nativo.',
+        component:
+          'Elegir un día: `Popover` con `Calendar`. Siempre en lugar de un `<input type="date">`. El valor entra y sale como `YYYY-MM-DD`, en hora local. ' +
+          'En un formulario va con `size="field"`, igual que un `Select`; en una ficha o una fila, sin caja (`inline`, por defecto).',
       },
     },
   },
@@ -57,5 +20,42 @@ const meta: Meta<typeof DatePicker> = {
 export default meta;
 type Story = StoryObj<typeof DatePicker>;
 
-export const Default: Story = {
-  name: 'Por defecto',};
+function Interactivo({ inicial = null, ...props }: { inicial?: string | null } & Partial<ComponentProps<typeof DatePicker>>) {
+  const [value, setValue] = useState<string | null>(inicial);
+  return <DatePicker value={value} onChange={setValue} {...props} />;
+}
+
+export const Campo: Story = {
+  name: 'En un formulario',
+  render: () => (
+    <div className="flex w-lg gap-4">
+      <Field>
+        <FieldLabel htmlFor="desde">Desde</FieldLabel>
+        <Interactivo id="desde" size="field" />
+      </Field>
+      <Field>
+        <FieldLabel htmlFor="vence">Vence</FieldLabel>
+        <Interactivo id="vence" size="field" inicial="2026-11-01" clearable />
+      </Field>
+    </div>
+  ),
+};
+
+export const EnFicha: Story = {
+  name: 'En una ficha',
+  render: () => (
+    <div className="flex w-72 items-center justify-between text-sm">
+      <span className="text-muted-foreground">Vencimiento</span>
+      <Interactivo inicial="2026-11-01" clearable />
+    </div>
+  ),
+};
+
+export const ConLimites: Story = {
+  name: 'Con días que no se pueden elegir',
+  render: () => (
+    <div className="w-56">
+      <Interactivo size="field" inicial="2026-11-12" min="2026-11-05" max="2026-11-20" />
+    </div>
+  ),
+};

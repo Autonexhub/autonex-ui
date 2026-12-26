@@ -3,7 +3,7 @@ import { marked } from "marked";
 import TurndownService from "turndown";
 import { gfm } from "turndown-plugin-gfm";
 import { cn } from "../../lib/utils";
-import { Button } from "./button";
+import { Button } from "../ui/button";
 import {
   TextB,
   TextItalic,
@@ -22,7 +22,7 @@ import {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "./tooltip";
+} from "../ui/tooltip";
 
 // Convert markdown to HTML for display/editing
 const renderMarkdown = (md: string): string => (md ? (marked.parse(md) as string) : "");

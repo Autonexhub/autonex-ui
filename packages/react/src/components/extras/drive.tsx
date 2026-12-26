@@ -25,8 +25,8 @@ import {
   ContextMenuTrigger,
 } from "../ui/context-menu"
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty"
+import { getLocale } from "../../lib/locale"
 import { cn } from "../../lib/utils"
-import { DEFAULT_EXTRAS_LOCALE } from "./format"
 
 /** Archivo del Drive. */
 export interface DriveFile {
@@ -228,7 +228,7 @@ export function FileCard({
   onDelete,
   onRename,
   labels,
-  locale = DEFAULT_EXTRAS_LOCALE,
+  locale = getLocale(),
 }: FileCardProps) {
   const l = { ...DEFAULT_FILE_CARD_LABELS, ...labels }
 

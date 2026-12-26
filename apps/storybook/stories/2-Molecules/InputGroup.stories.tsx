@@ -95,7 +95,7 @@ export const ConBotonDeTexto: Story = {
       </InputGroupAddon>
       <InputGroupInput type="email" placeholder="email@ejemplo.com" />
       <InputGroupAddon align="inline-end">
-        <InputGroupButton variant="brand">Invitar</InputGroupButton>
+        <InputGroupButton variant="default">Invitar</InputGroupButton>
       </InputGroupAddon>
     </InputGroup>
   ),
@@ -120,7 +120,7 @@ export const ConTextarea: Story = {
       <InputGroupTextarea placeholder="Escribe una respuesta al cliente…" rows={3} />
       <InputGroupAddon align="block-end">
         <InputGroupText className="text-xs">0 / 500</InputGroupText>
-        <InputGroupButton variant="brand" size="icon-sm" aria-label="Enviar" className="ml-auto">
+        <InputGroupButton variant="default" size="icon-sm" aria-label="Enviar" className="ml-auto">
           <PaperPlaneTilt />
         </InputGroupButton>
       </InputGroupAddon>

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { startOfDay } from "date-fns";
-import { es, ca, enUS, type Locale } from "date-fns/locale";
 import type { DateRange } from "react-day-picker";
 import { Calendar } from "../ui/calendar";
 import { Command, CommandGroup, CommandItem, CommandList } from "../ui/command";
@@ -15,10 +14,6 @@ export interface DateOperatorLabels {
 type Operator = keyof DateOperatorLabels;
 
 export const defaultDateOperatorLabels: DateOperatorLabels = { between: "Está entre", on: "Es", before: "Antes de", after: "Después de" };
-
-const LOCALES: Record<string, Locale> = { es, ca, en: enUS };
-/** Calendario en el idioma del navegador. */
-const browserLocale = () => LOCALES[(typeof navigator !== "undefined" ? navigator.language : "es").slice(0, 2)] ?? enUS;
 
 /** Un rango abierto por un lado: «antes de» no trae `from` y «después de» no trae `to`. */
 export type OpenDateRange = { from?: Date; to?: Date };
@@ -45,7 +40,6 @@ export function DateRangePanel({
   );
   const calendar = {
     numberOfMonths: 1,
-    locale: browserLocale(),
     disabled: minDate && { before: minDate },
     startMonth: minDate,
     defaultMonth: range.to ?? range.from,

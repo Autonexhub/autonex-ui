@@ -101,7 +101,7 @@ export function LocationFilterSection({ locations, value, onChange, label, restr
  * Filtro por centro: el botón y la lista de los demás filtros, con "Sin centro" y el resumen de lo elegido en el botón
  * ("Centro: Serrano, Santander"). Sin centros activos no se pinta.
  */
-export function LocationFilter({ align = "end", className, ...section }: LocationFilterProps) {
+export function LocationFilter({ align = "start", className, ...section }: LocationFilterProps) {
   const { locations, value, label, labels } = section;
   const l = { ...DEFAULT_LOCATION_FILTER_LABELS, ...labels };
   if (locations.length === 0) return null;

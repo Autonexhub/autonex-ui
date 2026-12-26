@@ -6,8 +6,9 @@ import { Checkbox } from "../ui/checkbox"
 import { Input } from "../ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty"
+import { getLocale } from "../../lib/locale"
 import { cn } from "../../lib/utils"
-import { DEFAULT_EXTRAS_LOCALE, formatMoney } from "./format"
+import { formatMoney } from "./format"
 import {
   cellKey,
   cellOf,
@@ -668,7 +669,7 @@ export function ServicePriceMatrix({
   confirmed,
   onConfirmPrice,
   labels,
-  locale = DEFAULT_EXTRAS_LOCALE,
+  locale = getLocale(),
 }: ServicePriceMatrixProps) {
   const l = useMemo(() => ({ ...DEFAULT_SERVICE_PRICE_MATRIX_LABELS, ...labels }), [labels])
   const index = useMemo(() => indexPrices(prices), [prices])

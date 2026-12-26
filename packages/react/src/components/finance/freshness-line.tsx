@@ -1,5 +1,6 @@
 import type { FinanceFreshness } from "./types";
-import { formatMonthName, getFinanceLocale } from "./format";
+import { formatMonthName } from "./format";
+import { getLocale } from "../../lib/locale";
 import { formatStamp, syncAge } from "./freshness";
 
 export interface FreshnessLineLabels {
@@ -26,7 +27,7 @@ export const DEFAULT_FRESHNESS_LINE_LABELS: FreshnessLineLabels = {
  */
 export function FreshnessLine({ data, labels: labelsProp }: { data: FinanceFreshness; labels?: Partial<FreshnessLineLabels> }) {
   const labels = { ...DEFAULT_FRESHNESS_LINE_LABELS, ...labelsProp };
-  const date = formatStamp(data.as_of, getFinanceLocale());
+  const date = formatStamp(data.as_of, getLocale());
   const age = syncAge(data.last_sync_at, data.as_of);
   const sync =
     age.kind === "never"

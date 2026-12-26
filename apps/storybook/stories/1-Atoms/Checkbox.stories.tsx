@@ -1,6 +1,6 @@
+import type * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { Checkbox } from '@autonexhub/react';
-import { Label } from '@autonexhub/react';
+import { Checkbox, Label } from '@autonexhub/react';
 
 const meta: Meta<typeof Checkbox> = {
   title: '1-Atoms/Checkbox',
@@ -32,7 +32,7 @@ const meta: Meta<typeof Checkbox> = {
     docs: {
       description: {
         component:
-          'Casilla de verificación basada en Radix UI. Fondo bg-input con borde transparente, marcado en bg-primary con check Phosphor. Úsala siempre con Label por accesibilidad.',
+          'El original de shadcn/ui, siempre con su `Label`. A medias (`checked="indeterminate"`: hay algo marcado dentro, pero no todo) lleva un guion.',
       },
     },
   },
@@ -41,71 +41,37 @@ const meta: Meta<typeof Checkbox> = {
 export default meta;
 type Story = StoryObj<typeof Checkbox>;
 
+function Casilla({ id, texto, ...props }: { id: string; texto: string } & React.ComponentProps<typeof Checkbox>) {
+  return (
+    <div className="flex items-center gap-2">
+      <Checkbox id={id} {...props} />
+      <Label htmlFor={id}>{texto}</Label>
+    </div>
+  );
+}
+
 export const Default: Story = {
   name: 'Por defecto',
+  render: (args) => <Casilla id="condiciones" texto="Acepto los términos y condiciones" {...args} />,
 };
 
-export const WithLabel: Story = {
-  name: 'Con etiqueta',
-  render: () => (
-    <div className="flex items-center space-x-2">
-      <Checkbox id="terms" />
-      <Label htmlFor="terms">Acepto los términos y condiciones</Label>
-    </div>
-  ),
-};
-
-export const Checked: Story = {
-  name: 'Marcada',
-  args: {
-    checked: true,
-  },
-};
-
-export const Disabled: Story = {
-  name: 'Deshabilitada',
-  args: {
-    disabled: true,
-  },
-};
-
-export const CheckboxGroup: Story = {
-  name: 'Grupo de casillas',
-  render: () => (
-    <div className="space-y-2">
-      <div className="flex items-center space-x-2">
-        <Checkbox id="voice" defaultChecked />
-        <Label htmlFor="voice">Teléfono</Label>
-      </div>
-      <div className="flex items-center space-x-2">
-        <Checkbox id="web" />
-        <Label htmlFor="web">Web</Label>
-      </div>
-      <div className="flex items-center space-x-2">
-        <Checkbox id="whatsapp" />
-        <Label htmlFor="whatsapp">WhatsApp</Label>
-      </div>
-    </div>
-  ),
-};
-
-/** Los tres estados, uno al lado del otro: deben verse distintos entre sí. */
 export const TresEstados: Story = {
   name: 'Tres estados',
   render: () => (
     <div className="flex items-center gap-6">
-      <div className="flex items-center space-x-2">
-        <Checkbox id="tres-estados-ninguno" checked={false} />
-        <Label htmlFor="tres-estados-ninguno">Ninguno</Label>
-      </div>
-      <div className="flex items-center space-x-2">
-        <Checkbox id="tres-estados-mezcla" checked="indeterminate" />
-        <Label htmlFor="tres-estados-mezcla">Mezcla</Label>
-      </div>
-      <div className="flex items-center space-x-2">
-        <Checkbox id="tres-estados-todos" checked />
-        <Label htmlFor="tres-estados-todos">Todos</Label>
-      </div>
+      <Casilla id="ninguno" texto="Ninguno" checked={false} />
+      <Casilla id="mezcla" texto="Mezcla" checked="indeterminate" />
+      <Casilla id="todos" texto="Todos" checked />
+    </div>
+  ),
+};
+
+export const Disabled: Story = {
+  name: 'Desactivada',
+  render: () => (
+    <div className="flex items-center gap-6">
+      <Casilla id="sin-permiso" texto="Sin permiso" disabled />
+      <Casilla id="siempre" texto="Siempre incluido" disabled checked />
     </div>
   ),
 };

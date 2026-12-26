@@ -48,7 +48,7 @@ function SheetContent({
   children,
   side = "right",
   showCloseButton = true,
-  closeLabel = "Close",
+  closeLabel = "Cerrar",
   inline = false,
   container,
   onFocusOutside,

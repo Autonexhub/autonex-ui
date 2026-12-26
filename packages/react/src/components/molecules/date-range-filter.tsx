@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { CalendarBlank, CaretDown } from "@phosphor-icons/react";
-import { endOfYear, format, isBefore, startOfDay, startOfMonth, startOfYear, subDays, subMonths, subYears } from "date-fns";
+import { endOfYear, isBefore, startOfDay, startOfMonth, startOfYear, subDays, subMonths, subYears } from "date-fns";
 import type { DateRange } from "react-day-picker";
+import { formatDateRange } from "../../lib/format";
 import { Button } from "../ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { DateRangePanel, dateRangePopoverClass, defaultDateOperatorLabels, type DateOperatorLabels, type OpenDateRange } from "./date-range-panel";
@@ -61,6 +62,9 @@ const getCorePresets = (l: DateRangeFilterLabels): Preset[] => [
 
 const CUSTOM = "__custom__";
 
+const sameDay = (a?: Date, b?: Date) => !!a && !!b && +startOfDay(a) === +startOfDay(b);
+const sameDays = (a: DateRange, b: DateRange) => sameDay(a.from, b.from) && sameDay(a.to, b.to ?? b.from);
+
 export interface DateRangeFilterProps {
   date?: DateRange;
   onDateChange?: (date: DateRange | undefined) => void;
@@ -86,7 +90,7 @@ export function DateRangeFilter({
     to: new Date(),
   }));
   const [open, setOpen] = useState(false);
-  const [preset, setPreset] = useState<string | null>(null);
+  const [custom, setCustom] = useState(false);
 
   const date = externalDate !== undefined ? externalDate : internalDate;
   const setDate = onDateChange || setInternalDate;
@@ -109,8 +113,12 @@ export function DateRangeFilter({
     return range;
   };
 
+  // Lo marcado sale de las fechas, no de la última pulsación: así acierta también si el rango lo pone la app.
+  const matching = date?.from && presets.find((p) => sameDays(clampStart(p.getValue()), date));
+  const selected = custom || (date?.from && !matching) ? CUSTOM : (matching?.label ?? null);
+
   const pickPreset = (id: string) => {
-    setPreset(id);
+    setCustom(id === CUSTOM);
     if (id === CUSTOM) return;
     setDate(clampStart(presets.find((p) => p.label === id)!.getValue()));
     setOpen(false);
@@ -122,15 +130,16 @@ export function DateRangeFilter({
       range && clampStart({ from: range.from ?? parsedMinDate ?? startOfDay(subYears(new Date(), 3)), to: range.to ?? startOfDay(new Date()) }),
     );
 
-  const day = (d: Date) => format(d, "dd/MM/yyyy");
-  const text = !date?.from
-    ? labels.selectRange
-    : !date.to || +startOfDay(date.from) === +startOfDay(date.to)
-      ? day(date.from)
-      : `${day(date.from)} - ${day(date.to)}`;
+  const text = date?.from ? formatDateRange(date.from, date.to ?? date.from) : labels.selectRange;
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover
+      open={open}
+      onOpenChange={(o) => {
+        setOpen(o);
+        if (!o) setCustom(false);
+      }}
+    >
       <PopoverTrigger asChild>
         <Button variant="outline" className="font-normal tabular-nums">
           <CalendarBlank />
@@ -138,10 +147,10 @@ export function DateRangeFilter({
           <CaretDown className="text-muted-foreground" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className={dateRangePopoverClass} align="end">
+      <PopoverContent className={dateRangePopoverClass} align="start">
         <DateRangePanel
           presets={[...presets.map((p) => ({ id: p.label, label: p.label })), { id: CUSTOM, label: labels.custom }]}
-          selected={preset}
+          selected={selected}
           onPreset={pickPreset}
           customId={CUSTOM}
           range={date ?? {}}

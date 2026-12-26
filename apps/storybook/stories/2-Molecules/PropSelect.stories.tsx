@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { Gear, MagicWand } from '@phosphor-icons/react';
-import { PersonAvatar, PropSelect, TagChip, type PropOption } from '@autonexhub/react';
+import { Field, FieldLabel, PersonAvatar, PropSelect, TagChip, type PropOption } from '@autonexhub/react';
 
 /**
  * Elegir un valor de una lista desde un botón: el `Combobox` original con el buscador dentro del menú, más grupos,
@@ -44,16 +44,28 @@ function Owner({ initial = null, options = people, disabled, readOnly }: {
   );
 }
 
-export const Empty: Story = { render: () => <Owner /> };
-export const WithValue: Story = { render: () => <Owner initial={3} /> };
+export const Default: Story = { name: 'En una ficha', render: () => <Owner initial={3} /> };
+
+export const EnFormulario: Story = {
+  name: 'En un formulario',
+  parameters: { docs: { description: { story: '`size="field"`: un campo igual que un `Select`, con grupos y personas.' } } },
+  render: function Render() {
+    const [id, setId] = useState<number | null>(null);
+    return (
+      <Field className="w-64">
+        <FieldLabel>Responsable</FieldLabel>
+        <PropSelect size="field" value={people.find((p) => p.id === id) ?? null} options={people} onChange={setId} emptyLabel="Sin responsable" ariaLabel="Responsable" />
+      </Field>
+    );
+  },
+};
 
 const many: PropOption<number>[] = ['Serrano', 'Retiro', 'Chamberí', 'Salamanca', 'Tetuán', 'Arganzuela', 'Moncloa', 'Usera', 'Vallecas'].map(
   (name, i) => ({ id: i + 1, label: name, person: { name } }),
 );
 /** Más de 7 opciones: sale el buscador. */
-export const ManyOptions: Story = { render: () => <Owner options={many} initial={2} /> };
-export const ReadOnly: Story = { render: () => <Owner initial={1} readOnly /> };
-export const Disabled: Story = { render: () => <Owner initial={1} disabled /> };
+export const ManyOptions: Story = { name: 'Muchas opciones', render: () => <Owner options={many} initial={2} /> };
+export const ReadOnly: Story = { name: 'Solo lectura', render: () => <Owner initial={1} readOnly /> };
 
 const categories: PropOption<string>[] = [
   { id: 'billing', label: 'Facturación', color: 'var(--chart-1)' },
@@ -63,6 +75,7 @@ const categories: PropOption<string>[] = [
 
 /** Con un `TagChip` como disparador y acciones al pie: la base de un selector de categoría. */
 export const TagTriggerWithActions: Story = {
+  name: 'Con su propio botón y acciones',
   render: function Render() {
     const [id, setId] = useState<string | null>('billing');
     const current = categories.find((c) => c.id === id) ?? null;

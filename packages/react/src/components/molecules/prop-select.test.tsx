@@ -73,3 +73,20 @@ describe("KanbanBoard", () => {
     expect((container.firstChild as HTMLElement).style.maskImage).toBeFalsy();
   });
 });
+
+describe("PropSelect en un formulario (size=\"field\")", () => {
+  const props = { options: [{ id: 1, label: "Piscina" }], value: null, emptyLabel: "Sin familia", ariaLabel: "Familia", size: "field" } as const
+
+  it("es un campo igual que un Select, con el texto en gris si no hay nada elegido", () => {
+    render(<PropSelect {...props} onChange={() => {}} />)
+    const field = screen.getByLabelText("Familia")
+    expect(field.dataset.slot).toBe("combobox-trigger")
+    expect(field.hasAttribute("data-placeholder")).toBe(true)
+    expect(field.className).toContain("bg-input/50")
+  })
+
+  it("desactivado sigue siendo un campo", () => {
+    render(<PropSelect {...props} onChange={() => {}} disabled />)
+    expect((screen.getByLabelText("Familia") as HTMLButtonElement).disabled).toBe(true)
+  })
+})

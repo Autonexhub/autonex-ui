@@ -14,6 +14,7 @@ import {
   ComboboxList,
 } from "../ui/combobox";
 import { PersonAvatar, type PersonAvatarPerson } from "./person-avatar";
+import { PickerTrigger, inlinePickerClass } from "./picker-trigger";
 
 export type PropOptionId = string | number;
 
@@ -51,6 +52,8 @@ export interface PropSelectProps<Id extends PropOptionId = PropOptionId> {
   ariaLabel: string;
   /** Cómo se pinta el valor en el disparador (por defecto, su texto). */
   renderValue?: ReactNode;
+  /** `inline` (por defecto): dentro de una ficha o una fila. `field`: campo de formulario, igual que un `Select`. */
+  size?: "inline" | "field";
   /** Disparador propio (un `TagChip`, un `Button`…). Tiene que pintar un botón y aceptar sus props. */
   trigger?: ReactElement<Record<string, unknown>>;
   /** Ofrecer "Sin …" en el menú. Por defecto, sí. */
@@ -85,6 +88,7 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
   emptyLabel,
   ariaLabel,
   renderValue,
+  size = "inline",
   trigger,
   allowEmpty = true,
   disabled,
@@ -104,7 +108,13 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
   }, [options, allowEmpty, emptyLabel]);
 
   const shown = renderValue ?? (value ? value.label : <span className="text-muted-foreground">{emptyLabel}</span>);
+  const field = size === "field" && (
+    <PickerTrigger placeholder={!value} disabled={disabled || !onChange} aria-label={ariaLabel} className={cn("w-full", className)}>
+      {shown}
+    </PickerTrigger>
+  );
   if (!onChange || disabled) {
+    if (field && !trigger) return field;
     return <span className={cn("inline-flex max-w-full items-center gap-2 truncate", disabled && "opacity-60", className)}>{shown}</span>;
   }
 
@@ -125,14 +135,9 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
         // Dentro de una fila pulsable, abrir el menú no pulsa la fila.
         onClick={(e) => e.stopPropagation()}
         render={
-          trigger ?? (
-            <button
-              type="button"
-              className={cn(
-                "-mx-2 inline-flex max-w-full items-center gap-2 truncate rounded-full px-2 py-0.5 text-left transition-colors hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
-                className,
-              )}
-            >
+          trigger ||
+          field || (
+            <button type="button" className={cn(inlinePickerClass, className)}>
               {shown}
             </button>
           )

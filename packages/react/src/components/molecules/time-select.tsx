@@ -1,8 +1,6 @@
 import { useMemo } from 'react';
-import { Clock } from '@phosphor-icons/react';
 import { cn } from '../../lib/utils';
 import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList, useComboboxAnchor } from '../ui/combobox';
-import { InputGroupAddon } from '../ui/input-group';
 
 /**
  * «17:30» → «1730»; a typed time → its digits the way a person types them: «9» = 09, «930» = 0930, «17:3» = 173.
@@ -77,9 +75,7 @@ export function TimeSelect({
           onFocus={(e) => e.currentTarget.select()}
           onClick={(e) => e.currentTarget.select()}
           className="tabular-nums"
-        >
-          <InputGroupAddon align="inline-start"><Clock /></InputGroupAddon>
-        </ComboboxInput>
+        />
       </div>
       <ComboboxContent anchor={anchor}>
         <ComboboxEmpty>{labels.empty}</ComboboxEmpty>
