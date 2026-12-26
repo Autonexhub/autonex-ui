@@ -35,5 +35,8 @@ jobs:
       - name: Type check
         run: pnpm typecheck
 
+      - name: Test
+        run: pnpm test
+
       - name: Build Storybook
         run: pnpm --filter storybook build
