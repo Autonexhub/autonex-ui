@@ -1,5 +1,5 @@
-@import "@autonexhub/tokens";
+@import "tailwindcss";
+@import "@autonexhub/tokens/theme.css";
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@source "../stories";
+@source "../../../packages/react/src";

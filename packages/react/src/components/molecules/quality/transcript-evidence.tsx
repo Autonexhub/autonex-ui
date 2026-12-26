@@ -98,7 +98,7 @@ export const TranscriptEvidence = React.forwardRef<TranscriptEvidenceHandle, Tra
                 onSeek ? (
                   <button
                     type="button"
-                    className="ml-auto rounded px-1 font-mono tabular-nums text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                    className="ml-auto rounded px-1 font-mono tabular-nums text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50"
                     onClick={() => onSeek(Number(turn.t), turn)}
                     aria-label={`Ir a ${formatOffset(turn.t)}`}
                   >

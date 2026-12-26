@@ -1,4 +1,4 @@
-import { createElement, type ReactElement } from "react";
+import { createElement, type Key, type ReactElement } from "react";
 
 /** Colores y constantes de gráfica de Finanzas (lenguaje de gráfica del panel de Operaciones). */
 
@@ -56,7 +56,7 @@ export const CHART_CURSOR_LINE = { stroke: "var(--border)", strokeWidth: 1 } as 
  * Punto de línea (R4): solo el último valor real lleva punto (hueco, r 3, borde del color de la serie); el resto,
  * nada. `lastIndex` sale de `lastRealIndex(rows, key)`. El punto al pasar el ratón es `chartActiveDot`.
  */
-export const lastDot = (color: string, lastIndex: number) => (p: { cx?: number; cy?: number; index?: number; key?: string }): ReactElement<SVGElement> =>
+export const lastDot = (color: string, lastIndex: number) => (p: { cx?: number; cy?: number; index?: number; key?: Key | null }): ReactElement<SVGElement> =>
   p.index === lastIndex && p.cx !== undefined && p.cy !== undefined
     ? createElement("circle", { key: p.key ?? `dot-${p.index}`, cx: p.cx, cy: p.cy, r: 3, fill: "var(--card)", stroke: color, strokeWidth: 2 }) as unknown as ReactElement<SVGElement>
     : (createElement("g", { key: p.key ?? `dot-${p.index}` }) as unknown as ReactElement<SVGElement>);

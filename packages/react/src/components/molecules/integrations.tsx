@@ -69,7 +69,7 @@ export function IntegrationCard({ name, description, icon, state, account, meta,
       data-slot="integration-card"
       className={cn(
         'group flex h-full w-full min-w-0 flex-col gap-3 rounded-lg border bg-card p-4 text-left transition-colors',
-        'hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
         className,
       )}
     >

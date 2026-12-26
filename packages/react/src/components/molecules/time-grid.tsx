@@ -117,7 +117,7 @@ export function TimeGrid<T>({
             const areas = areasOf?.(col.key) ?? [];
             const selecting = range?.col === col.key ? range : null;
             return (
-              <div key={col.key} className="min-w-[8.5rem] flex-1 border-l border-border">
+              <div key={col.key} className="min-w-34 flex-1 border-l border-border">
                 <div className={cn('flex h-10 flex-col items-center justify-center border-b border-border px-1', col.highlight && 'bg-accent/40')}>
                   <span className="truncate text-xs font-semibold">{col.label}</span>
                   {col.sub && <span className="truncate text-[10px] text-muted-foreground">{col.sub}</span>}
@@ -184,11 +184,11 @@ export function TimeGrid<T>({
                     const hovered = hoveredId === s.id;
                     const draggable = isDraggable ? isDraggable(item) : !!onDropAt;
                     // On hover, grow down (auto height) and rightward to the column edge, raise above neighbours. The shadow
-                    // stays shadow-sm: what Planning has always shown (its shadow-md lost to CSS order).
+                    // stays shadow-xs: what Planning has always shown (its shadow-md lost to CSS order).
                     return (
                       <div
                         key={s.id}
-                        className={cn('absolute cursor-pointer rounded-md border border-border bg-card px-1.5 py-1 text-[11px] leading-tight shadow-sm',
+                        className={cn('absolute cursor-pointer rounded-md border border-border bg-card px-1.5 py-1 text-[11px] leading-tight shadow-xs',
                           itemClassName?.(item), hovered ? 'z-30 overflow-visible ring-1 ring-primary' : 'overflow-hidden')}
                         style={{
                           top,

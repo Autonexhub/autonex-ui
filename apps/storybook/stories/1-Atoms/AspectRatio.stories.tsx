@@ -68,7 +68,7 @@ export const WithImage: Story = {
   render: () => (
     <div className="w-[450px]">
       <AspectRatio ratio={16 / 9} className="bg-muted">
-        <div className="flex h-full w-full items-center justify-center rounded-md bg-gradient-to-br from-muted to-muted-foreground/20">
+        <div className="flex h-full w-full items-center justify-center rounded-md bg-linear-to-br from-muted to-muted-foreground/20">
           <span className="text-lg font-semibold text-muted-foreground">
             Imagen de ejemplo
           </span>

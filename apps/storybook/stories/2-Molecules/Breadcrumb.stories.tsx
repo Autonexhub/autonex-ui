@@ -12,12 +12,6 @@ const meta: Meta<typeof Breadcrumb> = {
   title: '2-Molecules/Breadcrumb',
   component: Breadcrumb,
   tags: ['autodocs'],
-  argTypes: {
-    separator: {
-      control: 'text',
-      description: 'Separador personalizado (por defecto, un icono de chevron). Se pasa como hijo de BreadcrumbSeparator.',
-    },
-  },
   parameters: {
     docs: {
       description: {

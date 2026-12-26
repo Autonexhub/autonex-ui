@@ -126,7 +126,7 @@ export function SidebarShell({
                 // En PÍXELES (no rem): con la base a 15px `left-12`/`w-60`
                 // daban 45/225px y quedaba un hueco de 26px con el contenido.
                 "w-[240px] overflow-hidden rounded-xl border border-border bg-background shadow-elev ease-out",
-                collapsed && "pointer-events-none invisible -translate-x-[248px] opacity-0",
+                collapsed && "pointer-events-none invisible translate-x-[-248px] opacity-0",
                 // A la derecha del rail: 48px, o 208px si está fijado.
                 railPinned ? "left-[208px]" : "left-[48px]",
                 impersonating ? "top-12 h-[calc(100vh-3.5rem)]" : "top-2 h-[calc(100vh-1rem)]",

@@ -168,7 +168,7 @@ export function BookingHostStep<H extends BookingHost>({ hosts, onSelect, labels
             <button
               type="button"
               onClick={() => onSelect(h)}
-              className="flex w-full items-center gap-3 rounded-lg border border-border bg-card p-3 text-left hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex w-full items-center gap-3 rounded-lg border border-border bg-card p-3 text-left hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Avatar className="h-10 w-10">
                 {h.avatar_url && <AvatarImage src={h.avatar_url} alt={h.display_name} />}
@@ -205,8 +205,8 @@ export function BookingDateStep({ days, loading, selected, onSelect, labels }: {
           locale={es}
           weekStartsOn={1}
           defaultMonth={selected ? fromDateKey(selected) : first}
-          fromMonth={first}
-          toMonth={last}
+          startMonth={first}
+          endMonth={last}
           selected={selected ? fromDateKey(selected) : undefined}
           disabled={(day: Date) => !free.has(toDateKey(day))}
           onSelect={(d?: Date) => { if (d) onSelect(toDateKey(d)); }}

@@ -1,82 +1,83 @@
-import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
-import { cva, type VariantProps } from "class-variance-authority";
+import { cva, type VariantProps } from "class-variance-authority"
+import { cn } from "cn"
+import { Slot } from "radix-ui"
 
-import { cn } from "../../lib/utils";
-import { Separator } from "./separator";
-
-// Grupo de botones adosados (segmented control). Los hijos pierden el radio
-// en las esquinas interiores y comparten borde. Portado del preset: aquí los
-// hijos de Marta no llevan data-slot, así que las reglas apuntan a `[&>*]`
-// en lugar de `[data-slot]`; ButtonGroupText usa asChild (Radix Slot) en
-// lugar del render prop de base-ui.
+import { Separator } from "@/components/ui/separator"
 
 const buttonGroupVariants = cva(
-  "flex w-fit items-stretch [&>*:focus-visible]:relative [&>*:focus-visible]:z-10 has-[>[data-slot=button-group]]:gap-2 [&>input]:flex-1",
+  "group/button-group flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 has-[>[data-variant=outline]]:*:data-[slot=input-group]:border-border has-[>[data-variant=outline]]:*:data-[slot=select-trigger]:border-border has-[>[data-variant=outline]]:[&>[data-slot=input-group]:has(:focus-visible)]:border-ring has-[>[data-variant=outline]]:[&>[data-slot=select-trigger]:focus-visible]:border-ring has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-4xl [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1 has-[>[data-variant=outline]]:[&>input]:border-border has-[>[data-variant=outline]]:[&>input:focus-visible]:border-ring",
   {
     variants: {
       orientation: {
         horizontal:
-          "[&>*:not(:first-child):not([data-slot=button-group-separator])]:rounded-l-none [&>*:not(:first-child)]:border-l-0 [&>*:not(:last-child):not([data-slot=button-group-separator])]:rounded-r-none",
+          "[&>*:not(:first-child)]:rounded-l-none [&>*:not(:first-child)]:border-l-0 [&>*:not(:last-child)]:rounded-r-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-r-4xl!",
         vertical:
-          "flex-col [&>*:not(:first-child):not([data-slot=button-group-separator])]:rounded-t-none [&>*:not(:first-child)]:border-t-0 [&>*:not(:last-child):not([data-slot=button-group-separator])]:rounded-b-none",
+          "flex-col [&>*:not(:first-child)]:rounded-t-none [&>*:not(:first-child)]:border-t-0 [&>*:not(:last-child)]:rounded-b-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-4xl!",
       },
     },
     defaultVariants: {
       orientation: "horizontal",
     },
-  },
-);
+  }
+)
 
-const ButtonGroup = React.forwardRef<
-  HTMLDivElement,
-  React.ComponentPropsWithoutRef<"div"> & VariantProps<typeof buttonGroupVariants>
->(({ className, orientation = "horizontal", ...props }, ref) => (
-  <div
-    ref={ref}
-    role="group"
-    data-slot="button-group"
-    data-orientation={orientation}
-    className={cn(buttonGroupVariants({ orientation }), className)}
-    {...props}
-  />
-));
-ButtonGroup.displayName = "ButtonGroup";
+function ButtonGroup({
+  className,
+  orientation,
+  ...props
+}: React.ComponentProps<"div"> & VariantProps<typeof buttonGroupVariants>) {
+  return (
+    <div
+      role="group"
+      data-slot="button-group"
+      data-orientation={orientation}
+      className={cn(buttonGroupVariants({ orientation }), className)}
+      {...props}
+    />
+  )
+}
 
-const ButtonGroupText = React.forwardRef<
-  HTMLDivElement,
-  React.ComponentPropsWithoutRef<"div"> & { asChild?: boolean }
->(({ className, asChild = false, ...props }, ref) => {
-  const Comp = asChild ? Slot : "div";
+function ButtonGroupText({
+  className,
+  asChild = false,
+  ...props
+}: React.ComponentProps<"div"> & {
+  asChild?: boolean
+}) {
+  const Comp = asChild ? Slot.Root : "div"
+
   return (
     <Comp
-      ref={ref}
-      data-slot="button-group-text"
       className={cn(
-        "flex items-center gap-2 rounded-4xl border border-border bg-muted px-2.5 text-sm font-medium [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
-        className,
+        "flex items-center gap-2 rounded-4xl border bg-muted px-2.5 text-sm font-medium [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
+        className
       )}
       {...props}
     />
-  );
-});
-ButtonGroupText.displayName = "ButtonGroupText";
+  )
+}
 
-const ButtonGroupSeparator = React.forwardRef<
-  React.ElementRef<typeof Separator>,
-  React.ComponentPropsWithoutRef<typeof Separator>
->(({ className, orientation = "vertical", ...props }, ref) => (
-  <Separator
-    ref={ref}
-    data-slot="button-group-separator"
-    orientation={orientation}
-    className={cn(
-      "relative self-stretch bg-input data-[orientation=horizontal]:mx-px data-[orientation=horizontal]:w-auto data-[orientation=vertical]:my-px data-[orientation=vertical]:h-auto",
-      className,
-    )}
-    {...props}
-  />
-));
-ButtonGroupSeparator.displayName = "ButtonGroupSeparator";
+function ButtonGroupSeparator({
+  className,
+  orientation = "vertical",
+  ...props
+}: React.ComponentProps<typeof Separator>) {
+  return (
+    <Separator
+      data-slot="button-group-separator"
+      orientation={orientation}
+      className={cn(
+        "relative self-stretch bg-input data-horizontal:mx-px data-horizontal:w-auto data-vertical:my-px data-vertical:h-auto",
+        className
+      )}
+      {...props}
+    />
+  )
+}
 
-export { ButtonGroup, ButtonGroupSeparator, ButtonGroupText, buttonGroupVariants };
+export {
+  ButtonGroup,
+  ButtonGroupSeparator,
+  ButtonGroupText,
+  buttonGroupVariants,
+}

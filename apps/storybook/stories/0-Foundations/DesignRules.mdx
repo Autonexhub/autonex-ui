@@ -424,7 +424,7 @@ misma página, sin navegar. Componentes en `components/assistant/`; story 4-Temp
 - **Aviso bajo la caja**: centrado en `text-xs text-muted-foreground`, en HOME y en CHAT — "Rambo IA puede
   cometer errores. Comprueba la información importante." (`dashboard:assistant.disclaimer`, es/en/ca).
 - **Corte del scroll**: el hilo NO se corta en seco bajo la cabecera. El área de scroll lleva una máscara
-  de degradado en su borde superior — `[mask-image:linear-gradient(to_bottom,transparent_0,black_24px)]`
+  de degradado en su borde superior — `mask-[linear-gradient(to_bottom,transparent_0,black_24px)]`
   (con su gemela `-webkit-mask-image`) — y **solo cuando hay scroll** (`scrollTop > 4`), para que arriba
   del todo la primera línea se vea entera. Máscara, no un degradado `from-background` superpuesto: así
   funciona sobre cualquier fondo y no tapa nada cuando el hilo está arriba.

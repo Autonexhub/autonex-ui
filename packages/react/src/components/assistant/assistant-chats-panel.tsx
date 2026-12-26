@@ -124,7 +124,7 @@ export function AssistantChatsPanel({
           side="right"
           inline
           container={container}
-          className="w-[360px] min-w-0 max-w-[360px] gap-0 p-0 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0"
+          className="data-[side=right]:w-[360px] data-[side=right]:min-w-0 data-[side=right]:sm:max-w-[360px] gap-0 p-0 outline-hidden focus:outline-hidden focus-visible:outline-hidden focus-visible:ring-0"
           onPointerDownOutside={(e) => {
             if (blockDismiss) e.preventDefault();
           }}
@@ -149,7 +149,7 @@ export function AssistantChatsPanel({
                 <TooltipTrigger asChild>
                   <button
                     type="button"
-                    className="inline-flex items-center text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+                    className="inline-flex items-center text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/30"
                     aria-label={l.privacy}
                   >
                     <InfoIcon className="h-3.5 w-3.5" />
@@ -182,7 +182,7 @@ export function AssistantChatsPanel({
                 type="button"
                 onClick={onNewChat}
                 data-testid="assistant-chats-new"
-                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/30"
               >
                 <PlusIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
                 {l.newChat}

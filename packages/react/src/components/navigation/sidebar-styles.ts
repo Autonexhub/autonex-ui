@@ -18,7 +18,7 @@
 
 /** Ítem de navegación: base común (texto, aire, radio). */
 export const sidebarItemBase =
-  "flex w-full items-center gap-4 rounded-lg px-2.5 text-[13px] [font-weight:380] transition-colors"
+  "flex w-full items-center gap-4 rounded-lg px-2.5 text-[13px] font-[380] transition-colors"
 
 /** Ítem activo: píldora gris más oscura con tinta, sin bold (03/09). */
 export const sidebarItemActive = "bg-sidebar-accent text-foreground font-normal"

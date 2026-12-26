@@ -80,7 +80,7 @@ export function ToolCallTimeline({
                     onSeek ? (
                       <button
                         type="button"
-                        className="rounded px-1 font-mono hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                        className="rounded px-1 font-mono hover:bg-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50"
                         onClick={() => onSeek(Number(c.tOffsetS))}
                         aria-label={`Ir a ${formatOffset(c.tOffsetS)}`}
                       >

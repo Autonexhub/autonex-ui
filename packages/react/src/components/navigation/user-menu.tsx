@@ -132,7 +132,7 @@ export function UserMenu({
         <AvatarImage src={user.avatarUrl} />
         <AvatarFallback className="text-[10px] font-medium">{initials}</AvatarFallback>
       </Avatar>
-      {showName && <span className="truncate text-[13px] [font-weight:380] text-foreground">{fullName}</span>}
+      {showName && <span className="truncate text-[13px] font-[380] text-foreground">{fullName}</span>}
     </button>
   ) : collapsed ? (
     <Tooltip>

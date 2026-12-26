@@ -249,7 +249,7 @@ export function DateRangeFilter({
               value={operator}
               onValueChange={(v) => setOperator(v as Operator)}
             >
-              <SelectTrigger className="h-8 text-sm">
+              <SelectTrigger size="sm" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -271,7 +271,7 @@ export function DateRangeFilter({
                   locale={es}
                   className="pointer-events-auto"
                   disabled={disabledDays}
-                  fromDate={parsedMinDate}
+                  startMonth={parsedMinDate}
                 />
               ) : (
                 <Calendar
@@ -282,7 +282,7 @@ export function DateRangeFilter({
                   locale={es}
                   className="pointer-events-auto"
                   disabled={disabledDays}
-                  fromDate={parsedMinDate}
+                  startMonth={parsedMinDate}
                 />
               )}
             </div>

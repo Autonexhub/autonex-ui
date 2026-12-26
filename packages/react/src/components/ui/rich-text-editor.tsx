@@ -162,7 +162,7 @@ export function RichTextEditor({
         onBlur={() => setIsFocused(false)}
         data-placeholder={placeholder}
         className={cn(
-          "p-3 outline-none overflow-auto",
+          "p-3 outline-hidden overflow-auto",
           "prose prose-sm max-w-none dark:prose-invert",
           "prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-foreground",
           "prose-h2:text-lg prose-h2:mt-4 prose-h2:mb-2",
@@ -174,7 +174,7 @@ export function RichTextEditor({
           "prose-blockquote:border-l-4 prose-blockquote:border-muted-foreground prose-blockquote:pl-4 prose-blockquote:italic",
           "prose-code:bg-muted prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-sm",
           "prose-pre:bg-muted prose-pre:p-3 prose-pre:rounded-md",
-          "[&:empty]:before:content-[attr(data-placeholder)] [&:empty]:before:text-muted-foreground [&:empty]:before:pointer-events-none",
+          "empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none",
           disabled && "opacity-50 cursor-not-allowed"
         )}
         style={{ minHeight }}

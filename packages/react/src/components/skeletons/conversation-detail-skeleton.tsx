@@ -31,7 +31,7 @@ export const ConversationDetailSkeleton = ({ channel, modoPrueba = false }: Conv
     ];
     return (
       <div className="flex h-full flex-col" aria-hidden="true">
-        <div className="flex-shrink-0 border-b border-border p-6">
+        <div className="shrink-0 border-b border-border p-6">
           <Skeleton className="h-6 w-44" />
           {channel === "voice" && <AudioPlayerSkeleton className="mt-4 w-full" />}
         </div>

@@ -101,7 +101,7 @@ export const AdminOnly: Story = {
 export const ConAccion: Story = {
   name: 'Con acción',
   render: () => (
-    <Alert variant="warning" className="w-[28rem] pr-24">
+    <Alert variant="warning" className="w-md pr-24">
       <Warning className="h-4 w-4" />
       <AlertTitle>Suscripción a punto de vencer</AlertTitle>
       <AlertDescription>Tu plan se renueva el 15 de noviembre. Revisa el método de pago.</AlertDescription>

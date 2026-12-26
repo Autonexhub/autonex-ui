@@ -54,7 +54,7 @@ export function ActiveFilters({
               <button
                 type="button"
                 onClick={() => onSelect?.(filter.id)}
-                className="rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="rounded-sm hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label={`${editLabel} ${filter.label}`}
               >
                 {filter.label}

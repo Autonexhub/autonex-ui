@@ -82,7 +82,7 @@ export function FamilySelect({ families, value, onValueChange, onCreateFamily, a
   return (
     <>
       <Select value={value} onValueChange={(v) => (v === NUEVA ? setCreando(true) : onValueChange(v))}>
-        <SelectTrigger aria-label={ariaLabel ?? l.ariaLabel}>
+        <SelectTrigger className="w-full" aria-label={ariaLabel ?? l.ariaLabel}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

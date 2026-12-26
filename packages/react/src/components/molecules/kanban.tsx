@@ -141,7 +141,7 @@ export const KanbanCard = forwardRef<HTMLDivElement, KanbanCardProps>(({ selecte
     ref={ref}
     className={cn(
       'group/card relative rounded-lg border bg-card text-left shadow-elev transition-colors',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+      'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50',
       selected ? 'border-foreground/40' : 'border-border hover:border-foreground/20',
       dragging && 'opacity-40',
       className,

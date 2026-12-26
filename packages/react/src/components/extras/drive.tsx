@@ -267,7 +267,7 @@ export function FileCard({
               <Button
                 variant="ghost"
                 size="icon"
-                className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-background/80 backdrop-blur-sm z-10 h-8 w-8"
+                className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-background/80 backdrop-blur-xs z-10 h-8 w-8"
                 onClick={(e) => e.stopPropagation()}
               >
                 <DotsThreeVertical className="w-4 h-4" />

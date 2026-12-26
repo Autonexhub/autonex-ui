@@ -1,3 +1,4 @@
+import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -336,8 +337,10 @@ function WithErrorFormExample() {
     },
   });
 
-  // Trigger validation on mount to show error
-  form.trigger('email');
+  // Valida al montar para enseñar el error
+  React.useEffect(() => {
+    form.trigger('email');
+  }, [form]);
 
   return (
     <Form {...form}>

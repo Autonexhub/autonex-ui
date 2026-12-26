@@ -19,14 +19,14 @@ const meta: Meta<typeof Input> = {
     },
     'aria-invalid': {
       control: 'boolean',
-      description: 'Estado de error (borde y ring destructive)',
+      description: 'Estado de error (borde y ring-3 destructive)',
     },
   },
   parameters: {
     docs: {
       description: {
         component:
-          'Campo de texto de una línea. Píldora rounded-3xl con relleno bg-muted y borde transparente; focus con border-ring + ring suave; error via aria-invalid.',
+          'Campo de texto de una línea. Píldora rounded-3xl con relleno bg-muted y borde transparente; focus con border-ring + ring-3 suave; error via aria-invalid.',
       },
     },
   },

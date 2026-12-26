@@ -230,7 +230,7 @@ export function RecurringCostDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && !pending && onOpenChange(false)}>
-      <DialogContent showCloseButton={!pending} data-testid="recurring-cost-dialog">
+      <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-2xl" showCloseButton={!pending} data-testid="recurring-cost-dialog">
         <DialogHeader>
           <DialogTitle>{cost ? labels.editTitle : labels.addTitle}</DialogTitle>
           <DialogDescription>{labels.description}</DialogDescription>
@@ -263,7 +263,7 @@ export function RecurringCostDialog({
               <Field>
                 <FieldLabel htmlFor={id("category")}>{labels.category}</FieldLabel>
                 <Select value={category} onValueChange={(v) => setCategory(v as CostCategory)} disabled={pending}>
-                  <SelectTrigger id={id("category")}>
+                  <SelectTrigger className="w-full" id={id("category")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -328,7 +328,7 @@ export function RecurringCostDialog({
               <Field>
                 <FieldLabel htmlFor={id("frequency")}>{labels.frequency}</FieldLabel>
                 <Select value={frequency} onValueChange={(v) => setFrequency(v as RecurringFrequency)} disabled={pending}>
-                  <SelectTrigger id={id("frequency")}>
+                  <SelectTrigger className="w-full" id={id("frequency")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -382,7 +382,7 @@ export function RecurringCostDialog({
               <Field>
                 <FieldLabel htmlFor={id("start")}>{labels.start}</FieldLabel>
                 <Select value={start} onValueChange={setStart} disabled={pending}>
-                  <SelectTrigger id={id("start")}>
+                  <SelectTrigger className="w-full" id={id("start")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -397,7 +397,7 @@ export function RecurringCostDialog({
               <Field data-invalid={endError ? true : undefined}>
                 <FieldLabel htmlFor={id("end")}>{labels.end}</FieldLabel>
                 <Select value={end ?? NO_END} onValueChange={(v) => setEnd(v === NO_END ? null : v)} disabled={pending}>
-                  <SelectTrigger id={id("end")}>
+                  <SelectTrigger className="w-full" id={id("end")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

@@ -80,12 +80,12 @@ export function Combobox({
                   value={`${opt.label} ${opt.sublabel ?? ''}`}
                   onSelect={() => { onChange(opt.value); setOpen(false); }}
                 >
-                  {opt.icon && <span className="mr-2 flex-shrink-0">{opt.icon}</span>}
+                  {opt.icon && <span className="mr-2 shrink-0">{opt.icon}</span>}
                   <div className="flex-1 min-w-0">
                     <div className="truncate">{opt.label}</div>
                     {opt.sublabel && <div className="text-[10px] text-muted-foreground truncate">{opt.sublabel}</div>}
                   </div>
-                  {value === opt.value && <Check className="h-3.5 w-3.5 ml-2 flex-shrink-0" />}
+                  {value === opt.value && <Check className="h-3.5 w-3.5 ml-2 shrink-0" />}
                 </CommandItem>
               ))}
             </CommandGroup>

@@ -42,9 +42,9 @@ export const VoiceMetricsSkeleton = ({ kpiCount = 5, titles }: VoiceMetricsSkele
               key={i}
               className={
                 "relative px-6 py-5 " +
-                "md:[&:not(:first-child)]:before:absolute md:[&:not(:first-child)]:before:left-0 " +
-                "md:[&:not(:first-child)]:before:top-1/4 md:[&:not(:first-child)]:before:bottom-1/4 " +
-                "md:[&:not(:first-child)]:before:w-px md:[&:not(:first-child)]:before:bg-border"
+                "md:not-first:before:absolute md:not-first:before:left-0 " +
+                "md:not-first:before:top-1/4 md:not-first:before:bottom-1/4 " +
+                "md:not-first:before:w-px md:not-first:before:bg-border"
               }
             >
               <Skeleton className="h-4 w-24" />

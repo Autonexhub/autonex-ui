@@ -65,9 +65,9 @@ export const ImageViewerModal = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-[90vw] max-h-[90vh] p-0 overflow-hidden bg-black/95 border-border"> {/* design-ok: visor de imagen — el relleno enmarcaría la foto */}
+      <DialogContent className="max-w-[90vw] sm:max-w-[90vw] max-h-[90vh] p-0 overflow-hidden bg-black/95 border-border"> {/* design-ok: visor de imagen — el relleno enmarcaría la foto */}
         {/* Header */}
-        <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between p-4 bg-gradient-to-b from-black/80 to-transparent">
+        <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between p-4 bg-linear-to-b from-black/80 to-transparent">
           <span className="text-sm text-white/90">{resolvedAlt}</span>
           <div className="flex gap-2">
             <Button

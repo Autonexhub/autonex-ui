@@ -43,7 +43,7 @@ export const Single: Story = {
   render: () => (
     // Ancho fijo del contenedor: el acordeón NUNCA cambia de ancho al abrir o
     // cerrar (en la app lo fija el diálogo, la tarjeta o la columna que lo aloja).
-    <div className="w-[28rem] max-w-full">
+    <div className="w-md max-w-full">
     <Accordion type="single" collapsible className="w-full">
       <AccordionItem value="item-1">
         <AccordionTrigger>¿Qué es Autonex?</AccordionTrigger>
@@ -71,7 +71,7 @@ export const Single: Story = {
 export const Multiple: Story = {
   name: 'Varios abiertos',
   render: () => (
-    <div className="w-[28rem] max-w-full">
+    <div className="w-md max-w-full">
     <Accordion type="multiple" defaultValue={['item-1']} className="w-full">
       <AccordionItem value="item-1">
         <AccordionTrigger>Configuración general</AccordionTrigger>

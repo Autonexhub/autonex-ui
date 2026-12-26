@@ -12,9 +12,9 @@ type ShapeProps = {
   width?: number;
   height?: number;
   fill?: string;
-  fillOpacity?: number;
+  fillOpacity?: number | string;
   stroke?: string;
-  strokeWidth?: number;
+  strokeWidth?: number | string;
   payload?: Record<string, unknown>;
 };
 

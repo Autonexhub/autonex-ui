@@ -1,7 +1,15 @@
 import type { Preview } from "@storybook/react";
+import { TooltipProvider } from "@autonexhub/react";
 import "../src/index.css";
 
 const preview: Preview = {
+  decorators: [
+    (Story) => (
+      <TooltipProvider>
+        <Story />
+      </TooltipProvider>
+    ),
+  ],
   parameters: {
     backgrounds: {
       default: "light",

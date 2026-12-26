@@ -150,7 +150,7 @@ export const ListSkeleton = ({ count = 5 }: { count?: number }) => {
     <div className="divide-y divide-border">
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="flex items-center gap-3 px-2 py-3">
-          <Skeleton className="h-8 w-8 rounded-full flex-shrink-0" />
+          <Skeleton className="h-8 w-8 rounded-full shrink-0" />
           <div className="flex-1 space-y-2 min-w-0">
             <Skeleton className="h-4 w-3/4" />
             <Skeleton className="h-3 w-1/2" />

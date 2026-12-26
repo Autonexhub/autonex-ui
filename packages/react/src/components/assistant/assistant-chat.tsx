@@ -164,7 +164,7 @@ export function AssistantChat({
           "min-h-0 flex-1 overflow-y-auto",
           compact ? "px-4 py-4" : "px-10 py-6",
           scrolled &&
-            "[-webkit-mask-image:linear-gradient(to_bottom,transparent_0,black_24px)] [mask-image:linear-gradient(to_bottom,transparent_0,black_24px)]",
+            "[-webkit-mask-image:linear-gradient(to_bottom,transparent_0,black_24px)] mask-[linear-gradient(to_bottom,transparent_0,black_24px)]",
         )}
       >
         <AssistantThread

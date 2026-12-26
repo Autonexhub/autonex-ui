@@ -66,7 +66,7 @@ export function DatePicker({
           className={cn(
             'inline-flex items-center gap-1.5 border border-transparent transition-colors text-left',
             size === 'field'
-              ? 'h-9 w-full gap-2 rounded-3xl bg-muted px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30'
+              ? 'h-9 w-full gap-2 rounded-3xl bg-input/50 px-3 text-sm outline-hidden focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30'
               : 'h-7 px-2 text-[12px] rounded-md hover:border-border hover:bg-muted/40',
             !value && 'text-muted-foreground',
             className,
@@ -103,7 +103,7 @@ export function DatePicker({
           defaultMonth={date}
           locale={locale}
           disabled={[...(desde ? [{ before: desde }] : []), ...(hasta ? [{ after: hasta }] : [])]}
-          initialFocus
+          autoFocus
         />
       </PopoverContent>
     </Popover>

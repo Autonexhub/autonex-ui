@@ -50,7 +50,7 @@ export function AssistantThinking({ word, labels, className }: AssistantThinking
     >
       <style>{BOB_KEYFRAMES}</style>
       <BirdIcon
-        className="h-4 w-4 shrink-0 origin-[60%_70%] [animation:assistant-bird-bob_1.1s_ease-in-out_infinite] motion-reduce:animate-none motion-reduce:[animation:none]"
+        className="h-4 w-4 shrink-0 origin-[60%_70%] animate-[assistant-bird-bob_1.1s_ease-in-out_infinite] motion-reduce:animate-none motion-reduce:animate-none"
       />
       <span>{label}</span>
       <span aria-hidden="true" className="inline-flex items-center gap-0.5">

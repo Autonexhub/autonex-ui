@@ -89,7 +89,7 @@ export function PrioritySelect({ value, onChange, trigger, align = "start", labe
           <button
             type="button"
             onClick={(e) => e.stopPropagation()}
-            className="rounded-md p-0.5 transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="rounded-md p-0.5 transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
             aria-label={`Cambiar prioridad (${labelOf(current, labels)})`}
           >
             <PriorityIcon priority={current} size={18} labels={labels} />

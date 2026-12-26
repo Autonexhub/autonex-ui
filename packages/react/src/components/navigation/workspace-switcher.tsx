@@ -69,7 +69,7 @@ export function WorkspaceSwitcher({
   if (!canSwitch) {
     return (
       <div className="flex h-[32px] items-center gap-2 px-2">
-        <OrganizationAvatar name={current?.name} logoUrl={current?.logoUrl} className="flex-shrink-0" />
+        <OrganizationAvatar name={current?.name} logoUrl={current?.logoUrl} className="shrink-0" />
         {!collapsed &&
           (loading && !current ? (
             <Skeleton className="h-4 w-32" />
@@ -82,15 +82,15 @@ export function WorkspaceSwitcher({
 
   const buttonContent = (
     <>
-      <OrganizationAvatar name={current?.name} logoUrl={current?.logoUrl} className="flex-shrink-0" />
+      <OrganizationAvatar name={current?.name} logoUrl={current?.logoUrl} className="shrink-0" />
       {!collapsed && (
         <>
           {loading && !current ? (
-            <Skeleton className="h-4 flex-1 max-w-[8rem]" />
+            <Skeleton className="h-4 flex-1 max-w-32" />
           ) : (
             <span className="text-sm font-medium truncate flex-1 text-left">{current?.name || l.selectOrg}</span>
           )}
-          <CaretUpDown className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
+          <CaretUpDown className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
         </>
       )}
     </>

@@ -98,7 +98,7 @@ export const Variantes: Story = {
 export const ListaDeContactos: Story = {
   name: 'Lista de contactos',
   render: () => (
-    <ItemGroup className="w-[26rem] rounded-lg border border-border bg-card p-2">
+    <ItemGroup className="w-104 rounded-lg border border-border bg-card p-2">
       <Item size="sm">
         <ItemMedia>
           <Avatar className="size-8">
@@ -150,7 +150,7 @@ export const ListaDeContactos: Story = {
 export const ListaDeConversaciones: Story = {
   name: 'Lista de conversaciones (clicable)',
   render: () => (
-    <ItemGroup className="w-[28rem] gap-1">
+    <ItemGroup className="w-md gap-1">
       <Item asChild variant="default">
         <a href="#conversacion-1" onClick={(e) => e.preventDefault()}>
           <ItemMedia variant="icon">
@@ -236,7 +236,7 @@ export const Tamanos: Story = {
 export const CabeceraYPie: Story = {
   name: 'Cabecera y pie',
   render: () => (
-    <div className="w-[28rem]">
+    <div className="w-md">
       <Item variant="outline">
         <ItemHeader>
           <Badge variant="info">WhatsApp</Badge>

@@ -27,9 +27,9 @@ export function DocumentAttachmentCard({ url, filename }: DocumentAttachmentCard
         <FileText className="h-10 w-10 text-muted-foreground/60" strokeWidth={1.2} />
       </div>
       <div className="flex items-center gap-2 border-t border-border/50 px-2.5 py-2">
-        <FileText className="h-4 w-4 flex-shrink-0 text-muted-foreground" strokeWidth={1.8} />
+        <FileText className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.8} />
         <span className="truncate text-xs font-medium">{cleanName}</span>
-        <span className="ml-auto flex-shrink-0 text-[10px] uppercase text-muted-foreground">pdf</span>
+        <span className="ml-auto shrink-0 text-[10px] uppercase text-muted-foreground">pdf</span>
       </div>
     </a>
   );

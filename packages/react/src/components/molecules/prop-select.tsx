@@ -111,7 +111,7 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
             type="button"
             aria-label={ariaLabel}
             className={cn(
-              "-mx-2 inline-flex max-w-full items-center gap-2 truncate rounded-full px-2 py-0.5 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "-mx-2 inline-flex max-w-full items-center gap-2 truncate rounded-full px-2 py-0.5 text-left transition-colors hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
               className,
             )}
           >

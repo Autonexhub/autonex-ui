@@ -116,7 +116,7 @@ export function ScenarioCards({
               onClick={() => onSelect(s)}
               onKeyDown={key}
               className={cn(
-                "flex cursor-pointer flex-col gap-3 p-5 transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "flex cursor-pointer flex-col gap-3 p-5 transition-colors hover:bg-muted/40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                 isActive && "border-foreground bg-muted/40",
               )}
             >

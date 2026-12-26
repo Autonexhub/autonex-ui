@@ -1,4 +1,4 @@
-import { Bar, BarChart, Cell, LabelList, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, Cell, LabelList, Tooltip, XAxis, YAxis, type TooltipContentProps } from "recharts";
 import { bridgeSteps, type BridgeStep, type BridgeStepKey } from "./chart-data";
 import { ChartFrame, TooltipBox } from "./chart-kit";
 import { capFirst, formatCentsRound, formatCentsSigned, formatMonthLong, formatMonthName } from "./format";
@@ -63,8 +63,8 @@ export function MrrBridgeChart({ row, labels: labelsProp }: { row: MrrMovementMo
   const first = steps[0];
   const last = steps[steps.length - 1];
 
-  const tooltip = ({ active, payload }: { active?: boolean; payload?: { payload?: BridgeStep }[] }) => {
-    const s = payload?.[0]?.payload;
+  const tooltip = ({ active, payload }: TooltipContentProps) => {
+    const s = payload?.[0]?.payload as BridgeStep | undefined;
     if (!active || !s) return null;
     const total = s.kind === "total";
     return (

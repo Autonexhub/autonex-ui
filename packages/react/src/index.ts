@@ -75,6 +75,76 @@ export { Toggle, toggleVariants } from "./components/ui/toggle"
 
 export { ToggleGroup, ToggleGroupItem } from "./components/ui/toggle-group"
 
+// Piezas de shadcn/ui añadidas en la v12
+export {
+  Empty,
+  EmptyHeader,
+  EmptyTitle,
+  EmptyDescription,
+  EmptyContent,
+  EmptyMedia,
+} from "./components/ui/empty"
+export {
+  Spinner,
+} from "./components/ui/spinner"
+export {
+  MessageGroup,
+  Message,
+  MessageAvatar,
+  MessageContent,
+  MessageFooter,
+  MessageHeader,
+} from "./components/ui/message"
+export {
+  MessageScrollerProvider,
+  MessageScroller,
+  MessageScrollerViewport,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerButton,
+  useMessageScroller,
+  useMessageScrollerScrollable,
+  useMessageScrollerVisibility,
+} from "./components/ui/message-scroller"
+export {
+  Marker,
+  MarkerIcon,
+  MarkerContent,
+  markerVariants,
+} from "./components/ui/marker"
+export {
+  Trace,
+  TraceLine,
+  TraceIcon,
+  TraceTitle,
+  TraceDescription,
+  TraceCollapsible,
+  TraceCollapsibleTrigger,
+  TraceCollapsibleContent,
+} from "./components/ui/trace"
+export {
+  Attachment,
+  AttachmentGroup,
+  AttachmentMedia,
+  AttachmentContent,
+  AttachmentTitle,
+  AttachmentDescription,
+  AttachmentActions,
+  AttachmentAction,
+  AttachmentTrigger,
+} from "./components/ui/attachment"
+export {
+  CodeBlock,
+  CodeBlockHeader,
+  CodeBlockTitle,
+  CodeBlockActions,
+  CodeBlockCopyButton,
+  CodeBlockContent,
+  CodeBlockLine,
+  CodeBlockFooter,
+} from "./components/ui/code-block"
+export { useHighlightedCode } from "./hooks/use-highlighted-code"
+
 // Overlay Components
 export {
   Accordion,
@@ -95,9 +165,17 @@ export {
   AlertDialogDescription,
   AlertDialogAction,
   AlertDialogCancel,
+  AlertDialogMedia,
 } from "./components/ui/alert-dialog"
 
-export { Avatar, AvatarImage, AvatarFallback } from "./components/ui/avatar"
+export {
+  Avatar,
+  AvatarImage,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarGroupCount,
+  AvatarBadge,
+} from "./components/ui/avatar"
 
 export {
   Collapsible,
@@ -267,7 +345,11 @@ export { BubbleGroup, Bubble, BubbleContent, BubbleReactions, bubbleVariants } f
 
 export { ButtonGroup, ButtonGroupSeparator, ButtonGroupText, buttonGroupVariants } from "./components/ui/button-group"
 
-export { Calendar } from "./components/ui/calendar"
+export {
+  Calendar,
+  CalendarDayButton,
+} from "./components/ui/calendar"
+export type { CalendarProps } from "./components/ui/calendar"
 
 export {
   Carousel,
@@ -275,6 +357,7 @@ export {
   CarouselItem,
   CarouselPrevious,
   CarouselNext,
+  useCarousel,
 } from "./components/ui/carousel"
 
 export {

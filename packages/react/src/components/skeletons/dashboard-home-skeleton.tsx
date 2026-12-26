@@ -14,7 +14,7 @@ export function DashboardHomeSkeleton() {
       {/* Fila 1: saludo + subtítulo, apoyados en la parte baja */}
       <div className="flex flex-col items-center justify-end self-end pb-10">
         <Skeleton className="mb-4 h-9 w-80 sm:h-10" />
-        <Skeleton className="h-5 w-[26rem] max-w-full" />
+        <Skeleton className="h-5 w-104 max-w-full" />
       </div>
 
       {/* Fila 2: la caja de escribir, centro exacto de la pantalla */}

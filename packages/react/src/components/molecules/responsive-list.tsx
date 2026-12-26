@@ -148,7 +148,7 @@ export function ResponsiveList<T, K extends string | number>({
     return (
       <button
         type="button"
-        className="pointer-events-none absolute inset-0 rounded-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className="pointer-events-none absolute inset-0 rounded-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         aria-label={label ? l.viewDetailsOf(label) : l.viewDetails}
         onClick={(e) => {
           e.stopPropagation();

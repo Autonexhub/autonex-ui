@@ -208,7 +208,7 @@ export function MarginFilters({ value, onChange, counts, labels }: MarginFilters
             value === filter.value ? "border-foreground/20 bg-foreground/5" : "border-transparent hover:bg-muted",
           )}
         >
-          <Badge variant={filter.variant} className="h-4 min-w-[1.25rem] px-1.5 text-[10px]">
+          <Badge variant={filter.variant} className="h-4 min-w-5 px-1.5 text-[10px]">
             {getCount(filter.value)}
           </Badge>
           <span>{l[filter.value]}</span>

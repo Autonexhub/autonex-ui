@@ -107,7 +107,7 @@ export function RealmRail({
         title={expanded ? undefined : entry.label}
         className={cn(
           // Icono centrado en la píldora de 32px plegada: (32-18)/2 = 7px.
-          "flex h-[32px] w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-lg px-[7px] text-[13px] [font-weight:380] transition-colors",
+          "flex h-[32px] w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-lg px-[7px] text-[13px] font-[380] transition-colors",
           floating
             ? entry.active
               ? sidebarItemActive

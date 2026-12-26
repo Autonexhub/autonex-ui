@@ -219,7 +219,7 @@ function NumCell({
         aria-label={label}
         aria-invalid={bad || undefined}
         inputMode="decimal"
-        className="w-full min-w-0 bg-transparent text-right text-sm tabular-nums text-foreground outline-none"
+        className="w-full min-w-0 bg-transparent text-right text-sm tabular-nums text-foreground outline-hidden"
         value={text}
         onChange={(e) => {
           setText(e.target.value);
@@ -241,17 +241,17 @@ function HireRow({ hire, index, onChange, onRemove, labels }: { hire: PlanHire; 
         <input
           aria-label={labels.hires.role(index + 1)}
           placeholder={labels.hires.rolePlaceholder}
-          className="h-7 w-full min-w-0 rounded-md border border-transparent bg-muted/40 px-2 text-sm outline-none hover:border-border focus:border-ring focus:bg-background"
+          className="h-7 w-full min-w-0 rounded-md border border-transparent bg-muted/40 px-2 text-sm outline-hidden hover:border-border focus:border-ring focus:bg-background"
           value={hire.role}
           onChange={(e) => onChange({ ...hire, role: e.target.value })}
         />
       </td>
-      <td className="w-[6.5rem] py-1 pr-2">
+      <td className="w-26 py-1 pr-2">
         <NumCell id={`hire-${index}`} label={labels.hires.cost} kind="eur" max={100_000_000} value={hire.monthly_cents} onChange={(v) => onChange({ ...hire, monthly_cents: v })} />
       </td>
-      <td className="w-[6.5rem] py-1 pr-1">
+      <td className="w-26 py-1 pr-1">
         <Select value={hire.start_month} onValueChange={(v) => onChange({ ...hire, start_month: v })}>
-          <SelectTrigger className="h-7 px-2 text-sm" aria-label={labels.hires.from}>
+          <SelectTrigger size="sm" aria-label={labels.hires.from}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -276,7 +276,7 @@ function GroupHead({ children, aside, first }: { children: ReactNode; aside?: Re
   return (
     <tr>
       <th colSpan={3} scope="colgroup" className={cn("pb-1 text-left", first ? "pt-2" : "pt-4")}>
-        <span className="flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+        <span className="flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {children}
           {aside}
         </span>
@@ -422,10 +422,10 @@ export function ForecastDrivers({
             <th scope="col" className="pb-1.5 text-left font-medium">
               {labels.driver}
             </th>
-            <th scope="col" className="w-[6.5rem] pb-1.5 text-right font-medium">
+            <th scope="col" className="w-26 pb-1.5 text-right font-medium">
               {scenarioName}
             </th>
-            <th scope="col" className="w-[4.5rem] pb-1.5 pl-2 text-right font-medium">
+            <th scope="col" className="w-18 pb-1.5 pl-2 text-right font-medium">
               <span title={labels.histInfo(months)}>{labels.hist}</span>
             </th>
           </tr>
@@ -494,7 +494,7 @@ export function ForecastDrivers({
 
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">{labels.hires.title}</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{labels.hires.title}</h3>
           <Button
             variant="ghost"
             size="sm"

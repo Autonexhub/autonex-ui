@@ -101,7 +101,7 @@ export function GoogleCalendarCard({ google, calendars, loadingCalendars, busy, 
                 <Field>
                   <FieldLabel>{l.eventCalendar}</FieldLabel>
                   <Select value={eventId} onValueChange={setEventId}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {writable.map((c) => <SelectItem key={c.id} value={c.id}>{c.summary}</SelectItem>)}
                     </SelectContent>

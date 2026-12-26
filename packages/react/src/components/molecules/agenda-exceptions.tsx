@@ -80,7 +80,7 @@ export function AgendaExceptions({ items, busy, today, onAdd, onRemove, labels: 
           <div className="w-44"><DatePicker value={date} onChange={setDate} min={today} size="field" placeholder={l.date} /></div>
           <div className="w-40">
             <Select value={kind} onValueChange={(v) => setKind(v as 'off' | 'custom')}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="off">{l.off}</SelectItem>
                 <SelectItem value="custom">{l.custom}</SelectItem>

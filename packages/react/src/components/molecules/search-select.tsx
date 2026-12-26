@@ -131,6 +131,6 @@ export function TimeSelect({ value, onChange, min = '06:00', max = '23:00', step
   return (
     <SearchSelect options={options} value={current} onChange={onChange} match={timeMatch} width={160}
       placeholder={placeholder ?? labels.placeholder} searchPlaceholder={labels.search} emptyText={labels.empty} id={id} aria-label={ariaLabel}
-      icon={<Clock className="h-4 w-4 shrink-0 text-muted-foreground" />} className={`min-w-[9rem] tabular-nums ${className ?? ''}`} disabled={disabled} />
+      icon={<Clock className="h-4 w-4 shrink-0 text-muted-foreground" />} className={`min-w-36 tabular-nums ${className ?? ''}`} disabled={disabled} />
   );
 }

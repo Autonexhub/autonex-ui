@@ -126,7 +126,7 @@ export const MultipleErrors: Story = {
 export const ContactForm: Story = {
   name: 'Formulario de contacto (panel Marta)',
   render: () => (
-    <form className="w-[28rem] rounded-lg border border-border bg-card p-6" onSubmit={(e) => e.preventDefault()}>
+    <form className="w-md rounded-lg border border-border bg-card p-6" onSubmit={(e) => e.preventDefault()}>
       <FieldGroup>
         <FieldSet>
           <FieldLegend>Nuevo contacto</FieldLegend>

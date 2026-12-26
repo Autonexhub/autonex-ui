@@ -51,7 +51,7 @@ export const TagChip = forwardRef<HTMLButtonElement, TagChipProps>(
           onClick={onClick}
           disabled={disabled}
           className={cn(
-            "inline-flex max-w-full rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
+            "inline-flex max-w-full rounded-3xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
             className,
           )}
           {...rest}
@@ -69,7 +69,7 @@ export const TagChip = forwardRef<HTMLButtonElement, TagChipProps>(
             type="button"
             onClick={onRemove}
             disabled={disabled}
-            className="ml-0.5 rounded-full p-0.5 hover:bg-muted-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="ml-0.5 rounded-full p-0.5 hover:bg-muted-foreground/20 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             aria-label={`${removeLabel} ${typeof label === "string" ? label : ""}`.trim()}
           >
             <X className="h-3 w-3" />

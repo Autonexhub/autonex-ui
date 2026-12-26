@@ -117,7 +117,7 @@ export function MilestonesDialog({
   const last = rows[rows.length - 1]?.month;
   return (
     <Dialog open={open} onOpenChange={(o) => !o && !pending && onOpenChange(false)}>
-      <DialogContent showCloseButton={!pending} data-testid="milestones-dialog">
+      <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-lg" showCloseButton={!pending} data-testid="milestones-dialog">
         <DialogHeader>
           <DialogTitle>{labels.title}</DialogTitle>
           <DialogDescription>{labels.description}</DialogDescription>
@@ -146,7 +146,7 @@ export function MilestonesDialog({
                 <tr key={i} className="border-b last:border-b-0">
                   <td className="py-1.5">
                     <Select value={r.month} onValueChange={(v) => set(i, { month: v })}>
-                      <SelectTrigger className="h-9" aria-label={labels.monthN(i + 1)}>
+                      <SelectTrigger className="w-full" aria-label={labels.monthN(i + 1)}>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>

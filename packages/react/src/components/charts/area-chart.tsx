@@ -267,7 +267,7 @@ const Legend = React.forwardRef<HTMLOListElement, LegendProps>((props, ref) => {
           'flex h-full',
           enableLegendSlider
             ? hasScroll?.right || hasScroll?.left
-              ? 'snap-mandatory items-center overflow-auto pl-4 pr-12 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+              ? 'snap-mandatory items-center overflow-auto pl-4 pr-12 scrollbar-none [&::-webkit-scrollbar]:hidden'
               : ''
             : 'flex-wrap',
         )}
@@ -797,7 +797,8 @@ const AreaChart = React.forwardRef<HTMLDivElement, AreaChartProps>(
               cursor={{ stroke: 'var(--border)', strokeWidth: 1 }}
               offset={20}
               position={{ y: 0 }}
-              content={({ active, payload, label }) => {
+              content={({ active, payload, label: rawLabel }) => {
+                const label = String(rawLabel ?? '');
                 const cleanPayload: TooltipProps['payload'] = payload
                   ? payload.map((item: any) => ({
                       category: item.dataKey,

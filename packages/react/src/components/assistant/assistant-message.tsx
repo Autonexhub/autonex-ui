@@ -89,7 +89,7 @@ function AssistantAnswer({ message, showHeader, animate, onRevealed, onRetry, on
         </div>
       )}
 
-      <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground [overflow-wrap:anywhere]">
+      <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground wrap-anywhere">
         {tokens.map((t, i) =>
           t.space ? (
             <span key={i}>{t.text}</span>

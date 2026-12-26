@@ -753,7 +753,7 @@ function DateFilter({ dateFields, field, range, onChange, open, onOpenChange, la
           <div className="border-b px-3 py-2">
             <div className="mb-1.5 text-xs font-medium text-muted-foreground">{labels.field}</div>
             <Select value={field} onValueChange={(v) => onChange(v, range)}>
-              <SelectTrigger className="h-8 w-full text-sm" aria-label={labels.field}>
+              <SelectTrigger size="sm" className="w-full" aria-label={labels.field}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

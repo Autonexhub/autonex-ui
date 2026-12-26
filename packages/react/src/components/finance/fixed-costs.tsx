@@ -206,7 +206,7 @@ export function FixedCosts({
               <SortButton k="name" sort={sort} onToggle={onToggle} standalone>{labels.costHeader}</SortButton>
               <SortButton k="day" sort={sort} onToggle={onToggle} standalone>{labels.dayHeader}</SortButton>
             </div>
-            <SortButton k="amount" sort={sort} onToggle={onToggle} className="mr-[5.25rem]" standalone>{labels.amountHeader}</SortButton>
+            <SortButton k="amount" sort={sort} onToggle={onToggle} className="mr-21" standalone>{labels.amountHeader}</SortButton>
           </div>
           {cats.map((cat: CostCategory) => {
             const rows = sortRows(items.filter((i) => i.category === cat), sort, sortGetters);

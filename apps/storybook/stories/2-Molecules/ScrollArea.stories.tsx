@@ -109,7 +109,7 @@ export const WithContent: Story = {
       <div className="space-y-4">
         {Array.from({ length: 10 }).map((_, i) => (
           <div key={i} className="flex items-start gap-3">
-            <div className="h-8 w-8 rounded-full bg-muted flex-shrink-0" />
+            <div className="h-8 w-8 rounded-full bg-muted shrink-0" />
             <div className="space-y-1">
               <p className="text-sm font-medium">Usuario {i + 1}</p>
               <p className="text-sm text-muted-foreground">

@@ -26,7 +26,7 @@ export const Board: StoryObj = {
         <KanbanColumn title={<KanbanColumnTitle label="En progreso" variant="info" />} count={1}>
           <Card title="Resultados sin recibir" sub="Marta Ruiz · Web" />
         </KanbanColumn>
-        <KanbanColumn title={<KanbanColumnTitle label="Propuesta" dotClassName="bg-[var(--chart-1)]" />} count={0} isDropTarget>
+        <KanbanColumn title={<KanbanColumnTitle label="Propuesta" dotClassName="bg-(--chart-1)" />} count={0} isDropTarget>
           <KanbanEmpty>Suelta aquí</KanbanEmpty>
         </KanbanColumn>
       </KanbanBoard>
