@@ -1,4 +1,5 @@
 import { CaretUpDownIcon, GearIcon, MonitorIcon, MoonIcon, SignOutIcon, SunIcon, TranslateIcon } from "@phosphor-icons/react"
+import type { ReactNode } from "react"
 import { initialsFromName } from "../../lib/initials"
 import { defaultRenderLink, type RenderLink } from "../../lib/render-link"
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
@@ -77,6 +78,28 @@ const THEMES = [
   { value: "system", icon: MonitorIcon, label: "themeSystem" },
 ] as const
 
+/** Un submenú con sus opciones. En el móvil, donde no cabe al lado, van en el propio menú (`inline`). */
+function Choice({ inline, icon, label, children }: { inline: boolean; icon: ReactNode; label: string; children: ReactNode }) {
+  if (inline) {
+    return (
+      <>
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel>{label}</DropdownMenuLabel>
+        {children}
+      </>
+    )
+  }
+  return (
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger className="gap-2.5">
+        {icon}
+        {label}
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent>{children}</DropdownMenuSubContent>
+    </DropdownMenuSub>
+  )
+}
+
 /**
  * El usuario al pie de la barra (el `NavUser` de shadcn): configuración, tema, idioma y cerrar sesión. Con la barra
  * plegada se queda en el avatar.
@@ -139,43 +162,33 @@ export function UserMenu({
                   ),
                 })}
               </DropdownMenuItem>
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>
-                  <ThemeIcon />
-                  {l.theme}
-                </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent>
-                  <DropdownMenuRadioGroup value={theme} onValueChange={(v) => onThemeChange?.(v as UserMenuTheme)}>
-                    {THEMES.map(({ value, icon: Icon, label }) => (
-                      <DropdownMenuRadioItem key={value} value={value}>
-                        <Icon />
-                        {l[label]}
-                      </DropdownMenuRadioItem>
-                    ))}
-                  </DropdownMenuRadioGroup>
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>
-                  <TranslateIcon />
-                  {l.language}
-                </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent>
-                  <DropdownMenuRadioGroup value={language} onValueChange={onLanguageChange}>
-                    {languages.map(({ code, label }) => (
-                      <DropdownMenuRadioItem key={code} value={code} lang={code}>
-                        {label}
-                      </DropdownMenuRadioItem>
-                    ))}
-                  </DropdownMenuRadioGroup>
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
+              <Choice inline={isMobile} icon={<ThemeIcon />} label={l.theme}>
+                <DropdownMenuRadioGroup aria-label={l.theme} value={theme} onValueChange={(v) => onThemeChange?.(v as UserMenuTheme)}>
+                  {THEMES.map(({ value, icon: Icon, label }) => (
+                    <DropdownMenuRadioItem key={value} value={value}>
+                      <Icon />
+                      {l[label]}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </Choice>
+              <Choice inline={isMobile} icon={<TranslateIcon />} label={l.language}>
+                <DropdownMenuRadioGroup aria-label={l.language} value={language} onValueChange={onLanguageChange}>
+                  {languages.map(({ code, label }) => (
+                    <DropdownMenuRadioItem key={code} value={code} lang={code}>
+                      {label}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </Choice>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={onLogout}>
-              <SignOutIcon />
-              {l.logout}
-            </DropdownMenuItem>
+            <DropdownMenuGroup>
+              <DropdownMenuItem onSelect={onLogout}>
+                <SignOutIcon />
+                {l.logout}
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>

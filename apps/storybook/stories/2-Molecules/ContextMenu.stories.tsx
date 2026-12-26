@@ -71,20 +71,24 @@ function MenuDeFila() {
             Copiar teléfono
           </ContextMenuItem>
           <ContextMenuSub>
-            <ContextMenuSubTrigger className="gap-2">
+            <ContextMenuSubTrigger className="gap-2.5">
               <ShareNetwork />
               Compartir
             </ContextMenuSubTrigger>
             <ContextMenuSubContent>
-              <ContextMenuItem>Por correo</ContextMenuItem>
-              <ContextMenuItem>Por WhatsApp</ContextMenuItem>
+              <ContextMenuGroup>
+                <ContextMenuItem>Por correo</ContextMenuItem>
+                <ContextMenuItem>Por WhatsApp</ContextMenuItem>
+              </ContextMenuGroup>
             </ContextMenuSubContent>
           </ContextMenuSub>
         </ContextMenuGroup>
         <ContextMenuSeparator />
-        <ContextMenuCheckboxItem checked={pinned} onCheckedChange={setPinned}>
-          Fijar arriba
-        </ContextMenuCheckboxItem>
+        <ContextMenuGroup>
+          <ContextMenuCheckboxItem checked={pinned} onCheckedChange={setPinned}>
+            Fijar arriba
+          </ContextMenuCheckboxItem>
+        </ContextMenuGroup>
         <ContextMenuSeparator />
         <ContextMenuGroup>
           <ContextMenuLabel>Prioridad</ContextMenuLabel>
@@ -94,10 +98,12 @@ function MenuDeFila() {
           </ContextMenuRadioGroup>
         </ContextMenuGroup>
         <ContextMenuSeparator />
-        <ContextMenuItem variant="destructive">
-          <Trash />
-          Borrar
-        </ContextMenuItem>
+        <ContextMenuGroup>
+          <ContextMenuItem variant="destructive">
+            <Trash />
+            Borrar
+          </ContextMenuItem>
+        </ContextMenuGroup>
       </ContextMenuContent>
     </ContextMenu>
   );

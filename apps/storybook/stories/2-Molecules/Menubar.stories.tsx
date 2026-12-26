@@ -49,8 +49,10 @@ export const Barra: Story = {
               <MenubarSub>
                 <MenubarSubTrigger>Abrir reciente</MenubarSubTrigger>
                 <MenubarSubContent>
-                  <MenubarItem>Recepción de Serrano</MenubarItem>
-                  <MenubarItem>Recepción de Retiro</MenubarItem>
+                  <MenubarGroup>
+                    <MenubarItem>Recepción de Serrano</MenubarItem>
+                    <MenubarItem>Recepción de Retiro</MenubarItem>
+                  </MenubarGroup>
                 </MenubarSubContent>
               </MenubarSub>
             </MenubarGroup>
@@ -66,9 +68,11 @@ export const Barra: Story = {
         <MenubarMenu value="ver">
           <MenubarTrigger>Ver</MenubarTrigger>
           <MenubarContent>
-            <MenubarCheckboxItem checked={sidebar} onCheckedChange={setSidebar}>
-              Barra lateral
-            </MenubarCheckboxItem>
+            <MenubarGroup>
+              <MenubarCheckboxItem checked={sidebar} onCheckedChange={setSidebar}>
+                Barra lateral
+              </MenubarCheckboxItem>
+            </MenubarGroup>
             <MenubarSeparator />
             <MenubarRadioGroup value={theme} onValueChange={setTheme}>
               <MenubarRadioItem value="claro">Claro</MenubarRadioItem>

@@ -6,7 +6,7 @@ import { Button } from '../ui/button';
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Checkbox } from '../ui/checkbox';
 import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '../ui/field';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Skeleton } from '../ui/skeleton';
 
 /**
@@ -98,7 +98,9 @@ export function GoogleCalendarCard({ google, calendars, loadingCalendars, busy, 
               <Select value={eventId} onValueChange={setEventId}>
                 <SelectTrigger id={`${id}-event`}><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {writable.map((c) => <SelectItem key={c.id} value={c.id}>{c.summary}</SelectItem>)}
+                  <SelectGroup>
+                    {writable.map((c) => <SelectItem key={c.id} value={c.id}>{c.summary}</SelectItem>)}
+                  </SelectGroup>
                 </SelectContent>
               </Select>
             </Field>

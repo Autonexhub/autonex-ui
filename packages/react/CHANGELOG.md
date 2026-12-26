@@ -76,10 +76,16 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 
 #### Cambia sin que TypeScript avise
 
-- Botones y buscador miden 36 px, como los campos. Antes, 40.
-- `Select` mide lo que su texto. En un formulario, `className="w-full"`.
+- `Select`: las opciones van dentro de `SelectGroup`; sueltas, salen pegadas al borde de la lista. El campo mide lo que su texto (en un formulario, `className="w-full"`) y la lista se abre encima de él. Para abrirla debajo, `position="popper"`.
+- `Card` deja 24 px arriba, abajo y entre sus hijos. Lo que iba suelto dentro va en `CardContent`; una tabla, en `TableCard`.
+- `SheetContent` no trae relleno: lo llevan `SheetHeader` y `SheetFooter`, y el cuerpo lo pone con `px-6`.
+- `Dialog` mide 448 px, no tiene alto máximo ni se desplaza solo. Para uno largo, el ejemplo «Contenido largo» de Storybook.
+- `PopoverContent` separa sus hijos 16 px.
+- `DropdownMenuContent` mide lo que su botón, y 192 px como poco. Con textos largos, `className="w-56"`.
 - `Tabs` sale con fondo gris. Subrayadas, con `variant="line"`.
-- `Dialog` no tiene alto máximo ni se desplaza solo. Para uno largo, el ejemplo «Contenido largo» de Storybook.
+- Botones y buscador miden 36 px, como los campos. Antes, 40.
+- `Avatar` mide 32 px. Antes, 40, que ahora es `size="lg"`.
+- `Label` va en tinta y a 14 px. Antes, gris y a 12.
 - `FilterBar` enseña un filtro y guarda el resto en «Más filtros» (`inlineLimit`). Orden, agrupar y columnas van en «Vista». Ya no trae margen debajo.
 - Los colores de las gráficas son otros y van en otro orden.
 - En `AssistantChat`, la pregunta nueva se coloca arriba en lugar de bajar siempre al final.

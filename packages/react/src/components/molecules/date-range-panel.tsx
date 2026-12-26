@@ -3,7 +3,7 @@ import { startOfDay } from "date-fns";
 import type { DateRange } from "react-day-picker";
 import { Calendar } from "../ui/calendar";
 import { Command, CommandGroup, CommandItem, CommandList } from "../ui/command";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 
 export interface DateOperatorLabels {
   between: string;
@@ -72,9 +72,11 @@ export function DateRangePanel({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {(Object.keys(operatorLabels) as Operator[]).map((o) => (
-                <SelectItem key={o} value={o}>{operatorLabels[o]}</SelectItem>
-              ))}
+              <SelectGroup>
+                {(Object.keys(operatorLabels) as Operator[]).map((o) => (
+                  <SelectItem key={o} value={o}>{operatorLabels[o]}</SelectItem>
+                ))}
+              </SelectGroup>
             </SelectContent>
           </Select>
           {operator === "between" ? (

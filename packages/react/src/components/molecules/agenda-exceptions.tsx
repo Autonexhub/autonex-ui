@@ -3,7 +3,7 @@ import { TrashIcon } from '@phosphor-icons/react';
 import { Button } from '../ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '../ui/item';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { DatePicker } from './date-picker';
 import { TimeSelect, type TimeSelectLabels } from './time-select';
 import { dateLong } from '../../lib/booking-time';
@@ -94,8 +94,10 @@ export function AgendaExceptions({ items, busy, today, onAdd, onRemove, labels: 
           <Select value={kind} onValueChange={(v) => setKind(v as 'off' | 'custom')}>
             <SelectTrigger className="w-40" aria-label={l.kind}><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="off">{l.off}</SelectItem>
-              <SelectItem value="custom">{l.custom}</SelectItem>
+              <SelectGroup>
+                <SelectItem value="off">{l.off}</SelectItem>
+                <SelectItem value="custom">{l.custom}</SelectItem>
+              </SelectGroup>
             </SelectContent>
           </Select>
           {kind === 'custom' && (

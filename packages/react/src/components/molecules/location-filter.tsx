@@ -122,7 +122,7 @@ export function LocationFilter({ align = "start", className, ...section }: Locat
           className={className}
         />
       </PopoverTrigger>
-      <PopoverContent className="w-64 p-0" align={align}>
+      <PopoverContent className="p-0" align={align}>
         <LocationFilterSection {...section} />
       </PopoverContent>
     </Popover>

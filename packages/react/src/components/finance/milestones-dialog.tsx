@@ -5,7 +5,7 @@ import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { FieldError } from "../ui/field";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 import { milestonesError, milestonesServerError } from "./forecast-view";
 import { centsToEurosText, monthChoices } from "./form-inputs";
@@ -147,11 +147,13 @@ export function MilestonesDialog({
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {monthChoices([r.month]).map((m) => (
-                          <SelectItem key={m} value={m}>
-                            {capFirst(formatMonthLong(m))}
-                          </SelectItem>
-                        ))}
+                        <SelectGroup>
+                          {monthChoices([r.month]).map((m) => (
+                            <SelectItem key={m} value={m}>
+                              {capFirst(formatMonthLong(m))}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
                       </SelectContent>
                     </Select>
                   </TableCell>

@@ -42,6 +42,19 @@ describe("letra", () => {
   })
 })
 
+describe("montaje", () => {
+  it("cada opción de una lista o de un menú, dentro de su grupo: suelta sale pegada al borde", () => {
+    const list = "Select|DropdownMenu|ContextMenu|Menubar|Command"
+    const group = new RegExp(`<((?:${list})(?:Radio)?Group)\\b(?:(?!<\\1\\b)[^])*?</\\1>`, "g")
+    const item = new RegExp(`<(?:${list})(?:Checkbox|Radio)?Item\\b`, "g")
+    const loose = (code: string): string[] => {
+      const rest = code.replace(group, "")
+      return rest === code ? (code.match(item) ?? []) : loose(rest)
+    }
+    expect(own.flatMap((f) => loose(f.lines.join("\n")).map((tag) => `${f.name}: ${tag}`))).toEqual([])
+  })
+})
+
 describe("contraste del tema claro", () => {
   const css = readFileSync(join(repo, "packages/tokens/src/index.css"), "utf8")
   const light = css.slice(css.indexOf(":root"), css.indexOf(".dark"))

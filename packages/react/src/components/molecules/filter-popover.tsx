@@ -201,7 +201,7 @@ export function FilterPopover<V extends string | number = string>({
           className={className}
         />
       </PopoverTrigger>
-      <PopoverContent className="w-64 p-0" align={align}>
+      <PopoverContent className="p-0" align={align}>
         <FilterList {...list} onPicked={() => setOpen(false)} />
       </PopoverContent>
     </Popover>

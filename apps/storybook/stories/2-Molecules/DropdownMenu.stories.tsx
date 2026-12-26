@@ -54,19 +54,21 @@ export const Acciones: Story = {
             <DropdownMenuShortcut>⌘E</DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuSub defaultOpen>
-            <DropdownMenuSubTrigger>
+            <DropdownMenuSubTrigger className="gap-2.5">
               <ShareNetwork />
               Compartir
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
-              <DropdownMenuItem>
-                <Envelope />
-                Por correo
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <Link />
-                Copiar enlace
-              </DropdownMenuItem>
+              <DropdownMenuGroup>
+                <DropdownMenuItem>
+                  <Envelope />
+                  Por correo
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <Link />
+                  Copiar enlace
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
             </DropdownMenuSubContent>
           </DropdownMenuSub>
           <DropdownMenuItem disabled>

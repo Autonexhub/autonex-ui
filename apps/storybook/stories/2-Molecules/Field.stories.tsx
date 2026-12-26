@@ -19,6 +19,7 @@ import {
   Input,
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -85,8 +86,10 @@ export const Ajustes: Story = {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="correo">Correo</SelectItem>
-              <SelectItem value="whatsapp">WhatsApp</SelectItem>
+              <SelectGroup>
+                <SelectItem value="correo">Correo</SelectItem>
+                <SelectItem value="whatsapp">WhatsApp</SelectItem>
+              </SelectGroup>
             </SelectContent>
           </Select>
         </Field>
@@ -131,8 +134,10 @@ export const Formulario: Story = {
                     <SelectValue placeholder="Elige uno" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="norte">Centro Norte</SelectItem>
-                    <SelectItem value="sur">Centro Sur</SelectItem>
+                    <SelectGroup>
+                      <SelectItem value="norte">Centro Norte</SelectItem>
+                      <SelectItem value="sur">Centro Sur</SelectItem>
+                    </SelectGroup>
                   </SelectContent>
                 </Select>
               </Field>

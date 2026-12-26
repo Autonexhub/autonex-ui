@@ -264,4 +264,29 @@ describe("UserMenu", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Cerrar sesión" }))
     expect(onLogout).toHaveBeenCalledOnce()
   })
+
+  it("en el móvil, el tema y el idioma van en el propio menú: al lado no cabe otro", () => {
+    window.innerWidth = 390
+    const onThemeChange = vi.fn()
+    const onLanguageChange = vi.fn()
+    inSidebar(
+      <UserMenu
+        user={{ name: "Lucía Martín", email: "lucia@ejemplo.com" }}
+        theme="light"
+        onThemeChange={onThemeChange}
+        language="es"
+        onLanguageChange={onLanguageChange}
+      />,
+    )
+    const open = () => fireEvent.keyDown(screen.getByRole("button", { name: /Lucía Martín/ }), { key: "Enter" })
+    const option = (group: string, name: string) => within(screen.getByRole("group", { name: group })).getByRole("menuitemradio", { name })
+    open()
+    expect(option("Tema", "Claro").getAttribute("aria-checked")).toBe("true")
+    fireEvent.click(option("Tema", "Oscuro"))
+    expect(onThemeChange).toHaveBeenCalledWith("dark")
+    open()
+    expect(option("Idioma", "Español").getAttribute("aria-checked")).toBe("true")
+    fireEvent.click(option("Idioma", "Català"))
+    expect(onLanguageChange).toHaveBeenCalledWith("ca")
+  })
 })

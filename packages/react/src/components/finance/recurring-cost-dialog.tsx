@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { Switch } from "../ui/switch";
 import { Textarea } from "../ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "../ui/toggle-group";
@@ -266,11 +266,13 @@ export function RecurringCostDialog({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {COST_CATEGORIES.map((c) => (
-                      <SelectItem key={c} value={c}>
-                        {labels.categories[c]}
-                      </SelectItem>
-                    ))}
+                    <SelectGroup>
+                      {COST_CATEGORIES.map((c) => (
+                        <SelectItem key={c} value={c}>
+                          {labels.categories[c]}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
                   </SelectContent>
                 </Select>
                 <FieldDescription>{labels.categoryHints[category]}</FieldDescription>
@@ -331,11 +333,13 @@ export function RecurringCostDialog({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {RECURRING_FREQUENCIES.map((f) => (
-                      <SelectItem key={f} value={f}>
-                        {labels.frequencies[f]}
-                      </SelectItem>
-                    ))}
+                    <SelectGroup>
+                      {RECURRING_FREQUENCIES.map((f) => (
+                        <SelectItem key={f} value={f}>
+                          {labels.frequencies[f]}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
                   </SelectContent>
                 </Select>
               </Field>
@@ -385,11 +389,13 @@ export function RecurringCostDialog({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {monthsList.map((m) => (
-                      <SelectItem key={m} value={m}>
-                        {capFirst(formatMonthLong(m))}
-                      </SelectItem>
-                    ))}
+                    <SelectGroup>
+                      {monthsList.map((m) => (
+                        <SelectItem key={m} value={m}>
+                          {capFirst(formatMonthLong(m))}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
                   </SelectContent>
                 </Select>
               </Field>
@@ -400,12 +406,14 @@ export function RecurringCostDialog({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={NO_END}>{labels.endNone}</SelectItem>
-                    {monthsList.map((m) => (
-                      <SelectItem key={m} value={m}>
-                        {capFirst(formatMonthLong(m))}
-                      </SelectItem>
-                    ))}
+                    <SelectGroup>
+                      <SelectItem value={NO_END}>{labels.endNone}</SelectItem>
+                      {monthsList.map((m) => (
+                        <SelectItem key={m} value={m}>
+                          {capFirst(formatMonthLong(m))}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
                   </SelectContent>
                 </Select>
                 {endError && <FieldError>{endError}</FieldError>}

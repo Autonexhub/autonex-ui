@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { FieldError } from "../ui/field";
 import { Input } from "../ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 import { ToggleGroup, ToggleGroupItem } from "../ui/toggle-group";
 import { CushionEditor, type CushionEditorLabels } from "./cushion-editor";
@@ -248,11 +248,13 @@ function HireRow({ hire, index, onChange, onRemove, labels }: { hire: PlanHire; 
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {months.map((m) => (
-              <SelectItem key={m} value={m}>
-                {capFirst(formatMonthAxis(m))}
-              </SelectItem>
-            ))}
+            <SelectGroup>
+              {months.map((m) => (
+                <SelectItem key={m} value={m}>
+                  {capFirst(formatMonthAxis(m))}
+                </SelectItem>
+              ))}
+            </SelectGroup>
           </SelectContent>
         </Select>
       </TableCell>

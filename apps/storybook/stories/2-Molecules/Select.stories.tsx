@@ -59,8 +59,10 @@ export const Lista: Story = {
 
 const Opciones = () => (
   <SelectContent>
-    <SelectItem value="serrano">Serrano</SelectItem>
-    <SelectItem value="retiro">Retiro</SelectItem>
+    <SelectGroup>
+      <SelectItem value="serrano">Serrano</SelectItem>
+      <SelectItem value="retiro">Retiro</SelectItem>
+    </SelectGroup>
   </SelectContent>
 );
 

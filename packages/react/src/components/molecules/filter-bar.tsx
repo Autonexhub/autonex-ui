@@ -7,7 +7,7 @@ import { Button } from "../ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from "../ui/command";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { ActiveFilters, type ActiveFilter } from "./active-filters";
 import { DateRangePanel, dateRangePopoverClass, defaultDateOperatorLabels, type DateOperatorLabels } from "./date-range-panel";
 import { FilterList, FilterOptions, FilterTrigger, type FilterOption, type FilterOptionsProps } from "./filter-popover";
@@ -288,7 +288,7 @@ export function FilterBar<S extends FilterBarState = FilterBarState>({
       count: pinned ? undefined : chosen.length,
       value: pinned ? options.find((o) => selected.includes(o.id))?.label : undefined,
       active: chosen.length > 0 && !pinned,
-      className: "w-64 p-0",
+      className: "p-0",
       panel: (
         <FilterList
           key={f.key}
@@ -449,7 +449,7 @@ function MoreFilters({ filters, openKey, onOpen, labels, disabled }: {
       <PopoverTrigger asChild>
         <FilterTrigger label={labels.moreFilters} count={filters.filter((f) => f.active).length} disabled={disabled} />
       </PopoverTrigger>
-      <PopoverContent className={cn(current?.className ?? "w-64 p-0", "gap-0")} align="start">
+      <PopoverContent className={cn(current?.className ?? "p-0", "gap-0")} align="start">
         {current ? (
           <>
             <div className="flex items-center gap-1 px-2.5 pt-2.5">
@@ -504,7 +504,7 @@ function ViewMenu({ sections, labels, searchThreshold, disabled }: {
           disabled={disabled}
         />
       </PopoverTrigger>
-      <PopoverContent className="w-64 p-0" align="end">
+      <PopoverContent className="p-0" align="end">
         <Command>
           {sections.some((s) => s.options.length > searchThreshold) && <CommandInput placeholder={labels.search} />}
           <CommandList className="max-h-[calc(var(--radix-popover-content-available-height)-1rem)]">
@@ -541,9 +541,11 @@ function DatePanel({ dateFields, field, range, active, onChange, onDone, labels 
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {dateFields.map((d) => (
-                <SelectItem key={d.value} value={d.value}>{d.label}</SelectItem>
-              ))}
+              <SelectGroup>
+                {dateFields.map((d) => (
+                  <SelectItem key={d.value} value={d.value}>{d.label}</SelectItem>
+                ))}
+              </SelectGroup>
             </SelectContent>
           </Select>
         </div>
