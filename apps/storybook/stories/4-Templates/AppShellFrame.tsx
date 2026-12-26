@@ -56,6 +56,8 @@ const noop = () => {};
 
 interface Module {
   label: string;
+  /** Cómo se llama su página en la miga, si no es igual. */
+  page?: string;
   icon: SidebarIcon;
   badge?: string;
   children?: Module[];
@@ -75,6 +77,7 @@ const AREAS: Record<AreaId, { label: string; icon: SidebarIcon; groups: Array<{ 
         modules: [
           {
             label: 'Todas',
+            page: 'Conversaciones',
             icon: ChatsCircleIcon,
             children: [
               { label: 'Teléfono', icon: PhoneIcon },
@@ -91,9 +94,9 @@ const AREAS: Record<AreaId, { label: string; icon: SidebarIcon; groups: Array<{ 
           { label: 'Campañas', icon: MegaphoneIcon },
           { label: 'Llamadas salientes', icon: PhoneOutgoingIcon },
           { label: 'Plantillas', icon: ChatTextIcon },
-          { label: 'Correos', icon: EnvelopeIcon },
         ],
       },
+      { label: 'Notificaciones', modules: [{ label: 'Correos', icon: EnvelopeIcon }] },
       {
         label: 'Configuración',
         modules: [
@@ -297,7 +300,7 @@ export function AppShellFrame({
         open={open}
         onOpenChange={setOpen}
         sectionLabel={AREAS[area].label}
-        pageLabel={page}
+        pageLabel={ALL_MODULES.find((m) => m.label === page)?.page ?? page}
         pageHref="#"
         entityLabel={entity}
         onFeedback={noop}

@@ -7,7 +7,8 @@ import { ConversationsPage } from './ConversationsPage';
  * 1. El título y una frase.
  * 2. `Tabs` con `variant="line"`, si la página tiene secciones.
  * 3. `FilterBar`: buscador, filtros y «Vista», con el orden y las columnas.
- * 4. `ResponsiveList`: la tabla, o fichas en el móvil. Trae el orden, las casillas, la carga y el vacío.
+ * 4. `ResponsiveList`: la tabla, o fichas en el móvil. Trae el orden, las casillas, la carga y el vacío. Un botón dentro
+ *    de la fila, como la estrella, para el clic (`stopPropagation`): si no, la abriría.
  *
  * Todas las páginas van dentro de `AppShell`.
  */

@@ -1,3 +1,4 @@
+import { useState, type ComponentProps } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Toggle } from '@autonexhub/react';
 import { BookmarkSimple } from '@phosphor-icons/react';
@@ -11,21 +12,27 @@ const meta: Meta<typeof Toggle> = {
 export default meta;
 type Story = StoryObj<typeof Toggle>;
 
-/** Al pulsarlo se rellena el icono, no solo el fondo. */
+function Marcador({ defaultPressed = false, children, ...props }: ComponentProps<typeof Toggle>) {
+  const [pressed, setPressed] = useState(defaultPressed);
+  return (
+    <Toggle pressed={pressed} onPressedChange={setPressed} {...props}>
+      <BookmarkSimple weight={pressed ? 'fill' : 'regular'} />
+      {children}
+    </Toggle>
+  );
+}
+
+/** Al pulsarlo se rellena el icono (`weight="fill"`), no solo el fondo. */
 export const Estados: Story = {
   render: () => (
     <div className="flex items-center gap-4">
-      <Toggle aria-label="Guardar en marcadores">
-        <BookmarkSimple />
-      </Toggle>
-      <Toggle variant="outline" className="group/marcador" defaultPressed>
-        <BookmarkSimple className="group-data-[state=on]/marcador:fill-foreground" />
+      <Marcador aria-label="Guardar en marcadores" />
+      <Marcador variant="outline" defaultPressed>
         Marcador
-      </Toggle>
-      <Toggle variant="outline" disabled>
-        <BookmarkSimple />
+      </Marcador>
+      <Marcador variant="outline" disabled>
         Marcador
-      </Toggle>
+      </Marcador>
     </div>
   ),
 };
