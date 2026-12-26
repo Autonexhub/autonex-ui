@@ -76,7 +76,7 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 
 #### Cambia sin que TypeScript avise
 
-- Botones, campos y buscador miden 36 px. Antes, 40.
+- Botones y buscador miden 36 px, como los campos. Antes, 40.
 - `Select` mide lo que su texto. En un formulario, `className="w-full"`.
 - `Tabs` sale con fondo gris. Subrayadas, con `variant="line"`.
 - `Dialog` no tiene alto máximo ni se desplaza solo. Para uno largo, el ejemplo «Contenido largo» de Storybook.
