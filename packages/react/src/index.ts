@@ -473,3 +473,8 @@ export type { AgendaException, AgendaExceptionsLabels } from "./components/molec
 export {
   tzOffsetMs, wallToInstant, viewerTimeZone, tzCity, timeIn, endTime, guestTime, dateLong, toDateKey, fromDateKey, googleCalendarUrl,
 } from "./lib/booking-time"
+export {
+  IntegrationCard, IntegrationCardSkeleton, IntegrationStatusBadge, IntegrationDetailHeader, IntegrationPrompt,
+  defaultIntegrationStatusLabels,
+} from "./components/molecules/integrations"
+export type { IntegrationState, IntegrationStatusLabels, IntegrationCardProps } from "./components/molecules/integrations"

@@ -9,7 +9,7 @@ const DOT: Record<StatusDotVariant, string> = {
   warning: 'bg-warning',
   destructive: 'bg-destructive',
   info: 'bg-brand',
-  secondary: 'bg-muted-foreground/60',
+  secondary: 'bg-muted-foreground opacity-60', // /60 is not generated for var() colours
 };
 
 export interface StatusDotProps extends React.HTMLAttributes<HTMLSpanElement> {

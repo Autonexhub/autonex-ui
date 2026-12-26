@@ -1,5 +1,18 @@
 # @autonexhub/react
 
+## 11.9.0
+
+### Minor Changes
+
+- Integrations (Marta › Integraciones): `IntegrationCard` (+ `IntegrationCardSkeleton`), `IntegrationStatusBadge`
+  (connected / disconnected / error / platform / unconfigured), `IntegrationDetailHeader` and `IntegrationPrompt`, the
+  compact «Conecta X» call to action any screen shows when it needs a service.
+
+### Patch Changes
+
+- StatusDot: the neutral (`secondary`) dot was invisible — `bg-muted-foreground/60` is not generated for a `var()`
+  colour. It is now `bg-muted-foreground` at 60 % opacity.
+
 ## 11.8.0
 
 ### Minor Changes
