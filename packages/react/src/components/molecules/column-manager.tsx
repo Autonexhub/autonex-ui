@@ -1,29 +1,18 @@
-import { useState, useEffect, useMemo } from 'react';
-import {
-  DndContext,
-  closestCenter,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  DragEndEvent,
-} from '@dnd-kit/core';
-import {
-  arrayMove,
-  SortableContext,
-  sortableKeyboardCoordinates,
-  useSortable,
-  verticalListSortingStrategy,
-} from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
+import { useEffect, useMemo, useState } from 'react';
+import { ColumnsIcon } from "@phosphor-icons/react";
+import { cn } from "../../lib/utils";
 import { Checkbox } from "../ui/checkbox";
+import { Label } from "../ui/label";
 import {
   Popover,
   PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
   PopoverTrigger,
 } from "../ui/popover";
-import { Columns, DotsSix as GripHorizontal } from "@phosphor-icons/react";
+import { Separator } from "../ui/separator";
 import { FilterTrigger } from "./filter-popover";
+import { SortableList, SortableRow } from "./sortable-list";
 
 export interface ColumnDefinition {
   id: string;
@@ -49,125 +38,54 @@ interface ColumnManagerProps {
   footer?: React.ReactNode;
 }
 
-interface SortableItemProps {
-  column: ColumnDefinition;
-  isVisible: boolean;
-  onToggle: (visible: boolean) => void;
-}
-
-function SortableItem({ column, isVisible, onToggle }: SortableItemProps) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: column.id });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.5 : 1,
-  };
-
-  return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className="flex items-center gap-2 py-1.5 px-1 rounded-sm hover:bg-muted/50"
-    >
-      <button
-        {...attributes}
-        {...listeners}
-        className="cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground p-0.5"
-      >
-        <GripHorizontal className="h-4 w-4" />
-      </button>
-      <Checkbox
-        id={`col-${column.id}`}
-        checked={isVisible}
-        onCheckedChange={(checked) => onToggle(!!checked)}
-        disabled={column.required}
-      />
-      <label
-        htmlFor={`col-${column.id}`}
-        className={`text-sm flex-1 cursor-pointer ${column.required ? 'text-muted-foreground' : ''}`}
-      >
-        {column.label}
-      </label>
-    </div>
-  );
-}
-
+/** El botón «Columnas» de una tabla: qué columnas se ven y en qué orden. */
 export function ColumnManager({
   columns,
   visibleColumns,
   columnOrder,
   onVisibilityChange,
   onOrderChange,
-  label,
-  description,
+  label = 'Columnas',
+  description = 'Arrastra para reordenar',
   footer,
 }: ColumnManagerProps) {
   const [open, setOpen] = useState(false);
-
-  const sensors = useSensors(
-    useSensor(PointerSensor),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    })
-  );
-
-  // Sort columns by the current order
-  const orderedColumns = [...columns].sort((a, b) => {
-    const aIndex = columnOrder.indexOf(a.id);
-    const bIndex = columnOrder.indexOf(b.id);
-    if (aIndex === -1) return 1;
-    if (bIndex === -1) return -1;
-    return aIndex - bIndex;
-  });
-
-  function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event;
-
-    if (over && active.id !== over.id) {
-      const oldIndex = columnOrder.indexOf(active.id as string);
-      const newIndex = columnOrder.indexOf(over.id as string);
-      const newOrder = arrayMove(columnOrder, oldIndex, newIndex);
-      onOrderChange(newOrder);
-    }
-  }
+  const place = (id: string) => {
+    const i = columnOrder.indexOf(id);
+    return i === -1 ? columnOrder.length : i;
+  };
+  const ordered = [...columns].sort((a, b) => place(a.id) - place(b.id));
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <FilterTrigger icon={<Columns />} label={label ?? 'Columnas'} />
+        <FilterTrigger icon={<ColumnsIcon />} label={label} />
       </PopoverTrigger>
-      <PopoverContent className="w-56 gap-0 p-2" align="start">
-        <div className="px-1 pb-2 text-xs font-medium text-muted-foreground">
-          {description ?? 'Arrastra para reordenar'}
-        </div>
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
-        >
-          <SortableContext
-            items={orderedColumns.map(c => c.id)}
-            strategy={verticalListSortingStrategy}
-          >
-            {orderedColumns.map((column) => (
-              <SortableItem
-                key={column.id}
-                column={column}
-                isVisible={visibleColumns.includes(column.id)}
-                onToggle={(visible) => onVisibilityChange(column.id, visible)}
+      <PopoverContent className="w-56 gap-2 p-2" align="start">
+        <PopoverHeader className="px-2 pt-1">
+          <PopoverDescription>{description}</PopoverDescription>
+        </PopoverHeader>
+        <SortableList ids={ordered.map((c) => c.id)} onReorder={onOrderChange}>
+          {ordered.map((c) => (
+            <SortableRow key={c.id} id={c.id} handleLabel={`${description}: ${c.label}`}>
+              <Checkbox
+                id={`col-${c.id}`}
+                checked={visibleColumns.includes(c.id)}
+                onCheckedChange={(checked) => onVisibilityChange(c.id, !!checked)}
+                disabled={c.required}
               />
-            ))}
-          </SortableContext>
-        </DndContext>
-        {footer && <div className="border-t border-border mt-2 pt-2 px-1">{footer}</div>}
+              <Label htmlFor={`col-${c.id}`} className={cn('flex-1 cursor-pointer font-normal', c.required && 'text-muted-foreground')}>
+                {c.label}
+              </Label>
+            </SortableRow>
+          ))}
+        </SortableList>
+        {footer && (
+          <>
+            <Separator />
+            <div className="px-2 pb-1">{footer}</div>
+          </>
+        )}
       </PopoverContent>
     </Popover>
   );

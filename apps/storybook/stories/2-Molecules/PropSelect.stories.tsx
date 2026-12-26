@@ -36,7 +36,7 @@ function Owner({ initial = null, options = people, disabled, readOnly }: {
         ariaLabel="Cambiar responsable"
         renderValue={
           <span className="inline-flex min-w-0 items-center gap-2">
-            <PersonAvatar person={current?.person ?? null} size="xs" />
+            <PersonAvatar person={current?.person ?? null} />
             <span className={current ? 'truncate' : 'text-muted-foreground'}>{current?.label ?? 'Sin responsable'}</span>
           </span>
         }

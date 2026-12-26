@@ -1,277 +1,104 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import {
-  AssistantSidePanel,
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@autonexhub/react';
+import { AssistantSidePanel, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@autonexhub/react';
 import { AppShellFrame } from './AppShellFrame';
 import { hilo, TURNOS } from '../assistant-mocks';
 
 const noop = () => undefined;
 
-/**
- * El chasis del panel con navegación por reinos (Bruno 29/10, sobre el chasis
- * inset del 03/09). Es el componente `AppShell` del paquete (con `RealmRail` y
- * `SidebarShell` en sus slots); `MainLayout` de la app lo monta aportando router,
- * contextos y datos. El marco `AppShellFrame.tsx` lo contiene en un bloque con `transform`
- * para que los elementos `fixed` queden dentro del canvas de Storybook.
- */
-const meta: Meta = {
+const CONVERSACIONES = [
+  ['María López', 'Quiere cambiar su cita del jueves', '14:32'],
+  ['Carlos Ruiz', 'Pregunta el precio del bono de diez sesiones', '13:45'],
+  ['Ana Martínez', 'Pide hablar con una persona', '12:15'],
+  ['Pedro García', 'Confirma la reserva de las 18:00', '11:30'],
+  ['Lucía Ferrer', 'Quiere saber el horario del sábado', '10:58'],
+];
+
+const Pagina = () => (
+  <div className="flex flex-col gap-6 p-6">
+    <div className="flex flex-col gap-1">
+      <h1 className="text-xl font-semibold tracking-tight">Conversaciones</h1>
+      <p className="text-sm text-muted-foreground">Lo que han hablado hoy tus clientes con el agente.</p>
+    </div>
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Cliente</TableHead>
+          <TableHead>De qué han hablado</TableHead>
+          <TableHead className="text-right">Hora</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {CONVERSACIONES.map(([cliente, tema, hora]) => (
+          <TableRow key={cliente}>
+            <TableCell className="font-medium">{cliente}</TableCell>
+            <TableCell className="text-muted-foreground">{tema}</TableCell>
+            <TableCell className="text-right tabular-nums">{hora}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  </div>
+);
+
+const meta: Meta<typeof AppShellFrame> = {
   title: '4-Templates/AppShell',
+  component: AppShellFrame,
   tags: ['autodocs'],
   parameters: {
     layout: 'fullscreen',
+    controls: { disable: true },
     docs: {
+      story: { inline: false, height: '720px' },
       description: {
         component: `
-**Chasis con reinos — decisión Bruno 29/10** (patrón Intercom + agente a la derecha estilo Hostinger).
-De izquierda a derecha, todo sobre el **lienzo** gris \`bg-sidebar\` (#F5F5F5, \`h-screen overflow-hidden\`):
+El armazón de la app: \`AppShell\` con sus piezas, todas sobre el \`Sidebar\` original de shadcn. Aquí funciona de verdad:
+cambia de área, pliega la lista, fija la barra o abre Rambo.
 
-1. **Rail de reinos (48px)** sobre el lienzo, sin tarjeta: organización arriba, los **reinos**
-   (Agentes IA, Operaciones y CRM), separador, los **contextos** a los que tienes acceso
-   (Admin, Finanzas y DevOps) y abajo Buscar (⌘K), Rambo IA y el avatar.
-   - Activo sobre el lienzo = **píldora blanca** con sombra mínima.
-   - **Al pasar el ratón** (retardo 150ms) se despliega como **tarjeta blanca de alto completo**
-     (208px, esquinas derechas redondeadas, \`shadow-elev\`) **por encima** de todo, sin mover la página.
-     Ahí el activo pasa a la píldora gris de la sidebar.
-   - **Chincheta** (arriba a la derecha, desplegado): fija el rail abierto a 208px **sobre el lienzo**
-     (sin tarjeta) y empuja el resto. Se recuerda por navegador.
-2. **Tarjeta de módulos (240px)**: blanca, flotante, mismo radio/borde/sombra que la del contenido.
-   Título del reino (17px, Inter 600) y **solo** los módulos de ese reino. Activo = píldora gris
-   \`bg-sidebar-accent\`, hover \`bg-sidebar-accent/60\`. Pie: cuota de minutos.
-   **Plegar** (botón de la cabecera) la **oculta entera**: se desliza por debajo del rail
-   mientras el contenido se abre (300ms ease-out a la vez).
-3. **Tarjeta de contenido** \`bg-background rounded-xl border border-border shadow-elev\` con la
-   **cabecera dentro** (\`h-12 border-b\`): [plegar] **Reino › Página** (› Entidad en fichas),
-   Comentarios y botón **Rambo IA** en lila (\`bg-ai-soft text-ai\`, igual abierto que cerrado).
-4. **Panel de Rambo IA (400px, opcional)**: tarjeta a la derecha que **estrecha** el contenido.
-   Es un slot (\`assistantPanel\`): ver 3-Organisms/AssistantSidePanel.
+- **\`RealmRail\`**, la barra de iconos: organización, áreas, contextos de trabajo y, abajo, Buscar, Rambo y el usuario.
+  Se despliega por encima al pasar el ratón; con la chincheta se queda abierta.
+- **\`SidebarShell\`**, la lista de módulos del área. Se pliega con el botón de la cabecera o con Ctrl+B (⌘B en Mac).
+- **La página**, en su tarjeta, con la miga arriba. Es lo único que se desplaza. Las páginas a toda altura (bandeja,
+  tablero) usan \`h-full\`, nunca \`100vh\`.
+- **Rambo** (\`assistantPanel\`), a la derecha: hace sitio, no tapa.
 
-**8px de aire** entre tarjetas y con los bordes. Medidas en **px**, nunca rem: la base tipográfica
-es 15px y \`w-60\`/\`left-12\` encogen (daba un hueco de 26px).
-
-**Scroll ÚNICO** dentro de la tarjeta de contenido (\`flex-1 min-h-0 overflow-y-auto\`): el
-documento nunca scrollea. **Páginas de altura completa** (Inbox, kanbans, fichas con columnas):
-\`h-full\` / \`flex flex-col h-full\` + \`flex-1 min-h-0 overflow-auto\`. **Nunca**
-\`calc(100vh-Npx)\` ni \`h-screen\` dentro del chasis.
-
-**El reino sale de la URL** (\`src/lib/realms.ts\`): las rutas no cambian.
+En el móvil no hay barra de iconos: el botón de la cabecera abre la lista como un panel y se cierra al ir a una página.
         `,
       },
     },
   },
+  args: { children: <Pagina /> },
 };
 
 export default meta;
-type Story = StoryObj;
+type Story = StoryObj<typeof AppShellFrame>;
 
-const rows = [
-  { nombre: 'María López', canal: 'Teléfono', estado: 'Completada', hora: '14:32' },
-  { nombre: 'Carlos Ruiz', canal: 'WhatsApp', estado: 'En curso', hora: '13:45' },
-  { nombre: 'Ana Martínez', canal: 'Web', estado: 'Pendiente', hora: '12:15' },
-  { nombre: 'Pedro García', canal: 'Instagram', estado: 'Completada', hora: '11:30' },
-];
+export const Completo: Story = {};
 
-export const Chasis: Story = {
-  name: 'Chasis con reinos (definitivo)',
-  render: () => (
-    <AppShellFrame page="Conversaciones">
-      <div className="px-10 py-6 space-y-6">
-        <div>
-          <h1 className="text-2xl font-semibold">Conversaciones</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Contenido de ejemplo dentro de la tarjeta: el scroll vive aquí, no en el documento.
-          </p>
-        </div>
-        <div className="rounded-xl border bg-card shadow-elev overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Conversación</TableHead>
-                <TableHead>Canal</TableHead>
-                <TableHead>Estado</TableHead>
-                <TableHead>Hora</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((r) => (
-                <TableRow key={r.nombre}>
-                  <TableCell className="font-medium">{r.nombre}</TableCell>
-                  <TableCell className="text-muted-foreground">{r.canal}</TableCell>
-                  <TableCell>
-                    <Badge variant={r.estado === 'Completada' ? 'success' : r.estado === 'En curso' ? 'info' : 'warning'}>
-                      {r.estado}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">{r.hora}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      </div>
-    </AppShellFrame>
-  ),
+export const BarraFijada: Story = {
+  name: 'Con la barra fijada, en una ficha',
+  args: { area: 'crm', page: 'Contactos', entity: 'Lucía Ferrer', railPinned: true, children: null },
 };
 
-export const ScrollLargo: Story = {
-  name: 'Scroll único dentro de la tarjeta',
-  render: () => (
-    <AppShellFrame page="Métricas">
-      <div className="px-10 py-6 space-y-4">
-        <h1 className="text-2xl font-semibold">Contenido más alto que la tarjeta</h1>
-        {Array.from({ length: 12 }, (_, i) => (
-          <Card key={i}>
-            <CardHeader>
-              <CardTitle className="text-base">Bloque {i + 1}</CardTitle>
-            </CardHeader>
-            <CardContent className="text-sm text-muted-foreground">
-              La cabecera (breadcrumb) se queda fija arriba de la tarjeta; solo scrollea esta zona.
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    </AppShellFrame>
-  ),
-  parameters: {
-    docs: { description: { story: 'Con contenido largo, la cabecera de la tarjeta no se mueve y el lienzo gris tampoco: un solo scroll.' } },
-  },
-};
-
-export const AlturaCompleta: Story = {
-  name: 'Página de altura completa (patrón flex)',
-  render: () => (
-    <AppShellFrame page="Casos Pendientes">
-      {/* Patrón: h-full + flex; cada panel scrollea por dentro. Nunca calc(100vh). */}
-      <div className="flex h-full overflow-hidden">
-        <div className="flex w-80 shrink-0 flex-col border-r border-border">
-          <div className="flex h-12 shrink-0 items-center border-b border-border px-4 text-sm font-medium">Conversaciones</div>
-          <div className="flex-1 min-h-0 overflow-y-auto">
-            {Array.from({ length: 30 }, (_, i) => (
-              <div key={i} className={`border-b border-border px-4 py-3 text-sm ${i === 0 ? 'bg-muted' : ''}`}>
-                Contacto {i + 1}
-                <div className="text-xs text-muted-foreground">Último mensaje…</div>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex h-12 shrink-0 items-center border-b border-border px-5 text-sm font-medium">Contacto 1</div>
-          <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4 text-sm text-muted-foreground">
-            {Array.from({ length: 24 }, (_, i) => (
-              <p key={i} className="mb-3">Mensaje {i + 1} del hilo.</p>
-            ))}
-          </div>
-          <div className="flex shrink-0 gap-2 border-t border-border p-3">
-            <div className="h-10 flex-1 rounded-lg border border-border" />
-            <Button>Enviar</Button>
-          </div>
-        </div>
-      </div>
-    </AppShellFrame>
-  ),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Inbox / kanbans / fichas: el contenedor de página hace `h-full` (o `flex flex-col h-full`) y las zonas que scrollean `flex-1 min-h-0 overflow-auto`. La altura la da la tarjeta, no el viewport.',
-      },
-    },
-  },
-};
-
-const Placeholder = ({ title, text }: { title: string; text: string }) => (
-  <div className="px-10 py-6">
-    <h1 className="text-xl font-semibold">{title}</h1>
-    <p className="mt-1 text-sm text-muted-foreground">{text}</p>
-  </div>
-);
-
-export const ReinoOperaciones: Story = {
-  name: 'Reino: Operaciones',
-  render: () => (
-    <AppShellFrame realm="operations" page="Centros">
-      <Placeholder title="Centros" text="La tarjeta de módulos solo enseña los módulos de Operaciones." />
-    </AppShellFrame>
-  ),
-};
-
-export const ReinoCRM: Story = {
-  name: 'Reino: CRM',
-  render: () => (
-    <AppShellFrame realm="crm" page="Contactos">
-      <Placeholder title="Contactos" text="La miga de pan empieza por el reino: CRM › Contactos." />
-    </AppShellFrame>
-  ),
-};
-
-export const RailDesplegado: Story = {
-  name: 'Rail desplegado (al pasar el ratón)',
-  render: () => (
-    <AppShellFrame realm="agents" page="Conversaciones" railExpanded>
-      <Placeholder title="Conversaciones" text="El rail flota por encima como tarjeta blanca de alto completo; la página no se mueve." />
-    </AppShellFrame>
-  ),
-};
-
-export const RailFijado: Story = {
-  name: 'Rail fijado (chincheta)',
-  render: () => (
-    <AppShellFrame realm="crm" page="Contactos" railPinned>
-      <Placeholder title="Contactos" text="Fijado: 208px sobre el lienzo gris, sin tarjeta; empuja la tarjeta de módulos y el contenido." />
-    </AppShellFrame>
-  ),
-};
-
-export const ModulosPlegados: Story = {
-  name: 'Tarjeta de módulos plegada',
-  render: () => (
-    <AppShellFrame realm="agents" page="Conversaciones" modulesCollapsed>
-      <Placeholder title="Conversaciones" text="Plegada desaparece entera; solo queda el rail." />
-    </AppShellFrame>
-  ),
+export const ListaPlegada: Story = {
+  name: 'Con la lista plegada',
+  args: { open: false },
 };
 
 export const ConRambo: Story = {
-  name: 'Con Rambo IA abierto',
-  render: () => (
-    <AppShellFrame realm="crm" page="Contactos" assistantOpen assistantPanel={<AssistantSidePanel className="h-full w-full" orgName="Joyas y Sangría" messages={[]} active={false} onSend={noop} onReset={noop} onOpenChats={noop} onClose={noop} />}>
-      <Placeholder title="Contactos" text="El panel de Rambo (400px) estrecha el contenido; se abre con el botón lila o desde el rail." />
-    </AppShellFrame>
-  ),
-};
-
-export const ConRamboConversacion: Story = {
-  name: 'Con Rambo IA respondiendo',
-  render: () => (
-    <AppShellFrame
-      realm="agents"
-      page="Métricas"
-      assistantOpen
-      assistantPanel={
-        <AssistantSidePanel
-          className="h-full w-full"
-          orgName="Joyas y Sangría"
-          active
-          messages={hilo(TURNOS.busca)}
-          onSend={noop}
-          onReset={noop}
-          onOpenChats={noop}
-          onClose={noop}
-        />
-      }
-    >
-      <Placeholder title="Métricas" text="El hilo sigue al navegar: el chat abierto se guarda por organización." />
-    </AppShellFrame>
-  ),
+  name: 'Con Rambo abierto',
+  args: {
+    open: false,
+    assistantOpen: true,
+    assistantPanel: (close) => (
+      <AssistantSidePanel
+        orgName="Joyas y Sangría"
+        active
+        messages={hilo(TURNOS.busca)}
+        onSend={noop}
+        onReset={noop}
+        onOpenChats={noop}
+        onClose={close}
+      />
+    ),
+  },
 };

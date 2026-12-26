@@ -195,3 +195,11 @@ describe("la entrada de los mensajes", () => {
     expect(fila(pregunta.content).className).not.toContain("animate-in");
   });
 });
+
+it("al abrirse se puede escribir sin que la página se mueva", () => {
+  const focus = vi.spyOn(HTMLElement.prototype, "focus");
+  render(chat());
+  expect(document.activeElement).toBe(screen.getByRole("textbox"));
+  expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+  focus.mockRestore();
+});

@@ -4,6 +4,7 @@ import { cn } from "../../lib/utils";
 import { Field, FieldGroup, FieldLabel } from "../ui/field";
 import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from "../ui/popover";
 import { Progress } from "../ui/progress";
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "../ui/sidebar";
 
 export interface QuotaView {
   pack_minutes: number;
@@ -70,7 +71,6 @@ function daysUntilRenewal(periodStart: string | null | undefined, today = new Da
 
 interface QuotaCardProps {
   view: QuotaView;
-  collapsed?: boolean;
   /** Solo para stories/tests: fija "hoy" para que el cálculo de días sea estable. */
   today?: Date;
   /** Textos (por defecto, español). La app los inyecta traducidos. */
@@ -78,7 +78,8 @@ interface QuotaCardProps {
 }
 
 /** Los minutos que quedan del plan, en el pie de la barra lateral. Al pulsar, lo consumido (y, al equipo, cada organización). */
-export function QuotaCard({ view: data, collapsed, today, labels: l = defaultQuotaLabels }: QuotaCardProps) {
+export function QuotaCard({ view: data, today, labels: l = defaultQuotaLabels }: QuotaCardProps) {
+  const { isMobile } = useSidebar();
   const orgs = data.per_org;
   const total = data.pack_minutes ?? 0;
   if (total <= 0) return null;
@@ -93,53 +94,53 @@ export function QuotaCard({ view: data, collapsed, today, labels: l = defaultQuo
   const subline = orgs ? l.orgsWithPack(orgs.length) : days === null ? l.monthlyCycle : l.renewsIn(days);
 
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          aria-label={over ? l.a11yOverPlan(minutes) : l.a11yRemaining(minutes)}
-          className={cn(
-            'w-full text-left rounded-md transition-colors hover:bg-sidebar-accent/60',
-            collapsed ? 'flex items-center justify-center p-1' : 'flex items-center gap-2 px-2 py-2',
-          )}
-        >
-          <ProgressRing pct={pct} tone={tone} size={collapsed ? 28 : 32} />
-          {!collapsed && (
-            <div className="min-w-0 flex-1">
-              <div className={cn("truncate text-sm font-medium tabular-nums", over && "text-destructive")}>
-                {over ? l.overPlan(minutes) : l.remaining(minutes)}
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <Popover>
+          <PopoverTrigger asChild>
+            <SidebarMenuButton
+              type="button"
+              size="lg"
+              aria-label={over ? l.a11yOverPlan(minutes) : l.a11yRemaining(minutes)}
+              className="data-[state=open]:bg-sidebar-accent"
+            >
+              <ProgressRing pct={pct} tone={tone} />
+              <div className="grid flex-1 text-left leading-tight">
+                <span className={cn("truncate font-medium text-foreground tabular-nums", over && "text-destructive")}>
+                  {over ? l.overPlan(minutes) : l.remaining(minutes)}
+                </span>
+                <span className="truncate text-xs text-muted-foreground">{subline}</span>
               </div>
-              <div className="truncate text-xs text-muted-foreground">{subline}</div>
-            </div>
-          )}
-        </button>
-      </PopoverTrigger>
-      <PopoverContent className="w-80" align="end" side="right">
-        <PopoverHeader>
-          <PopoverTitle>{orgs ? l.globalTitle : (data.pack_name ?? l.title)}</PopoverTitle>
-          <PopoverDescription>{l.currentMonth}</PopoverDescription>
-        </PopoverHeader>
-        <QuotaBar label={l.used} used={used} total={total} tone={tone} labels={l} />
-        {over && <p className="text-destructive tabular-nums">{l.overPlan(minutes)}</p>}
-        {orgs && orgs.length > 0 && (
-          <div className="flex min-h-0 flex-col gap-3">
-            <p className="text-muted-foreground">{l.perOrg(orgs.length)}</p>
-            <FieldGroup className="-mr-4 max-h-[40vh] gap-4 overflow-y-auto pr-4">
-              {orgs.map((o) => (
-                <QuotaBar
-                  key={o.id}
-                  label={o.name}
-                  used={o.minutes_used}
-                  total={o.pack_minutes}
-                  tone={quotaTone(o.pack_minutes > 0 ? (o.minutes_used / o.pack_minutes) * 100 : 0, o.minutes_used > o.pack_minutes)}
-                  labels={l}
-                />
-              ))}
-            </FieldGroup>
-          </div>
-        )}
-      </PopoverContent>
-    </Popover>
+            </SidebarMenuButton>
+          </PopoverTrigger>
+          <PopoverContent className={orgs ? "w-96" : "w-80"} align="end" side={isMobile ? "top" : "right"}>
+            <PopoverHeader>
+              <PopoverTitle>{orgs ? l.globalTitle : (data.pack_name ?? l.title)}</PopoverTitle>
+              <PopoverDescription>{l.currentMonth}</PopoverDescription>
+            </PopoverHeader>
+            <QuotaBar label={l.used} used={used} total={total} tone={tone} labels={l} />
+            {over && <p className="text-destructive tabular-nums">{l.overPlan(minutes)}</p>}
+            {orgs && orgs.length > 0 && (
+              <div className="flex min-h-0 flex-col gap-3">
+                <p className="text-muted-foreground">{l.perOrg(orgs.length)}</p>
+                <FieldGroup className="-mr-4 max-h-[40vh] gap-4 overflow-y-auto pr-4">
+                  {orgs.map((o) => (
+                    <QuotaBar
+                      key={o.id}
+                      label={o.name}
+                      used={o.minutes_used}
+                      total={o.pack_minutes}
+                      tone={quotaTone(o.pack_minutes > 0 ? (o.minutes_used / o.pack_minutes) * 100 : 0, o.minutes_used > o.pack_minutes)}
+                      labels={l}
+                    />
+                  ))}
+                </FieldGroup>
+              </div>
+            )}
+          </PopoverContent>
+        </Popover>
+      </SidebarMenuItem>
+    </SidebarMenu>
   );
 }
 
@@ -176,32 +177,21 @@ const ringStroke: Record<QuotaTone, string> = {
 };
 
 /** Anillo de progreso, que empieza arriba. */
-function ProgressRing({ pct, tone, size = 36, strokeWidth = 4 }: { pct: number; tone: QuotaTone; size?: number; strokeWidth?: number }) {
-  const r = (size - strokeWidth) / 2;
-  const c = 2 * Math.PI * r;
-  const offset = c * (1 - Math.min(100, Math.max(0, pct)) / 100);
+function ProgressRing({ pct, tone }: { pct: number; tone: QuotaTone }) {
+  const r = 14;
+  const length = 2 * Math.PI * r;
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox={`0 0 ${size} ${size}`}
-      className="shrink-0 -rotate-90"
-      role="img"
-      aria-hidden="true"
-    >
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={strokeWidth} className="stroke-border" />
+    <svg viewBox="0 0 32 32" className="size-8! -rotate-90" fill="none" strokeWidth={4} aria-hidden>
+      <circle cx={16} cy={16} r={r} className="stroke-border" />
       <circle
-        cx={size / 2}
-        cy={size / 2}
+        cx={16}
+        cy={16}
         r={r}
-        fill="none"
-        strokeWidth={strokeWidth}
         strokeLinecap="round"
-        strokeDasharray={c}
-        strokeDashoffset={offset}
-        className={cn('transition-[stroke-dashoffset] duration-300', ringStroke[tone])}
+        strokeDasharray={length}
+        strokeDashoffset={length * (1 - pct / 100)}
+        className={cn("transition-[stroke-dashoffset] duration-300", ringStroke[tone])}
       />
     </svg>
   );
 }
-

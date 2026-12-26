@@ -36,11 +36,7 @@ export interface AssistantSidePanelProps extends Omit<AssistantChatProps, "compa
   labels?: Partial<AssistantSidePanelLabels>;
 }
 
-/**
- * Panel lateral de Rambo IA (presentacional, sin hooks de datos ni router).
- * Cabecera h-12 con el pájaro en la tinta del texto; en reposo, el pájaro
- * grande en lila (`text-ai`), saludo con la organización y la caja abajo.
- */
+/** Rambo IA a la derecha de la página: su cabecera y, dentro, el chat o el saludo con la caja de escribir. */
 export function AssistantSidePanel({ orgName, active, onClose, labels, className, ...chat }: AssistantSidePanelProps) {
   const l = { ...DEFAULT_ASSISTANT_SIDE_PANEL_LABELS, ...labels };
 
@@ -48,14 +44,15 @@ export function AssistantSidePanel({ orgName, active, onClose, labels, className
     <aside
       aria-label={l.assistantName}
       className={cn(
-        "flex min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-background shadow-elev",
+        // El mismo marco que la tarjeta de la página (`SidebarInset` en `AppShell`).
+        "flex h-full min-h-0 flex-col overflow-hidden rounded-2xl bg-background shadow-sm",
         className,
       )}
     >
-      {/* Misma altura que la cabecera de la tarjeta de contenido (h-12). */}
-      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-3">
-        <BirdIcon weight="light" className="size-[18px] shrink-0 text-foreground" />
-        <span className="flex-1 truncate text-sm font-medium text-foreground">{l.assistantName}</span>
+      {/* La misma altura que la cabecera de la página. */}
+      <header className="flex h-12 shrink-0 items-center gap-2 border-b px-4">
+        <BirdIcon className="size-4 shrink-0 text-ai" />
+        <span className="flex-1 truncate text-sm font-medium">{l.assistantName}</span>
         {orgName && (
           <AssistantChatActions onOpenChats={chat.onOpenChats} onNewChat={chat.onReset} showNewChat={active} labels={l} />
         )}
@@ -77,7 +74,7 @@ export function AssistantSidePanel({ orgName, active, onClose, labels, className
           <Empty className="p-6">
             <EmptyHeader>
               <EmptyMedia className="text-ai">
-                <BirdIcon weight="light" className="size-8" />
+                <BirdIcon className="size-8" />
               </EmptyMedia>
               <EmptyTitle>{orgName ? l.greeting(orgName) : l.assistantName}</EmptyTitle>
               <EmptyDescription>{l.subtitle}</EmptyDescription>

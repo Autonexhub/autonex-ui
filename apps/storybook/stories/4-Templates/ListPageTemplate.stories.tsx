@@ -212,12 +212,12 @@ const meta: Meta = {
   parameters: {
     layout: 'fullscreen',
     docs: {
+      story: { inline: false, height: '720px' },
       description: {
         component: `
 Plantilla estándar de página de listado.
 
-Se muestra DENTRO del chasis inset (decisión Bruno 03/09, ver 4-Templates/AppShell):
-lienzo gris, sidebar sin borde y la página como tarjeta blanca con la cabecera dentro.
+Va dentro de \`AppShell\`, como todas las páginas.
 
 ## Claves
 - **Pestañas con \`variant="line"\`**: subrayado para filtrar por canal.
@@ -243,9 +243,8 @@ lienzo gris, sidebar sin borde y la página como tarjeta blanca con la cabecera 
 export default meta;
 type Story = StoryObj;
 
-// Marco = chasis inset real (4-Templates/AppShell).
 const inShell = (Story: React.ComponentType) => (
-  <AppShellFrame page="Conversaciones">
+  <AppShellFrame>
     <Story />
   </AppShellFrame>
 );

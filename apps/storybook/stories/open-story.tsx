@@ -7,8 +7,9 @@ function Opened({ name, children }: { name?: string; children: ReactNode }) {
   useEffect(() => {
     const triggers = [...(ref.current?.querySelectorAll<HTMLElement>('[aria-haspopup], [role=combobox]') ?? [])];
     const trigger = name ? triggers.find((t) => t.textContent?.startsWith(name)) : triggers[0];
-    // Un campo con lista se abre al apretar el ratón. Sin darle el foco: en Docs movería la página.
+    // Un campo con lista y un menú se abren al apretar el ratón. Sin darles el foco: en Docs movería la página.
     if (trigger instanceof HTMLInputElement) trigger.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    else if (trigger?.ariaHasPopup === 'menu') trigger.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
     else trigger?.click();
   }, [name]);
   return (

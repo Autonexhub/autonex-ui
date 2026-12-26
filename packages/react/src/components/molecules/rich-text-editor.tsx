@@ -1,183 +1,166 @@
-import { useRef, useEffect, useCallback, useState } from "react";
+import { useEffect, useRef, type ElementType } from "react";
 import { marked } from "marked";
 import TurndownService from "turndown";
 import { gfm } from "turndown-plugin-gfm";
-import { cn } from "../../lib/utils";
-import { Button } from "../ui/button";
 import {
-  TextB,
-  TextItalic,
-  ListBullets,
-  ListNumbers,
-  TextHTwo,
-  TextHThree,
-  LinkSimple,
-  Quotes,
-  Code,
-  ArrowUUpLeft,
-  ArrowUUpRight,
+  ArrowUUpLeftIcon,
+  ArrowUUpRightIcon,
+  CodeIcon,
+  LinkSimpleIcon,
+  ListBulletsIcon,
+  ListNumbersIcon,
+  QuotesIcon,
+  TextBIcon,
+  TextHThreeIcon,
+  TextHTwoIcon,
+  TextItalicIcon,
 } from "@phosphor-icons/react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "../ui/tooltip";
+import { cn } from "../../lib/utils";
+import { InputGroup, InputGroupAddon, InputGroupButton } from "../ui/input-group";
+import { Kbd } from "../ui/kbd";
+import { Separator } from "../ui/separator";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 
-// Convert markdown to HTML for display/editing
-const renderMarkdown = (md: string): string => (md ? (marked.parse(md) as string) : "");
+const toHtml = (markdown: string): string => (markdown ? (marked.parse(markdown) as string) : "");
 
-// Convert HTML back to markdown for storage
 const turndown = new TurndownService({ headingStyle: "atx", codeBlockStyle: "fenced" });
 turndown.use(gfm);
-const htmlToMarkdown = (html: string): string => turndown.turndown(html);
 
-interface RichTextEditorProps {
+/** Un botón de la barra: la orden del navegador que ejecuta y, si lo tiene, su atajo. */
+interface Tool {
+  label: string;
+  icon: ElementType;
+  command: string;
+  value?: string;
+  keys?: string;
+}
+
+const TOOLS: Tool[][] = [
+  [
+    { label: "Negrita", icon: TextBIcon, command: "bold", keys: "Ctrl B" },
+    { label: "Cursiva", icon: TextItalicIcon, command: "italic", keys: "Ctrl I" },
+  ],
+  [
+    { label: "Encabezado 2", icon: TextHTwoIcon, command: "formatBlock", value: "h2" },
+    { label: "Encabezado 3", icon: TextHThreeIcon, command: "formatBlock", value: "h3" },
+  ],
+  [
+    { label: "Lista", icon: ListBulletsIcon, command: "insertUnorderedList" },
+    { label: "Lista numerada", icon: ListNumbersIcon, command: "insertOrderedList" },
+  ],
+  [
+    { label: "Cita", icon: QuotesIcon, command: "formatBlock", value: "blockquote" },
+    { label: "Código", icon: CodeIcon, command: "formatBlock", value: "pre" },
+    { label: "Enlace", icon: LinkSimpleIcon, command: "createLink" },
+  ],
+  [
+    { label: "Deshacer", icon: ArrowUUpLeftIcon, command: "undo", keys: "Ctrl Z" },
+    { label: "Rehacer", icon: ArrowUUpRightIcon, command: "redo", keys: "Ctrl Y" },
+  ],
+];
+
+export interface RichTextEditorProps {
+  /** Markdown. */
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
   className?: string;
   minHeight?: string;
   disabled?: boolean;
+  id?: string;
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
 }
 
+/** Escribir con formato y guardar Markdown. Es un `InputGroup` con la barra de formato arriba. */
 export function RichTextEditor({
   value,
   onChange,
-  placeholder = "Escribe aquí...",
+  placeholder = "Escribe aquí…",
   className,
   minHeight = "150px",
   disabled = false,
+  ...aria
 }: RichTextEditorProps) {
-  const editorRef = useRef<HTMLDivElement>(null);
-  const [isFocused, setIsFocused] = useState(false);
-  const isInternalChange = useRef(false);
+  const editor = useRef<HTMLDivElement>(null);
+  // Lo que se teclea ya está en pantalla: solo se vuelve a pintar lo que llega de fuera.
+  const typed = useRef<string>(undefined);
 
-  // Initialize editor content from markdown value
   useEffect(() => {
-    if (editorRef.current && !isInternalChange.current) {
-      const html = renderMarkdown(value);
-      if (editorRef.current.innerHTML !== html) {
-        editorRef.current.innerHTML = html || "";
-      }
-    }
-    isInternalChange.current = false;
+    if (!editor.current || value === typed.current) return;
+    typed.current = value;
+    editor.current.innerHTML = toHtml(value);
   }, [value]);
 
-  const handleInput = useCallback(() => {
-    if (editorRef.current) {
-      isInternalChange.current = true;
-      const html = editorRef.current.innerHTML;
-      const markdown = htmlToMarkdown(html);
-      onChange(markdown);
-    }
-  }, [onChange]);
+  const save = () => {
+    typed.current = turndown.turndown(editor.current?.innerHTML ?? "");
+    onChange(typed.current);
+  };
 
-  const execCommand = useCallback((command: string, value?: string) => {
-    document.execCommand(command, false, value);
-    editorRef.current?.focus();
-    handleInput();
-  }, [handleInput]);
-
-  const insertHeading = useCallback((level: 2 | 3) => {
-    const tag = level === 2 ? "h2" : "h3";
-    document.execCommand("formatBlock", false, tag);
-    editorRef.current?.focus();
-    handleInput();
-  }, [handleInput]);
-
-  const insertLink = useCallback(() => {
-    const url = prompt("URL del enlace:");
-    if (url) {
-      execCommand("createLink", url);
-    }
-  }, [execCommand]);
-
-  const ToolbarButton = ({
-    icon: Icon,
-    onClick,
-    tooltip,
-    disabled: btnDisabled = false
-  }: {
-    icon: React.ElementType;
-    onClick: () => void;
-    tooltip: string;
-    disabled?: boolean;
-  }) => (
-    <TooltipProvider delayDuration={300}>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="h-8 w-8 p-0"
-            onClick={onClick}
-            disabled={disabled || btnDisabled}
-          >
-            <Icon className="h-4 w-4" />
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent side="top">
-          <p>{tooltip}</p>
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
-  );
+  const run = ({ command, value }: Tool) => {
+    const argument = command === "createLink" ? prompt("Dirección del enlace:") : value;
+    if (command === "createLink" && !argument) return;
+    document.execCommand(command, false, argument ?? undefined);
+    editor.current?.focus();
+    save();
+  };
 
   return (
-    <div
-      className={cn(
-        "rounded-md border border-input bg-background transition-[color,box-shadow]",
-        // Foco canónico del DS (mismo patrón que Input): border-ring + halo ring-ring/30
-        isFocused && "border-ring ring-2 ring-ring/30",
-        className,
-      )}
-    >
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-0.5 border-b border-border p-1 bg-muted/30">
-        <ToolbarButton icon={TextB} onClick={() => execCommand("bold")} tooltip="Negrita (Ctrl+B)" />
-        <ToolbarButton icon={TextItalic} onClick={() => execCommand("italic")} tooltip="Cursiva (Ctrl+I)" />
-        <div className="w-px h-5 bg-border mx-1" />
-        <ToolbarButton icon={TextHTwo} onClick={() => insertHeading(2)} tooltip="Encabezado 2" />
-        <ToolbarButton icon={TextHThree} onClick={() => insertHeading(3)} tooltip="Encabezado 3" />
-        <div className="w-px h-5 bg-border mx-1" />
-        <ToolbarButton icon={ListBullets} onClick={() => execCommand("insertUnorderedList")} tooltip="Lista" />
-        <ToolbarButton icon={ListNumbers} onClick={() => execCommand("insertOrderedList")} tooltip="Lista numerada" />
-        <div className="w-px h-5 bg-border mx-1" />
-        <ToolbarButton icon={Quotes} onClick={() => execCommand("formatBlock", "blockquote")} tooltip="Cita" />
-        <ToolbarButton icon={Code} onClick={() => execCommand("formatBlock", "pre")} tooltip="Código" />
-        <ToolbarButton icon={LinkSimple} onClick={insertLink} tooltip="Enlace" />
-        <div className="w-px h-5 bg-border mx-1" />
-        <ToolbarButton icon={ArrowUUpLeft} onClick={() => execCommand("undo")} tooltip="Deshacer (Ctrl+Z)" />
-        <ToolbarButton icon={ArrowUUpRight} onClick={() => execCommand("redo")} tooltip="Rehacer (Ctrl+Y)" />
-      </div>
-
-      {/* Editor */}
+    <InputGroup data-disabled={disabled} className={className}>
+      <InputGroupAddon align="block-start" className="flex-wrap gap-1 border-b py-2">
+        {TOOLS.map((group, i) => (
+          <div key={i} className="flex items-center gap-1">
+            {i > 0 && <Separator orientation="vertical" className="mr-1 data-vertical:h-4 data-vertical:self-auto" />}
+            {group.map((tool) => (
+              <Tooltip key={tool.label}>
+                <TooltipTrigger asChild>
+                  <InputGroupButton size="icon-sm" aria-label={tool.label} disabled={disabled} onClick={() => run(tool)}>
+                    <tool.icon />
+                  </InputGroupButton>
+                </TooltipTrigger>
+                <TooltipContent>
+                  {tool.label} {tool.keys && <Kbd>{tool.keys}</Kbd>}
+                </TooltipContent>
+              </Tooltip>
+            ))}
+          </div>
+        ))}
+      </InputGroupAddon>
       <div
-        ref={editorRef}
-        contentEditable={!disabled}
-        onInput={handleInput}
-        onFocus={() => setIsFocused(true)}
-        onBlur={() => setIsFocused(false)}
+        ref={editor}
+        role="textbox"
+        aria-multiline
+        aria-disabled={disabled || undefined}
+        data-slot="input-group-control"
         data-placeholder={placeholder}
+        contentEditable={!disabled}
+        suppressContentEditableWarning
+        onInput={save}
+        // Ctrl+B aquí es la negrita; sin esto, además plegaría la barra lateral.
+        onKeyDown={(e) => {
+          if (e.key.toLowerCase() === "b" && (e.metaKey || e.ctrlKey)) e.stopPropagation();
+        }}
+        style={{ minHeight }}
         className={cn(
-          "p-3 outline-hidden overflow-auto",
+          "w-full overflow-auto p-3 outline-hidden",
           "prose prose-sm max-w-none dark:prose-invert",
           "prose-headings:font-semibold prose-headings:tracking-tight",
-          "prose-h2:text-lg prose-h2:mt-4 prose-h2:mb-2",
-          "prose-h3:text-base prose-h3:mt-3 prose-h3:mb-1",
-          "prose-p:leading-relaxed prose-p:my-2",
+          "prose-h2:mt-4 prose-h2:mb-2 prose-h2:text-lg",
+          "prose-h3:mt-3 prose-h3:mb-1 prose-h3:text-base",
+          "prose-p:my-2 prose-p:leading-relaxed",
           "prose-strong:font-semibold",
-          "prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5",
+          "prose-ol:my-2 prose-ul:my-2 prose-li:my-0.5",
           "prose-a:underline",
-          "prose-code:bg-muted prose-code:px-1 prose-code:py-0.5 prose-code:rounded",
-          "prose-pre:bg-muted prose-pre:p-3 prose-pre:rounded-md",
-          "empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none",
-          disabled && "opacity-50 cursor-not-allowed"
+          "prose-code:rounded-md prose-code:bg-background prose-code:px-1 prose-code:py-0.5",
+          "prose-pre:rounded-xl prose-pre:bg-background prose-pre:p-3 prose-pre:text-foreground",
+          // Solo lo que hay escrito: `prose` añade comillas a las citas y acentos al código.
+          "prose-code:before:content-none prose-code:after:content-none [&_blockquote_p]:before:content-none [&_blockquote_p]:after:content-none",
+          "[&>:first-child]:mt-0 [&>:last-child]:mb-0",
+          "empty:before:pointer-events-none empty:before:text-muted-foreground empty:before:content-[attr(data-placeholder)]",
+          disabled && "cursor-not-allowed opacity-50",
         )}
-        style={{ minHeight }}
+        {...aria}
       />
-    </div>
+    </InputGroup>
   );
 }

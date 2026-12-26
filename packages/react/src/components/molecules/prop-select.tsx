@@ -160,7 +160,7 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
               <ComboboxCollection>
                 {(row: Row<Id>) => (
                   <ComboboxItem key={String(row.id)} value={row}>
-                    {row.person && <PersonAvatar person={row.person} size="xs" />}
+                    {row.person && <PersonAvatar person={row.person} className="-my-0.5" />}
                     {row.color && <span className="size-2 shrink-0 rounded-full" style={{ background: row.color }} aria-hidden />}
                     {row.icon}
                     <span className={cn("flex-1 truncate", row.id === null && "text-muted-foreground")}>{row.label}</span>

@@ -69,6 +69,11 @@ export const AssistantComposer = forwardRef<AssistantComposerHandle, AssistantCo
 
     useImperativeHandle(ref, () => ({ focus: () => textareaRef.current?.focus(), insertText }), [insertText]);
 
+    // Con el atributo `autoFocus`, el navegador movería la página hasta la caja.
+    useEffect(() => {
+      if (autoFocus) textareaRef.current?.focus({ preventScroll: true });
+    }, []);
+
     // Dictado: reposo → grabando (ondas + tiempo) → transcribiendo → texto en la caja.
     const [mode, setMode] = useState<"idle" | "recording" | "transcribing">("idle");
     const [levels, setLevels] = useState<number[]>([]);
@@ -164,7 +169,6 @@ export const AssistantComposer = forwardRef<AssistantComposerHandle, AssistantCo
         <InputGroupTextarea
           ref={textareaRef}
           value={value}
-          autoFocus={autoFocus}
           placeholder={placeholderText}
           aria-label={placeholderText}
           onChange={(e) => setValue(e.target.value)}

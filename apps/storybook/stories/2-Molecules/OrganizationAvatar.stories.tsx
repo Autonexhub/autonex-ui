@@ -6,10 +6,11 @@ const meta: Meta<typeof OrganizationAvatar> = {
   component: OrganizationAvatar,
   tags: ['autodocs'],
   parameters: {
+    layout: 'centered',
     docs: {
       description: {
         component:
-          'Marca cuadrada de una organización: logo si lo tiene y, si no, las iniciales de su nombre (una palabra → 1 letra, dos o más → 2).',
+          'La marca de una organización: el `Avatar` original, cuadrado y con sus tamaños (`size`). Casi ninguna tiene logo, así que lo normal son las iniciales: con dos palabras o más, dos letras; con una sola, una («Eurofitness» no es «EU»).',
       },
     },
   },
@@ -18,15 +19,12 @@ const meta: Meta<typeof OrganizationAvatar> = {
 export default meta;
 type Story = StoryObj<typeof OrganizationAvatar>;
 
-export const Initials: Story = { args: { name: 'Clínica Dental Sol' } };
-export const SingleWord: Story = { args: { name: 'Autonex' } };
-export const NoName: Story = { args: { name: null } };
-export const Sizes: Story = {
-  render: () => (
-    <div className="flex items-center gap-3">
-      <OrganizationAvatar name="Clínica Dental Sol" className="h-8 w-8" />
-      <OrganizationAvatar name="Clínica Dental Sol" />
-      <OrganizationAvatar name="Clínica Dental Sol" className="h-12 w-12" />
-    </div>
-  ),
+export const ConLogo: Story = {
+  name: 'Con logo',
+  args: { name: 'shadcn', logoUrl: 'https://github.com/shadcn.png' },
+};
+
+export const ConIniciales: Story = {
+  name: 'Sin logo',
+  args: { name: 'Clínica Dental Sol' },
 };

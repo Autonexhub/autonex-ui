@@ -10,6 +10,7 @@ import { Input } from '../ui/input';
 import { Skeleton } from '../ui/skeleton';
 import { Textarea } from '../ui/textarea';
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '../ui/empty';
+import { initialsFromName } from '../../lib/initials';
 import { cn } from '../../lib/utils';
 import { dateLong, endTime, fromDateKey, googleCalendarUrl, guestTime, toDateKey, tzCity, wallToInstant } from '../../lib/booking-time';
 
@@ -22,7 +23,6 @@ import { dateLong, endTime, fromDateKey, googleCalendarUrl, guestTime, toDateKey
 
 export type BookingStepKey = 'date' | 'time' | 'details' | 'done';
 const STEPS: BookingStepKey[] = ['date', 'time', 'details', 'done'];
-const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');
 
 export interface BookingHost {
   id: number | string;
@@ -141,7 +141,7 @@ export function BookingHeader({ host, positionTitle, labels }: { host: BookingHo
     <div className="flex items-start gap-3">
       <Avatar className="h-12 w-12">
         {host.avatar_url && <AvatarImage src={host.avatar_url} alt={host.display_name} />}
-        <AvatarFallback>{initials(host.display_name)}</AvatarFallback>
+        <AvatarFallback>{initialsFromName(host.display_name)}</AvatarFallback>
       </Avatar>
       <div className="min-w-0 space-y-1">
         <p className="text-xs text-muted-foreground">{positionTitle ? l.meetingFor(positionTitle) : l.meeting}</p>
@@ -172,7 +172,7 @@ export function BookingHostStep<H extends BookingHost>({ hosts, onSelect, labels
             >
               <Avatar className="h-10 w-10">
                 {h.avatar_url && <AvatarImage src={h.avatar_url} alt={h.display_name} />}
-                <AvatarFallback>{initials(h.display_name)}</AvatarFallback>
+                <AvatarFallback>{initialsFromName(h.display_name)}</AvatarFallback>
               </Avatar>
               <span className="min-w-0">
                 <span className="block text-sm font-medium">{h.display_name}</span>
