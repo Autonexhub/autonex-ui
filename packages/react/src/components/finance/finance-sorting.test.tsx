@@ -104,10 +104,10 @@ describe("FixedCosts: orden", () => {
     expect(names()).toEqual(["agua", "Álava Gestoría", "Zoom"]);
     click(/^Día/);
     expect(names()).toEqual(["agua", "Zoom", "Álava Gestoría"]);
-    click(/Importe/);
-    click(/Importe/);
+    click(/Al mes/);
+    click(/Al mes/);
     expect(names()).toEqual(["Álava Gestoría", "agua", "Zoom"]);
-    expect(screen.getByRole("columnheader", { name: /Importe/ }).getAttribute("aria-sort")).toBe("descending");
+    expect(screen.getByRole("columnheader", { name: /Al mes/ }).getAttribute("aria-sort")).toBe("descending");
     expect(screen.getByRole("columnheader", { name: /^Coste/ }).getAttribute("aria-sort")).toBeNull();
   });
 });
