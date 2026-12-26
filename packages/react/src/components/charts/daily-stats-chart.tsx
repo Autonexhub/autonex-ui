@@ -1,14 +1,13 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useState, useEffect } from "react"
-import { ComposedChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
+import { formatDay, formatDuration, formatMoney, formatNumber } from "../../lib/format"
+import { StatCard, StatCardGrid } from "../molecules/stat-card"
+import { Card, CardContent, CardHeader, CardTitle } from "../ui/card"
 import { ChartEmpty } from "./chart-empty"
-import { badgeVariants } from "../ui/badge"
-import { cn } from "../../lib/utils"
+import { BarChart } from "./series-chart"
 
 export interface DailyStatEntry {
+  /** «2026-09-01». */
   date: string
   calls: number
-  total_seconds?: number
   cost: number
   bookings: number
 }
@@ -18,13 +17,10 @@ export interface DailyStatsTotals {
   cost_per_conversation: number
   cost_per_booking: number | null
   avg_calls_per_day: number
-  total_calls?: number
-  total_seconds?: number
   avg_duration_seconds: number
   cost_per_minute: number
   total_bookings: number
   avg_bookings_per_day: number
-  num_days?: number
 }
 
 export interface DailyStatsData {
@@ -33,33 +29,37 @@ export interface DailyStatsData {
 }
 
 export interface DailyStatsChartLabels {
-  seriesCalls: string
-  seriesCost: string
-  seriesBookings: string
+  calls: string
+  bookings: string
+  cost: string
+  callsTitle: string
+  callsAndBookingsTitle: string
+  costTitle: string
   totalCost: string
-  costPerConv: string
-  avgCallsPerDay: string
+  costPerConversation: string
+  callsPerDay: string
   bookingsPerDay: string
-  avgDuration: string
+  duration: string
   costPerMinute: string
   costPerBooking: string
   noData: string
-  selectMetric: string
 }
 
 export const DEFAULT_DAILY_STATS_CHART_LABELS: DailyStatsChartLabels = {
-  seriesCalls: "Llamadas",
-  seriesCost: "Coste",
-  seriesBookings: "Agendamientos",
+  calls: "Llamadas",
+  bookings: "Reservas",
+  cost: "Coste",
+  callsTitle: "Llamadas al día",
+  callsAndBookingsTitle: "Llamadas y reservas al día",
+  costTitle: "Coste al día",
   totalCost: "Coste total",
-  costPerConv: "Coste/conv",
-  avgCallsPerDay: "Media llamadas/día",
-  bookingsPerDay: "Agendamientos/día",
-  avgDuration: "Duración media",
-  costPerMinute: "Coste/min",
-  costPerBooking: "Coste/reserva",
-  noData: "No hay datos para el rango seleccionado.",
-  selectMetric: "Selecciona al menos una métrica.",
+  costPerConversation: "Coste por conversación",
+  callsPerDay: "Media de llamadas al día",
+  bookingsPerDay: "Media de reservas al día",
+  duration: "Duración media",
+  costPerMinute: "Coste por minuto",
+  costPerBooking: "Coste por reserva",
+  noData: "Sin datos",
 }
 
 export interface DailyStatsChartProps {
@@ -67,168 +67,64 @@ export interface DailyStatsChartProps {
   labels?: Partial<DailyStatsChartLabels>
 }
 
-type SeriesKey = "calls" | "cost" | "bookings"
-
-const SERIES_META = {
-  calls: { color: "var(--chart-2)", unit: "" },
-  cost: { color: "var(--chart-3)", unit: " €" },
-  bookings: { color: "var(--chart-6)", unit: "" },
-} as const
-
-const CustomTooltip = ({ active, payload, label }: any) => {
-  if (!active || !payload?.length) return null
-  return (
-    <div className="bg-popover border border-border rounded-lg shadow-lg p-3 text-sm">
-      <p className="font-medium mb-1">{label}</p>
-      {payload.map((entry: any) => (
-        <p key={entry.dataKey} style={{ color: entry.color }}>
-          {entry.name}: {entry.dataKey === "cost" ? `${entry.value.toFixed(2)} €` : entry.value}
-        </p>
-      ))}
-    </div>
-  )
-}
-
-export const DailyStatsChart: React.FC<DailyStatsChartProps> = ({ data, labels: labelsProp }) => {
+/** El día a día de un módulo: las cifras del periodo y dos gráficas, porque llamadas y euros no comparten escala. */
+export function DailyStatsChart({ data, labels: labelsProp }: DailyStatsChartProps) {
   const labels = { ...DEFAULT_DAILY_STATS_CHART_LABELS, ...labelsProp }
-  const SERIES = {
-    calls: { label: labels.seriesCalls, ...SERIES_META.calls },
-    cost: { label: labels.seriesCost, ...SERIES_META.cost },
-    bookings: { label: labels.seriesBookings, ...SERIES_META.bookings },
-  } as const
-  const hasBookings = data?.totals?.total_bookings ? data.totals.total_bookings > 0 : false
-
-  const [visible, setVisible] = useState<Record<SeriesKey, boolean>>({
-    calls: true,
-    cost: true,
-    bookings: hasBookings,
-  })
-
-  useEffect(() => {
-    setVisible((prev) => ({ ...prev, bookings: hasBookings }))
-  }, [hasBookings])
-
-  if (!data?.daily || !data?.totals) return null
+  if (!data?.daily || !data.totals) return null
   const { daily, totals } = data
-
-  const toggle = (key: SeriesKey) => setVisible((prev) => ({ ...prev, [key]: !prev[key] }))
-
-  const activeKeys = (Object.keys(visible) as SeriesKey[]).filter((k) => visible[k])
-
-  const chartData = daily
-    .filter((d) => d.date)
-    .map((d) => ({
-      date: d.date.slice(5),
-      calls: d.calls,
-      cost: d.cost,
-      bookings: d.bookings,
-    }))
-
-  const formatDuration = (seconds: number) => {
-    const m = Math.floor(seconds / 60)
-    const s = seconds % 60
-    return `${m}:${s.toString().padStart(2, "0")}`
-  }
-
-  // Figure out which Y axes we need
-  const needsCountAxis = visible.calls || visible.bookings
-  const needsCostAxis = visible.cost
-
+  const books = totals.total_bookings > 0
+  const activity = books ? labels.callsAndBookingsTitle : labels.callsTitle
   return (
-    <div>
-      {/* Stats row */}
-      <div className="flex flex-wrap gap-6 mb-4">
-        <div>
-          <p className="text-xs text-muted-foreground">{labels.totalCost}</p>
-          <p className="text-2xl font-semibold text-foreground">{totals.total_cost.toFixed(2)} €</p>
-        </div>
-        <div>
-          <p className="text-xs text-muted-foreground">{labels.costPerConv}</p>
-          <p className="text-lg font-semibold text-foreground">{totals.cost_per_conversation.toFixed(2)} €</p>
-        </div>
-        <div>
-          <p className="text-xs text-muted-foreground">{labels.avgCallsPerDay}</p>
-          <p className="text-lg font-semibold text-foreground">{totals.avg_calls_per_day}</p>
-        </div>
-        {hasBookings && (
-          <div>
-            <p className="text-xs text-muted-foreground">{labels.bookingsPerDay}</p>
-            <p className="text-lg font-semibold text-foreground">{totals.avg_bookings_per_day}</p>
-          </div>
-        )}
-        <div>
-          <p className="text-xs text-muted-foreground">{labels.avgDuration}</p>
-          <p className="text-lg font-semibold text-foreground">{formatDuration(totals.avg_duration_seconds)}</p>
-        </div>
-        <div>
-          <p className="text-xs text-muted-foreground">{labels.costPerMinute}</p>
-          <p className="text-lg font-semibold text-foreground">{totals.cost_per_minute.toFixed(2)} €</p>
-        </div>
-        {totals.cost_per_booking !== null && totals.total_bookings > 0 && (
-          <div>
-            <p className="text-xs text-muted-foreground">{labels.costPerBooking}</p>
-            <p className="text-lg font-semibold text-foreground">{totals.cost_per_booking.toFixed(2)} €</p>
-          </div>
-        )}
-      </div>
-
-      {/* Toggles: píldoras oficiales del DS (badge), no chips a mano. */}
-      <div className="mb-3 flex gap-3">
-        {(Object.entries(SERIES) as [SeriesKey, (typeof SERIES)[SeriesKey]][])
-          .filter(([key]) => key !== "bookings" || hasBookings)
-          .map(([key, s]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => toggle(key)}
-              aria-pressed={visible[key]}
-              className={cn(
-                badgeVariants({ variant: visible[key] ? "default" : "outline" }),
-                "h-6 cursor-pointer px-2.5 transition-colors",
-                visible[key] ? "border-transparent text-primary-foreground" : "text-muted-foreground",
-              )}
-              style={visible[key] ? { backgroundColor: s.color } : undefined}
-            >
-              {s.label}
-            </button>
-          ))}
-      </div>
-
-      {/* Chart */}
-      {chartData.length > 0 && activeKeys.length > 0 ? (
-        <ResponsiveContainer width="100%" height={280}>
-          <ComposedChart data={chartData} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
-            <CartesianGrid strokeDasharray="3 3" className="stroke-border" vertical={false} />
-            <XAxis dataKey="date" tick={{ fontSize: 11 }} className="text-muted-foreground" />
-            {needsCountAxis && (
-              <YAxis yAxisId="count" tick={{ fontSize: 11 }} className="text-muted-foreground" allowDecimals={false} />
-            )}
-            {needsCostAxis && (
-              <YAxis
-                yAxisId="cost"
-                orientation={needsCountAxis ? "right" : "left"}
-                tick={{ fontSize: 11 }}
-                className="text-muted-foreground"
-                tickFormatter={(v: number) => `${v}€`}
+    <div className="flex flex-col gap-4">
+      <StatCardGrid>
+        <StatCard label={labels.totalCost} value={formatMoney(totals.total_cost)} />
+        <StatCard label={labels.costPerConversation} value={formatMoney(totals.cost_per_conversation)} />
+        {books && totals.cost_per_booking !== null && <StatCard label={labels.costPerBooking} value={formatMoney(totals.cost_per_booking)} />}
+        <StatCard label={labels.costPerMinute} value={formatMoney(totals.cost_per_minute)} />
+        <StatCard label={labels.callsPerDay} value={formatNumber(totals.avg_calls_per_day)} />
+        {books && <StatCard label={labels.bookingsPerDay} value={formatNumber(totals.avg_bookings_per_day)} />}
+        <StatCard label={labels.duration} value={formatDuration(totals.avg_duration_seconds)} />
+      </StatCardGrid>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>{activity}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {daily.length ? (
+              <BarChart
+                label={activity}
+                data={daily}
+                index="date"
+                formatIndex={formatDay}
+                series={[{ key: "calls", label: labels.calls }, ...(books ? [{ key: "bookings" as const, label: labels.bookings }] : [])]}
               />
+            ) : (
+              <ChartEmpty title={labels.noData} />
             )}
-            <Tooltip content={<CustomTooltip />} />
-            {visible.calls && (
-              <Bar yAxisId="count" dataKey="calls" name={SERIES.calls.label} fill="var(--chart-2)" radius={[3, 3, 0, 0]} />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>{labels.costTitle}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {daily.length ? (
+              <BarChart
+                label={labels.costTitle}
+                data={daily}
+                index="date"
+                formatIndex={formatDay}
+                formatValue={formatMoney}
+                formatAxis={(value) => formatMoney(value, "EUR", { minimumFractionDigits: 0 })}
+                series={[{ key: "cost", label: labels.cost, color: "var(--chart-4)" }]}
+              />
+            ) : (
+              <ChartEmpty title={labels.noData} />
             )}
-            {visible.bookings && (
-              <Bar yAxisId="count" dataKey="bookings" name={SERIES.bookings.label} fill="var(--chart-6)" radius={[3, 3, 0, 0]} />
-            )}
-            {visible.cost && (
-              <Bar yAxisId="cost" dataKey="cost" name={SERIES.cost.label} fill="var(--chart-3)" radius={[3, 3, 0, 0]} />
-            )}
-          </ComposedChart>
-        </ResponsiveContainer>
-      ) : chartData.length === 0 ? (
-        <ChartEmpty title={labels.noData} />
-      ) : (
-        <p className="text-center text-muted-foreground py-8">{labels.selectMetric}</p>
-      )}
+          </CardContent>
+        </Card>
+      </div>
     </div>
   )
 }

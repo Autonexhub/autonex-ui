@@ -37,3 +37,11 @@ export const formatDay = (ymd: string): string => {
 
 /** «diciembre de 2026» → «Diciembre de 2026», para las fechas que abren línea. */
 export const capFirst = (s: string): string => s.charAt(0).toLocaleUpperCase(getLocale()) + s.slice(1)
+
+/** 142 segundos → «2 min 22 s»; desde una hora, sin segundos. */
+export const formatDuration = (seconds: number): string => {
+  const total = Math.round(seconds)
+  const [h, m, s] = [Math.floor(total / 3600), Math.floor((total % 3600) / 60), total % 60]
+  const parts = h ? [`${h} h`, m > 0 && `${m} min`] : [m > 0 && `${m} min`, (s > 0 || m === 0) && `${s} s`]
+  return parts.filter(Boolean).join(" ")
+}

@@ -5,7 +5,7 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  ChannelStackedHourlyChart,
+  HourlyChart,
   LanguageDistributionChart,
   StatCard,
   StatCardGrid,
@@ -32,13 +32,11 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
-const Chart = ({ title, children }: { title?: string; children: ReactNode }) => (
+const Chart = ({ title, children }: { title: string; children: ReactNode }) => (
   <Card>
-    {title && (
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-      </CardHeader>
-    )}
+    <CardHeader>
+      <CardTitle>{title}</CardTitle>
+    </CardHeader>
     <CardContent>{children}</CardContent>
   </Card>
 );
@@ -75,11 +73,11 @@ function MetricsPage() {
           <StatCard label="Pasadas a una persona" value="96" delta={{ text: '+14', good: false }} hint="frente al mes pasado" />
         </StatCardGrid>
 
-        <Chart>
-          <ChannelStackedHourlyChart data={hours} />
+        <Chart title="Conversaciones por hora">
+          <HourlyChart data={hours} />
         </Chart>
         <div className="grid gap-4 lg:grid-cols-2">
-          <Chart>
+          <Chart title="Reparto por idioma">
             <LanguageDistributionChart
               data={[
                 { lang: 'es', cnt: 820 },
@@ -87,19 +85,18 @@ function MetricsPage() {
                 { lang: 'en', cnt: 137 },
                 { lang: 'fr', cnt: 32 },
               ]}
-              total={1234}
             />
           </Chart>
           <Chart title="Temas principales">
             <TopicsBubbleChart
               height={320}
               data={[
-                { name: 'Citas', count: 150, percentage: 35, color: '' },
-                { name: 'Horarios', count: 80, percentage: 19, color: '' },
-                { name: 'Precios', count: 65, percentage: 15, color: '' },
-                { name: 'Ubicación', count: 45, percentage: 10, color: '' },
-                { name: 'Servicios', count: 40, percentage: 9, color: '' },
-                { name: 'Cancelaciones', count: 25, percentage: 6, color: '' },
+                { name: 'Citas', count: 150 },
+                { name: 'Horarios', count: 80 },
+                { name: 'Precios', count: 65 },
+                { name: 'Ubicación', count: 45 },
+                { name: 'Servicios', count: 40 },
+                { name: 'Cancelaciones', count: 25 },
               ]}
             />
           </Chart>

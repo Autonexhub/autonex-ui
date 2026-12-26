@@ -14,7 +14,7 @@ export const PRIORITY_ORDER: PriorityKey[] = ["urgent", "high", "medium", "low",
 
 export const PRIORITY_META: Record<PriorityKey, { label: string; color: string; bars: number }> = {
   urgent: { label: "Urgente", color: "var(--destructive)", bars: 0 },
-  high: { label: "Alta", color: "var(--chart-5)", bars: 3 },
+  high: { label: "Alta", color: "var(--chart-1)", bars: 3 },
   medium: { label: "Media", color: "var(--warning)", bars: 2 },
   low: { label: "Baja", color: "var(--brand)", bars: 1 },
   none: { label: "Sin prioridad", color: "var(--muted-foreground)", bars: 0 },

@@ -1,50 +1,43 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { ConversionFunnelChart } from '@autonexhub/react';
-
-const data = [
-  { step: 'Conversaciones', count: 500, percentage: 100 },
-  { step: 'Con interacción', count: 380, percentage: 76 },
-  { step: 'Usó herramientas', count: 210, percentage: 42 },
-  { step: 'Reserva confirmada', count: 95, percentage: 19 },
-];
+import { inCard } from '../in-card';
+import { opened } from '../open-story';
 
 const meta: Meta<typeof ConversionFunnelChart> = {
-  title: '3-Organisms/ConversionFunnelChart',
+  title: '3-Organisms/Charts/ConversionFunnelChart',
   component: ConversionFunnelChart,
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
     docs: {
       description: {
-        component:
-          'Embudo de conversión: un segmento por paso, abandono entre pasos (clic para ver el motivo si hay desglose) y tasa de conversión global.',
+        component: 'Cuántos pasan de un paso al siguiente y cuántos se quedan por el camino. Con `dropoffs`, al pulsar entre dos pasos sale por qué se quedan.',
       },
     },
   },
-  decorators: [
-    (Story) => (
-      <div className="w-full max-w-lg rounded-xl border bg-card p-4">
-        <Story />
-      </div>
-    ),
-  ],
-  args: { data },
+  decorators: [inCard('Embudo de conversión', { width: 'max-w-lg' })],
+  args: {
+    data: [
+      { step: 'Conversaciones', count: 500 },
+      { step: 'Con interacción', count: 380 },
+      { step: 'Con herramientas', count: 210 },
+      { step: 'Reservas', count: 95 },
+    ],
+  },
 };
-
 export default meta;
 type Story = StoryObj<typeof ConversionFunnelChart>;
 
-export const Default: Story = {};
+export const Embudo: Story = {};
 
-export const ConMotivosDeAbandono: Story = {
-  name: 'Con motivos de abandono',
+export const Motivos: Story = {
+  name: 'Por qué se quedan',
+  ...opened('560px'),
   args: {
     dropoffs: {
       total_to_interaction: { 'Colgó antes de hablar': 70, 'Sin respuesta': 50 },
-      interaction_to_tools: { 'Solo consulta': 120, 'Transferida': 50 },
-      tools_to_booking: { 'Sin disponibilidad': 70, 'Abandono': 45 },
+      interaction_to_tools: { 'Solo consulta': 120, 'Pasada a una persona': 50 },
+      tools_to_booking: { 'Sin hueco libre': 70, 'Lo deja a medias': 45 },
     },
   },
 };
-
-export const SinDatos: Story = { name: 'Sin datos', args: { data: [] } };

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest"
-import { formatDate, formatDateRange, formatDay, formatMoney, formatMoneyCents, formatNumber, formatPercent } from "./format"
+import { formatDate, formatDateRange, formatDay, formatDuration, formatMoney, formatMoneyCents, formatNumber, formatPercent } from "./format"
 import { calendarLocale, getLocale, setLocale } from "./locale"
 
 const plain = (s: string) => s.replace(/\u00a0/g, " ")
@@ -57,6 +57,16 @@ describe("formatPercent", () => {
     expect(plain(formatPercent(120, 500))).toBe("24 %")
     expect(plain(formatPercent(1, 3, 1))).toBe("33,3 %")
     expect(plain(formatPercent(4, 0))).toBe("0 %")
+  })
+})
+
+describe("formatDuration", () => {
+  it("segundos → «2 min 22 s», sin las partes que sobran", () => {
+    expect(formatDuration(142)).toBe("2 min 22 s")
+    expect(formatDuration(120)).toBe("2 min")
+    expect(formatDuration(45.6)).toBe("46 s")
+    expect(formatDuration(0)).toBe("0 s")
+    expect(formatDuration(3725)).toBe("1 h 2 min")
   })
 })
 

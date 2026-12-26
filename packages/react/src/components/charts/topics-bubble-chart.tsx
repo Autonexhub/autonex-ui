@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { hierarchy, pack } from "d3-hierarchy"
 import { Plus, Minus, ArrowCounterClockwise } from "@phosphor-icons/react"
+import { cn } from "../../lib/utils"
+import { formatNumber } from "../../lib/format"
 import { ChartEmpty } from "./chart-empty"
+import { DataTable } from "./data-table"
+import { CHART_COLORS } from "./theme"
 import { Button } from "../ui/button"
 import { Skeleton } from "../ui/skeleton"
 import {
@@ -14,11 +18,12 @@ import {
 export interface TopicData {
   name: string
   count: number
-  percentage: number
-  color: string
 }
 
 export interface TopicsBubbleChartLabels {
+  /** Qué enseña, para el lector de pantalla. */
+  chart: string
+  count: string
   noData: string
   zoomIn: string
   zoomOut: string
@@ -26,7 +31,9 @@ export interface TopicsBubbleChartLabels {
 }
 
 export const DEFAULT_TOPICS_BUBBLE_CHART_LABELS: TopicsBubbleChartLabels = {
-  noData: "Sin datos disponibles",
+  chart: "Temas principales",
+  count: "Conversaciones",
+  noData: "Sin datos",
   zoomIn: "Acercar",
   zoomOut: "Alejar",
   reset: "Restablecer",
@@ -35,18 +42,17 @@ export const DEFAULT_TOPICS_BUBBLE_CHART_LABELS: TopicsBubbleChartLabels = {
 export interface TopicsBubbleChartProps {
   data: TopicData[]
   height?: number
+  /** Acercar con la rueda o los botones y mover arrastrando. */
   zoomable?: boolean
-  /** Pinta el skeleton en lugar de las burbujas mientras llegan los datos. */
   loading?: boolean
   labels?: Partial<TopicsBubbleChartLabels>
 }
 
 type Datum = { topic?: string; value?: number; children?: { topic: string; value: number }[] }
 
-const COLORS = ["--chart-1", "--chart-2", "--chart-3", "--chart-4", "--chart-5", "--chart-6"]
-
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v))
 
+/** De qué se habla: cuanto más grande la burbuja, más conversaciones. */
 export const TopicsBubbleChart = ({
   data,
   height = 320,
@@ -110,10 +116,10 @@ export const TopicsBubbleChart = ({
     return (
       <div className="relative flex w-full items-center justify-center" style={{ height }}>
         <div className="flex items-end gap-3">
-          <Skeleton className="h-16 w-16 rounded-full" />
-          <Skeleton className="h-28 w-28 rounded-full" />
-          <Skeleton className="h-20 w-20 rounded-full" />
-          <Skeleton className="h-12 w-12 rounded-full" />
+          <Skeleton className="size-16 rounded-full" />
+          <Skeleton className="size-28 rounded-full" />
+          <Skeleton className="size-20 rounded-full" />
+          <Skeleton className="size-12 rounded-full" />
         </div>
       </div>
     )
@@ -128,10 +134,10 @@ export const TopicsBubbleChart = ({
       <div ref={containerRef} className="relative w-full" style={{ height }}>
         <svg
           ref={svgRef}
+          role="img"
+          aria-label={labels.chart}
           viewBox={`0 0 ${size} ${size}`}
-          className={`h-full w-full select-none ${
-            zoomable ? "cursor-grab touch-none active:cursor-grabbing" : ""
-          }`}
+          className={cn("size-full select-none", zoomable && "cursor-grab touch-none active:cursor-grabbing")}
           onPointerDown={(e) => {
             if (!zoomable) return
             drag.current = { x: e.clientX, y: e.clientY }
@@ -149,23 +155,22 @@ export const TopicsBubbleChart = ({
         >
           <g transform={`translate(${transform.x} ${transform.y}) scale(${transform.k})`}>
             {nodes.map((n, i) => {
-              const color = `var(${COLORS[i % COLORS.length]})`
-              const fs = clamp(n.r / 3.6, 8, 20)
-              const showLabel = n.r >= 20
-              const showValue = n.r >= 28
+              const longest = Math.max(...(n.data.topic ?? "").split(" ").map((word) => word.length))
+              // Lo que deja la palabra más larga. Por debajo de 9 px no se lee: el nombre espera a que se acerque.
+              const fontSize = Math.min(20, n.r / 2.8, (n.r * 1.75) / (longest * 0.56))
               return (
                 <g key={n.data.topic}>
-                  <circle cx={n.x} cy={n.y} r={n.r} fill={color} fillOpacity={0.2} />
+                  <circle cx={n.x} cy={n.y} r={n.r} fill={CHART_COLORS[i % CHART_COLORS.length]} fillOpacity={0.2} />
                   <UiTooltip>
                     <TooltipTrigger asChild>
                       <circle cx={n.x} cy={n.y} r={n.r} fill="transparent" className="cursor-pointer" />
                     </TooltipTrigger>
                     <TooltipContent>
                       <span className="font-medium">{n.data.topic}</span>
-                      <span className="tabular-nums opacity-70">{n.data.value}</span>
+                      <span className="tabular-nums opacity-70">{formatNumber(n.data.value ?? 0)}</span>
                     </TooltipContent>
                   </UiTooltip>
-                  {showLabel ? (
+                  {fontSize * transform.k >= 9 && (
                     <foreignObject
                       x={n.x - n.r}
                       y={n.y - n.r}
@@ -173,41 +178,34 @@ export const TopicsBubbleChart = ({
                       height={n.r * 2}
                       className="pointer-events-none select-none"
                     >
-                      <div
-                        className="flex h-full w-full flex-col items-center justify-center px-1 text-center leading-tight"
-                        style={{ fontSize: fs }}
-                      >
+                      <div className="flex size-full flex-col items-center justify-center px-1 text-center leading-tight" style={{ fontSize }}>
                         <span className="font-medium text-foreground">{n.data.topic}</span>
-                        {showValue ? (
-                          <span className="text-muted-foreground tabular-nums" style={{ fontSize: fs * 0.85 }}>
-                            {n.data.value}
-                          </span>
-                        ) : null}
+                        <span className="text-muted-foreground tabular-nums">{formatNumber(n.data.value ?? 0)}</span>
                       </div>
                     </foreignObject>
-                  ) : null}
+                  )}
                 </g>
               )
             })}
           </g>
         </svg>
+        <DataTable label={labels.chart} columns={[labels.count]} rows={data.map((d) => ({ name: d.name, cells: [formatNumber(d.count)] }))} />
 
         {zoomable && (
           <div className="absolute right-2 bottom-2 flex flex-col gap-1">
-            <Button variant="outline" size="icon" className="h-7 w-7" aria-label={labels.zoomIn} onClick={() => zoomBy(1.25)}>
-              <Plus className="h-3.5 w-3.5" />
+            <Button variant="outline" size="icon-sm" aria-label={labels.zoomIn} onClick={() => zoomBy(1.25)}>
+              <Plus />
             </Button>
-            <Button variant="outline" size="icon" className="h-7 w-7" aria-label={labels.zoomOut} onClick={() => zoomBy(1 / 1.25)}>
-              <Minus className="h-3.5 w-3.5" />
+            <Button variant="outline" size="icon-sm" aria-label={labels.zoomOut} onClick={() => zoomBy(1 / 1.25)}>
+              <Minus />
             </Button>
             <Button
               variant="outline"
-              size="icon"
-              className="h-7 w-7"
+              size="icon-sm"
               aria-label={labels.reset}
               onClick={() => setTransform({ k: 1, x: 0, y: 0 })}
             >
-              <ArrowCounterClockwise className="h-3.5 w-3.5" />
+              <ArrowCounterClockwise />
             </Button>
           </div>
         )}

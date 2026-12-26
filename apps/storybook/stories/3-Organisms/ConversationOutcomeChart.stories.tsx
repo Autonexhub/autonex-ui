@@ -1,21 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { ConversationOutcomeChart } from '@autonexhub/react';
-
-const data = [
-  { label: 'Reserva confirmada', count: 95, percentage: 38, color: 'var(--chart-2)' },
-  { label: 'Consulta sin reserva', count: 70, percentage: 28, color: 'var(--chart-1)' },
-  { label: 'Transferida a humano', count: 40, percentage: 16, color: 'var(--chart-6)' },
-  { label: 'Abandono rápido', count: 30, percentage: 12, color: 'var(--chart-5)' },
-  { label: 'Sin interacción', count: 15, percentage: 6, color: 'var(--muted-foreground)' },
-];
+import { inCard } from '../in-card';
 
 const descriptions: Record<string, string> = {
-  'Reserva confirmada': 'El agente completó una reserva exitosamente.',
-  'Abandono rápido': 'Llamadas de menos de 15 segundos — el usuario colgó antes de interactuar.',
+  'Reserva confirmada': 'El agente ha hecho la reserva.',
+  'Abandono rápido': 'Ha colgado antes de 15 segundos.',
 };
 
 const meta: Meta<typeof ConversationOutcomeChart> = {
-  title: '3-Organisms/ConversationOutcomeChart',
+  title: '3-Organisms/Charts/ConversationOutcomeChart',
   component: ConversationOutcomeChart,
   tags: ['autodocs'],
   parameters: {
@@ -23,25 +16,26 @@ const meta: Meta<typeof ConversationOutcomeChart> = {
     docs: {
       description: {
         component:
-          'Distribución de resultados de las conversaciones: donut con el total al centro y leyenda con recuento y porcentaje. `getDescription(label)` devuelve el texto del icono de información de cada resultado.',
+          'Cómo acaban las conversaciones, de lo que más pasa a lo que menos. Al pasar el ratón sale qué parte del total es y qué quiere decir (`getDescription`). Cuando los nombres no caben debajo, las barras se tumban.',
       },
     },
   },
-  decorators: [
-    (Story) => (
-      <div className="w-full max-w-3xl rounded-xl border bg-card p-4">
-        <Story />
-      </div>
-    ),
-  ],
-  args: { data, total: 250, getDescription: (label) => descriptions[label] },
+  decorators: [inCard('Resultado de las conversaciones')],
+  args: {
+    data: [
+      { label: 'Consulta sin reserva', count: 70 },
+      { label: 'Reserva confirmada', count: 95 },
+      { label: 'Pasada a una persona', count: 40 },
+      { label: 'Abandono rápido', count: 30 },
+      { label: 'Sin respuesta', count: 15 },
+    ],
+    total: 250,
+    getDescription: (label) => descriptions[label],
+  },
 };
-
 export default meta;
 type Story = StoryObj<typeof ConversationOutcomeChart>;
 
-export const Default: Story = {};
+export const Resultados: Story = {};
 
 export const Cargando: Story = { args: { loading: true } };
-
-export const SinDatos: Story = { name: 'Sin datos', args: { data: [], total: 0 } };

@@ -1,7 +1,7 @@
 // Utilities
 export { cn } from "./lib/utils"
 export { getLocale, setLocale } from "./lib/locale"
-export { formatDate, formatDateRange, formatDay, formatMoney, formatMoneyCents, formatNumber, formatPercent } from "./lib/format"
+export { formatDate, formatDateRange, formatDay, formatDuration, formatMoney, formatMoneyCents, formatNumber, formatPercent } from "./lib/format"
 export { defaultRenderLink } from "./lib/render-link"
 export type { RenderLink, RenderLinkProps } from "./lib/render-link"
 
