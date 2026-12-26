@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { Badge } from "../ui/badge"
 import { cn } from "../../lib/utils"
 import { DEFAULT_EXTRAS_LOCALE, formatMoneyCents } from "./format"
@@ -74,70 +75,75 @@ export function MoneyCell({ totalCents, subtotalCents = null, className, labels,
 // --------------------------------------------------------- BillingStatusBadge
 
 /**
- * Mapeo canónico (estados): pendiente = warning, en curso = info, OK = success,
- * error = destructive, neutro = secondary. Debe coincidir con `InvoicePresentation::statusVariant` del backend.
+ * Lo que se enseña de una factura: seis estados que dicen dónde está. El porqué (qué bloqueo tiene, si se espera una
+ * transferencia, si la han disputado…) es el detalle, y va en texto. Los estados de la API no cambian.
  */
-const STATUS_VARIANT: Record<BillingInvoiceStatus, BillingStatusVariant> = {
-  draft: "warning",
-  issuing: "warning",
-  issued: "info",
-  payment_pending: "info",
-  awaiting_transfer: "info",
+export type BillingState = "review" | "pending" | "paid" | "problem" | "refunded" | "cancelled"
+
+const STATE_OF: Record<BillingInvoiceStatus, BillingState> = {
+  draft: "review",
+  issuing: "pending",
+  issued: "pending",
+  payment_pending: "pending",
+  awaiting_transfer: "pending",
+  paid: "paid",
+  failed: "problem",
+  disputed: "problem",
+  refunded: "refunded",
+  cancelled: "cancelled",
+}
+
+const STATE_VARIANT: Record<BillingState, BillingStatusVariant> = {
+  review: "warning",
+  pending: "info",
   paid: "success",
-  failed: "destructive",
-  disputed: "destructive",
+  problem: "destructive",
   refunded: "secondary",
   cancelled: "secondary",
 }
 
-/**
- * El cliente no ve los estados internos: lo emitido y aún sin cargo es "Pendiente de cobro" (warning).
- * «Devuelta» (disputada o devuelta) va en gris. Debe coincidir con `InvoicePresentation::clientStatusVariant`.
- */
-const CLIENT_VARIANT: Record<BillingInvoiceStatus, BillingStatusVariant> = {
-  ...STATUS_VARIANT,
-  draft: "warning",
-  issuing: "warning",
-  issued: "warning",
-  awaiting_transfer: "warning",
-  disputed: "secondary",
-}
-
 export interface BillingStatusBadgeLabels {
-  /** Estado tal como lo ve el equipo. */
-  statuses: Record<BillingInvoiceStatus, string>
-  /** Estado tal como lo ve el cliente. */
-  clientStatuses: Record<BillingInvoiceStatus, string>
-  blocked: string
+  states: Record<BillingState, string>
+  /** Detalle de cada estado de la API para el equipo; null = la etiqueta ya lo dice todo. */
+  details: Record<BillingInvoiceStatus, string | null>
+  /** El mismo detalle con las palabras del cliente. */
+  clientDetails: Record<BillingInvoiceStatus, string | null>
   blockedReasons: Record<BillingBlockedReason, string>
 }
 
 export const DEFAULT_BILLING_STATUS_BADGE_LABELS: BillingStatusBadgeLabels = {
-  statuses: {
-    draft: "Por revisar",
+  states: {
+    review: "Por revisar",
+    pending: "Pendiente de cobro",
+    paid: "Cobrada",
+    problem: "Con problema",
+    refunded: "Devuelta",
+    cancelled: "Anulada",
+  },
+  details: {
+    draft: null,
     issuing: "Emitiendo",
     issued: "Emitida",
     payment_pending: "Cobrándose",
     awaiting_transfer: "Esperando transferencia",
-    paid: "Cobrada",
+    paid: null,
     failed: "Cobro fallido",
     disputed: "En disputa",
-    refunded: "Devuelta",
-    cancelled: "Anulada",
+    refunded: null,
+    cancelled: null,
   },
-  clientStatuses: {
-    draft: "Pendiente de cobro",
-    issuing: "Pendiente de cobro",
-    issued: "Pendiente de cobro",
+  clientDetails: {
+    draft: null,
+    issuing: null,
+    issued: null,
     payment_pending: "Cobrándose",
-    awaiting_transfer: "Pendiente de pago",
-    paid: "Cobrada",
+    awaiting_transfer: "Esperando tu transferencia",
+    paid: null,
     failed: "No se pudo cobrar",
-    disputed: "Devuelta",
-    refunded: "Devuelta",
-    cancelled: "Anulada",
+    disputed: "Recibo devuelto",
+    refunded: null,
+    cancelled: null,
   },
-  blocked: "Con bloqueo",
   blockedReasons: {
     no_mandate: "El cliente no tiene la domiciliación activa",
     no_contact: "Falta enlazar el contacto de Holded",
@@ -149,54 +155,74 @@ export const DEFAULT_BILLING_STATUS_BADGE_LABELS: BillingStatusBadgeLabels = {
   },
 }
 
-export interface BillingStatusBadgeLabelsInput {
-  statuses?: Partial<BillingStatusBadgeLabels["statuses"]>
-  clientStatuses?: Partial<BillingStatusBadgeLabels["clientStatuses"]>
-  blocked?: string
-  blockedReasons?: Partial<BillingStatusBadgeLabels["blockedReasons"]>
+export type BillingStatusBadgeLabelsInput = { [K in keyof BillingStatusBadgeLabels]?: Partial<BillingStatusBadgeLabels[K]> }
+
+export interface BillingStatusInput {
+  status: BillingInvoiceStatus
+  /** Motivo del bloqueo, si lo hay. El cliente nunca lo ve. */
+  blocked?: BillingBlockedReason | null
+  /** `client` = lo que ve el cliente: sin «Por revisar» ni bloqueos internos. */
+  audience?: "admin" | "client"
 }
 
-export interface BillingStatusBadgeProps {
-  status: BillingInvoiceStatus
-  /** Motivo del bloqueo, si lo hay: gana "Con bloqueo" en rojo y el motivo va en el `title`. */
-  blocked?: BillingBlockedReason | null
-  /** `client` = las frases que ve el cliente: "Pendiente de cobro", "No se pudo cobrar"… */
-  audience?: "admin" | "client"
-  /** Variante que da la API (`status_variant`), si la hay: gana a la del mapa (p. ej. esperando transferencia vencida). */
-  variant?: BillingStatusVariant
+/** Estado que se enseña de una factura. Sirve también para ordenar y filtrar por él. */
+export function billingState({ status, blocked = null, audience = "admin" }: BillingStatusInput): BillingState {
+  if (audience === "client") return status === "draft" ? "pending" : STATE_OF[status]
+  // Por debajo del mínimo no hay nada que arreglar: se descarta o se factura a mano, y sigue donde estaba.
+  return blocked && blocked !== "below_minimum" ? "problem" : STATE_OF[status]
+}
+
+/** El detalle en una frase (motivo del bloqueo, transferencia pendiente, disputa…), o null si no hay nada que añadir. */
+export function billingStatusDetail(
+  { status, blocked = null, audience = "admin" }: BillingStatusInput,
+  labels?: BillingStatusBadgeLabelsInput,
+): string | null {
+  const d = DEFAULT_BILLING_STATUS_BADGE_LABELS
+  if (audience === "client") return { ...d.clientDetails, ...labels?.clientDetails }[status]
+  if (blocked) return { ...d.blockedReasons, ...labels?.blockedReasons }[blocked]
+  return { ...d.details, ...labels?.details }[status]
+}
+
+export interface BillingStatusBadgeProps extends BillingStatusInput {
+  /** Detalle en gris: debajo (`stack`, celda de tabla), al lado (`inline`, tarjetas y fichas) o sin él (`none`). */
+  detail?: "stack" | "inline" | "none"
   className?: string
   labels?: BillingStatusBadgeLabelsInput
 }
 
-export function BillingStatusBadge({
-  status,
-  blocked = null,
-  audience = "admin",
-  variant,
-  className,
-  labels,
-}: BillingStatusBadgeProps) {
-  const d = DEFAULT_BILLING_STATUS_BADGE_LABELS
-  const statuses = { ...d.statuses, ...labels?.statuses }
-  const clientStatuses = { ...d.clientStatuses, ...labels?.clientStatuses }
-  const blockedReasons = { ...d.blockedReasons, ...labels?.blockedReasons }
-
-  if (blocked && audience === "admin") {
-    const reason = blockedReasons[blocked]
-    return (
-      <Badge variant={blocked === "below_minimum" ? "warning" : "destructive"} className={className} title={reason}>
-        {labels?.blocked ?? d.blocked}
-        <span className="sr-only">. {reason}</span>
-      </Badge>
-    )
-  }
-
-  const client = audience === "client"
-  const label = client ? clientStatuses[status] : statuses[status]
+export function BillingStatusBadge({ detail = "stack", className, labels, ...input }: BillingStatusBadgeProps) {
+  const state = billingState(input)
   return (
-    <Badge variant={(!client && variant) || (client ? CLIENT_VARIANT : STATUS_VARIANT)[status]} className={className}>
-      {label}
-    </Badge>
+    <BadgeWithDetail
+      variant={STATE_VARIANT[state]}
+      detail={detail === "none" ? null : billingStatusDetail(input, labels)}
+      layout={detail === "inline" ? "inline" : "stack"}
+      className={className}
+    >
+      {{ ...DEFAULT_BILLING_STATUS_BADGE_LABELS.states, ...labels?.states }[state]}
+    </BadgeWithDetail>
+  )
+}
+
+/** Una etiqueta y, en gris, lo que hay que saber de ella. */
+function BadgeWithDetail({
+  variant,
+  detail,
+  layout,
+  className,
+  children,
+}: {
+  variant: BillingStatusVariant
+  detail: string | null
+  layout: "stack" | "inline"
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <div className={cn("flex", layout === "stack" ? "flex-col items-start gap-1" : "flex-wrap items-center gap-2", className)}>
+      <Badge variant={variant}>{children}</Badge>
+      {detail && <span className="max-w-xs whitespace-normal text-xs text-muted-foreground tabular-nums">{detail}</span>}
+    </div>
   )
 }
 
@@ -213,14 +239,11 @@ export interface MandateStatusLabels {
   statuses: Record<BillingMandateStatus, string>
   /** "Acaba en 4821" */
   last4: (last4: string) => string
-  /** "Activa, acaba en 4821" */
-  summary: (status: string, last4: string) => string
 }
 
 export const DEFAULT_MANDATE_STATUS_LABELS: MandateStatusLabels = {
   statuses: { none: "Sin domiciliación", pending: "Pendiente", active: "Activa", inactive: "Inactiva" },
   last4: (last4) => `Acaba en ${last4}`,
-  summary: (status, last4) => `${status}, acaba en ${last4}`,
 }
 
 export interface MandateStatusProps {
@@ -236,16 +259,15 @@ export interface MandateStatusProps {
 export function MandateStatus({ status, last4 = null, layout = "stack", className, labels }: MandateStatusProps) {
   const l = { ...DEFAULT_MANDATE_STATUS_LABELS, ...labels }
   const label = { ...DEFAULT_MANDATE_STATUS_LABELS.statuses, ...labels?.statuses }[status]
-  const digits = status === "active" && last4 ? last4 : null
-
   return (
-    <div
-      className={cn(layout === "stack" ? "flex flex-col items-start gap-0.5" : "flex items-center gap-2", className)}
-      title={digits ? l.summary(label, digits) : undefined}
+    <BadgeWithDetail
+      variant={MANDATE_VARIANT[status]}
+      detail={status === "active" && last4 ? l.last4(last4) : null}
+      layout={layout}
+      className={className}
     >
-      <Badge variant={MANDATE_VARIANT[status]}>{label}</Badge>
-      {digits && <span className="text-xs text-muted-foreground tabular-nums">{l.last4(digits)}</span>}
-    </div>
+      {label}
+    </BadgeWithDetail>
   )
 }
 

@@ -98,6 +98,8 @@ export type {
 export {
   MoneyCell,
   BillingStatusBadge,
+  billingState,
+  billingStatusDetail,
   MandateStatus,
   InvoiceBreakdown,
   InvoiceTimeline,
@@ -109,6 +111,8 @@ export {
 } from "./billing"
 export type {
   BillingInvoiceStatus,
+  BillingState,
+  BillingStatusInput,
   BillingStatusVariant,
   BillingBlockedReason,
   BillingMandateStatus,
