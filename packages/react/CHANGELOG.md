@@ -126,6 +126,7 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 | `PairedBarsChart` | | `chart` |
 | `RapVerdictBadge` | `indeterminate`, `pass`, `fail`, `no_basis` | `states`, `details` |
 | `ReceivablesPanel` | `aging` | `noDueTotal` |
+| `SafeMarkdown` | | `done`, `pending` |
 | `ScenarioCards` | `scenario`, `select` | `perYearIn`, `inMonth` |
 | `ServicePriceMatrix` | `expand`, `collapse` | |
 | `SeverityBadge` | `clean` | |

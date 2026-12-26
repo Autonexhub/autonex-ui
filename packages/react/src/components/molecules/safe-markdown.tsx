@@ -1,34 +1,63 @@
 import { Fragment, useMemo, type ReactNode } from "react";
+import { CheckCircleIcon, CircleIcon } from "@phosphor-icons/react";
 import { marked, type Token, type Tokens } from "marked";
 import { prose } from "../../lib/prose";
 import { cn } from "../../lib/utils";
 
+export interface TaskLabels {
+  done: string;
+  pending: string;
+}
+
+const defaultTaskLabels: TaskLabels = { done: "Hecha", pending: "Pendiente" };
+
+/** Si una tarea está hecha: lo enseña el icono y lo dice el lector de pantalla. */
+export function TaskIcon({ done, labels, className }: { done: boolean; labels: TaskLabels; className?: string }) {
+  return done ? (
+    <CheckCircleIcon role="img" aria-label={labels.done} weight="fill" className={cn("size-4 shrink-0 text-success", className)} />
+  ) : (
+    <CircleIcon role="img" aria-label={labels.pending} className={cn("size-4 shrink-0 text-muted-foreground", className)} />
+  );
+}
+
 /** Solo se enlaza http(s) y mailto. */
 const safeHref = (href: string): string | null => (/^(https?:\/\/|mailto:)/i.test(href.trim()) ? href.trim() : null);
 
-/** `marked` deja escapados los signos de HTML; React ya los escapa al pintar. */
+const ENTITIES = new Map(
+  Object.entries({ amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00a0", euro: "€", hellip: "…", ndash: "–", mdash: "—", laquo: "«", raquo: "»" }),
+);
+
+/** `marked` deja las entidades de HTML sin traducir («&amp;», «&#8364;»). React ya escapa lo que pinta. */
 const plain = (s: string) =>
-  s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+  s.replace(/&(#x?[\da-f]+|\w+);/gi, (entity, code: string) => {
+    if (!code.startsWith("#")) return ENTITIES.get(code) ?? entity;
+    const point = /^#x/i.test(code) ? parseInt(code.slice(2), 16) : Number(code.slice(1));
+    return point <= 0x10ffff ? String.fromCodePoint(point) : entity;
+  });
 
-const renderTokens = (tokens: Token[] | undefined): ReactNode => tokens?.map((token, i) => <Fragment key={i}>{renderToken(token)}</Fragment>);
-
-function renderToken(token: Token): ReactNode {
+function renderToken(token: Token, labels: TaskLabels): ReactNode {
+  const render = (tokens: Token[] | undefined) => tokens?.map((t, i) => <Fragment key={i}>{renderToken(t, labels)}</Fragment>);
   switch (token.type) {
     case "space":
     case "def":
       return null;
     // Sin título de verdad: sus niveles no son los de la página.
     case "heading":
-      return <div className="mt-4 mb-2 font-medium">{renderTokens(token.tokens)}</div>;
+      return <div className="mt-4 mb-2 font-medium">{render(token.tokens)}</div>;
     case "paragraph":
-      return <p>{renderTokens(token.tokens)}</p>;
+      return <p>{render(token.tokens)}</p>;
     case "list": {
       const list = token as Tokens.List;
-      const items = list.items.map((item, i) => <li key={i}>{renderTokens(item.tokens)}</li>);
+      const items = list.items.map((item, i) => (
+        <li key={i} className={cn(item.task && "relative list-none")}>
+          {item.task && <TaskIcon done={!!item.checked} labels={labels} className="absolute top-1 right-full" />}
+          {render(item.tokens)}
+        </li>
+      ));
       return list.ordered ? <ol start={Number(list.start) || 1}>{items}</ol> : <ul>{items}</ul>;
     }
     case "blockquote":
-      return <blockquote>{renderTokens(token.tokens)}</blockquote>;
+      return <blockquote>{render(token.tokens)}</blockquote>;
     case "code":
       return <pre>{token.text}</pre>;
     case "hr":
@@ -39,11 +68,11 @@ function renderToken(token: Token): ReactNode {
         <div className="overflow-x-auto">
           <table>
             <thead>
-              <tr>{table.header.map((cell, i) => <th key={i}>{renderTokens(cell.tokens)}</th>)}</tr>
+              <tr>{table.header.map((cell, i) => <th key={i}>{render(cell.tokens)}</th>)}</tr>
             </thead>
             <tbody>
               {table.rows.map((row, i) => (
-                <tr key={i}>{row.map((cell, j) => <td key={j}>{renderTokens(cell.tokens)}</td>)}</tr>
+                <tr key={i}>{row.map((cell, j) => <td key={j}>{render(cell.tokens)}</td>)}</tr>
               ))}
             </tbody>
           </table>
@@ -51,24 +80,25 @@ function renderToken(token: Token): ReactNode {
       );
     }
     case "strong":
-      return <strong>{renderTokens(token.tokens)}</strong>;
+      return <strong>{render(token.tokens)}</strong>;
     case "em":
-      return <em>{renderTokens(token.tokens)}</em>;
+      return <em>{render(token.tokens)}</em>;
     case "del":
-      return <del>{renderTokens(token.tokens)}</del>;
+      return <del>{render(token.tokens)}</del>;
     case "codespan":
       return <code>{plain(token.text)}</code>;
     case "br":
       return <br />;
     case "link": {
       const href = safeHref((token as Tokens.Link).href);
-      const text = renderTokens(token.tokens);
+      const text = render(token.tokens);
       return href ? <a href={href} target="_blank" rel="noopener noreferrer">{text}</a> : text;
     }
-    case "image":
-      return plain((token as Tokens.Image).text);
     case "text":
-      return "tokens" in token && token.tokens ? renderTokens(token.tokens) : plain((token as Tokens.Text).text);
+      return "tokens" in token && token.tokens ? render(token.tokens) : plain((token as Tokens.Text).text);
+    case "escape":
+    case "image":
+      return plain(token.text);
     default:
       return plain(token.raw);
   }
@@ -78,7 +108,14 @@ function renderToken(token: Token): ReactNode {
  * Markdown que viene de otro servicio, como el resumen de una reunión. Se pinta con elementos de React: el HTML que
  * traiga sale como texto y solo se enlaza http(s) y mailto, así que no hay nada que limpiar.
  */
-export function SafeMarkdown({ text, className }: { text: string; className?: string }) {
+export function SafeMarkdown({ text, labels, className }: { text: string; labels?: Partial<TaskLabels>; className?: string }) {
   const tokens = useMemo(() => marked.lexer(text), [text]);
-  return <div className={cn(prose, "wrap-break-word prose-code:bg-muted prose-pre:bg-muted", className)}>{renderTokens(tokens)}</div>;
+  const l = { ...defaultTaskLabels, ...labels };
+  return (
+    <div className={cn(prose, "wrap-break-word prose-code:bg-muted prose-pre:bg-muted", className)}>
+      {tokens.map((token, i) => (
+        <Fragment key={i}>{renderToken(token, l)}</Fragment>
+      ))}
+    </div>
+  );
 }

@@ -2,12 +2,11 @@ import { useId, useMemo, useState, type ReactNode } from "react";
 import {
   ArrowSquareOutIcon,
   CaretDownIcon,
-  CheckCircleIcon,
-  CircleIcon,
   MagnifyingGlassIcon,
   VideoCameraIcon,
   XCircleIcon,
 } from "@phosphor-icons/react";
+import { actionBelow } from "../../lib/action-below";
 import { cn } from "../../lib/utils";
 import { Alert, AlertAction, AlertTitle } from "../ui/alert";
 import { Bubble, BubbleContent } from "../ui/bubble";
@@ -18,7 +17,7 @@ import { Empty, EmptyDescription } from "../ui/empty";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { Message, MessageContent, MessageHeader } from "../ui/message";
 import { Skeleton } from "../ui/skeleton";
-import { SafeMarkdown } from "./safe-markdown";
+import { SafeMarkdown, TaskIcon } from "./safe-markdown";
 
 /**
  * Una reunión grabada (Marta › Talento › ficha del candidato › Actividad): cuándo, con quién y cuánto duró, el resumen,
@@ -254,8 +253,7 @@ export function MeetingRecordingCard({ title, meta, summary, actions, url, loadT
         </CardTitle>
         {meta && <CardDescription className="col-start-1">{meta}</CardDescription>}
         {url && (
-          // En una columna estrecha, debajo: al lado partiría el título.
-          <CardAction className="@max-md/card-header:col-start-1 @max-md/card-header:row-start-3 @max-md/card-header:justify-self-start @max-md/card-header:pt-2">
+          <CardAction className={actionBelow}>
             <Button asChild size="sm" variant="outline">
               <a href={url} target="_blank" rel="noopener noreferrer">
                 {l.open}
@@ -270,7 +268,7 @@ export function MeetingRecordingCard({ title, meta, summary, actions, url, loadT
           {summary ? (
             <>
               <div id={`${id}-summary`} className={cn(long && !expanded && "max-h-48 overflow-hidden mask-b-from-70%")}>
-                <SafeMarkdown text={summary} />
+                <SafeMarkdown text={summary} labels={{ done: l.done, pending: l.pending }} />
               </div>
               {long && (
                 <Button variant="ghost" size="sm" className="self-start" aria-expanded={expanded} aria-controls={`${id}-summary`} onClick={() => setExpanded(!expanded)}>
@@ -288,11 +286,7 @@ export function MeetingRecordingCard({ title, meta, summary, actions, url, loadT
             <ul className="flex flex-col gap-2">
               {actions.map((action, i) => (
                 <li key={i} className="flex items-start gap-2">
-                  {action.completed ? (
-                    <CheckCircleIcon role="img" aria-label={l.done} weight="fill" className="mt-0.5 size-4 shrink-0 text-success" />
-                  ) : (
-                    <CircleIcon role="img" aria-label={l.pending} className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                  )}
+                  <TaskIcon done={!!action.completed} labels={l} className="mt-0.5" />
                   <span className="flex min-w-0 flex-wrap gap-x-2 wrap-anywhere">
                     {action.url && /^https?:\/\//i.test(action.url) ? (
                       <a href={action.url} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">

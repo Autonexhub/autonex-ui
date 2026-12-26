@@ -1,12 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Plus, Trash } from "@phosphor-icons/react";
-import { flushTable } from "../molecules/table-card";
+import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
-import { FieldError } from "../ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "../ui/field";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
-import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 import { milestonesError, milestonesServerError } from "./forecast-view";
 import { centsToEurosText, monthChoices } from "./form-inputs";
 import { capFirst, formatMonthAxis, formatMonthLong, parseEurosToCents } from "./format";
@@ -73,6 +72,7 @@ export function MilestonesDialog({
   labels?: Partial<MilestonesDialogLabels>;
 }) {
   const labels: MilestonesDialogLabels = { ...DEFAULT_MILESTONES_DIALOG_LABELS, ...labelsProp, errors: { ...DEFAULT_MILESTONES_DIALOG_LABELS.errors, ...labelsProp?.errors } };
+  const id = useId();
   const [rows, setRows] = useState<Draft[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -129,62 +129,54 @@ export function MilestonesDialog({
             void submit();
           }}
         >
-          <Table className={flushTable}>
-            <TableCaption className="sr-only">{labels.title}</TableCaption>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{labels.month}</TableHead>
-                <TableHead>{labels.arr}</TableHead>
-                <TableHead className="w-0" />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((r, i) => (
-                <TableRow key={i}>
-                  <TableCell>
-                    <Select value={r.month} onValueChange={(v) => set(i, { month: v })}>
-                      <SelectTrigger className="w-full" aria-label={labels.monthN(i + 1)}>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectGroup>
-                          {monthChoices([r.month]).map((m) => (
-                            <SelectItem key={m} value={m}>
-                              {capFirst(formatMonthAxis(m))}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      </SelectContent>
-                    </Select>
-                  </TableCell>
-                  <TableCell>
-                    <InputGroup>
-                      <InputGroupInput
-                        inputMode="decimal"
-                        className="text-right tabular-nums"
-                        aria-label={labels.arrN(i + 1)}
-                        value={r.arr}
-                        onChange={(e) => set(i, { arr: e.target.value })}
-                      />
-                      <InputGroupAddon align="inline-end">€</InputGroupAddon>
-                    </InputGroup>
-                  </TableCell>
-                  <TableCell>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      disabled={rows.length <= 1}
-                      onClick={() => setRows((x) => x.filter((_, j) => j !== i))}
-                      aria-label={labels.remove(i + 1)}
-                    >
-                      <Trash />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <FieldGroup className="gap-4">
+            {rows.map((r, i) => (
+              // Si no cabe todo en una línea, el importe baja a la suya.
+              <div key={i} className={cn("grid grid-cols-[1fr_auto] items-end gap-x-2 @2xs/field-group:grid-cols-[2fr_3fr_auto]", i === 0 ? "gap-y-4" : "gap-y-2")}>
+                <Field>
+                  {i === 0 && <FieldLabel htmlFor={`${id}-month-0`}>{labels.month}</FieldLabel>}
+                  <Select value={r.month} onValueChange={(v) => set(i, { month: v })}>
+                    <SelectTrigger id={`${id}-month-${i}`} aria-label={labels.monthN(i + 1)}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        {monthChoices([r.month]).map((m) => (
+                          <SelectItem key={m} value={m}>
+                            {capFirst(formatMonthAxis(m))}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                </Field>
+                <Field className="@max-2xs/field-group:col-span-2 @max-2xs/field-group:row-start-2">
+                  {i === 0 && <FieldLabel htmlFor={`${id}-arr-0`}>{labels.arr}</FieldLabel>}
+                  <InputGroup>
+                    <InputGroupInput
+                      id={`${id}-arr-${i}`}
+                      inputMode="decimal"
+                      className="text-right tabular-nums"
+                      aria-label={labels.arrN(i + 1)}
+                      value={r.arr}
+                      onChange={(e) => set(i, { arr: e.target.value })}
+                    />
+                    <InputGroupAddon align="inline-end">€</InputGroupAddon>
+                  </InputGroup>
+                </Field>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  disabled={rows.length <= 1}
+                  onClick={() => setRows((x) => x.filter((_, j) => j !== i))}
+                  aria-label={labels.remove(i + 1)}
+                >
+                  <Trash />
+                </Button>
+              </div>
+            ))}
+          </FieldGroup>
           <Button
             type="button"
             variant="outline"

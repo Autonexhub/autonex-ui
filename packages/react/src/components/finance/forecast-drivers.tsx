@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { PencilSimple, Plus, Trash } from "@phosphor-icons/react";
 import { formatNumber } from "../../lib/format";
 import { cn } from "../../lib/utils";
@@ -6,7 +6,7 @@ import { InfoTip } from "../molecules/info-tip";
 import { TableRowHead, flushTable } from "../molecules/table-card";
 import { Button } from "../ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../ui/card";
-import { FieldError } from "../ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
@@ -233,18 +233,24 @@ function NumberInput({
 }
 
 function HireRow({ hire, index, onChange, onRemove, labels }: { hire: PlanHire; index: number; onChange: (h: PlanHire) => void; onRemove: () => void; labels: ForecastDriversLabels["hires"] }) {
+  const id = useId();
   const months = monthChoices([hire.start_month]).filter((m) => m >= currentMonth() || m === hire.start_month);
+  const first = index === 0;
   return (
-    <TableRow>
-      <TableCell className="min-w-28 px-1">
-        <Input aria-label={labels.role(index + 1)} placeholder={labels.rolePlaceholder} value={hire.role} onChange={(e) => onChange({ ...hire, role: e.target.value })} />
-      </TableCell>
-      <TableCell className="min-w-26 px-1">
-        <NumberInput id={`hire-${index}`} label={labels.cost} kind="eur" max={100_000_000} value={hire.monthly_cents} onChange={(v) => onChange({ ...hire, monthly_cents: v })} />
-      </TableCell>
-      <TableCell className="px-1">
+    // Si no cabe todo en una línea, el coste y el mes bajan a la suya.
+    <div className={cn("grid grid-cols-[1fr_auto_auto] items-end gap-x-2 @md/field-group:grid-cols-[3fr_2fr_auto_auto]", first ? "gap-y-4" : "gap-y-2")}>
+      <Field className="@max-md/field-group:col-span-2">
+        {first && <FieldLabel htmlFor={`${id}-role`}>{labels.roleHeader}</FieldLabel>}
+        <Input id={`${id}-role`} aria-label={labels.role(index + 1)} placeholder={labels.rolePlaceholder} value={hire.role} onChange={(e) => onChange({ ...hire, role: e.target.value })} />
+      </Field>
+      <Field className="@max-md/field-group:row-start-2">
+        {first && <FieldLabel htmlFor={`${id}-cost`}>{labels.costHeader}</FieldLabel>}
+        <NumberInput id={`${id}-cost`} label={labels.cost} kind="eur" max={100_000_000} value={hire.monthly_cents} onChange={(v) => onChange({ ...hire, monthly_cents: v })} />
+      </Field>
+      <Field className="@max-md/field-group:col-span-2 @max-md/field-group:row-start-2">
+        {first && <FieldLabel htmlFor={`${id}-from`}>{labels.fromHeader}</FieldLabel>}
         <Select value={hire.start_month} onValueChange={(v) => onChange({ ...hire, start_month: v })}>
-          <SelectTrigger aria-label={labels.from}>
+          <SelectTrigger id={`${id}-from`} aria-label={labels.from}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -257,13 +263,11 @@ function HireRow({ hire, index, onChange, onRemove, labels }: { hire: PlanHire; 
             </SelectGroup>
           </SelectContent>
         </Select>
-      </TableCell>
-      <TableCell className="px-0">
-        <Button variant="ghost" size="icon" onClick={onRemove} aria-label={labels.remove}>
-          <Trash />
-        </Button>
-      </TableCell>
-    </TableRow>
+      </Field>
+      <Button variant="ghost" size="icon" onClick={onRemove} aria-label={labels.remove}>
+        <Trash />
+      </Button>
+    </div>
   );
 }
 
@@ -283,7 +287,7 @@ const DriverRow = ({ name, note, value, hist }: { name: ReactNode; note?: string
       {name}
       {note && <p className="text-xs text-muted-foreground">{note}</p>}
     </TableRowHead>
-    <TableCell className="w-32 px-2 py-1.5 text-right">{value}</TableCell>
+    <TableCell className="w-32 min-w-30 px-2 py-1.5 text-right">{value}</TableCell>
     <TableCell className="px-2 py-1.5 text-right text-muted-foreground">{hist}</TableCell>
   </TableRow>
 );
@@ -465,7 +469,7 @@ export function ForecastDrivers({
           </TableBody>
         </Table>
 
-        <section className="flex flex-col gap-1">
+        <section className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <h3 className="font-medium">{labels.hires.title}</h3>
             <Button
@@ -480,33 +484,22 @@ export function ForecastDrivers({
           {hires.length === 0 ? (
             <p className="text-muted-foreground">{labels.hires.empty}</p>
           ) : (
-            <Table className={flushTable}>
-              <TableCaption className="sr-only">{labels.hires.title}</TableCaption>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{labels.hires.roleHeader}</TableHead>
-                  <TableHead className="px-1">{labels.hires.costHeader}</TableHead>
-                  <TableHead className="px-1">{labels.hires.fromHeader}</TableHead>
-                  <TableHead className="w-0" />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {hires.map((h, i) => (
-                  <HireRow
-                    key={i}
-                    index={i}
-                    hire={h}
-                    onChange={(nh) => onChange({ ...levers, hires: hires.map((x, j) => (j === i ? nh : x)) })}
-                    onRemove={() => onChange({ ...levers, hires: hires.filter((_, j) => j !== i) })}
-                    labels={labels.hires}
-                  />
-                ))}
-              </TableBody>
-            </Table>
+            <FieldGroup className="gap-4">
+              {hires.map((h, i) => (
+                <HireRow
+                  key={i}
+                  index={i}
+                  hire={h}
+                  onChange={(nh) => onChange({ ...levers, hires: hires.map((x, j) => (j === i ? nh : x)) })}
+                  onRemove={() => onChange({ ...levers, hires: hires.filter((_, j) => j !== i) })}
+                  labels={labels.hires}
+                />
+              ))}
+            </FieldGroup>
           )}
         </section>
       </CardContent>
-      <CardFooter className="gap-2">
+      <CardFooter className="flex-wrap gap-2">
         <Button onClick={onSave} disabled={!dirty || saving || Boolean(order)}>
           {saving ? labels.saving : labels.save(scenarioName)}
         </Button>

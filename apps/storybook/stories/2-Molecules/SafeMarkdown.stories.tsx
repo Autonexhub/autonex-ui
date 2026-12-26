@@ -16,8 +16,11 @@ La candidata encaja con el puesto. Queda **una prueba técnica** y [ver el minut
 - Cuatro años con React y TypeScript.
 - Ha mantenido una API en Node, con \`Postgres\`.
 
-1. Enviar la prueba.
-2. Confirmar el rango salarial.
+1. Presentación y trayectoria.
+2. Dudas sobre el trabajo en remoto.
+
+- [x] Enviar la prueba técnica
+- [ ] Confirmar el rango salarial
 
 > Lo que más me gusta es quitar trabajo repetido.
 

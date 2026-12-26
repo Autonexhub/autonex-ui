@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { CaretDown, Lightbulb, PencilSimple, Plus, Trash, Warning } from "@phosphor-icons/react";
+import { actionBelow } from "../../lib/action-below";
 import { cn } from "../../lib/utils";
 import { sortRows, useSort } from "../molecules/sort-rows";
 import { SortableTableHead } from "../molecules/sortable-table-head";
@@ -173,11 +174,11 @@ export function FixedCosts({
         <CardDescription>
           <h2>{labels.fixedTitle}</h2>
         </CardDescription>
-        <CardTitle className="text-2xl font-semibold tabular-nums">{labels.perMonthAmount(formatCentsRound(fixedCosts.monthly_total_cents))}</CardTitle>
-        <p className="text-xs text-muted-foreground tabular-nums">
+        <CardTitle className="col-start-1 text-2xl font-semibold tabular-nums">{labels.perMonthAmount(formatCentsRound(fixedCosts.monthly_total_cents))}</CardTitle>
+        <p className="col-start-1 text-xs text-muted-foreground tabular-nums">
           {labels.perYearAmount(formatCentsRound(fixedCosts.annual_total_cents ?? fixedCosts.monthly_total_cents * 12))}
         </p>
-        <CardAction>
+        <CardAction className={actionBelow}>
           <Button onClick={onAdd}>
             <Plus data-icon="inline-start" />
             {labels.addFixed}
