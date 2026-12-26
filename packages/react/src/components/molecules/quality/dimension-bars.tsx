@@ -62,12 +62,12 @@ export function DimensionBars({
                 {value === null ? unevaluatedLabel : formatNumber(value)}
               </span>
             </FieldTitle>
-            <Progress
-              role="meter"
-              aria-label={label}
-              value={value}
-              className={value === null ? undefined : tone(value, threshold)}
-            />
+            {/* Sin nota no hay nada que medir: la barra vacía es solo un dibujo. */}
+            {value === null ? (
+              <Progress aria-hidden value={null} />
+            ) : (
+              <Progress role="meter" aria-label={label} value={value} className={tone(value, threshold)} />
+            )}
           </Field>
         );
       })}

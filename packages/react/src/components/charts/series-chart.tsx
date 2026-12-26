@@ -50,7 +50,7 @@ interface CommonProps<Row> {
 }
 
 export interface AreaChartProps<Row> extends CommonProps<Row> {
-  /** Nombre de cada serie al final de su línea, si hay sitio. De fábrica, con dos a cuatro series. */
+  /** Nombre de cada serie al final de su línea, si hay sitio y no se juntan. De fábrica, con dos a cuatro series. */
   endLabels?: boolean
 }
 
@@ -155,10 +155,14 @@ export function SeriesChart<Row extends object>({
     const [lowest, highest] = [Math.min(...values), Math.max(...values)]
     const wide = width >= WIDE && !lying
     const lastOf = (s: { key: string }) => numberIn(data[data.length - 1], s.key)
+    /** A esta altura, dos nombres se pisarían. */
+    const touching = (a: number, b: number) => Math.abs(a - b) * height <= 20 * (highest - lowest)
     // Solo las líneas que llegan al final: el nombre de una que acaba antes taparía a las demás.
-    const ends = wide ? lines.filter((s) => endOf(s) && lastOf(s) !== null) : []
+    const reaching = wide ? lines.filter((s) => endOf(s) && lastOf(s) !== null) : []
+    // Si dos se juntan, ninguno: la leyenda ya los dice. Con cifra (`endText`) se quedan, y ECharts los separa.
+    const ends = !endText && reaching.some((a, i) => reaching.slice(i + 1).some((b) => touching(lastOf(a)!, lastOf(b)!))) ? [] : reaching
     // El del objetivo, también fuera; dentro si se juntaría con el de una línea, y en la leyenda si no hay ancho.
-    const outside = wide && target && !ends.some((s) => (Math.abs(lastOf(s)! - target.value) / (highest - lowest)) * height < 20) ? [target.label] : []
+    const outside = wide && target && !ends.some((s) => touching(lastOf(s)!, target.value)) ? [target.label] : []
     const atRight = [...ends.map((s) => endOf(s)!), ...outside]
 
     /** El nombre de un punto crece hacia el lado en que las líneas le dejan sitio. */

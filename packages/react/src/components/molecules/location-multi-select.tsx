@@ -14,18 +14,23 @@ import {
 import type { LocationFilterOption } from "./location-filter";
 
 export interface LocationMultiSelectLabels {
+  /** Cómo se llama el campo para el lector de pantalla si no lleva `id` con su etiqueta. */
+  name: string;
   placeholder: string;
   empty: string;
   noResults: string;
 }
 
 const DEFAULT_LABELS: LocationMultiSelectLabels = {
+  name: "Centros",
   placeholder: "Sin centros",
   empty: "Esta organización no tiene centros activos",
   noResults: "Sin resultados",
 };
 
 export interface LocationMultiSelectProps {
+  /** Para unirlo a su `FieldLabel`. */
+  id?: string;
   locations: LocationFilterOption[];
   value: number[];
   onChange: (ids: number[]) => void;
@@ -36,7 +41,7 @@ export interface LocationMultiSelectProps {
 }
 
 /** Varios centros en etiquetas (los de un contacto o los de un usuario): `Combobox` múltiple. */
-export function LocationMultiSelect({ locations, value, onChange, disabled = false, placeholder, className, labels }: LocationMultiSelectProps) {
+export function LocationMultiSelect({ id, locations, value, onChange, disabled = false, placeholder, className, labels }: LocationMultiSelectProps) {
   const text = { ...DEFAULT_LABELS, ...labels };
   const anchor = useComboboxAnchor();
 
@@ -60,7 +65,12 @@ export function LocationMultiSelect({ locations, value, onChange, disabled = fal
                   {l.name}
                 </ComboboxChip>
               ))}
-              <ComboboxChipsInput disabled={disabled} placeholder={chosen.length === 0 ? (placeholder ?? text.placeholder) : undefined} />
+              <ComboboxChipsInput
+                id={id}
+                aria-label={id ? undefined : text.name}
+                disabled={disabled}
+                placeholder={chosen.length === 0 ? (placeholder ?? text.placeholder) : undefined}
+              />
             </>
           )}
         </ComboboxValue>

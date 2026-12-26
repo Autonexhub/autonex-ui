@@ -1,6 +1,7 @@
-import { Fragment, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { CaretLeft, CaretRight, MagnifyingGlass } from "@phosphor-icons/react";
 import { formatDateRange } from "../../lib/format";
+import { focusList, keyboardList } from "../../lib/keyboard-list";
 import { cn } from "../../lib/utils";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
@@ -292,6 +293,7 @@ export function FilterBar<S extends FilterBarState = FilterBarState>({
       panel: (
         <FilterList
           key={f.key}
+          label={f.label}
           options={options}
           selected={selected}
           onChange={(next) => setField(f.key, next)}
@@ -444,12 +446,18 @@ function MoreFilters({ filters, openKey, onOpen, labels, disabled }: {
   disabled?: boolean;
 }) {
   const current = filters.find((f) => f.key === openKey);
+  const open = openKey === MORE_KEY || !!current;
+  // Al entrar en un filtro, y al volver, la lista de antes se va con el foco: pasa a la nueva.
+  const content = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (open) focusList(content.current);
+  }, [open, openKey]);
   return (
-    <Popover open={openKey === MORE_KEY || !!current} onOpenChange={(o) => onOpen(o ? MORE_KEY : null)}>
+    <Popover open={open} onOpenChange={(o) => onOpen(o ? MORE_KEY : null)}>
       <PopoverTrigger asChild>
         <FilterTrigger label={labels.moreFilters} count={filters.filter((f) => f.active).length} disabled={disabled} />
       </PopoverTrigger>
-      <PopoverContent className={cn(current?.className ?? "p-0", "gap-0")} align="start">
+      <PopoverContent ref={content} className={cn(current?.className ?? "p-0", "gap-0")} align="start">
         {current ? (
           <>
             <div className="flex items-center gap-1 px-2.5 pt-2.5">
@@ -463,7 +471,7 @@ function MoreFilters({ filters, openKey, onOpen, labels, disabled }: {
           </>
         ) : (
           <Command>
-            <CommandList>
+            <CommandList label={labels.moreFilters} {...keyboardList}>
               <CommandGroup>
                 {filters.map((f) => (
                   <CommandItem key={f.key} value={`${f.label} ${f.key}`} className="[&>svg:last-child]:hidden" onSelect={() => onOpen(f.key)}>
@@ -494,6 +502,7 @@ function ViewMenu({ sections, labels, searchThreshold, disabled }: {
 }) {
   const [open, setOpen] = useState(false);
   const only = sections.length === 1 ? sections[0] : undefined;
+  const searchable = sections.some((s) => s.options.length > searchThreshold);
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -506,8 +515,12 @@ function ViewMenu({ sections, labels, searchThreshold, disabled }: {
       </PopoverTrigger>
       <PopoverContent className="p-0" align="end">
         <Command>
-          {sections.some((s) => s.options.length > searchThreshold) && <CommandInput placeholder={labels.search} />}
-          <CommandList className="max-h-[calc(var(--radix-popover-content-available-height)-1rem)]">
+          {searchable && <CommandInput placeholder={labels.search} />}
+          <CommandList
+            label={only?.heading ?? labels.view}
+            className="max-h-[calc(var(--radix-popover-content-available-height)-1rem)]"
+            {...(!searchable && keyboardList)}
+          >
             <CommandEmpty>{labels.noResults}</CommandEmpty>
             {sections.map((section, i) => (
               <Fragment key={section.heading}>
@@ -551,6 +564,7 @@ function DatePanel({ dateFields, field, range, active, onChange, onDone, labels 
         </div>
       )}
       <DateRangePanel
+        label={labels.date}
         presets={DATE_PRESETS.map((id) => ({ id, label: labels.datePresets[id] }))}
         selected={range.preset ?? "all"}
         onPreset={(id) => {

@@ -87,6 +87,7 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 - `Avatar` mide 32 px. Antes, 40, que ahora es `size="lg"`.
 - `Label` va en tinta y a 14 px. Antes, gris y a 12.
 - `FilterBar` enseña un filtro y guarda el resto en «Más filtros» (`inlineLimit`). Orden, agrupar y columnas van en «Vista». Ya no trae margen debajo.
+- `Toaster` coge el tema de `next-themes`. Sin su `ThemeProvider` sigue al ordenador, no a la aplicación: pásale `theme`.
 - Los colores de las gráficas son otros y van en otro orden.
 - En `AssistantChat`, la pregunta nueva se coloca arriba en lugar de bajar siempre al final.
 
@@ -119,7 +120,7 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 | `ForecastTable` | | `mrr`, `ebitda` |
 | `IntegrationStatusBadge` | `unconfigured` | |
 | `LanguageDistributionChart` | `title` | `chart`, `others` |
-| `LocationMultiSelect` | | `noResults` |
+| `LocationMultiSelect` | | `name`, `noResults` |
 | `MandateStatus` | `summary` | `revoked` |
 | `PairedBarsChart` | | `chart` |
 | `RapVerdictBadge` | `indeterminate`, `pass`, `fail`, `no_basis` | `states`, `details` |
@@ -138,6 +139,8 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 - Originales que faltaban: `Attachment`, `CodeBlock`, `Empty`, `Marker`, `Message`, `MessageScroller`, `Spinner` y `Trace`.
 - `EChart` dibuja cualquier gráfica de ECharts con nuestro tema, en claro y en oscuro. Se descarga al pintar la primera.
 - Rambo IA enseña los pasos que da, pide confirmación antes de cambiar algo y admite opciones y valoraciones: `steps`, `onProposal`, `onOption` y `onFeedback`.
+- Los filtros se usan enteros con el teclado, también los que no llevan buscador: las flechas recorren la lista, e Intro o Espacio eligen.
+- `LocationMultiSelect` admite `id`, para unirlo a su `FieldLabel`.
 - `TableCard`, `TableRowHead`, `RowToggle`, `flushTable`, `useSort`, `sortRows` y `nextSort`, para que todas las tablas sean la misma.
 - `setLocale`, `getLocale`, `formatNumber`, `formatPercent`, `formatDate`, `formatDateRange`, `formatDay`, `formatDuration` y `formatMoneyCents`.
 

@@ -4,7 +4,7 @@ import { Card } from '../ui/card';
 import { cn } from '../../lib/utils';
 
 /**
- * El tablero de Negocios, Tareas, Candidatos e Incidencias. Ver DesignRules › Kanban.
+ * El tablero de Negocios, Tareas, Candidatos e Incidencias.
  *
  *  - Tablero: scroll horizontal, columnas separadas 16 px; el borde se desvanece solo en el lado donde queda contenido
  *    (`scroll-fade-x`, la clase de shadcn).

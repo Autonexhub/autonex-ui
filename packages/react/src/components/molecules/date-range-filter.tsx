@@ -149,6 +149,7 @@ export function DateRangeFilter({
       </PopoverTrigger>
       <PopoverContent className={dateRangePopoverClass} align="start">
         <DateRangePanel
+          label={labels.selectRange}
           presets={[...presets.map((p) => ({ id: p.label, label: p.label })), { id: CUSTOM, label: labels.custom }]}
           selected={selected}
           onPreset={pickPreset}

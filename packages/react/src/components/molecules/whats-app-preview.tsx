@@ -7,13 +7,11 @@ export interface WhatsAppPreviewButton {
   url?: string;
 }
 
-
 /**
  * Vista previa de un mensaje de WhatsApp tal y como lo verá el cliente final.
  *
- * Excepción documentada en DesignRules ("Colores fuera de los tokens"): usa los
- * colores reales de WhatsApp (fondo beige, burbuja blanca/verde, enlaces azules)
- * porque simula la app del destinatario. No reutilizar estos hex fuera de aquí.
+ * Usa los colores reales de WhatsApp (fondo beige, burbuja blanca/verde, enlaces azules) porque simula la app del
+ * destinatario: es una de las excepciones de Reglas. No reutilizar estos hex fuera de aquí.
  */
 export interface WhatsAppPreviewProps {
   /** Cabecera opcional (texto en negrita sobre el cuerpo). */

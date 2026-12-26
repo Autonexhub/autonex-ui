@@ -42,6 +42,19 @@ describe("AreaChart", () => {
     expect(screen.queryByRole("button")).toBeNull()
   })
 
+  it("al final de cada línea va su nombre, salvo que se junten: entonces queda en la leyenda", async () => {
+    const ending = (phone: number, web: number) => [{ day: "Lun", phone: 100, web: 0 }, { day: "Mar", phone, web }]
+    const { container, rerender } = render(<AreaChart label="Conversaciones" data={ending(80, 20)} index="day" series={channels} />)
+    expect(await drawnText(container)).toEqual(expect.arrayContaining(["Teléfono", "Web"]))
+    rerender(<AreaChart label="Conversaciones" data={ending(22, 20)} index="day" series={channels} />)
+    await waitFor(async () => {
+      const drawn = await drawnText(container)
+      expect(drawn).not.toContain("Teléfono")
+      expect(drawn).not.toContain("Web")
+    })
+    expect(screen.getByRole("button", { name: "Web" })).toBeTruthy()
+  })
+
   it("una previsión que empieza a mitad se dibuja entera y su globo dice el mes que es", async () => {
     vi.spyOn(window, "matchMedia").mockReturnValue({ matches: false } as MediaQueryList)
     const set = vi.spyOn(Element.prototype, "setAttribute")

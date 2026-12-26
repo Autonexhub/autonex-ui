@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 import { milestonesError, milestonesServerError } from "./forecast-view";
 import { centsToEurosText, monthChoices } from "./form-inputs";
-import { capFirst, formatMonthLong, parseEurosToCents } from "./format";
+import { capFirst, formatMonthAxis, formatMonthLong, parseEurosToCents } from "./format";
 import type { PlanMilestone } from "./types";
 
 export interface MilestonesDialogLabels {
@@ -150,7 +150,7 @@ export function MilestonesDialog({
                         <SelectGroup>
                           {monthChoices([r.month]).map((m) => (
                             <SelectItem key={m} value={m}>
-                              {capFirst(formatMonthLong(m))}
+                              {capFirst(formatMonthAxis(m))}
                             </SelectItem>
                           ))}
                         </SelectGroup>

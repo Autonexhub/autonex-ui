@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { startOfDay } from "date-fns";
 import type { DateRange } from "react-day-picker";
+import { keyboardList } from "../../lib/keyboard-list";
 import { Calendar } from "../ui/calendar";
 import { Command, CommandGroup, CommandItem, CommandList } from "../ui/command";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
@@ -19,6 +20,8 @@ export const defaultDateOperatorLabels: DateOperatorLabels = { between: "Está e
 export type OpenDateRange = { from?: Date; to?: Date };
 
 export interface DateRangePanelProps {
+  /** Qué se elige, para quien usa lector de pantalla. */
+  label: string;
   presets: { id: string; label: string }[];
   /** Rango rápido elegido; `customId` = rango a medida. */
   selected: string | null;
@@ -33,7 +36,7 @@ export interface DateRangePanelProps {
 
 /** Lo que se abre en los dos filtros de fecha: rangos rápidos y, a medida, `Calendar` con su operador. */
 export function DateRangePanel({
-  presets, selected, onPreset, customId, range, onRange, minDate, operatorLabels = defaultDateOperatorLabels,
+  label, presets, selected, onPreset, customId, range, onRange, minDate, operatorLabels = defaultDateOperatorLabels,
 }: DateRangePanelProps) {
   const [operator, setOperator] = useState<Operator>(() =>
     range.from && range.to && +startOfDay(range.from) === +startOfDay(range.to) ? "on" : range.from && !range.to ? "after" : !range.from && range.to ? "before" : "between",
@@ -55,7 +58,7 @@ export function DateRangePanel({
   return (
     <div className="flex max-sm:flex-col">
       <Command className="w-56 max-sm:w-full">
-        <CommandList>
+        <CommandList label={label} {...keyboardList}>
           <CommandGroup>
             {presets.map((p) => (
               <CommandItem key={p.id} value={`${p.label} ${p.id}`} aria-checked={selected === p.id} data-checked={selected === p.id} onSelect={() => onPreset(p.id)}>
@@ -68,7 +71,7 @@ export function DateRangePanel({
       {selected === customId && (
         <div className="flex flex-col gap-2 border-l p-3 max-sm:border-t max-sm:border-l-0">
           <Select value={operator} onValueChange={(v) => setOperator(v as Operator)}>
-            <SelectTrigger size="sm" className="w-full">
+            <SelectTrigger size="sm" className="w-full" aria-label={label}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

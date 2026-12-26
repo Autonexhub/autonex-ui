@@ -2,7 +2,7 @@
 
 Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 
-48 idénticos, 12 con cambios y 0 sin original.
+47 idénticos, 13 con cambios y 0 sin original.
 
 | Componente | Estado | Qué cambia |
 |---|---|---|
@@ -55,7 +55,7 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 | sheet | Con cambios | `closeLabel`, el texto accesible del botón de cerrar; `inline`, un panel que no tapa la página, para ver un elemento con su lista viva detrás. Va con `<Sheet modal={false}>` y se cierra con la equis, Esc o un clic fuera. Se monta en la tarjeta de `AppShell`, o en `container` |
 | sidebar | Con cambios | el hueco de carga va en `bg-sidebar-accent`, porque nuestra barra es del mismo gris que `Skeleton` |
 | skeleton | Idéntico |  |
-| slider | Idéntico |  |
+| slider | Con cambios | `aria-label` nombra lo que se arrastra, con «mínimo» y «máximo» si son dos (el original lo deja en la caja, donde no se lee) |
 | sonner | Con cambios | se reexporta `toast` para que la app y el Toaster usen la misma copia de sonner |
 | spinner | Idéntico |  |
 | switch | Idéntico |  |

@@ -42,7 +42,7 @@ describe("PropSelect", () => {
 
 describe("PersonAvatar", () => {
   it("iniciales de respaldo y hueco sin asignar", () => {
-    render(<><PersonAvatar person={{ name: "Ana López" }} /><PersonAvatar person={null} size="xs" /></>);
+    render(<><PersonAvatar person={{ name: "Ana López" }} /><PersonAvatar person={null} /></>);
     expect(screen.getByText("AL")).toBeTruthy();
     expect(screen.getByLabelText("Sin asignar")).toBeTruthy();
   });

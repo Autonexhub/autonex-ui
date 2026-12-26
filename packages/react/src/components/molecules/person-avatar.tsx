@@ -28,7 +28,7 @@ export function PersonAvatar({ person, emptyLabel = "Sin asignar", className }: 
         role="img"
         aria-label={emptyLabel}
         title={emptyLabel}
-        className={cn("size-6 shrink-0 rounded-full border border-dashed border-muted-foreground/50", className)}
+        className={cn("flex size-6 shrink-0 rounded-full border border-dashed border-muted-foreground/50", className)}
       />
     );
   }

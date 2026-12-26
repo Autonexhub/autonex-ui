@@ -9,7 +9,7 @@ interface KBBlocksSkeletonProps {
   count?: number;
 }
 
-/** Los bloques de la base de conocimiento mientras cargan. La barra de arriba ya es la de verdad, sin poder usarse aún. */
+/** Los bloques de la base de conocimientos mientras cargan. La barra de arriba ya es la de verdad, sin poder usarse aún. */
 export function KBBlocksSkeleton({ count = 5 }: KBBlocksSkeletonProps) {
   return (
     <div className="flex flex-col gap-6" aria-busy="true">

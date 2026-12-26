@@ -1,5 +1,6 @@
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { CaretDown } from "@phosphor-icons/react";
+import { focusList, keyboardList } from "../../lib/keyboard-list";
 import { cn } from "../../lib/utils";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
@@ -79,6 +80,8 @@ export function FilterOptions<V extends string | number = string>({
 }
 
 export interface FilterListProps<V extends string | number = string> extends FilterOptionsProps<V> {
+  /** Qué se elige, para quien usa lector de pantalla. Por defecto, `heading`. */
+  label?: string;
   /** Aclaración en gris encima de la lista. */
   hint?: ReactNode;
   clearLabel?: string;
@@ -90,6 +93,7 @@ export interface FilterListProps<V extends string | number = string> extends Fil
 
 /** La lista de todos los filtros: `Command` con sus opciones, buscador si hace falta y limpiar al pie. */
 export function FilterList<V extends string | number = string>({
+  label,
   hint,
   clearLabel = "Limpiar selección",
   searchThreshold = 7,
@@ -97,17 +101,29 @@ export function FilterList<V extends string | number = string>({
   noResultsLabel = "Sin resultados",
   ...group
 }: FilterListProps<V>) {
-  const { options, selected, onChange, multi = true, required = false } = group;
+  const { options, selected, onChange, multi = true, required = false, heading } = group;
+  const searchable = options.length > searchThreshold;
   return (
     <Command>
-      {options.length > searchThreshold && <CommandInput placeholder={searchPlaceholder} />}
+      {searchable && <CommandInput placeholder={searchPlaceholder} />}
       {hint && <p className="px-3 pt-2 text-xs text-muted-foreground">{hint}</p>}
-      <CommandList>
+      <CommandList label={label ?? heading} {...(!searchable && keyboardList)}>
         <CommandEmpty>{noResultsLabel}</CommandEmpty>
         <FilterOptions {...group} />
       </CommandList>
       {multi && !required && selected.length > 0 && (
-        <Button variant="ghost" size="sm" className="mt-1 w-full text-muted-foreground" onClick={() => onChange([])}>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="mt-1 w-full text-muted-foreground"
+          // `Command` se queda con Intro para marcar la opción en la que se está.
+          onKeyDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            onChange([]);
+            // El botón se va con lo elegido: que no se lleve el foco.
+            focusList(e.currentTarget.closest("[data-slot=command]"));
+          }}
+        >
           {clearLabel}
         </Button>
       )}
@@ -202,7 +218,7 @@ export function FilterPopover<V extends string | number = string>({
         />
       </PopoverTrigger>
       <PopoverContent className="p-0" align={align}>
-        <FilterList {...list} onPicked={() => setOpen(false)} />
+        <FilterList {...list} label={label} onPicked={() => setOpen(false)} />
       </PopoverContent>
     </Popover>
   );

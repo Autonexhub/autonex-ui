@@ -84,13 +84,14 @@ describe("GateRow", () => {
 });
 
 describe("DimensionBars", () => {
-  it("la nota con coma, y sin nota «Sin evaluar», nunca un cero", () => {
+  it("la nota con coma, y sin nota «Sin evaluar», sin barra que leer: nunca un cero", () => {
     render(<DimensionBars values={{ ve: 80, pr: null, co: 62.54 }} showWeights />);
     expect(screen.getAllByText("Sin evaluar").length).toBe(2);
     expect(screen.getByText("62,5")).toBeTruthy();
     expect(screen.getByText("peso 32")).toBeTruthy();
     expect(screen.getByRole("meter", { name: "Veracidad" }).getAttribute("aria-valuenow")).toBe("80");
-    expect(screen.getByRole("meter", { name: "Proceso" }).hasAttribute("aria-valuenow")).toBe(false);
+    expect(screen.getAllByRole("meter").length).toBe(2);
+    expect(screen.queryByRole("progressbar")).toBeNull();
   });
 });
 
