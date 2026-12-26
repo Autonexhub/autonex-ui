@@ -1,7 +1,9 @@
-import * as React from 'react';
-import { ArrowRight, Plugs } from '@phosphor-icons/react';
+import type { ReactNode } from 'react';
+import { PlugsIcon } from '@phosphor-icons/react';
+import { cover } from '../../lib/cover';
 import { cn } from '../../lib/utils';
 import { Button } from '../ui/button';
+import { Item, ItemActions, ItemContent, ItemDescription, ItemFooter, ItemMedia, ItemTitle } from '../ui/item';
 import { Skeleton } from '../ui/skeleton';
 import { BadgeWithDetail, type BadgeDetail } from './badge-with-detail';
 
@@ -64,22 +66,14 @@ export function IntegrationStatusBadge({ labels, detail = 'stack', className, ..
   );
 }
 
-/** Cuadro del icono del servicio: mismo tamaño en tarjeta, cabecera y aviso. */
-function ServiceIcon({ icon, size = 'md' }: { icon?: React.ReactNode; size?: 'md' | 'lg' }) {
-  return (
-    <span aria-hidden="true" className={cn(
-      'flex shrink-0 items-center justify-center rounded-md border bg-muted text-foreground [&_svg]:shrink-0',
-      size === 'lg' ? 'size-12 [&_svg]:size-6' : 'size-10 [&_svg]:size-5',
-    )}>
-      {icon ?? <Plugs />}
-    </span>
-  );
+function ServiceIcon({ icon }: { icon?: ReactNode }) {
+  return <ItemMedia variant="icon" aria-hidden="true">{icon ?? <PlugsIcon />}</ItemMedia>;
 }
 
 export interface IntegrationCardProps extends IntegrationStatusProps {
   name: string;
   description: string;
-  icon?: React.ReactNode;
+  icon?: ReactNode;
   onOpen?: () => void;
   statusLabels?: Partial<IntegrationStatusLabels>;
   className?: string;
@@ -88,57 +82,48 @@ export interface IntegrationCardProps extends IntegrationStatusProps {
 /** Tarjeta de un servicio en el catálogo. Toda la tarjeta abre su página. */
 export function IntegrationCard({ name, description, icon, onOpen, statusLabels, className, ...status }: IntegrationCardProps) {
   return (
-    <button
-      type="button"
-      onClick={onOpen}
-      data-slot="integration-card"
-      className={cn(
-        'group flex h-full w-full min-w-0 flex-col gap-3 rounded-lg border bg-card p-4 text-left transition-colors',
-        'hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
-        className,
-      )}
-    >
-      <div className="flex min-w-0 items-start gap-3">
-        <ServiceIcon icon={icon} />
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium text-foreground">{name}</p>
-          <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{description}</p>
-        </div>
-        <ArrowRight aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
-      </div>
-      <IntegrationStatusBadge {...status} labels={statusLabels} className="mt-auto" />
-    </button>
+    <Item variant="outline" className={cn('relative content-between hover:bg-muted', className)}>
+      <ServiceIcon icon={icon} />
+      <ItemContent>
+        <ItemTitle>
+          <button type="button" className={cn(cover, 'after:rounded-2xl')} onClick={onOpen}>{name}</button>
+        </ItemTitle>
+        <ItemDescription>{description}</ItemDescription>
+      </ItemContent>
+      <ItemFooter>
+        <IntegrationStatusBadge {...status} labels={statusLabels} />
+      </ItemFooter>
+    </Item>
   );
 }
 
 export function IntegrationCardSkeleton() {
   return (
-    <div className="flex h-full flex-col gap-3 rounded-lg border bg-card p-4" data-slot="integration-card-skeleton">
-      <div className="flex items-start gap-3">
-        <Skeleton className="size-10 rounded-md" />
-        <div className="flex-1 space-y-2"><Skeleton className="h-4 w-1/2" /><Skeleton className="h-3 w-full" /></div>
-      </div>
-      <Skeleton className="h-4 w-24" />
-    </div>
+    <Item variant="outline">
+      <ItemMedia><Skeleton className="size-4" /></ItemMedia>
+      <ItemContent>
+        <Skeleton className="h-5 w-1/2" />
+        <Skeleton className="h-10 w-full" />
+      </ItemContent>
+      <ItemFooter><Skeleton className="h-5 w-24" /></ItemFooter>
+    </Item>
   );
 }
 
 /** Cabecera de la página de un servicio: icono, nombre, qué hace, estado y acciones. */
 export function IntegrationDetailHeader({ name, description, icon, actions, statusLabels, ...status }: IntegrationStatusProps & {
-  name: string; description: string; icon?: React.ReactNode; actions?: React.ReactNode; statusLabels?: Partial<IntegrationStatusLabels>;
+  name: string; description: string; icon?: ReactNode; actions?: ReactNode; statusLabels?: Partial<IntegrationStatusLabels>;
 }) {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between" data-slot="integration-detail-header">
-      <div className="flex min-w-0 items-start gap-4">
-        <ServiceIcon icon={icon} size="lg" />
-        <div className="min-w-0">
-          <h1 className="text-xl font-semibold text-foreground">{name}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-          <IntegrationStatusBadge {...status} labels={statusLabels} detail="inline" className="mt-2" />
-        </div>
-      </div>
-      {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
-    </div>
+    <Item className="p-0">
+      <ServiceIcon icon={icon} />
+      <ItemContent>
+        <h1 className="text-lg leading-tight font-semibold">{name}</h1>
+        <ItemDescription>{description}</ItemDescription>
+        <IntegrationStatusBadge {...status} labels={statusLabels} detail="inline" className="mt-1" />
+      </ItemContent>
+      {actions && <ItemActions>{actions}</ItemActions>}
+    </Item>
   );
 }
 
@@ -147,16 +132,16 @@ export function IntegrationDetailHeader({ name, description, icon, actions, stat
  * ya elegido. El enlace lo pone la app (`onAction`), con la ruta de vuelta.
  */
 export function IntegrationPrompt({ title, description, actionLabel, onAction, icon, className }: {
-  title: string; description?: string; actionLabel: string; onAction: () => void; icon?: React.ReactNode; className?: string;
+  title: string; description?: string; actionLabel: string; onAction: () => void; icon?: ReactNode; className?: string;
 }) {
   return (
-    <div data-slot="integration-prompt" className={cn('flex flex-col gap-3 rounded-lg border border-dashed bg-card p-4 sm:flex-row sm:items-center', className)}>
+    <Item variant="outline" className={className}>
       <ServiceIcon icon={icon} />
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium text-foreground">{title}</p>
-        {description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}
-      </div>
-      <Button size="sm" variant="outline" onClick={onAction} className="shrink-0 self-start sm:self-auto">{actionLabel}</Button>
-    </div>
+      <ItemContent>
+        <ItemTitle>{title}</ItemTitle>
+        {description && <ItemDescription>{description}</ItemDescription>}
+      </ItemContent>
+      <ItemActions><Button size="sm" variant="outline" onClick={onAction}>{actionLabel}</Button></ItemActions>
+    </Item>
   );
 }

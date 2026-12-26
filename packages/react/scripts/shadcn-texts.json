@@ -9,6 +9,10 @@
     [">Previous slide<", ">Anterior<"],
     [">Next slide<", ">Siguiente<"]
   ],
+  "code-block": [
+    ["\"Copied\" : \"Copy\"", "\"Copiado\" : \"Copiar\""],
+    ["\"Copied\" : \"\"", "\"Copiado\" : \"\""]
+  ],
   "command": [
     ["\"Command Palette\"", "\"Buscar\""],
     ["\"Search for a command to run...\"", "\"Escribe para encontrar una página o una acción\""]

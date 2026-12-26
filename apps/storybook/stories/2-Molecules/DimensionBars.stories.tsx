@@ -1,14 +1,23 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { DimensionBars } from '@autonexhub/react';
 
-/** Subnotas RAP 0-100: VE Veracidad, PR Proceso, CO Conducción, TE Técnica. `null` = sin evaluar (nunca 0). */
 const meta: Meta<typeof DimensionBars> = {
   title: '2-Molecules/Quality/DimensionBars',
   component: DimensionBars,
   tags: ['autodocs'],
-  decorators: [(S) => <div className="w-[32rem]"><S /></div>],
-  args: { values: { ve: 86, pr: 64, co: 42, te: null }, showWeights: true },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'La nota de cada dimensión, de 0 a 100: en verde desde `threshold` (70), en ámbar hasta 20 puntos menos y en rojo por debajo. Una sin nota dice «Sin evaluar», nunca 0. Sobre `Field` y `Progress`.',
+      },
+    },
+  },
+  decorators: [(S) => <div className="w-full max-w-md"><S /></div>],
 };
 export default meta;
-export const Default: StoryObj<typeof DimensionBars> = { name: 'Con su peso y una sin evaluar' };
-export const AllEvaluated: StoryObj<typeof DimensionBars> = { name: 'Sin el peso', args: { values: { ve: 92, pr: 88, co: 75, te: 71 }, showWeights: false } };
+
+export const Notas: StoryObj<typeof DimensionBars> = {
+  name: 'Las notas de una llamada',
+  args: { values: { ve: 86, pr: 62.5, co: 42, te: null }, showWeights: true },
+};

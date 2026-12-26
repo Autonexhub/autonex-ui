@@ -34,3 +34,6 @@ export const formatDay = (ymd: string): string => {
   if (!m) return ymd
   return new Intl.DateTimeFormat(getLocale(), { day: "numeric", month: "short" }).format(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])))
 }
+
+/** «diciembre de 2026» → «Diciembre de 2026», para las fechas que abren línea. */
+export const capFirst = (s: string): string => s.charAt(0).toLocaleUpperCase(getLocale()) + s.slice(1)

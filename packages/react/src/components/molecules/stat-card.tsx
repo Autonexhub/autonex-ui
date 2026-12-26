@@ -1,5 +1,6 @@
 import { Children, type CSSProperties, type ReactNode } from "react";
 import { defaultRenderLink, type RenderLink } from "../../lib/render-link";
+import { cover } from "../../lib/cover";
 import { cn } from "../../lib/utils";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Skeleton } from "../ui/skeleton";
@@ -61,16 +62,15 @@ export function StatCard({
 }: StatCardProps) {
   const labels = { ...DEFAULT_STAT_CARD_LABELS, ...labelsProp };
   // El enlace es el nombre, estirado sobre la tarjeta: así la «i» no queda dentro de otro botón.
-  const cover =
-    "text-left outline-none after:absolute after:inset-0 after:rounded-4xl focus-visible:after:ring-3 focus-visible:after:ring-ring/30 focus-visible:after:ring-inset";
+  const link = cn(cover, "after:rounded-4xl");
   return (
     <Card size="sm" className={cn("relative", (href || onClick) && "transition-colors hover:bg-muted/50", className)}>
       <CardHeader>
         <CardDescription className="flex items-center gap-1">
           {href ? (
-            renderLink({ href, className: cover, children: label, onClick })
+            renderLink({ href, className: link, children: label, onClick })
           ) : onClick ? (
-            <button type="button" className={cover} onClick={onClick}>
+            <button type="button" className={link} onClick={onClick}>
               {label}
             </button>
           ) : (

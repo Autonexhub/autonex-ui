@@ -1,26 +1,27 @@
 import * as React from "react";
-import { CheckCircle, Play, XCircle } from "@phosphor-icons/react";
 import { Badge } from "../../ui/badge";
-import { Button } from "../../ui/button";
+import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../../ui/card";
+import { formatNumber } from "../../../lib/format";
 import { cn } from "../../../lib/utils";
 import { SeverityBadge, type Severity } from "./badges";
 import { RAP_DIMENSIONS } from "./dimension-bars";
-import { momentLabel } from "./format";
+import { DEFAULT_GO_TO_LABEL, Evidence } from "./evidence";
 
 export interface FindingCardLabels {
   goTo: string;
   confirmed: string;
   rejected: string;
+  /** De 0 a 100. */
   confidence: (pct: number) => string;
-  penalty: (p: number) => string;
+  penalty: (points: number) => string;
 }
 
 export const DEFAULT_FINDING_CARD_LABELS: FindingCardLabels = {
-  goTo: "Ir al momento",
+  goTo: DEFAULT_GO_TO_LABEL,
   confirmed: "Confirmado",
   rejected: "Rechazado",
-  confidence: (pct) => `${pct} % confianza`,
-  penalty: (p) => `${p > 0 ? "+" : ""}${p} pts`,
+  confidence: (pct) => `${pct} % de confianza`,
+  penalty: (p) => `${formatNumber(p, { signDisplay: "exceptZero" })} puntos`,
 };
 
 export interface FindingCardProps {
@@ -37,7 +38,7 @@ export interface FindingCardProps {
   confidence?: number | null;
   penalty?: number | null;
   verdict?: "unreviewed" | "confirmed" | "rejected" | string | null;
-  /** Hallazgo seleccionado (el que está resaltado en la transcripción). */
+  /** El que está marcado en la transcripción. */
   active?: boolean;
   onGoTo?: () => void;
   /** Botones de revisión u otras acciones, al pie. */
@@ -47,85 +48,44 @@ export interface FindingCardProps {
   className?: string;
 }
 
-/** Un hallazgo RAP: patrón, gravedad, dimensión, la cita que lo prueba y el enlace al momento de la llamada. */
+/** Un hallazgo RAP: qué ha pasado, lo grave que es, la cita que lo prueba y el salto a ese momento de la llamada. */
 export function FindingCard({
-  patternCode,
-  patternLabel,
-  description,
-  severity,
-  dimension,
-  quote,
-  reason,
-  turnIndex,
-  tOffsetS,
-  confidence,
-  penalty,
-  verdict,
-  active,
-  onGoTo,
-  actions,
-  children,
-  labels: labelsProp,
-  className,
+  patternCode, patternLabel, description, severity, dimension, quote, reason, turnIndex, tOffsetS, confidence, penalty,
+  verdict, active, onGoTo, actions, children, labels, className,
 }: FindingCardProps) {
-  const labels = { ...DEFAULT_FINDING_CARD_LABELS, ...labelsProp };
-  const moment = momentLabel(tOffsetS, turnIndex);
-  const showFooter = (onGoTo && moment) || verdict === "confirmed" || verdict === "rejected" || actions;
+  const l = { ...DEFAULT_FINDING_CARD_LABELS, ...labels };
+  const facts = [
+    patternLabel && patternCode,
+    dimension && (RAP_DIMENSIONS.find((d) => d.key === dimension)?.label ?? dimension),
+    confidence != null && l.confidence(Math.round(Number(confidence) * 100)),
+    penalty != null && Number(penalty) !== 0 && l.penalty(Number(penalty)),
+  ].filter(Boolean);
+
   return (
-    <article
-      data-slot="finding-card"
-      data-active={active ? "true" : undefined}
-      data-verdict={verdict ?? undefined}
-      className={cn(
-        "flex flex-col gap-2.5 rounded-lg border border-border bg-card p-3 transition-colors",
-        active && "bg-muted ring-2 ring-ring/40",
-        verdict === "rejected" && "opacity-70",
-        className,
-      )}
-    >
-      <header className="flex flex-wrap items-center gap-2">
-        <span className="font-mono text-xs font-medium text-foreground">{patternCode}</span>
-        {patternLabel ? <span className="min-w-0 text-sm font-medium text-foreground">{patternLabel}</span> : null}
-        <span className="ml-auto flex flex-wrap items-center gap-1.5">
+    <Card size="sm" data-active={active || undefined} data-verdict={verdict ?? undefined} className={cn(active && "ring-2 ring-ring", className)}>
+      <CardHeader>
+        <CardTitle>{patternLabel ?? patternCode}</CardTitle>
+        {description && <CardDescription>{description}</CardDescription>}
+        <CardAction>
           <SeverityBadge severity={severity} />
-          {dimension ? (
-            <Badge variant="secondary">{RAP_DIMENSIONS.find((d) => d.key === dimension)?.label ?? dimension}</Badge>
-          ) : null}
-          {confidence !== null && confidence !== undefined ? (
-            <span className="text-xs tabular-nums text-muted-foreground">{labels.confidence(Math.round(Number(confidence) * 100))}</span>
-          ) : null}
-          {penalty !== null && penalty !== undefined && Number(penalty) !== 0 ? (
-            <span className="text-xs tabular-nums text-muted-foreground">{labels.penalty(Number(penalty))}</span>
-          ) : null}
-        </span>
-      </header>
-      {description ? <p className="text-xs text-muted-foreground">{description}</p> : null}
-      {quote ? <blockquote className="border-l-2 border-border pl-3 text-sm italic text-foreground">«{quote}»</blockquote> : null}
-      {reason ? <p className="text-xs text-muted-foreground">{reason}</p> : null}
-      {children}
-      {showFooter ? (
-        <footer className="flex flex-wrap items-center gap-2">
-          {onGoTo && moment ? (
-            <Button type="button" variant="link" size="xs" className="h-auto px-0" onClick={onGoTo}>
-              <Play weight="fill" aria-hidden="true" />
-              {labels.goTo}
-              <span className="text-muted-foreground tabular-nums">{moment}</span>
-            </Button>
-          ) : null}
-          {verdict === "confirmed" ? (
-            <Badge variant="success">
-              <CheckCircle weight="fill" aria-hidden="true" />
-              {labels.confirmed}
-            </Badge>
-          ) : verdict === "rejected" ? (
-            <Badge variant="secondary" className="text-muted-foreground">
-              <XCircle weight="fill" aria-hidden="true" />
-              {labels.rejected}
-            </Badge>
-          ) : null}
-          {actions ? <div className="ml-auto flex flex-wrap items-center gap-1.5">{actions}</div> : null}
-        </footer>
-      ) : null}
-    </article>
+        </CardAction>
+      </CardHeader>
+      {(quote || reason || onGoTo || children) && (
+        <CardContent className="flex flex-col gap-3">
+          {(quote || reason || onGoTo) && (
+            <Evidence quote={quote ?? undefined} reason={reason} turnIndex={turnIndex} tOffsetS={tOffsetS} goToLabel={l.goTo} onSeek={onGoTo} />
+          )}
+          {children}
+        </CardContent>
+      )}
+      <CardFooter className="flex-wrap gap-x-3 gap-y-2 text-xs text-muted-foreground tabular-nums">
+        {verdict === "confirmed" && <Badge variant="success">{l.confirmed}</Badge>}
+        {verdict === "rejected" && <Badge variant="secondary">{l.rejected}</Badge>}
+        {facts.map((fact) => (
+          <span key={String(fact)}>{fact}</span>
+        ))}
+        {actions && <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div>}
+      </CardFooter>
+    </Card>
   );
 }

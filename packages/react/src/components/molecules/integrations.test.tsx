@@ -1,6 +1,6 @@
-import { cleanup, render, screen } from "@testing-library/react"
-import { afterEach, describe, expect, it } from "vitest"
-import { IntegrationCard, IntegrationDetailHeader, IntegrationStatusBadge } from "./integrations"
+import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { IntegrationCard, IntegrationDetailHeader, IntegrationPrompt, IntegrationStatusBadge } from "./integrations"
 
 afterEach(cleanup)
 
@@ -26,5 +26,21 @@ describe("estados de una integración", () => {
     for (const fact of ["Lo gestiona Autonex", "hola@ejemplo.es", "Última sincronización hace 5 min"]) expect(screen.getByText(fact)).toBeTruthy()
     rerender(<IntegrationDetailHeader {...servicio} state="error" error="La sesión ha caducado" />)
     expect(screen.getByText("La sesión ha caducado")).toBeTruthy()
+  })
+})
+
+describe("abrir una integración", () => {
+  it("se pulsa la tarjeta entera, que se llama como el servicio", () => {
+    const onOpen = vi.fn()
+    render(<IntegrationCard {...servicio} state="connected" onOpen={onOpen} />)
+    fireEvent.click(screen.getByRole("button", { name: "Google Calendar" }))
+    expect(onOpen).toHaveBeenCalled()
+  })
+
+  it("el aviso lleva a conectarla", () => {
+    const onAction = vi.fn()
+    render(<IntegrationPrompt title="Conecta Fathom" actionLabel="Conectar" onAction={onAction} />)
+    fireEvent.click(screen.getByRole("button", { name: "Conectar" }))
+    expect(onAction).toHaveBeenCalled()
   })
 })

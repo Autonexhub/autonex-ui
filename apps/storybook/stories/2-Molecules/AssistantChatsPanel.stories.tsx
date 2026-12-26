@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
-import { AssistantChatsPanel, Button, TooltipProvider } from '@autonexhub/react';
+import { AssistantChatsPanel, Button, type AssistantChatListItem } from '@autonexhub/react';
 import { MOCK_CHATS } from '../assistant-mocks';
 
 const meta: Meta<typeof AssistantChatsPanel> = {
@@ -8,11 +8,11 @@ const meta: Meta<typeof AssistantChatsPanel> = {
   component: AssistantChatsPanel,
   tags: ['autodocs'],
   parameters: {
-    layout: 'fullscreen',
     docs: {
+      story: { inline: false, height: '620px' },
       description: {
         component:
-          'Historial de chats: panel derecho en la variante flotante `inline` del `Sheet`, con buscador, fila "Nueva conversación", lista (título, autor y fecha), renombrar en línea y borrar con `AlertDialog`. Presentacional: la lista, `loading`, `error` y `query` los aporta la app.',
+          'Los chats guardados de Rambo, en un panel a la derecha. Se pulsa una fila para abrir el chat; en sus tres puntos se cambia el nombre (en la misma fila) o se borra. La app trae la lista ya filtrada con `query`. Sobre `Sheet`, `Item`, `InputGroup` y `DropdownMenu`.',
       },
     },
   },
@@ -20,35 +20,33 @@ const meta: Meta<typeof AssistantChatsPanel> = {
 export default meta;
 type Story = StoryObj<typeof AssistantChatsPanel>;
 
-const Demo = ({ initial, loading, error }: { initial: typeof MOCK_CHATS; loading?: boolean; error?: boolean }) => {
+function Demo({ initial = [], loading, error }: { initial?: AssistantChatListItem[]; loading?: boolean; error?: boolean }) {
   const [open, setOpen] = useState(true);
   const [query, setQuery] = useState('');
   const [chats, setChats] = useState(initial);
-  const [activeId, setActiveId] = useState<string | number | null>('chat_1');
+  const [active, setActive] = useState<string | number | null>('chat_1');
   return (
-    <TooltipProvider>
-      <div className="relative h-[640px] bg-background p-6">
-        <Button variant="outline" onClick={() => setOpen(true)}>Abrir historial</Button>
-        <AssistantChatsPanel
-          open={open}
-          onOpenChange={setOpen}
-          chats={chats.filter((c) => c.title.toLowerCase().includes(query.trim().toLowerCase()))}
-          loading={loading}
-          error={error}
-          query={query}
-          onQueryChange={setQuery}
-          onRename={(id, title) => setChats((prev) => prev.map((c) => (c.id === id ? { ...c, title } : c)))}
-          onDelete={(id) => setChats((prev) => prev.filter((c) => c.id !== id))}
-          activeChatId={activeId}
-          onSelect={(id) => setActiveId(id)}
-          onNewChat={() => setActiveId(null)}
-        />
-      </div>
-    </TooltipProvider>
+    <>
+      <Button variant="outline" onClick={() => setOpen(true)}>Abrir los chats</Button>
+      <AssistantChatsPanel
+        open={open}
+        onOpenChange={setOpen}
+        chats={chats.filter((c) => c.title.toLowerCase().includes(query.trim().toLowerCase()))}
+        loading={loading}
+        error={error}
+        onRetry={() => {}}
+        query={query}
+        onQueryChange={setQuery}
+        onRename={(id, title) => setChats((all) => all.map((c) => (c.id === id ? { ...c, title } : c)))}
+        onDelete={(id) => setChats((all) => all.filter((c) => c.id !== id))}
+        activeChatId={active}
+        onSelect={setActive}
+        onNewChat={() => setActive(null)}
+      />
+    </>
   );
-};
+}
 
-export const Default: Story = { render: () => <Demo initial={MOCK_CHATS} /> };
-export const Cargando: Story = { render: () => <Demo initial={[]} loading /> };
-export const Vacio: Story = { render: () => <Demo initial={[]} /> };
-export const ConError: Story = { render: () => <Demo initial={[]} error /> };
+export const ConChats: Story = { name: 'Con chats', render: () => <Demo initial={MOCK_CHATS} /> };
+export const Cargando: Story = { render: () => <Demo loading /> };
+export const SiFalla: Story = { name: 'Si falla', render: () => <Demo error /> };

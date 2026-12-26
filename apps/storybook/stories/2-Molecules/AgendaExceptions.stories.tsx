@@ -2,11 +2,19 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { AgendaExceptions, type AgendaException } from '@autonexhub/react';
 
-/**
- * AgendaExceptions — special days of an agenda (Marta › Agenda › Configuración): a day off, or other hours for one
- * date only. Adding a date again replaces it. Text comes from `labels` (Spanish by default).
- */
-const meta: Meta = { title: '2-Molecules/AgendaExceptions', tags: ['autodocs'], parameters: { layout: 'padded' } };
+const meta: Meta = {
+  title: '2-Molecules/AgendaExceptions',
+  tags: ['autodocs'],
+  parameters: {
+    layout: 'padded',
+    docs: {
+      description: {
+        component:
+          'Los días en que una agenda no sigue su horario: un día libre u otras horas solo para esa fecha. Añadir otra vez una fecha cambia lo que tenía.',
+      },
+    },
+  },
+};
 export default meta;
 type Story = StoryObj;
 
@@ -20,6 +28,8 @@ function Demo({ initial }: { initial: AgendaException[] }) {
 }
 
 export const ConDias: Story = {
+  name: 'Con días',
   render: () => <Demo initial={[{ date: '2026-12-24', kind: 'off', ranges: [] }, { date: '2026-12-31', kind: 'custom', ranges: ['09:00-13:00'] }]} />,
 };
-export const Vacio: Story = { render: () => <Demo initial={[]} /> };
+
+export const SinDias: Story = { name: 'Sin días', render: () => <Demo initial={[]} /> };

@@ -23,40 +23,27 @@ import {
   TraceLine,
   TraceTitle,
 } from "../ui/trace";
+import { stepText, type StepText } from "../../lib/step-text";
 import type { AssistantStep } from "./types";
 
 /** Lo que se lee de un paso mientras lo da, cuando lo ha dado y si no ha podido. */
-export interface AssistantStepText {
-  running: string;
-  done: string;
-  error: string;
-}
-
-/** «mirar las clases» en sus tres formas (solo verbos en -ar). */
-function phrase(verb: string, object: string): AssistantStepText {
-  const root = verb.slice(0, -2);
-  return {
-    running: `${root[0]!.toUpperCase()}${root.slice(1)}ando ${object}`,
-    done: `Ha ${root}ado ${object}`,
-    error: `No ha podido ${verb} ${object}`,
-  };
-}
+export type AssistantStepText = StepText;
 
 /** De qué va una herramienta por las palabras de su nombre: gana la primera que coincide. */
 const TOPICS: [RegExp, Icon, AssistantStepText][] = [
-  [/\b(free|availability)\b/, UsersIcon, phrase("mirar", "quién está libre")],
-  [/\bhours\b/, ClockIcon, phrase("comprobar", "las horas")],
-  [/\b(stats|metrics|insights|trends|breakdown|summary|overview|counts|usage|consumption)\b/, ChartLineUpIcon, phrase("mirar", "las métricas")],
-  [/\b(schedule|sessions?|occurrences?|class(es)?)\b/, CalendarBlankIcon, phrase("mirar", "las clases")],
-  [/\b(workers?|team|people)\b/, UsersIcon, phrase("mirar", "el equipo")],
-  [/\bconversations?\b/, ChatCircleIcon, phrase("mirar", "las conversaciones")],
-  [/\bincidents?\b/, FlagIcon, phrase("mirar", "las incidencias")],
-  [/\bcontacts?\b/, UserIcon, phrase("buscar", "el contacto")],
-  [/\b(knowledge|kb|content)\b/, BookOpenIcon, phrase("consultar", "la información del centro")],
+  [/\b(free|availability)\b/, UsersIcon, stepText("mirar quién está libre")],
+  [/\bhours\b/, ClockIcon, stepText("comprobar las horas")],
+  [/\b(stats|metrics|insights|trends|breakdown|summary|overview|counts|usage|consumption)\b/, ChartLineUpIcon, stepText("mirar las métricas")],
+  [/\b(schedule|sessions?|occurrences?|class(es)?)\b/, CalendarBlankIcon, stepText("mirar las clases")],
+  [/\b(workers?|team|people)\b/, UsersIcon, stepText("mirar el equipo")],
+  [/\bconversations?\b/, ChatCircleIcon, stepText("mirar las conversaciones")],
+  [/\bincidents?\b/, FlagIcon, stepText("mirar las incidencias")],
+  [/\bcontacts?\b/, UserIcon, stepText("buscar el contacto")],
+  [/\b(knowledge|kb|content)\b/, BookOpenIcon, stepText("consultar la información del centro")],
 ];
-const OTHER = phrase("consultar", "datos");
+const OTHER = stepText("consultar datos");
 const CHANGE = /\b(preview|create|update|add|move|cancel|restore|delete)\b/;
-const CHANGE_TEXT = phrase("preparar", "el cambio");
+const CHANGE_TEXT = stepText("preparar el cambio");
 
 const words = (tool = "") => tool.toLowerCase().replace(/[^a-z]+/g, " ");
 const topic = (tool?: string) => TOPICS.find(([match]) => match.test(words(tool)));

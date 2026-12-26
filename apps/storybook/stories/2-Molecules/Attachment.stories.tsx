@@ -26,7 +26,7 @@ const meta: Meta<typeof Attachment> = {
     docs: {
       description: {
         component:
-          'Un archivo adjunto, en un mensaje o al escribirlo: icono o miniatura, nombre, tipo y tamaño. Con `AttachmentTrigger` se abre al pulsar toda la tarjeta y los botones siguen funcionando aparte.',
+          'Un archivo adjunto, en un mensaje o al escribirlo: icono o miniatura, nombre, tipo y tamaño. Con `AttachmentTrigger` se abre al pulsar toda la tarjeta (con `asChild` y un enlace, en otra pestaña) y los botones siguen funcionando aparte.',
       },
     },
   },
@@ -46,7 +46,9 @@ export const Default: Story = {
       <AttachmentActions>
         <AttachmentAction aria-label="Descargar presupuesto-2026.pdf"><DownloadSimple /></AttachmentAction>
       </AttachmentActions>
-      <AttachmentTrigger aria-label="Abrir presupuesto-2026.pdf" />
+      <AttachmentTrigger asChild>
+        <a href="#presupuesto" target="_blank" rel="noopener noreferrer" aria-label="Abrir presupuesto-2026.pdf" />
+      </AttachmentTrigger>
     </Attachment>
   ),
 };

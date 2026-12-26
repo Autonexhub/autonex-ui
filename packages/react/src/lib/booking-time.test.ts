@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { setLocale } from './locale';
 import { dateLong, fromDateKey, googleCalendarUrl, guestTime, timeIn, toDateKey, tzCity, wallToInstant, endTime } from './booking-time';
 
 describe('bookingTime (PRODUCT-1309)', () => {
@@ -20,6 +21,9 @@ describe('bookingTime (PRODUCT-1309)', () => {
   it('labels and keys', () => {
     expect(dateLong('2026-12-24')).toBe('jueves, 24 de diciembre');
     expect(dateLong('2026-12-24', true)).toBe('jueves, 24 de diciembre de 2026');
+    setLocale('ca-ES');
+    expect(dateLong('2026-12-24')).toBe('dijous, 24 de desembre');
+    setLocale('es-ES');
     expect(tzCity('America/New_York')).toBe('New York');
     expect(timeIn(Date.UTC(2026, 11, 24, 9, 5), 'Europe/Madrid')).toBe('10:05');
     expect(toDateKey(fromDateKey('2026-01-05'))).toBe('2026-01-05');

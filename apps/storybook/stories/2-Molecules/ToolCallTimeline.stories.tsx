@@ -1,21 +1,31 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { ToolCallTimeline } from '@autonexhub/react';
 
-/** Herramientas que llamó el agente, en orden: segundo (salta en el audio), duración, error y entrada/salida plegadas. */
 const meta: Meta<typeof ToolCallTimeline> = {
   title: '2-Molecules/Quality/ToolCallTimeline',
   component: ToolCallTimeline,
   tags: ['autodocs'],
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Lo que ha hecho el agente durante la llamada, en palabras. Al abrir un paso se ve la herramienta, lo que envió y lo que recibió; la hora salta a ese segundo del audio (`onSeek`). La app puede dar su propia frase con `labels.step`. Sobre `Trace` y `CodeBlock`.',
+      },
+    },
+  },
+  decorators: [(S) => <div className="w-full max-w-lg"><S /></div>],
+};
+export default meta;
+
+export const Pasos: StoryObj<typeof ToolCallTimeline> = {
+  name: 'Los pasos de una llamada',
   args: {
-    onSeek: (...a: unknown[]) => console.log('ToolCallTimeline', ...a),
+    onSeek: () => {},
     calls: [
       { name: 'kb_search', tOffsetS: 5.1, durationMs: 320, input: { query: 'horario piscina' }, output: { blocks: 2 } },
-      { name: 'check_availability', tOffsetS: 13.4, durationMs: 1840, input: { date: '2026-11-27', hour: 19 }, output: '{"free": true}' },
+      { name: 'consultar_disponibilidad', tOffsetS: 13.4, durationMs: 1840, input: { fecha: '2026-11-27', hora: 19 }, output: '{"libre": true}' },
       { name: 'create_booking', tOffsetS: 41.2, durationMs: 10200, error: 'timeout', input: { court: 2 } },
     ],
   },
-  decorators: [(S) => <div className="max-w-lg"><S /></div>],
+  play: ({ canvasElement }) => canvasElement.querySelectorAll<HTMLElement>('[data-slot=trace-collapsible-trigger]')[2]?.click(),
 };
-export default meta;
-export const Default: StoryObj<typeof ToolCallTimeline> = {};
-export const Empty: StoryObj<typeof ToolCallTimeline> = { args: { calls: [] } };

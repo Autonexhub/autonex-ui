@@ -1,4 +1,4 @@
-import { formatMoney, formatNumber } from "../../lib/format";
+import { capFirst, formatMoney, formatNumber } from "../../lib/format";
 import { getLocale } from "../../lib/locale";
 
 /**
@@ -65,8 +65,7 @@ export const formatMonthLong = (ym: string): string => month(ym, { month: "long"
 /** «2026-11» → «noviembre», para frases del año en curso. */
 export const formatMonthName = (ym: string): string => month(ym, { month: "long" });
 
-/** Primera letra en mayúscula («Noviembre de 2026»), sin `capitalize` de CSS que pondría «De». */
-export const capFirst = (s: string): string => (s ? s.charAt(0).toLocaleUpperCase() + s.slice(1) : s);
+export { capFirst };
 
 export { formatDay as formatDayShort } from "../../lib/format";
 
