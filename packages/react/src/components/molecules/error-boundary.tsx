@@ -14,8 +14,8 @@ export interface ErrorBoundaryLabels {
 }
 
 const DEFAULT_LABELS: ErrorBoundaryLabels = {
-  title: 'Algo se ha roto en esta página',
-  description: 'No te preocupes, tu sesión sigue activa. Esto NO te ha desconectado. Puedes volver al inicio o recargar la página.',
+  title: 'Algo ha fallado en esta página',
+  description: 'Tu sesión sigue abierta. Vuelve a cargar la página o ve al inicio.',
   technicalDetails: 'Detalles técnicos',
   reload: 'Recargar',
   home: 'Inicio',
@@ -29,10 +29,7 @@ export interface ErrorBoundaryProps {
 type Props = ErrorBoundaryProps;
 interface State { error: Error | null }
 
-/**
- * Catches render-time errors anywhere in the tree and renders a friendly
- * error UI instead of leaving the user staring at a blank page.
- */
+/** Si algo falla al pintar una página, enseña este aviso en lugar de dejarla en blanco. */
 export class ErrorBoundary extends Component<Props, State> {
   state: State = { error: null };
 

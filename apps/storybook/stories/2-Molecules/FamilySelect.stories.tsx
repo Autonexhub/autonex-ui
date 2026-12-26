@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { FamilySelect } from '@autonexhub/react';
+import { opened } from '../open-story';
 
 const meta: Meta<typeof FamilySelect> = {
   title: '2-Molecules/FamilySelect',
@@ -39,10 +40,8 @@ function Interactivo({ inicial }: { inicial: Array<{ id: number; name: string }>
   );
 }
 
-export const Default: Story = {
+export const Familias: Story = {
+  ...opened('260px'),
   render: () => <Interactivo inicial={[{ id: 1, name: 'Cursos de piscina' }, { id: 2, name: 'Entrenamiento personal' }]} />,
 };
 
-export const SinFamilias: Story = {
-  render: () => <Interactivo inicial={[]} />,
-};

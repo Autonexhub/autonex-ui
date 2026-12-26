@@ -1,13 +1,7 @@
 import { useState, useRef, useCallback } from "react";
 import ReactCrop, { Crop, PixelCrop, centerCrop, makeAspectCrop } from "react-image-crop";
 // El CSS de react-image-crop (`react-image-crop/dist/ReactCrop.css`) lo importa el consumidor.
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "../ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Button } from "../ui/button";
 import { Spinner } from "../ui/spinner";
 
@@ -21,11 +15,11 @@ export interface ImageCropModalLabels {
 }
 
 export const DEFAULT_IMAGE_CROP_MODAL_LABELS: ImageCropModalLabels = {
-  title: "Recortar Imagen",
-  description: "Ajusta el área de recorte para tu foto de perfil (cuadrada, 400x400px)",
+  title: "Recortar imagen",
+  description: "Mueve el recuadro hasta la parte que quieres que se vea.",
   imageAlt: "Imagen a recortar",
   cancel: "Cancelar",
-  processing: "Procesando...",
+  processing: "Guardando…",
   save: "Guardar",
 };
 
@@ -144,49 +138,36 @@ export const ImageCropModal = ({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={handleClose}>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{labels.title}</DialogTitle>
+          <DialogDescription>{labels.description}</DialogDescription>
         </DialogHeader>
-
-        <div className="flex flex-col items-center gap-4">
-          <p className="text-sm text-muted-foreground">
-            {labels.description}
-          </p>
-
-          <div className="max-h-[400px] overflow-auto">
-            <ReactCrop
-              crop={crop}
-              onChange={(_, percentCrop) => setCrop(percentCrop)}
-              onComplete={(c) => setCompletedCrop(c)}
-              aspect={1}
-              circularCrop={false}
-            >
-              <img
-                ref={imgRef}
-                src={imageSrc}
-                alt={labels.imageAlt}
-                onLoad={onImageLoad}
-                style={{ maxHeight: "400px", maxWidth: "100%" }}
-              />
-            </ReactCrop>
-          </div>
+        <div className="flex max-h-[400px] justify-center overflow-auto">
+          <ReactCrop
+            crop={crop}
+            onChange={(_, percentCrop) => setCrop(percentCrop)}
+            onComplete={(c) => setCompletedCrop(c)}
+            aspect={1}
+            circularCrop={false}
+          >
+            <img
+              ref={imgRef}
+              src={imageSrc}
+              alt={labels.imageAlt}
+              onLoad={onImageLoad}
+              style={{ maxHeight: "400px", maxWidth: "100%" }}
+            />
+          </ReactCrop>
         </div>
-
-        <DialogFooter className="gap-2">
+        <DialogFooter>
           <Button variant="outline" onClick={handleClose} disabled={processing}>
             {labels.cancel}
           </Button>
           <Button onClick={handleCropComplete} disabled={processing || !completedCrop}>
-            {processing ? (
-              <>
-                <Spinner aria-hidden data-icon="inline-start" />
-                {labels.processing}
-              </>
-            ) : (
-              labels.save
-            )}
+            {processing && <Spinner aria-hidden data-icon="inline-start" />}
+            {processing ? labels.processing : labels.save}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { PRIORITY_META, PRIORITY_ORDER, PriorityIcon, PrioritySelect, type Priority } from '@autonexhub/react';
+import { opened } from '../open-story';
 
 /** El icono de cada prioridad y su selector (`PropSelect` con esos iconos). Los textos se cambian con `labels`. */
 const meta: Meta = { title: '2-Molecules/Priority', tags: ['autodocs'] };
@@ -21,6 +22,7 @@ export const Iconos: Story = {
 };
 
 export const Selector: Story = {
+  ...opened('300px'),
   render: function Selector() {
     const [value, setValue] = useState<Priority | null>('high');
     return (

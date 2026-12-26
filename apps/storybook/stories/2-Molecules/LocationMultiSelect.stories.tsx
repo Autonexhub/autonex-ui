@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState, type ComponentProps } from 'react';
 import { LocationMultiSelect } from "@autonexhub/react";
+import { opened } from '../open-story';
 
 const CENTROS = [
   { id: 1, name: 'Menéndez Pelayo' },
@@ -33,7 +34,6 @@ const meta: Meta<typeof LocationMultiSelect> = {
 export default meta;
 type Story = StoryObj<typeof LocationMultiSelect>;
 
-export const ConDos: Story = { args: { locations: CENTROS, value: [3, 4] } };
-export const Vacio: Story = { args: { locations: CENTROS, value: [] } };
-export const SoloLectura: Story = { args: { locations: CENTROS, value: [3], disabled: true } };
-export const SinCentros: Story = { args: { locations: [], value: [] } };
+export const ConDos: Story = { ...opened('300px'), name: 'Con dos', args: { locations: CENTROS, value: [3, 4] } };
+export const SoloLectura: Story = { name: 'Solo lectura', args: { locations: CENTROS, value: [3], disabled: true } };
+export const SinCentros: Story = { name: 'Sin centros', args: { locations: [], value: [] } };

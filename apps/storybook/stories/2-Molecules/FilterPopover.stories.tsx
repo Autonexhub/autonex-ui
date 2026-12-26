@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { ActiveFilters, FilterPopover, type FilterOption } from '@autonexhub/react';
+import { opened } from '../open-story';
 
 const meta: Meta<typeof FilterPopover> = {
   title: '2-Molecules/FilterPopover',
@@ -36,6 +37,7 @@ function Filtro({ options, inicial = [], ...props }: { options: FilterOption[]; 
 }
 
 export const Default: Story = {
+  ...opened('280px'),
   name: 'Con píldoras de lo elegido',
   render: function Default() {
     const [selected, setSelected] = useState<string[]>(['madrid']);

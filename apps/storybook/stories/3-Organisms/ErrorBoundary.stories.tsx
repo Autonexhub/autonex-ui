@@ -23,16 +23,10 @@ export default meta;
 type Story = StoryObj<typeof ErrorBoundary>;
 
 export const Default: Story = {
+  name: 'Algo ha fallado',
+  parameters: { layout: 'padded' },
   render: () => (
     <ErrorBoundary>
-      <Boom />
-    </ErrorBoundary>
-  ),
-};
-
-export const CustomLabels: Story = {
-  render: () => (
-    <ErrorBoundary labels={{ title: 'Something broke', reload: 'Reload', home: 'Home' }}>
       <Boom />
     </ErrorBoundary>
   ),

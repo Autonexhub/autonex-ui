@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { Gear, MagicWand } from '@phosphor-icons/react';
 import { Field, FieldLabel, PersonAvatar, PropSelect, TagChip, type PropOption } from '@autonexhub/react';
+import { opened } from '../open-story';
 
 /**
  * Elegir un valor de una lista desde un botón: el `Combobox` original con el buscador dentro del menú, más grupos,
@@ -44,7 +45,7 @@ function Owner({ initial = null, options = people, disabled, readOnly }: {
   );
 }
 
-export const Default: Story = { name: 'En una ficha', render: () => <Owner initial={3} /> };
+export const Default: Story = { ...opened('340px'), name: 'En una ficha', render: () => <Owner initial={3} /> };
 
 export const EnFormulario: Story = {
   name: 'En un formulario',

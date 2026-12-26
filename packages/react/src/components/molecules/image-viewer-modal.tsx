@@ -1,8 +1,10 @@
-import { Dialog, DialogContent } from "../ui/dialog";
-import { X, DownloadSimple as Download, WarningCircle as AlertCircle } from "@phosphor-icons/react";
-import { Button } from "../ui/button";
 import { useState } from "react";
-import { Spinner } from "../ui/spinner";
+import { DownloadSimple, ImageBroken } from "@phosphor-icons/react";
+import { cn } from "../../lib/utils";
+import { Button } from "../ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty";
+import { Skeleton } from "../ui/skeleton";
 
 export interface ImageViewerModalLabels {
   defaultAlt: string;
@@ -13,111 +15,76 @@ export interface ImageViewerModalLabels {
 const DEFAULT_LABELS: ImageViewerModalLabels = {
   defaultAlt: "Imagen",
   download: "Descargar imagen",
-  loadError: "No se pudo cargar la imagen",
+  loadError: "No se ha podido cargar la imagen",
 };
 
 export interface ImageViewerModalProps {
   isOpen: boolean;
   onClose: () => void;
   imageUrl: string;
+  /** Qué se ve: es también el título de la ventana. */
   imageAlt?: string;
   labels?: Partial<ImageViewerModalLabels>;
 }
 
-export const ImageViewerModal = ({
-  isOpen,
-  onClose,
-  imageUrl,
-  imageAlt,
-  labels,
-}: ImageViewerModalProps) => {
+/** Ver una imagen en grande y descargarla: el `Dialog` original, más ancho. */
+export const ImageViewerModal = ({ isOpen, onClose, imageUrl, imageAlt, labels }: ImageViewerModalProps) => {
   const l = { ...DEFAULT_LABELS, ...labels };
-  const resolvedAlt = imageAlt ?? l.defaultAlt;
-  const [imageError, setImageError] = useState(false);
-  const [imageLoading, setImageLoading] = useState(true);
+  const alt = imageAlt ?? l.defaultAlt;
 
-  const handleDownload = () => {
+  const download = () => {
     const link = document.createElement("a");
     link.href = imageUrl;
     link.download = imageUrl.split("/").pop() || "imagen.jpg";
     link.target = "_blank";
     document.body.appendChild(link);
     link.click();
-    document.body.removeChild(link);
-  };
-
-  const handleImageLoad = () => {
-    setImageLoading(false);
-    setImageError(false);
-  };
-
-  const handleImageError = () => {
-    setImageLoading(false);
-    setImageError(true);
-  };
-
-  const handleOpenChange = (open: boolean) => {
-    if (!open) {
-      setImageError(false);
-      setImageLoading(true);
-      onClose();
-    }
+    link.remove();
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-[90vw] sm:max-w-[90vw] max-h-[90vh] p-0 overflow-hidden bg-black/95 border-border"> {/* design-ok: visor de imagen — el relleno enmarcaría la foto */}
-        {/* Header */}
-        <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between p-4 bg-linear-to-b from-black/80 to-transparent">
-          <span className="text-sm text-white/90">{resolvedAlt}</span>
-          <div className="flex gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleDownload}
-              className="h-8 w-8 text-white/90 hover:bg-white/10 hover:text-white"
-              title={l.download}
-            >
-              <Download className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => handleOpenChange(false)}
-              className="h-8 w-8 text-white/90 hover:bg-white/10 hover:text-white"
-            >
-              <X className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-
-        {/* Image Container */}
-        <div className="flex items-center justify-center w-full h-full min-h-[400px] p-12">
-          {imageLoading && !imageError && (
-            <Spinner aria-hidden className="size-8 text-white" />
-          )}
-
-          {imageError && (
-            <div className="flex flex-col items-center gap-3 text-white/70">
-              <AlertCircle className="h-12 w-12" />
-              <p className="text-sm">{l.loadError}</p>
-              <p className="text-xs text-white/50 max-w-md text-center break-all">
-                {imageUrl}
-              </p>
-            </div>
-          )}
-
-          {!imageError && (
-            <img
-              src={imageUrl}
-              alt={resolvedAlt}
-              className={`max-w-full max-h-full object-contain ${imageLoading ? "hidden" : ""}`}
-              onLoad={handleImageLoad}
-              onError={handleImageError}
-            />
-          )}
-        </div>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="sm:max-w-4xl" aria-describedby={undefined}>
+        <DialogHeader>
+          <DialogTitle className="truncate pr-10 leading-normal">{alt}</DialogTitle>
+        </DialogHeader>
+        <Picture key={imageUrl} src={imageUrl} alt={alt} error={l.loadError} />
+        <DialogFooter>
+          <Button variant="outline" onClick={download}>
+            <DownloadSimple data-icon="inline-start" />
+            {l.download}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
 };
+
+function Picture({ src, alt, error }: { src: string; alt: string; error: string }) {
+  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+
+  if (state === "error") {
+    return (
+      <Empty className="bg-muted">
+        <EmptyHeader>
+          <EmptyMedia variant="icon" className="bg-background">
+            <ImageBroken />
+          </EmptyMedia>
+          <EmptyTitle>{error}</EmptyTitle>
+        </EmptyHeader>
+      </Empty>
+    );
+  }
+  return (
+    <>
+      {state === "loading" && <Skeleton className="aspect-video w-full rounded-3xl" />}
+      <img
+        src={src}
+        alt={alt}
+        onLoad={() => setState("ready")}
+        onError={() => setState("error")}
+        className={cn("max-h-[70vh] w-full rounded-3xl bg-muted object-contain", state === "loading" && "hidden")}
+      />
+    </>
+  );
+}

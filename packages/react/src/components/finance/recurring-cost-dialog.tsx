@@ -228,7 +228,7 @@ export function RecurringCostDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && !pending && onOpenChange(false)}>
-      <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-2xl" showCloseButton={!pending} data-testid="recurring-cost-dialog">
+      <DialogContent className="sm:max-w-2xl" showCloseButton={!pending} data-testid="recurring-cost-dialog">
         <DialogHeader>
           <DialogTitle>{cost ? labels.editTitle : labels.addTitle}</DialogTitle>
           <DialogDescription>{labels.description}</DialogDescription>
@@ -237,6 +237,7 @@ export function RecurringCostDialog({
         <form
           id="finance-cost-form"
           noValidate
+          className="-mx-6 max-h-[60dvh] scroll-fade-y scroll-fade-6 overflow-y-auto px-6 pb-1"
           onSubmit={(e) => {
             e.preventDefault();
             void submit();
@@ -435,7 +436,7 @@ export function RecurringCostDialog({
         </form>
 
         <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={pending}>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>
             {labels.cancel}
           </Button>
           <Button type="submit" form="finance-cost-form" disabled={pending}>

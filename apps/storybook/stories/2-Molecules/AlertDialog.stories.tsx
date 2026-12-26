@@ -7,33 +7,24 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
+  AlertDialogMedia,
   AlertDialogTitle,
   AlertDialogTrigger,
+  Button,
 } from '@autonexhub/react';
-import { Button } from '@autonexhub/react';
+import { Pause } from '@phosphor-icons/react';
 
 const meta: Meta<typeof AlertDialog> = {
   title: '2-Molecules/AlertDialog',
   component: AlertDialog,
   tags: ['autodocs'],
-  argTypes: {
-    defaultOpen: {
-      control: 'boolean',
-      description: 'Estado abierto inicial',
-    },
-    open: {
-      control: 'boolean',
-      description: 'Estado abierto (controlado)',
-    },
-    onOpenChange: {
-      action: 'openChange',
-      description: 'Se llama cuando cambia el estado abierto',
-    },
-  },
   parameters: {
+    layout: 'padded',
     docs: {
+      story: { inline: false, height: '360px' },
       description: {
-        component: 'Diálogo modal para acciones destructivas o importantes que requieren confirmación. El usuario tiene que responder.',
+        component:
+          'La pregunta antes de hacer algo que no se deshace o que afecta a otros. No se cierra pulsando fuera: hay que responder. El título nombra lo que se va a hacer, el texto dice qué pasa después y el botón repite el verbo.',
       },
     },
   },
@@ -42,47 +33,44 @@ const meta: Meta<typeof AlertDialog> = {
 export default meta;
 type Story = StoryObj<typeof AlertDialog>;
 
-export const DeleteConfirmation: Story = {
-  name: 'Confirmar eliminación',
+export const Borrar: Story = {
   render: () => (
-    <AlertDialog>
+    <AlertDialog defaultOpen>
       <AlertDialogTrigger asChild>
-        <Button variant="destructive">Eliminar contacto</Button>
+        <Button variant="destructive">Borrar</Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>¿Eliminar este contacto?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Esta acción no se puede deshacer. Se eliminará permanentemente el contacto
-            y todos sus datos asociados.
-          </AlertDialogDescription>
+          <AlertDialogTitle>¿Borrar el contacto?</AlertDialogTitle>
+          <AlertDialogDescription>No se puede deshacer.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction>Eliminar</AlertDialogAction>
+          <AlertDialogAction variant="destructive">Borrar</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
   ),
 };
 
-export const DiscardChanges: Story = {
-  name: 'Descartar cambios',
+/** Si no se pierde nada, el botón es el normal. El icono (`AlertDialogMedia`) es opcional. */
+export const Confirmar: Story = {
   render: () => (
-    <AlertDialog>
+    <AlertDialog defaultOpen>
       <AlertDialogTrigger asChild>
-        <Button variant="outline">Descartar cambios</Button>
+        <Button variant="outline">Pausar</Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>¿Descartar cambios?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Tienes cambios sin guardar. Si continúas, perderás todos los cambios realizados.
-          </AlertDialogDescription>
+          <AlertDialogMedia>
+            <Pause />
+          </AlertDialogMedia>
+          <AlertDialogTitle>¿Pausar el agente de voz?</AlertDialogTitle>
+          <AlertDialogDescription>Las llamadas pasarán a recepción hasta que lo reactives.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Seguir editando</AlertDialogCancel>
-          <AlertDialogAction>Descartar</AlertDialogAction>
+          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+          <AlertDialogAction>Pausar</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

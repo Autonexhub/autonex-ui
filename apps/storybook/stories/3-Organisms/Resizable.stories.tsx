@@ -1,19 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import {
-  Item,
-  ItemContent,
-  ItemDescription,
-  ItemGroup,
-  ItemTitle,
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-} from '@autonexhub/react';
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@autonexhub/react';
 
 const meta: Meta = {
   title: '3-Organisms/Resizable',
   tags: ['autodocs'],
   parameters: {
+    layout: 'padded',
     docs: {
       description: {
         component:
@@ -30,23 +22,26 @@ const Box = ({ label }: { label: string }) => (
   <div className="flex h-full items-center justify-center p-6 text-sm text-muted-foreground">{label}</div>
 );
 
+/** Con `withHandle` se ve por dónde se arrastra. */
 export const Horizontal: Story = {
+  name: 'En horizontal, con asa',
   render: () => (
-    <ResizablePanelGroup orientation="horizontal" className="min-h-[200px] max-w-xl rounded-lg border">
+    <ResizablePanelGroup orientation="horizontal" className="min-h-[200px] rounded-lg border">
       <ResizablePanel defaultSize="30%" minSize="15%">
-        <Box label="Panel A" />
+        <Box label="Lista" />
       </ResizablePanel>
       <ResizableHandle withHandle />
       <ResizablePanel defaultSize="70%">
-        <Box label="Panel B" />
+        <Box label="Detalle" />
       </ResizablePanel>
     </ResizablePanelGroup>
   ),
 };
 
 export const Vertical: Story = {
+  name: 'En vertical',
   render: () => (
-    <ResizablePanelGroup orientation="vertical" className="min-h-[300px] max-w-xl rounded-lg border">
+    <ResizablePanelGroup orientation="vertical" className="min-h-[300px] rounded-lg border">
       <ResizablePanel defaultSize="40%">
         <Box label="Arriba" />
       </ResizablePanel>
@@ -58,133 +53,23 @@ export const Vertical: Story = {
   ),
 };
 
-export const ThreeColumns: Story = {
-  render: () => (
-    <ResizablePanelGroup orientation="horizontal" className="min-h-[200px] max-w-2xl rounded-lg border">
-      <ResizablePanel id="left" defaultSize="25%" minSize="15%" maxSize="45%"><Box label="Izquierda" /></ResizablePanel>
-      <ResizableHandle withHandle />
-      <ResizablePanel id="center" defaultSize="50%" minSize="30%"><Box label="Centro" /></ResizablePanel>
-      <ResizableHandle withHandle />
-      <ResizablePanel id="right" defaultSize="25%" minSize="15%" maxSize="45%"><Box label="Derecha" /></ResizablePanel>
-    </ResizablePanelGroup>
-  ),
-};
-
-export const WithHandle: Story = {
-  name: 'Con asa',
-  render: () => (
-    <ResizablePanelGroup orientation="horizontal" className="min-h-[200px] max-w-md rounded-lg border">
-      <ResizablePanel defaultSize="50%">
-        <Box label="Panel uno" />
-      </ResizablePanel>
-      <ResizableHandle withHandle />
-      <ResizablePanel defaultSize="50%">
-        <Box label="Panel dos" />
-      </ResizablePanel>
-    </ResizablePanelGroup>
-  ),
-};
-
-export const ThreePanels: Story = {
-  name: 'Tres paneles',
-  render: () => (
-    <ResizablePanelGroup orientation="horizontal" className="min-h-[200px] rounded-lg border">
-      <ResizablePanel defaultSize="25%" minSize="15%">
-        <div className="flex h-full items-center justify-center bg-muted/50 p-6">
-          <span className="text-sm font-medium">Barra lateral</span>
-        </div>
-      </ResizablePanel>
-      <ResizableHandle withHandle />
-      <ResizablePanel defaultSize="50%">
-        <div className="flex h-full items-center justify-center p-6">
-          <span className="font-medium">Contenido principal</span>
-        </div>
-      </ResizablePanel>
-      <ResizableHandle withHandle />
-      <ResizablePanel defaultSize="25%" minSize="15%">
-        <div className="flex h-full items-center justify-center bg-muted/50 p-6">
-          <span className="text-sm font-medium">Panel</span>
-        </div>
-      </ResizablePanel>
-    </ResizablePanelGroup>
-  ),
-};
-
-export const Nested: Story = {
-  name: 'Anidados',
+export const Anidados: Story = {
   render: () => (
     <ResizablePanelGroup orientation="horizontal" className="min-h-[300px] rounded-lg border">
       <ResizablePanel defaultSize="25%">
-        <div className="flex h-full items-center justify-center bg-muted/50 p-6">
-          <span className="text-sm font-medium">Barra lateral</span>
-        </div>
+        <Box label="Barra lateral" />
       </ResizablePanel>
       <ResizableHandle />
       <ResizablePanel defaultSize="75%">
         <ResizablePanelGroup orientation="vertical">
           <ResizablePanel defaultSize="70%">
-            <div className="flex h-full items-center justify-center p-6">
-              <span className="font-medium">Área principal</span>
-            </div>
+            <Box label="Contenido" />
           </ResizablePanel>
           <ResizableHandle />
           <ResizablePanel defaultSize="30%">
-            <div className="flex h-full items-center justify-center bg-muted/30 p-6">
-              <span className="text-sm font-medium">Panel inferior</span>
-            </div>
+            <Box label="Panel de abajo" />
           </ResizablePanel>
         </ResizablePanelGroup>
-      </ResizablePanel>
-    </ResizablePanelGroup>
-  ),
-};
-
-export const EmailLayout: Story = {
-  name: 'Diseño de correo',
-  render: () => (
-    <ResizablePanelGroup orientation="horizontal" className="min-h-[400px] rounded-lg border">
-      <ResizablePanel defaultSize="20%" minSize="15%">
-        <div className="flex h-full flex-col bg-muted/30 p-4">
-          <h3 className="mb-4 font-medium">Carpetas</h3>
-          <ItemGroup className="gap-1">
-            {['Bandeja de entrada', 'Enviados', 'Borradores', 'Spam'].map((folder) => (
-              <Item key={folder} size="xs" asChild>
-                <button type="button">
-                  <ItemContent>
-                    <ItemTitle>{folder}</ItemTitle>
-                  </ItemContent>
-                </button>
-              </Item>
-            ))}
-          </ItemGroup>
-        </div>
-      </ResizablePanel>
-      <ResizableHandle withHandle />
-      <ResizablePanel defaultSize="30%" minSize="20%">
-        <div className="flex h-full flex-col p-4">
-          <h3 className="mb-4 font-medium">Mensajes</h3>
-          <ItemGroup className="gap-2">
-            {[1, 2, 3, 4].map((i) => (
-              <Item key={i} variant="outline" size="sm" asChild>
-                <button type="button">
-                  <ItemContent>
-                    <ItemTitle>Mensaje {i}</ItemTitle>
-                    <ItemDescription>Vista previa del contenido...</ItemDescription>
-                  </ItemContent>
-                </button>
-              </Item>
-            ))}
-          </ItemGroup>
-        </div>
-      </ResizablePanel>
-      <ResizableHandle withHandle />
-      <ResizablePanel defaultSize="50%">
-        <div className="flex h-full flex-col p-4">
-          <h3 className="mb-4 font-medium">Detalle</h3>
-          <p className="text-sm text-muted-foreground">
-            Selecciona un mensaje para ver su contenido completo.
-          </p>
-        </div>
       </ResizablePanel>
     </ResizablePanelGroup>
   ),

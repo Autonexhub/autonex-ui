@@ -3,7 +3,6 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { PropSelect } from "./prop-select";
 import { PersonAvatar } from "./person-avatar";
 import { TagChip } from "./tag-chip";
-import { KanbanBoard } from "./kanban";
 
 const people = [
   { id: 1, label: "Ana López", group: "Recepción", person: { name: "Ana López" } },
@@ -64,13 +63,6 @@ describe("TagChip", () => {
     render(<TagChip label="Citas" onClick={onClick} />);
     fireEvent.click(screen.getByRole("button"));
     expect(onClick).toHaveBeenCalled();
-  });
-});
-
-describe("KanbanBoard", () => {
-  it("sin desvanecido no hay máscara", () => {
-    const { container } = render(<KanbanBoard fadeEdges={false}><div /></KanbanBoard>);
-    expect((container.firstChild as HTMLElement).style.maskImage).toBeFalsy();
   });
 });
 

@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { KanbanBoard, KanbanCard, KanbanCardSection, KanbanColumn, KanbanColumnTitle, Empty, EmptyDescription } from '@autonexhub/react';
 
 /**
- * Kanban — the one board recipe (Negocios, Tareas, Candidatos, Incidencias). Presentation only: drag & drop is
- * wired by each page (HTML5 or dnd-kit) through props/ref.
+ * El tablero de Negocios, Tareas, Candidatos e Incidencias. Solo pinta: arrastrar lo conecta cada página (HTML5 o
+ * dnd-kit) con sus props y su `ref`.
  */
 const meta: Meta = { title: '2-Molecules/Kanban', tags: ['autodocs'] };
 export default meta;
@@ -16,6 +16,7 @@ const Card = ({ title, sub, selected }: { title: string; sub: string; selected?:
 );
 
 export const Board: StoryObj = {
+  name: 'Tablero',
   render: () => (
     <div className="h-[520px]">
       <KanbanBoard>
@@ -36,11 +37,9 @@ export const Board: StoryObj = {
 
 const many = ['Nuevo', 'Contactado', 'Cualificado', 'Propuesta', 'Negociación', 'Ganado', 'Perdido'];
 
-/**
- * Más columnas de las que caben: al hacer scroll los bordes se desvanecen 24px (máscara, solo en el lado que aún
- * tiene contenido). `fadeEdges={false}` lo quita; `fadeWidth` cambia el ancho.
- */
+/** El borde se desvanece solo en el lado donde quedan columnas. */
 export const EdgeFade: StoryObj = {
+  name: 'Más columnas de las que caben',
   render: () => (
     <div className="h-[360px] w-[720px]">
       <KanbanBoard>
@@ -48,20 +47,6 @@ export const EdgeFade: StoryObj = {
           <KanbanColumn key={name} title={<KanbanColumnTitle label={name} />} count={i % 3}>
             {Array.from({ length: i % 3 }, (_, j) => <Card key={j} title={`Negocio ${i}-${j}`} sub="Ana López" />)}
             {i % 3 === 0 && <Empty className="border p-6"><EmptyDescription>Sin negocios</EmptyDescription></Empty>}
-          </KanbanColumn>
-        ))}
-      </KanbanBoard>
-    </div>
-  ),
-};
-
-export const WithoutFade: StoryObj = {
-  render: () => (
-    <div className="h-[360px] w-[720px]">
-      <KanbanBoard fadeEdges={false}>
-        {many.map((name) => (
-          <KanbanColumn key={name} title={<KanbanColumnTitle label={name} />} count={0}>
-            <Empty className="border p-6"><EmptyDescription>Sin negocios</EmptyDescription></Empty>
           </KanbanColumn>
         ))}
       </KanbanBoard>

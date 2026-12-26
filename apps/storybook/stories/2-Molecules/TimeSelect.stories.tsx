@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
-import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, TimeSelect } from '@autonexhub/react';
+import { TimeSelect } from '@autonexhub/react';
+import { opened } from '../open-story';
 
 /**
  * Una hora en pasos de 5 minutos (o `step`) sobre el `Combobox` original. Se escribe en el propio campo como se dice:
@@ -20,14 +21,14 @@ function Tramo() {
   const [to, setTo] = useState('14:00');
   return (
     <div className="flex items-center gap-2">
-      <div className="w-36"><TimeSelect value={from} onChange={setFrom} step={15} aria-label="Desde" /></div>
+      <div className="w-36"><TimeSelect value={from} onChange={setFrom} step={15} min="08:30" aria-label="Desde" /></div>
       <span className="text-sm text-muted-foreground">a</span>
       <div className="w-36"><TimeSelect value={to} onChange={setTo} step={15} min={from} aria-label="Hasta" /></div>
     </div>
   );
 }
 
-export const Franja: Story = { render: () => <Tramo /> };
+export const Franja: Story = { ...opened('380px'), render: () => <Tramo /> };
 
 export const SinHora: Story = {
   name: 'Sin hora',
@@ -41,15 +42,3 @@ export const Desactivado: Story = {
   render: () => <div className="w-36"><TimeSelect value="09:00" onChange={() => {}} disabled aria-label="Hora" /></div>,
 };
 
-export const EnDialogo: Story = {
-  name: 'Dentro de un diálogo',
-  render: () => (
-    <Dialog>
-      <DialogTrigger asChild><Button variant="outline">Cambiar horario</Button></DialogTrigger>
-      <DialogContent>
-        <DialogHeader><DialogTitle>Horario</DialogTitle></DialogHeader>
-        <Tramo />
-      </DialogContent>
-    </Dialog>
-  ),
-};

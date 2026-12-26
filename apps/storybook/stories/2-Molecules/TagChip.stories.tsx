@@ -17,27 +17,34 @@ const meta: Meta<typeof TagChip> = {
 export default meta;
 type Story = StoryObj<typeof TagChip>;
 
-export const Default: Story = {};
-
-export const Colors: Story = {
+export const Etiquetas: Story = {
   render: () => (
-    <div className="flex flex-wrap gap-2">
-      {['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)', '#e11d48'].map((c, i) => (
-        <TagChip key={c} label={`Etiqueta ${i + 1}`} color={c} />
-      ))}
+    <div className="flex max-w-md flex-wrap gap-2">
+      <TagChip label="Facturación" color="var(--chart-1)" />
+      <TagChip label="Citas" color="var(--chart-2)" suffix={<MagicWand className="text-ai" />} title="Puesta por la IA" />
       <TagChip label="Sin color" />
+      <TagChip emptyLabel="Sin categoría" />
+      <div className="w-40">
+        <TagChip label="Una categoría con un nombre larguísimo" color="var(--chart-3)" />
+      </div>
     </div>
   ),
 };
 
-export const Empty: Story = { args: { label: undefined, emptyLabel: 'Sin categoría' } };
+/** Con `onClick` es un botón. */
+export const QueSePulsa: Story = {
+  name: 'Que se pulsa',
+  render: () => (
+    <div className="flex gap-2">
+      <TagChip label="Facturación" color="var(--chart-1)" onClick={() => {}} />
+      <TagChip label="Citas" color="var(--chart-2)" onClick={() => {}} disabled />
+    </div>
+  ),
+};
 
-/** Con sufijo: la varita lila marca que la puso la IA. */
-export const AiSuggested: Story = { args: { suffix: <MagicWand className="size-3 shrink-0 text-ai" />, title: 'Puesta por la IA' } };
-
-export const Clickable: Story = { args: { onClick: () => alert('click') } };
-
-export const Removable: Story = {
+/** Con `onRemove` lleva aspa. */
+export const QueSeQuita: Story = {
+  name: 'Que se quita',
   render: function Render() {
     const [tags, setTags] = useState(['Facturación', 'Citas', 'Resultados']);
     return (
@@ -49,9 +56,3 @@ export const Removable: Story = {
     );
   },
 };
-
-export const Truncated: Story = {
-  render: () => <div className="w-40"><TagChip label="Una categoría con un nombre larguísimo" color="var(--chart-2)" /></div>,
-};
-
-export const Disabled: Story = { args: { onClick: () => {}, disabled: true } };

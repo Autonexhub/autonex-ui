@@ -116,13 +116,14 @@ export function MilestonesDialog({
   const last = rows[rows.length - 1]?.month;
   return (
     <Dialog open={open} onOpenChange={(o) => !o && !pending && onOpenChange(false)}>
-      <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-lg" showCloseButton={!pending} data-testid="milestones-dialog">
+      <DialogContent className="sm:max-w-lg" showCloseButton={!pending} data-testid="milestones-dialog">
         <DialogHeader>
           <DialogTitle>{labels.title}</DialogTitle>
           <DialogDescription>{labels.description}</DialogDescription>
         </DialogHeader>
         <form
-          className="flex flex-col gap-4"
+          id="finance-milestones-form"
+          className="-mx-6 flex max-h-[60dvh] scroll-fade-y scroll-fade-6 flex-col gap-4 overflow-y-auto px-6 pb-1"
           onSubmit={(e) => {
             e.preventDefault();
             void submit();
@@ -197,15 +198,15 @@ export function MilestonesDialog({
             {labels.add}
           </Button>
           {error && <FieldError>{error}</FieldError>}
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>
-              {labels.cancel}
-            </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? labels.saving : labels.save}
-            </Button>
-          </DialogFooter>
         </form>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>
+            {labels.cancel}
+          </Button>
+          <Button type="submit" form="finance-milestones-form" disabled={pending}>
+            {pending ? labels.saving : labels.save}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

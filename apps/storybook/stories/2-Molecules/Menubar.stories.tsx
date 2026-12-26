@@ -1,20 +1,20 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import * as React from 'react';
 import {
   Menubar,
+  MenubarCheckboxItem,
   MenubarContent,
+  MenubarGroup,
   MenubarItem,
   MenubarMenu,
-  MenubarSeparator,
-  MenubarShortcut,
-  MenubarTrigger,
-  MenubarCheckboxItem,
   MenubarRadioGroup,
   MenubarRadioItem,
+  MenubarSeparator,
+  MenubarShortcut,
   MenubarSub,
   MenubarSubContent,
   MenubarSubTrigger,
-  MenubarLabel,
+  MenubarTrigger,
 } from '@autonexhub/react';
 
 const meta: Meta<typeof Menubar> = {
@@ -22,10 +22,10 @@ const meta: Meta<typeof Menubar> = {
   component: Menubar,
   tags: ['autodocs'],
   parameters: {
+    layout: 'padded',
     docs: {
-      description: {
-        component: 'Barra de menús estilo escritorio. Para menús a nivel de aplicación.',
-      },
+      story: { inline: false, height: '320px' },
+      description: { component: 'La barra de menús de un programa de escritorio, con las mismas piezas que `DropdownMenu`.' },
     },
   },
 };
@@ -33,145 +33,51 @@ const meta: Meta<typeof Menubar> = {
 export default meta;
 type Story = StoryObj<typeof Menubar>;
 
-export const Default: Story = {
-  name: 'Por defecto',
-  render: () => (
-    <Menubar>
-      <MenubarMenu>
-        <MenubarTrigger>Archivo</MenubarTrigger>
-        <MenubarContent>
-          <MenubarItem>
-            Nueva pestaña <MenubarShortcut>⌘T</MenubarShortcut>
-          </MenubarItem>
-          <MenubarItem>
-            Nueva ventana <MenubarShortcut>⌘N</MenubarShortcut>
-          </MenubarItem>
-          <MenubarSeparator />
-          <MenubarItem>Compartir</MenubarItem>
-          <MenubarSeparator />
-          <MenubarItem>
-            Imprimir <MenubarShortcut>⌘P</MenubarShortcut>
-          </MenubarItem>
-        </MenubarContent>
-      </MenubarMenu>
-      <MenubarMenu>
-        <MenubarTrigger>Editar</MenubarTrigger>
-        <MenubarContent>
-          <MenubarItem>
-            Deshacer <MenubarShortcut>⌘Z</MenubarShortcut>
-          </MenubarItem>
-          <MenubarItem>
-            Rehacer <MenubarShortcut>⇧⌘Z</MenubarShortcut>
-          </MenubarItem>
-          <MenubarSeparator />
-          <MenubarItem>
-            Cortar <MenubarShortcut>⌘X</MenubarShortcut>
-          </MenubarItem>
-          <MenubarItem>
-            Copiar <MenubarShortcut>⌘C</MenubarShortcut>
-          </MenubarItem>
-          <MenubarItem>
-            Pegar <MenubarShortcut>⌘V</MenubarShortcut>
-          </MenubarItem>
-        </MenubarContent>
-      </MenubarMenu>
-      <MenubarMenu>
-        <MenubarTrigger>Ver</MenubarTrigger>
-        <MenubarContent>
-          <MenubarItem>Recargar</MenubarItem>
-          <MenubarSeparator />
-          <MenubarItem>
-            Pantalla completa <MenubarShortcut>F11</MenubarShortcut>
-          </MenubarItem>
-          <MenubarItem>Ocultar barra lateral</MenubarItem>
-        </MenubarContent>
-      </MenubarMenu>
-    </Menubar>
-  ),
-};
-
-function MenubarWithCheckboxesExample() {
-  const [showToolbar, setShowToolbar] = React.useState(true);
-  const [showSidebar, setShowSidebar] = React.useState(true);
-  const [showStatusBar, setShowStatusBar] = React.useState(false);
-
-  return (
-    <Menubar>
-      <MenubarMenu>
-        <MenubarTrigger>Ver</MenubarTrigger>
-        <MenubarContent>
-          <MenubarLabel>Paneles</MenubarLabel>
-          <MenubarSeparator />
-          <MenubarCheckboxItem checked={showToolbar} onCheckedChange={setShowToolbar}>
-            Barra de herramientas
-          </MenubarCheckboxItem>
-          <MenubarCheckboxItem checked={showSidebar} onCheckedChange={setShowSidebar}>
-            Barra lateral
-          </MenubarCheckboxItem>
-          <MenubarCheckboxItem checked={showStatusBar} onCheckedChange={setShowStatusBar}>
-            Barra de estado
-          </MenubarCheckboxItem>
-        </MenubarContent>
-      </MenubarMenu>
-    </Menubar>
-  );
-}
-
-export const WithCheckboxes: Story = {
-  name: 'Con casillas',
-  render: () => <MenubarWithCheckboxesExample />,
-};
-
-function MenubarWithRadioGroupExample() {
-  const [theme, setTheme] = React.useState('system');
-
-  return (
-    <Menubar>
-      <MenubarMenu>
-        <MenubarTrigger>Preferencias</MenubarTrigger>
-        <MenubarContent>
-          <MenubarLabel>Tema</MenubarLabel>
-          <MenubarSeparator />
-          <MenubarRadioGroup value={theme} onValueChange={setTheme}>
-            <MenubarRadioItem value="light">Claro</MenubarRadioItem>
-            <MenubarRadioItem value="dark">Oscuro</MenubarRadioItem>
-            <MenubarRadioItem value="system">Sistema</MenubarRadioItem>
-          </MenubarRadioGroup>
-        </MenubarContent>
-      </MenubarMenu>
-    </Menubar>
-  );
-}
-
-export const WithRadioGroup: Story = {
-  name: 'Con opción única',
-  render: () => <MenubarWithRadioGroupExample />,
-};
-
-export const WithSubmenu: Story = {
-  name: 'Con submenú',
-  render: () => (
-    <Menubar>
-      <MenubarMenu>
-        <MenubarTrigger>Archivo</MenubarTrigger>
-        <MenubarContent>
-          <MenubarItem>Nuevo</MenubarItem>
-          <MenubarItem>Abrir</MenubarItem>
-          <MenubarSub>
-            <MenubarSubTrigger>Abrir reciente</MenubarSubTrigger>
-            <MenubarSubContent>
-              <MenubarItem>Documento 1.pdf</MenubarItem>
-              <MenubarItem>Documento 2.pdf</MenubarItem>
-              <MenubarItem>Documento 3.pdf</MenubarItem>
-              <MenubarSeparator />
-              <MenubarItem>Limpiar recientes</MenubarItem>
-            </MenubarSubContent>
-          </MenubarSub>
-          <MenubarSeparator />
-          <MenubarItem>Guardar</MenubarItem>
-          <MenubarItem>Guardar como...</MenubarItem>
-        </MenubarContent>
-      </MenubarMenu>
-    </Menubar>
-  ),
+export const Barra: Story = {
+  render: function Render() {
+    const [sidebar, setSidebar] = useState(true);
+    const [theme, setTheme] = useState('sistema');
+    return (
+      <Menubar defaultValue="archivo" className="w-fit">
+        <MenubarMenu value="archivo">
+          <MenubarTrigger>Archivo</MenubarTrigger>
+          <MenubarContent>
+            <MenubarGroup>
+              <MenubarItem>
+                Nuevo agente <MenubarShortcut>⌘N</MenubarShortcut>
+              </MenubarItem>
+              <MenubarSub>
+                <MenubarSubTrigger>Abrir reciente</MenubarSubTrigger>
+                <MenubarSubContent>
+                  <MenubarItem>Recepción de Serrano</MenubarItem>
+                  <MenubarItem>Recepción de Retiro</MenubarItem>
+                </MenubarSubContent>
+              </MenubarSub>
+            </MenubarGroup>
+            <MenubarSeparator />
+            <MenubarGroup>
+              <MenubarItem>
+                Guardar <MenubarShortcut>⌘S</MenubarShortcut>
+              </MenubarItem>
+              <MenubarItem disabled>Publicar</MenubarItem>
+            </MenubarGroup>
+          </MenubarContent>
+        </MenubarMenu>
+        <MenubarMenu value="ver">
+          <MenubarTrigger>Ver</MenubarTrigger>
+          <MenubarContent>
+            <MenubarCheckboxItem checked={sidebar} onCheckedChange={setSidebar}>
+              Barra lateral
+            </MenubarCheckboxItem>
+            <MenubarSeparator />
+            <MenubarRadioGroup value={theme} onValueChange={setTheme}>
+              <MenubarRadioItem value="claro">Claro</MenubarRadioItem>
+              <MenubarRadioItem value="oscuro">Oscuro</MenubarRadioItem>
+              <MenubarRadioItem value="sistema">Como el sistema</MenubarRadioItem>
+            </MenubarRadioGroup>
+          </MenubarContent>
+        </MenubarMenu>
+      </Menubar>
+    );
+  },
 };

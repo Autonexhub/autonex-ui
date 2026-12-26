@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { DateRange } from 'react-day-picker';
 import { startOfDay, startOfMonth, subDays } from 'date-fns';
 import { DateRangeFilter } from '@autonexhub/react';
+import { opened } from '../open-story';
 
 const meta: Meta<typeof DateRangeFilter> = {
   title: '2-Molecules/DateRangeFilter',
@@ -30,6 +31,7 @@ function Controlado({ inicial, ...props }: { inicial?: DateRange } & Omit<React.
 }
 
 export const Default: Story = {
+  ...opened('480px'),
   name: 'Por defecto',
   render: () => <Controlado inicial={{ from: startOfMonth(new Date()), to: new Date() }} />,
 };

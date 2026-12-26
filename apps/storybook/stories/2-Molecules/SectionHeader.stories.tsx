@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { SectionHeader, Button } from '@autonexhub/react';
+import { ArrowLeft } from '@phosphor-icons/react';
+import { Button, SectionHeader } from '@autonexhub/react';
 
 const meta: Meta<typeof SectionHeader> = {
   title: '2-Molecules/SectionHeader',
@@ -11,16 +12,20 @@ const meta: Meta<typeof SectionHeader> = {
 export default meta;
 type Story = StoryObj<typeof SectionHeader>;
 
-export const Default: Story = { args: { title: 'Conversaciones' } };
-
-export const WithActions: Story = {
+export const ConAcciones: Story = {
+  name: 'Con acciones',
   args: { title: 'Contactos', actions: <Button size="sm">Nuevo contacto</Button> },
 };
 
-export const WithPrefixAction: Story = {
+export const ConVolver: Story = {
+  name: 'Con botón de volver',
   args: {
-    title: 'Detalle',
-    prefixAction: <Button variant="ghost" size="sm">Volver</Button>,
+    title: 'Lucía Martín',
+    prefixAction: (
+      <Button variant="ghost" size="icon-sm" aria-label="Volver">
+        <ArrowLeft />
+      </Button>
+    ),
     actions: <Button size="sm">Guardar</Button>,
   },
 };

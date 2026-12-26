@@ -10,5 +10,5 @@ const meta: Meta<typeof DimensionBars> = {
   args: { values: { ve: 86, pr: 64, co: 42, te: null }, showWeights: true },
 };
 export default meta;
-export const Default: StoryObj<typeof DimensionBars> = {};
-export const AllEvaluated: StoryObj<typeof DimensionBars> = { args: { values: { ve: 92, pr: 88, co: 75, te: 71 }, showWeights: false } };
+export const Default: StoryObj<typeof DimensionBars> = { name: 'Con su peso y una sin evaluar' };
+export const AllEvaluated: StoryObj<typeof DimensionBars> = { name: 'Sin el peso', args: { values: { ve: 92, pr: 88, co: 75, te: 71 }, showWeights: false } };

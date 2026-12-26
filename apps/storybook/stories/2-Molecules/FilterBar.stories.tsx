@@ -10,6 +10,7 @@ import {
   type FilterBarState,
   type FilterField,
 } from '@autonexhub/react';
+import { opened } from '../open-story';
 
 /**
  * La barra de filtros de una lista (Incidencias, Contactos, Tareas…): el buscador, el filtro que más se usa, «Más
@@ -103,7 +104,8 @@ function Demo({ initial, ...rest }: { initial: FilterBarState } & Partial<Compon
 }
 
 export const WithValues: Story = {
-  name: 'Con filtros',
+  ...opened('440px', 'Vista'),
+  name: 'Con filtros y la vista abierta',
   render: () => (
     <Demo
       initial={{
@@ -177,7 +179,7 @@ export const LocalFiltering: Story = {
       return groupItems(filtered, state.groupBy, (r) => ({ key: String(state.groupBy === 'owner' ? r.owner : r.status), label: labelOf(state.groupBy === 'owner' ? owner : status, state.groupBy === 'owner' ? r.owner : r.status) }));
     }, [state]);
     return (
-      <div className="space-y-4">
+      <div className="flex flex-col gap-4">
         <FilterBar fields={[status, owner, center]} groupBys={groupBys} dateFields={dateFields} value={state} onChange={setState} />
         {groups.map((g) => (
           <div key={g.key}>

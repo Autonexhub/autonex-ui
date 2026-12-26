@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState, type ComponentProps } from 'react';
 import { DatePicker, Field, FieldLabel } from '@autonexhub/react';
+import { opened } from '../open-story';
 
 const meta: Meta<typeof DatePicker> = {
   title: '2-Molecules/DatePicker',
@@ -26,6 +27,7 @@ function Interactivo({ inicial = null, ...props }: { inicial?: string | null } &
 }
 
 export const Campo: Story = {
+  ...opened('420px'),
   name: 'En un formulario',
   render: () => (
     <div className="flex w-lg gap-4">

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import {
+  Button,
   Drawer,
   DrawerClose,
   DrawerContent,
@@ -8,19 +9,22 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
+  Field,
+  FieldGroup,
+  FieldLabel,
+  Input,
 } from '@autonexhub/react';
-import { Button } from '@autonexhub/react';
-import { Input } from '@autonexhub/react';
-import { Field, FieldLabel } from '@autonexhub/react';
 
 const meta: Meta<typeof Drawer> = {
   title: '2-Molecules/Drawer',
   component: Drawer,
   tags: ['autodocs'],
   parameters: {
+    layout: 'padded',
     docs: {
+      story: { inline: false, height: '520px' },
       description: {
-        component: 'Panel que sube desde abajo. Para acciones y formularios pensados para móvil.',
+        component: 'El `Dialog` del móvil: sube desde abajo y se cierra arrastrándolo. Con `direction` sale por otro lado.',
       },
     },
   },
@@ -29,131 +33,32 @@ const meta: Meta<typeof Drawer> = {
 export default meta;
 type Story = StoryObj<typeof Drawer>;
 
-export const Default: Story = {
-  name: 'Por defecto',
+export const Formulario: Story = {
   render: () => (
-    <Drawer>
+    <Drawer defaultOpen>
       <DrawerTrigger asChild>
-        <Button variant="outline">Abrir panel inferior</Button>
-      </DrawerTrigger>
-      <DrawerContent>
-        <DrawerHeader>
-          <DrawerTitle>Editar perfil</DrawerTitle>
-          <DrawerDescription>
-            Realiza cambios en tu perfil. Haz clic en guardar cuando termines.
-          </DrawerDescription>
-        </DrawerHeader>
-        <div className="p-4 pb-0">
-          <div className="space-y-4">
-            <Field>
-              <FieldLabel htmlFor="name">Nombre</FieldLabel>
-              <Input id="name" placeholder="Ej: Lucía Martín" />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="email">Correo electrónico</FieldLabel>
-              <Input id="email" type="email" placeholder="Ej: nombre@empresa.es" />
-            </Field>
-          </div>
-        </div>
-        <DrawerFooter>
-          <Button>Guardar cambios</Button>
-          <DrawerClose asChild>
-            <Button variant="outline">Cancelar</Button>
-          </DrawerClose>
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
-  ),
-};
-
-export const WithConfirmation: Story = {
-  name: 'Con confirmación',
-  render: () => (
-    <Drawer>
-      <DrawerTrigger asChild>
-        <Button variant="destructive">Eliminar cuenta</Button>
-      </DrawerTrigger>
-      <DrawerContent>
-        <DrawerHeader>
-          <DrawerTitle>¿Eliminar tu cuenta?</DrawerTitle>
-          <DrawerDescription>
-            Esta acción no se puede deshacer. Tu cuenta será eliminada permanentemente
-            junto con todos tus datos.
-          </DrawerDescription>
-        </DrawerHeader>
-        <DrawerFooter>
-          <Button variant="destructive">Sí, eliminar mi cuenta</Button>
-          <DrawerClose asChild>
-            <Button variant="outline">Cancelar</Button>
-          </DrawerClose>
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
-  ),
-};
-
-export const WithScrollContent: Story = {
-  name: 'Con contenido largo',
-  render: () => (
-    <Drawer>
-      <DrawerTrigger asChild>
-        <Button variant="outline">Ver términos</Button>
+        <Button variant="outline">Editar contacto</Button>
       </DrawerTrigger>
       <DrawerContent>
         <div className="mx-auto w-full max-w-sm">
           <DrawerHeader>
-            <DrawerTitle>Términos y condiciones</DrawerTitle>
-            <DrawerDescription>
-              Por favor, lee los siguientes términos.
-            </DrawerDescription>
+            <DrawerTitle>Editar contacto</DrawerTitle>
+            <DrawerDescription>El cambio se ve en todas sus conversaciones.</DrawerDescription>
           </DrawerHeader>
-          <div className="p-4 max-h-[300px] overflow-y-auto">
-            {Array.from({ length: 10 }).map((_, i) => (
-              <p key={i} className="text-sm text-muted-foreground mb-4">
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-                Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.
-              </p>
-            ))}
-          </div>
+          <FieldGroup className="p-4">
+            <Field>
+              <FieldLabel htmlFor="drawer-nombre">Nombre</FieldLabel>
+              <Input id="drawer-nombre" defaultValue="Lucía Martín" />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="drawer-correo">Correo electrónico</FieldLabel>
+              <Input id="drawer-correo" type="email" defaultValue="lucia@clinica-ejemplo.es" />
+            </Field>
+          </FieldGroup>
           <DrawerFooter>
-            <Button>Aceptar términos</Button>
+            <Button>Guardar</Button>
             <DrawerClose asChild>
-              <Button variant="outline">Rechazar</Button>
-            </DrawerClose>
-          </DrawerFooter>
-        </div>
-      </DrawerContent>
-    </Drawer>
-  ),
-};
-
-export const SimpleAction: Story = {
-  name: 'Acción simple',
-  render: () => (
-    <Drawer>
-      <DrawerTrigger asChild>
-        <Button>Compartir</Button>
-      </DrawerTrigger>
-      <DrawerContent>
-        <div className="mx-auto w-full max-w-sm">
-          <DrawerHeader>
-            <DrawerTitle>Compartir</DrawerTitle>
-          </DrawerHeader>
-          <div className="p-4 grid gap-2">
-            <Button variant="outline" className="justify-start">
-              Copiar enlace
-            </Button>
-            <Button variant="outline" className="justify-start">
-              Compartir por WhatsApp
-            </Button>
-            <Button variant="outline" className="justify-start">
-              Compartir por correo
-            </Button>
-          </div>
-          <DrawerFooter>
-            <DrawerClose asChild>
-              <Button variant="outline">Cerrar</Button>
+              <Button variant="outline">Cancelar</Button>
             </DrawerClose>
           </DrawerFooter>
         </div>

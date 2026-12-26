@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import {
+  Field,
+  FieldLabel,
   Select,
   SelectContent,
   SelectGroup,
@@ -9,39 +11,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@autonexhub/react';
-import { Field, FieldLabel } from '@autonexhub/react';
 
 const meta: Meta<typeof Select> = {
   title: '2-Molecules/Select',
   component: Select,
   tags: ['autodocs'],
-  argTypes: {
-    defaultValue: {
-      control: 'text',
-      description: 'Valor seleccionado inicial (no controlado)',
-    },
-    value: {
-      control: 'text',
-      description: 'Valor seleccionado (controlado)',
-    },
-    disabled: {
-      control: 'boolean',
-      description: 'Desactiva el selector',
-    },
-    required: {
-      control: 'boolean',
-      description: 'Lo marca como obligatorio en formularios',
-    },
-    onValueChange: {
-      action: 'valueChange',
-      description: 'Se llama cuando cambia la selección',
-    },
-  },
   parameters: {
+    layout: 'padded',
     docs: {
       description: {
         component:
-          'Selector desplegable. Se compone con SelectTrigger, SelectValue, SelectContent y SelectItem. SelectTrigger acepta `size="sm" | "default"` (`h-8` / `h-9`). Fondo `bg-muted`, check de selección a la derecha (Phosphor).',
+          'Elegir un valor de una lista corta y fija, en un formulario o en una barra. Si la lista es larga y hay que buscar en ella, `Combobox`; si cambia un dato de una ficha, `PropSelect`.',
       },
     },
   },
@@ -50,75 +30,14 @@ const meta: Meta<typeof Select> = {
 export default meta;
 type Story = StoryObj<typeof Select>;
 
-export const Default: Story = {
-  name: 'Por defecto',
+export const Lista: Story = {
+  parameters: { docs: { story: { inline: false, height: '320px' } } },
   render: () => (
-    <Select>
-      <SelectTrigger className="w-48">
-        <SelectValue placeholder="Selecciona estado" />
+    <Select defaultOpen defaultValue="whatsapp">
+      <SelectTrigger className="w-56" aria-label="Canal">
+        <SelectValue />
       </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="completada">Completada</SelectItem>
-        <SelectItem value="en-curso">En curso</SelectItem>
-        <SelectItem value="fallida">Fallida</SelectItem>
-      </SelectContent>
-    </Select>
-  ),
-};
-
-export const WithLabel: Story = {
-  name: 'Con etiqueta',
-  render: () => (
-    <Field className="w-64">
-      <FieldLabel>Organización</FieldLabel>
-      <Select>
-        <SelectTrigger className="w-full">
-          <SelectValue placeholder="Selecciona organización" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="org1">Hemomadrid</SelectItem>
-          <SelectItem value="org2">Spawell</SelectItem>
-          <SelectItem value="org3">Autonex Hub</SelectItem>
-        </SelectContent>
-      </Select>
-    </Field>
-  ),
-};
-
-export const Sizes: Story = {
-  name: 'Tamaños',
-  render: () => (
-    <div className="flex items-center gap-4">
-      <Select defaultValue="a">
-        <SelectTrigger size="sm" className="w-40">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="a">Pequeño (h-8)</SelectItem>
-          <SelectItem value="b">Otra opción</SelectItem>
-        </SelectContent>
-      </Select>
-      <Select defaultValue="a">
-        <SelectTrigger className="w-40">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="a">Por defecto (h-9)</SelectItem>
-          <SelectItem value="b">Otra opción</SelectItem>
-        </SelectContent>
-      </Select>
-    </div>
-  ),
-};
-
-export const WithGroups: Story = {
-  name: 'Con grupos',
-  render: () => (
-    <Select>
-      <SelectTrigger className="w-56">
-        <SelectValue placeholder="Seleccionar canal" />
-      </SelectTrigger>
-      <SelectContent>
+      <SelectContent position="popper">
         <SelectGroup>
           <SelectLabel>Voz</SelectLabel>
           <SelectItem value="phone">Teléfono</SelectItem>
@@ -129,39 +48,64 @@ export const WithGroups: Story = {
           <SelectLabel>Texto</SelectLabel>
           <SelectItem value="whatsapp">WhatsApp</SelectItem>
           <SelectItem value="instagram">Instagram</SelectItem>
+          <SelectItem value="telegram" disabled>
+            Telegram
+          </SelectItem>
         </SelectGroup>
       </SelectContent>
     </Select>
   ),
 };
 
-export const Disabled: Story = {
-  name: 'Desactivado',
+const Opciones = () => (
+  <SelectContent>
+    <SelectItem value="serrano">Serrano</SelectItem>
+    <SelectItem value="retiro">Retiro</SelectItem>
+  </SelectContent>
+);
+
+export const EnFormulario: Story = {
+  name: 'En un formulario',
   render: () => (
-    <Select disabled>
-      <SelectTrigger className="w-48">
-        <SelectValue placeholder="Deshabilitado" />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="a">Opción</SelectItem>
-      </SelectContent>
-    </Select>
+    <Field className="max-w-xs">
+      <FieldLabel htmlFor="select-centro">Centro</FieldLabel>
+      <Select>
+        <SelectTrigger id="select-centro">
+          <SelectValue placeholder="Elige un centro" />
+        </SelectTrigger>
+        <Opciones />
+      </Select>
+    </Field>
   ),
 };
 
-export const DateRangeSelect: Story = {
-  name: 'Selector de periodo (excepción a FilterPopover)',
+export const Tamanos: Story = {
+  name: 'Tamaños',
   render: () => (
-    <Select defaultValue="7d">
-      <SelectTrigger className="w-40">
+    <div className="flex items-center gap-4">
+      <Select defaultValue="serrano">
+        <SelectTrigger aria-label="Centro">
+          <SelectValue />
+        </SelectTrigger>
+        <Opciones />
+      </Select>
+      <Select defaultValue="serrano">
+        <SelectTrigger size="sm" aria-label="Centro, pequeño">
+          <SelectValue />
+        </SelectTrigger>
+        <Opciones />
+      </Select>
+    </div>
+  ),
+};
+
+export const Desactivado: Story = {
+  render: () => (
+    <Select defaultValue="serrano" disabled>
+      <SelectTrigger aria-label="Centro">
         <SelectValue />
       </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="24h">Últimas 24 h</SelectItem>
-        <SelectItem value="7d">Últimos 7 días</SelectItem>
-        <SelectItem value="30d">Últimos 30 días</SelectItem>
-        <SelectItem value="90d">Últimos 90 días</SelectItem>
-      </SelectContent>
+      <Opciones />
     </Select>
   ),
 };

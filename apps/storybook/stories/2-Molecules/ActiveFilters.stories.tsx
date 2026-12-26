@@ -27,40 +27,28 @@ const inicial: ActiveFilter[] = [
   { id: 'status:draft', label: 'Estado: En borrador' },
 ];
 
-function Interactivo({ vacio = false }: { vacio?: boolean }) {
-  const [filters, setFilters] = useState<ActiveFilter[]>(vacio ? [] : inicial);
-  return (
-    <ActiveFilters
-      filters={filters}
-      onRemove={(id) => setFilters((f) => f.filter((x) => x.id !== id))}
-      onClearAll={() => setFilters([])}
-    />
-  );
-}
-
-export const Default: Story = { render: () => <Interactivo /> };
-
-export const SinFiltros: Story = {
-  render: () => <Interactivo vacio />,
-  parameters: { docs: { description: { story: 'Sin filtros no se pinta nada, ni siquiera "Limpiar todo".' } } },
-};
-
-export const TextoDeLimpiarPropio: Story = {
-  args: {
-    filters: [{ id: 'q', label: 'Búsqueda: "natación"' }],
-    onRemove: () => {},
-    onClearAll: () => {},
-    clearAllLabel: 'Quitar filtros',
+export const Default: Story = {
+  name: 'Por defecto',
+  render: function Render() {
+    const [filters, setFilters] = useState(inicial);
+    return (
+      <ActiveFilters
+        filters={filters}
+        onRemove={(id) => setFilters((f) => f.filter((x) => x.id !== id))}
+        onClearAll={() => setFilters([])}
+      />
+    );
   },
 };
 
 /** `onSelect`: pulsar el texto de una píldora abre ese filtro para cambiarlo (como Linear); el aspa la quita. */
 export const Editable: Story = {
+  name: 'Se pueden cambiar',
   render: function Render() {
     const [filters, setFilters] = useState<ActiveFilter[]>(inicial);
     const [last, setLast] = useState<string | null>(null);
     return (
-      <div className="space-y-2">
+      <div className="flex flex-col gap-2">
         <ActiveFilters
           filters={filters}
           onRemove={(id) => setFilters((f) => f.filter((x) => x.id !== id))}

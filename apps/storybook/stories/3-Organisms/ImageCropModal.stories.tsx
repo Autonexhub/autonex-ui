@@ -29,13 +29,15 @@ export default meta;
 type Story = StoryObj<typeof ImageCropModal>;
 
 export const Default: Story = {
-  render: () => {
+  name: 'Recortar una foto',
+  parameters: { docs: { story: { inline: false, height: '620px' } } },
+  render: function Recorte() {
     const [open, setOpen] = useState(true);
     const [result, setResult] = useState<string | null>(null);
     return (
-      <div className="space-y-3">
-        <Button onClick={() => setOpen(true)}>Abrir recorte</Button>
-        {result && <img src={result} alt="Resultado" className="h-24 w-24 rounded-lg border" />}
+      <div className="flex flex-col items-start gap-3">
+        <Button onClick={() => setOpen(true)}>Recortar foto</Button>
+        {result && <img src={result} alt="Resultado" className="size-24 rounded-lg border" />}
         <ImageCropModal
           isOpen={open}
           onClose={() => setOpen(false)}

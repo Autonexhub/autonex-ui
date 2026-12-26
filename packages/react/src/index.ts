@@ -540,6 +540,7 @@ export { RowToggle, TableCard, TableRowHead, flushTable } from "./components/mol
 export { OrganizationAvatar, initialsFromName } from "./components/molecules/organization-avatar"
 export { DocumentAttachmentCard } from "./components/molecules/document-attachment-card"
 export { PanelChartTooltip, PanelTooltipShell, PanelTooltipRow } from "./components/molecules/panel-chart-tooltip"
+export * from "./components/molecules/image-crop-modal"
 export { ImageViewerModal } from "./components/molecules/image-viewer-modal"
 export type { ImageViewerModalProps, ImageViewerModalLabels } from "./components/molecules/image-viewer-modal"
 export { WhatsAppToken, WhatsAppPreview } from "./components/molecules/whats-app-preview"

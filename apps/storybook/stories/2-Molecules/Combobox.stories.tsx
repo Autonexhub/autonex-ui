@@ -25,6 +25,7 @@ import {
   FieldLabel,
   useComboboxAnchor,
 } from '@autonexhub/react';
+import { opened } from '../open-story';
 
 const meta: Meta = {
   title: '2-Molecules/Combobox',
@@ -63,6 +64,7 @@ function Lista() {
 }
 
 export const Default: Story = {
+  ...opened('360px'),
   name: 'Por defecto',
   render: () => (
     <div className="w-64">
@@ -116,7 +118,7 @@ function Varios() {
   );
 }
 
-export const Multiple: Story = { name: 'Varios a la vez', render: () => <Varios /> };
+export const Multiple: Story = { ...opened('360px'), name: 'Varios a la vez', render: () => <Varios /> };
 
 const GRUPOS = [
   { value: 'Recepción', items: TECNICOS.slice(0, 4) },
@@ -124,6 +126,7 @@ const GRUPOS = [
 ];
 
 export const Grupos: Story = {
+  ...opened('360px'),
   render: () => (
     <div className="w-64">
       <Combobox items={GRUPOS}>
@@ -154,7 +157,7 @@ export const Grupos: Story = {
 function DentroDeDialogo() {
   const [tecnico, setTecnico] = useState<Tecnico | null>(null);
   return (
-    <Dialog>
+    <Dialog defaultOpen>
       <DialogTrigger asChild>
         <Button variant="outline">Asignar técnico</Button>
       </DialogTrigger>
@@ -174,7 +177,11 @@ function DentroDeDialogo() {
   );
 }
 
-export const EnDialogo: Story = { name: 'Dentro de un diálogo', render: () => <DentroDeDialogo /> };
+export const EnDialogo: Story = {
+  name: 'Dentro de un diálogo',
+  parameters: { layout: 'padded', docs: { story: { inline: false, height: '320px' } } },
+  render: () => <DentroDeDialogo />,
+};
 
 export const Desactivado: Story = {
   render: () => (

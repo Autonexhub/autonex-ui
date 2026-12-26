@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { WorkspaceSwitcher, type WorkspaceOrganization } from '@autonexhub/react';
+import { opened } from '../open-story';
 
 const ORGS: WorkspaceOrganization[] = [
   { id: '1', name: 'Joyas y Sangría' },
@@ -27,6 +28,7 @@ export default meta;
 type Story = StoryObj<typeof WorkspaceSwitcher>;
 
 export const Admin: Story = {
+  ...opened('300px'),
   render: () => {
     const [current, setCurrent] = useState(ORGS[0]);
     return <WorkspaceSwitcher organizations={ORGS} current={current} onSelect={setCurrent} />;
