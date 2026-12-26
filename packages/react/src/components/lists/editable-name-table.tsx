@@ -7,7 +7,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '../ui/alert-dialog';
-import { EmptyState } from '../molecules/empty-state';
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '../ui/empty';
 import { TableRowSkeleton } from '../molecules/skeletons';
 import { Trash as Trash2 } from '@phosphor-icons/react';
 
@@ -145,12 +145,16 @@ export function EditableNameTable<T extends NamedItem>({
             ) : items.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={columnas} className="p-0">
-                  <EmptyState
-                    icon={emptyIcon}
-                    title={emptyTitle}
-                    description={emptyDescription}
-                    action={<Button onClick={() => onCreateOpenChange(true)}>{labels.newItem(noun)}</Button>}
-                  />
+                  <Empty>
+                    <EmptyHeader>
+                      {emptyIcon && <EmptyMedia variant="icon">{emptyIcon}</EmptyMedia>}
+                      <EmptyTitle>{emptyTitle}</EmptyTitle>
+                      {emptyDescription && <EmptyDescription>{emptyDescription}</EmptyDescription>}
+                    </EmptyHeader>
+                    <EmptyContent>
+                      <Button onClick={() => onCreateOpenChange(true)}>{labels.newItem(noun)}</Button>
+                    </EmptyContent>
+                  </Empty>
                 </TableCell>
               </TableRow>
             ) : (

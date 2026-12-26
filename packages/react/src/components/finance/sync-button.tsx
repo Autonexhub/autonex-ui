@@ -3,6 +3,7 @@ import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { Skeleton } from "../ui/skeleton";
 import type { FinanceSyncRun } from "./types";
+import { Spinner } from "../ui/spinner";
 
 export interface SyncButtonLabels {
   button: string;
@@ -62,7 +63,7 @@ export function SyncButton({
   return (
     <div className={cn("flex flex-col items-end gap-1", className)}>
       <Button variant="outline" onClick={onSync} disabled={syncing} aria-busy={syncing || undefined}>
-        <ArrowsClockwise className={cn("h-4 w-4", syncing && "animate-spin")} />
+        {syncing ? <Spinner aria-hidden data-icon="inline-start" /> : <ArrowsClockwise data-icon="inline-start" />}
         {syncing ? labels.running : labels.button}
       </Button>
       {loading ? (

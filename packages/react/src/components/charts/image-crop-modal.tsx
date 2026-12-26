@@ -9,7 +9,7 @@ import {
   DialogFooter,
 } from "../ui/dialog";
 import { Button } from "../ui/button";
-import { CircleNotch as Loader2 } from "@phosphor-icons/react";
+import { Spinner } from "../ui/spinner";
 
 export interface ImageCropModalLabels {
   title: string;
@@ -181,7 +181,7 @@ export const ImageCropModal = ({
           <Button onClick={handleCropComplete} disabled={processing || !completedCrop}>
             {processing ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Spinner aria-hidden data-icon="inline-start" />
                 {labels.processing}
               </>
             ) : (

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { CaretDown, CaretUp } from "@phosphor-icons/react";
-import { ChartEmptyState } from "../molecules/empty-state";
+import { ChartEmpty } from "./chart-empty";
 
 export interface FunnelStep {
   step: string;
@@ -78,7 +78,7 @@ export const ConversionFunnelChart = ({ data, dropoffs, labels: labelsProp }: Co
         <h3 className="mb-5 text-base font-semibold tracking-tight text-foreground">
           {labels.title}
         </h3>
-        <ChartEmptyState title={labels.noData} />
+        <ChartEmpty title={labels.noData} />
       </div>
     );
   }

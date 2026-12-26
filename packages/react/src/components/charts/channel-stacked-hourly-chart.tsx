@@ -1,4 +1,4 @@
-import { ChartEmptyState } from "../molecules/empty-state";
+import { ChartEmpty } from "./chart-empty";
 import { PanelChartTooltip } from "../molecules/panel-chart-tooltip";
 import { useMemo } from "react";
 import {
@@ -95,7 +95,7 @@ export const ChannelStackedHourlyChart = ({
       </div>
 
       {sinActividad ? (
-        <ChartEmptyState title={labels.noData} />
+        <ChartEmpty title={labels.noData} />
       ) : (
       <ResponsiveContainer width="100%" height={288} className="mt-6">
         <AreaChart

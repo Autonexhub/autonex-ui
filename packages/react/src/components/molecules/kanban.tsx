@@ -1,5 +1,6 @@
 import { forwardRef, useCallback, useEffect, useRef, useState, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 import { Badge } from '../ui/badge';
+import { Card } from '../ui/card';
 import { cn } from '../../lib/utils';
 
 /**
@@ -10,7 +11,7 @@ import { cn } from '../../lib/utils';
  *  - Columna = bandeja gris (`bg-muted/60`, `rounded-xl`) con la cabecera DENTRO:
  *    `KanbanColumnTitle` (Badge) + contador + extra opcional (importe, "+").
  *    Pie opcional con un resumen (donde HubSpot pone los importes).
- *  - Tarjeta = blanca y separada (`KanbanCard`: borde + sombra susurro `shadow-elev`).
+ *  - Tarjeta = `Card` (`KanbanCard`).
  *  - Solo presentación: el arrastre (HTML5 o dnd-kit) lo pone cada página por props/ref.
  */
 
@@ -79,8 +80,8 @@ export function KanbanColumnTitle({ label, variant = 'secondary', dotClassName }
   dotClassName?: string;
 }) {
   return (
-    <Badge variant={variant} className="min-w-0 gap-1.5 font-normal">
-      {dotClassName && <span className={cn('size-2 shrink-0 rounded-full', dotClassName)} aria-hidden />}
+    <Badge variant={variant} className="min-w-0 shrink">
+      {dotClassName && <span className={cn('size-1.5 shrink-0 rounded-full', dotClassName)} aria-hidden />}
       <span className="truncate">{label}</span>
     </Badge>
   );
@@ -113,7 +114,7 @@ export function KanbanColumn({ title, count, extra, footer, isDropTarget, bodyRe
         <span className="text-sm text-muted-foreground tabular-nums">{count}</span>
         {extra && <span className="ml-auto flex shrink-0 items-center gap-1 text-xs text-muted-foreground tabular-nums">{extra}</span>}
       </header>
-      <div ref={bodyRef} className="min-h-0 flex-1 space-y-2 overflow-y-auto px-2 pb-2">
+      <div ref={bodyRef} className="min-h-0 flex-1 space-y-2 overflow-y-auto px-2 pt-px pb-2">
         {children}
       </div>
       {footer && (
@@ -123,11 +124,6 @@ export function KanbanColumn({ title, count, extra, footer, isDropTarget, bodyRe
   );
 }
 
-/** Columna vacía (o destino de arrastre vacío). */
-export function KanbanEmpty({ children }: { children: ReactNode }) {
-  return <p className="rounded-lg border border-dashed py-8 text-center text-xs text-muted-foreground">{children}</p>;
-}
-
 interface KanbanCardProps extends HTMLAttributes<HTMLDivElement> {
   /** Abierta en el panel lateral: borde marcado (el gris de selección no se distingue sobre la bandeja). */
   selected?: boolean;
@@ -135,14 +131,14 @@ interface KanbanCardProps extends HTMLAttributes<HTMLDivElement> {
   dragging?: boolean;
 }
 
-/** Tarjeta: blanca, separada, borde + `shadow-elev`. El relleno lo pone el contenido (p-3 o `KanbanCardSection`). */
+/** Tarjeta: `Card`. El relleno lo pone el contenido (`KanbanCardSection`). */
 export const KanbanCard = forwardRef<HTMLDivElement, KanbanCardProps>(({ selected, dragging, className, ...rest }, ref) => (
-  <div
+  <Card
     ref={ref}
+    size="sm"
     className={cn(
-      'group/card relative rounded-lg border bg-card text-left shadow-elev transition-colors',
-      'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50',
-      selected ? 'border-foreground/40' : 'border-border hover:border-foreground/20',
+      'relative gap-0 rounded-2xl py-0 text-left transition-shadow outline-hidden hover:ring-foreground/20 focus-visible:ring-3 focus-visible:ring-ring/30',
+      selected && 'ring-foreground/40 hover:ring-foreground/40',
       dragging && 'opacity-40',
       className,
     )}

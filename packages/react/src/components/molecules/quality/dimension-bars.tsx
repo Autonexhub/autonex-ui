@@ -1,4 +1,5 @@
 import { cn } from "../../../lib/utils";
+import { Progress } from "../../ui/progress";
 
 export type DimensionKey = "ve" | "pr" | "co" | "te";
 
@@ -43,7 +44,7 @@ export function DimensionBars({
       {dimensions.map((d) => {
         const raw = values[d.key];
         const v = raw === null || raw === undefined || Number.isNaN(Number(raw)) ? null : Math.max(0, Math.min(100, Number(raw)));
-        const tone = v === null ? "" : v >= threshold ? "bg-success" : v >= threshold - 20 ? "bg-warning" : "bg-destructive";
+        const tone = v === null ? "" : v >= threshold ? "*:data-[slot=progress-indicator]:bg-success" : v >= threshold - 20 ? "*:data-[slot=progress-indicator]:bg-warning" : "*:data-[slot=progress-indicator]:bg-destructive";
         return (
           <div key={d.key} className="grid grid-cols-[minmax(0,10rem)_1fr_4.5rem] items-center gap-3" data-dimension={d.key}>
             <div className="min-w-0 truncate text-sm">
@@ -51,16 +52,13 @@ export function DimensionBars({
               <span className="text-foreground">{d.label}</span>
               {showWeights ? <span className="ml-1 text-xs text-muted-foreground">({weightLabel(d.weight)})</span> : null}
             </div>
-            <div
-              className="h-1.5 overflow-hidden rounded-full bg-muted"
+            <Progress
+              value={v ?? 0}
+              className={tone}
               role="meter"
               aria-label={`${d.code} ${d.label}`}
-              aria-valuemin={0}
-              aria-valuemax={100}
               aria-valuenow={v ?? undefined}
-            >
-              {v !== null ? <div className={cn("h-full rounded-full", tone)} style={{ width: `${v}%` }} /> : null}
-            </div>
+            />
             <div className={cn("text-right text-sm tabular-nums", v === null && "text-xs text-muted-foreground")}>
               {v === null ? unevaluatedLabel : Math.round(v * 10) / 10}
             </div>

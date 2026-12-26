@@ -6,6 +6,7 @@ const meta: Meta<typeof DimensionBars> = {
   title: '2-Molecules/Quality/DimensionBars',
   component: DimensionBars,
   tags: ['autodocs'],
+  decorators: [(S) => <div className="w-[32rem]"><S /></div>],
   args: { values: { ve: 86, pr: 64, co: 42, te: null }, showWeights: true },
   decorators: [(S) => <div className="max-w-md"><S /></div>],
 };

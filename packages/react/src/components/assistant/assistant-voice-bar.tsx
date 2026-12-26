@@ -1,6 +1,7 @@
-import { CheckIcon, CircleNotchIcon, XIcon } from "@phosphor-icons/react";
+import { CheckIcon, XIcon } from "@phosphor-icons/react";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
+import { Spinner } from "../ui/spinner";
 
 /**
  * Lo que la app aporta para dictar en la caja del asistente (micro dentro de la caja, estilo ChatGPT/Claude).
@@ -69,7 +70,7 @@ export function AssistantVoiceBar({ state, levels, seconds, onCancel, onStop, ba
         </div>
       ) : (
         <div className="flex min-w-0 flex-1 items-center gap-2 text-sm text-muted-foreground" role="status">
-          <CircleNotchIcon className="h-4 w-4 animate-spin" aria-hidden />
+          <Spinner aria-hidden />
           {l.transcribing}
         </div>
       )}

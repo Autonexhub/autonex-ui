@@ -9,7 +9,7 @@ import { Field, FieldLabel } from '../ui/field';
 import { Input } from '../ui/input';
 import { Skeleton } from '../ui/skeleton';
 import { Textarea } from '../ui/textarea';
-import { EmptyState } from './empty-state';
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '../ui/empty';
 import { cn } from '../../lib/utils';
 import { dateLong, endTime, fromDateKey, googleCalendarUrl, guestTime, toDateKey, tzCity, wallToInstant } from '../../lib/booking-time';
 
@@ -193,7 +193,15 @@ export function BookingDateStep({ days, loading, selected, onSelect, labels }: {
   const l = useLabels(labels);
   const free = useMemo(() => new Set(days.map((d) => d.date)), [days]);
   if (loading) return <Skeleton className="mx-auto h-[300px] w-full max-w-[320px] rounded-lg" />;
-  if (!days.length) return <EmptyState icon={<CalendarIcon className="h-8 w-8" />} title={l.noDatesTitle} description={l.noDatesDescription} />;
+  if (!days.length) return (
+    <Empty>
+      <EmptyHeader>
+        <EmptyMedia variant="icon"><CalendarIcon /></EmptyMedia>
+        <EmptyTitle>{l.noDatesTitle}</EmptyTitle>
+        <EmptyDescription>{l.noDatesDescription}</EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  );
   const first = fromDateKey(days[0]!.date);
   const last = fromDateKey(days[days.length - 1]!.date);
   return (

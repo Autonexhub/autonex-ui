@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { hierarchy, pack } from "d3-hierarchy"
 import { Plus, Minus, ArrowCounterClockwise } from "@phosphor-icons/react"
-import { ChartEmptyState } from "../molecules/empty-state"
+import { ChartEmpty } from "./chart-empty"
 import { Button } from "../ui/button"
 import { Skeleton } from "../ui/skeleton"
 import {
@@ -121,7 +121,7 @@ export const TopicsBubbleChart = ({
   }
 
   if (!data || data.length === 0) {
-    return <ChartEmptyState title={labels.noData} height={height} />
+    return <ChartEmpty title={labels.noData} height={height} />
   }
 
   return (

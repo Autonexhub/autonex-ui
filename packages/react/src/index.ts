@@ -477,8 +477,7 @@ export {
 } from "./components/ui/sidebar"
 
 // Molecules
-export { EmptyState, ChartEmptyState } from "./components/molecules/empty-state"
-export { KanbanBoard, KanbanColumn, KanbanColumnTitle, KanbanEmpty, KanbanCard, KanbanCardSection } from "./components/molecules/kanban"
+export { KanbanBoard, KanbanColumn, KanbanColumnTitle, KanbanCard, KanbanCardSection } from "./components/molecules/kanban"
 export type { KanbanBoardProps } from "./components/molecules/kanban"
 export { TimeGrid, layoutLanes, timeToMin } from "./components/molecules/time-grid"
 export type { TimeGridProps, TimeGridColumn, TimeGridSpan, TimeGridArea } from "./components/molecules/time-grid"

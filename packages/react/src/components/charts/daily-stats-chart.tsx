@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useEffect } from "react"
 import { ComposedChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
-import { ChartEmptyState } from "../molecules/empty-state"
+import { ChartEmpty } from "./chart-empty"
 import { badgeVariants } from "../ui/badge"
 import { cn } from "../../lib/utils"
 
@@ -225,7 +225,7 @@ export const DailyStatsChart: React.FC<DailyStatsChartProps> = ({ data, labels: 
           </ComposedChart>
         </ResponsiveContainer>
       ) : chartData.length === 0 ? (
-        <ChartEmptyState title={labels.noData} />
+        <ChartEmpty title={labels.noData} />
       ) : (
         <p className="text-center text-muted-foreground py-8">{labels.selectMetric}</p>
       )}

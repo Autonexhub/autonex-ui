@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer } from "recharts"
-import { ChartEmptyState } from "../molecules/empty-state"
+import { ChartEmpty } from "./chart-empty"
 import { PanelChartTooltip } from "../molecules/panel-chart-tooltip"
 
 export interface HourlyBucket {
@@ -48,7 +48,7 @@ export const VoiceHourlyChart = ({ data, color = "var(--chart-1)", labels: label
         <h2 className="text-base font-semibold text-foreground tracking-tight">{labels.title}</h2>
       </div>
       {sinActividad ? (
-        <ChartEmptyState title={labels.noData} />
+        <ChartEmpty title={labels.noData} />
       ) : (
         <ResponsiveContainer width="100%" height={288} className="mt-6">
           <AreaChart data={chartData} margin={{ top: 12, right: 12, left: 0, bottom: 0 }}>

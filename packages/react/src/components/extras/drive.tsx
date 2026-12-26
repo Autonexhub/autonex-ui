@@ -24,7 +24,7 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from "../ui/context-menu"
-import { EmptyState } from "../molecules/empty-state"
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty"
 import { cn } from "../../lib/utils"
 import { DEFAULT_EXTRAS_LOCALE } from "./format"
 
@@ -390,7 +390,16 @@ export function GridView({
   const emptyTitle = labels?.emptyTitle ?? DEFAULT_GRID_VIEW_LABELS.emptyTitle
 
   if (folders.length === 0 && files.length === 0) {
-    return <EmptyState icon={<FolderOpen className="h-8 w-8" />} title={emptyTitle} />
+    return (
+      <Empty>
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <FolderOpen />
+          </EmptyMedia>
+          <EmptyTitle>{emptyTitle}</EmptyTitle>
+        </EmptyHeader>
+      </Empty>
+    )
   }
 
   return (

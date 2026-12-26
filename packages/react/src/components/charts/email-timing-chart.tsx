@@ -1,4 +1,4 @@
-import { ChartEmptyState } from "../molecules/empty-state";
+import { ChartEmpty } from "./chart-empty";
 import {
   AreaChart,
   Area,
@@ -105,7 +105,7 @@ export const EmailTimingChart = ({
           {loading ? (
             <Skeleton className="h-full w-full rounded-lg" />
           ) : data.length === 0 ? (
-            <ChartEmptyState title={labels.noData} height={120} />
+            <ChartEmpty title={labels.noData} height={120} />
           ) : (
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart

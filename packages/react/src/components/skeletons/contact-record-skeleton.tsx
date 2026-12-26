@@ -1,4 +1,5 @@
 import { Skeleton } from '../ui/skeleton';
+import { Card } from '../ui/card';
 
 /**
  * Skeleton de la ficha de contacto — calca las TRES columnas reales de
@@ -15,7 +16,7 @@ export const ContactRecordSkeleton = () => (
   >
     {/* Izquierda: UNA tarjeta — volver, identidad, propiedades */}
     <div className="space-y-6 xl:h-full xl:overflow-hidden" data-skeleton-col="identity">
-      <div className="rounded-xl border bg-card shadow-elev">
+      <Card className="gap-0 py-0">
         <div className="flex h-[41px] items-center border-b border-border px-4">
           <Skeleton className="h-4 w-24" />
         </div>
@@ -41,13 +42,13 @@ export const ContactRecordSkeleton = () => (
             ))}
           </div>
         </div>
-      </div>
+      </Card>
     </div>
 
     {/* Centro: Resumen de conversaciones + Actividad */}
     <div className="min-w-0 space-y-6 xl:h-full xl:overflow-hidden" data-skeleton-col="activity">
       <ConversationInsightsCardSkeleton />
-      <div className="rounded-xl border bg-card p-4 shadow-elev">
+      <Card size="sm" className="gap-0 px-(--card-spacing)">
         <div className="mb-4 flex items-center justify-between">
           <Skeleton className="h-4 w-24" />
           <Skeleton className="h-3 w-20" />
@@ -64,12 +65,12 @@ export const ContactRecordSkeleton = () => (
             </div>
           ))}
         </div>
-      </div>
+      </Card>
     </div>
 
     {/* Derecha: Resumen para agente IA + Negocios + Tareas + Listas */}
     <div className="space-y-6 xl:h-full xl:overflow-hidden" data-skeleton-col="side">
-      <div className="rounded-xl border bg-card p-4 shadow-elev">
+      <Card size="sm" className="gap-0 px-(--card-spacing)">
         <div className="mb-2 flex items-center justify-between">
           <Skeleton className="h-4 w-44" />
           <Skeleton className="h-7 w-14 rounded-md" />
@@ -79,9 +80,9 @@ export const ContactRecordSkeleton = () => (
           <Skeleton className="h-4 w-11/12" />
           <Skeleton className="h-4 w-2/3" />
         </div>
-      </div>
+      </Card>
       {[3, 2].map((rows, c) => (
-        <div key={c} className="rounded-xl border bg-card p-4 shadow-elev">
+        <Card key={c} size="sm" className="gap-0 px-(--card-spacing)">
           <div className="mb-3 flex items-center justify-between">
             <Skeleton className="h-4 w-20" />
             <Skeleton className="h-7 w-16 rounded-md" />
@@ -91,12 +92,12 @@ export const ContactRecordSkeleton = () => (
               <Skeleton key={i} className="h-11 w-full rounded-md" />
             ))}
           </div>
-        </div>
+        </Card>
       ))}
-      <div className="rounded-xl border bg-card p-4 shadow-elev">
+      <Card size="sm" className="gap-0 px-(--card-spacing)">
         <Skeleton className="mb-3 h-4 w-16" />
         <Skeleton className="h-9 w-full rounded-md" />
-      </div>
+      </Card>
     </div>
   </div>
 );
@@ -130,11 +131,11 @@ export const ConversationInsightsBodySkeleton = () => (
 
 /** Tarjeta completa "Resumen de conversaciones" en carga (título real + cuerpo skeleton). */
 export const ConversationInsightsCardSkeleton = () => (
-  <div className="rounded-xl border bg-card p-4 shadow-elev">
+  <Card size="sm" className="gap-0 px-(--card-spacing)">
     <div className="mb-3 flex items-center justify-between">
       <Skeleton className="h-4 w-48" />
       <Skeleton className="h-7 w-7 rounded-md" />
     </div>
     <ConversationInsightsBodySkeleton />
-  </div>
+  </Card>
 );

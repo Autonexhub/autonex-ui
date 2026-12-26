@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 
 import { Skeleton } from "../ui/skeleton";
 import { cn } from "../../lib/utils";
+import { Card, CardContent, CardHeader } from "../ui/card";
 
 /**
  * Skeleton de /settings/profile. Calca la anatomía real de la página
@@ -15,13 +16,13 @@ import { cn } from "../../lib/utils";
  *   6. Sesión — un botón
  */
 const CardShell = ({ children }: { children: ReactNode }) => (
-  <div className="rounded-2xl border border-border bg-card shadow-elev">
-    <div className="space-y-2 p-4">
+  <Card>
+    <CardHeader>
       <Skeleton className="h-5 w-40" />
       <Skeleton className="h-3 w-64" />
-    </div>
-    <div className="space-y-4 p-4 pt-0">{children}</div>
-  </div>
+    </CardHeader>
+    <CardContent className="space-y-4">{children}</CardContent>
+  </Card>
 );
 
 const FieldRow = ({ labelWidth = "w-24" }: { labelWidth?: string }) => (

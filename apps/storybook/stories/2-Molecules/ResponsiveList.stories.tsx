@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { ResponsiveList, type ResponsiveListColumn, type SortState, EmptyState } from '@autonexhub/react';
+import { ResponsiveList, type ResponsiveListColumn, type SortState, Empty as EmptyState, EmptyDescription, EmptyHeader, EmptyTitle } from '@autonexhub/react';
 
 interface Row {
   id: number;
@@ -55,7 +55,7 @@ export const Default: Story = { args: { ...base, items: ROWS } };
 export const Loading: Story = { args: { ...base, items: [], loading: true } };
 
 export const Empty: Story = {
-  args: { ...base, items: [], empty: <EmptyState title="Sin resultados" description="Prueba con otros filtros" /> },
+  args: { ...base, items: [], empty: <EmptyState><EmptyHeader><EmptyTitle>Sin resultados</EmptyTitle><EmptyDescription>Prueba con otros filtros</EmptyDescription></EmptyHeader></EmptyState> },
 };
 
 export const Selectable: Story = {

@@ -5,7 +5,7 @@ import { Button } from "../ui/button"
 import { Checkbox } from "../ui/checkbox"
 import { Input } from "../ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
-import { EmptyState } from "../molecules/empty-state"
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty"
 import { cn } from "../../lib/utils"
 import { DEFAULT_EXTRAS_LOCALE, formatMoney } from "./format"
 import {
@@ -692,23 +692,16 @@ export function ServicePriceMatrix({
   )
 
   if (locations.length === 0 || tariffs.length === 0) {
+    const noLocations = locations.length === 0
     return (
-      <div className="overflow-hidden rounded-xl border bg-card shadow-elev">
-        {locations.length === 0 ? (
-          <EmptyState
-            icon={<Buildings className="h-8 w-8" />}
-            title={l.noLocationsTitle}
-            description={l.noLocationsDescription}
-          />
-        ) : (
-          <EmptyState
-            icon={<Tag className="h-8 w-8" />}
-            title={l.noTariffsTitle}
-            description={l.noTariffsDescription}
-            action={emptyAction}
-          />
-        )}
-      </div>
+      <Empty className="border">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">{noLocations ? <Buildings /> : <Tag />}</EmptyMedia>
+          <EmptyTitle>{noLocations ? l.noLocationsTitle : l.noTariffsTitle}</EmptyTitle>
+          <EmptyDescription>{noLocations ? l.noLocationsDescription : l.noTariffsDescription}</EmptyDescription>
+        </EmptyHeader>
+        {!noLocations && emptyAction && <EmptyContent>{emptyAction}</EmptyContent>}
+      </Empty>
     )
   }
 

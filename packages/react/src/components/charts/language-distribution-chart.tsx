@@ -1,6 +1,8 @@
 import { Globe } from "@phosphor-icons/react"
-import { ChartEmptyState } from "../molecules/empty-state"
+import { ChartEmpty } from "./chart-empty"
 import { Badge } from "../ui/badge"
+import { Progress } from "../ui/progress"
+import type { CSSProperties } from "react"
 
 export interface LanguageStat {
   lang: string
@@ -53,7 +55,7 @@ export const LanguageDistributionChart = ({ data, total, labels: labelsProp }: L
     return (
       <div>
         <h3 className="mb-4 text-base font-semibold tracking-tight text-foreground">{labels.title}</h3>
-        <ChartEmptyState title={onlySpanish ? labels.onlySpanish : labels.noData} height={160} />
+        <ChartEmpty title={onlySpanish ? labels.onlySpanish : labels.noData} height={160} />
       </div>
     )
   }
@@ -84,12 +86,13 @@ export const LanguageDistributionChart = ({ data, total, labels: labelsProp }: L
                     {item.cnt} ({pct}%)
                   </span>
                 </div>
-                <div className="h-2 rounded-full bg-muted overflow-hidden">
-                  <div
-                    className="h-full rounded-full transition-all duration-500"
-                    style={{ width: `${Math.max(parseFloat(pct), 1)}%`, backgroundColor: color }}
-                  />
-                </div>
+                <Progress
+                  value={Math.max(parseFloat(pct), 1)}
+                  aria-label={name}
+                  aria-valuenow={parseFloat(pct)}
+                  className="*:data-[slot=progress-indicator]:bg-(--bar)"
+                  style={{ "--bar": color } as CSSProperties}
+                />
               </div>
             </div>
           )

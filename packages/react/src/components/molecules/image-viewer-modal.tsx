@@ -2,6 +2,7 @@ import { Dialog, DialogContent } from "../ui/dialog";
 import { X, DownloadSimple as Download, WarningCircle as AlertCircle } from "@phosphor-icons/react";
 import { Button } from "../ui/button";
 import { useState } from "react";
+import { Spinner } from "../ui/spinner";
 
 export interface ImageViewerModalLabels {
   defaultAlt: string;
@@ -93,9 +94,7 @@ export const ImageViewerModal = ({
         {/* Image Container */}
         <div className="flex items-center justify-center w-full h-full min-h-[400px] p-12">
           {imageLoading && !imageError && (
-            <div className="flex items-center justify-center">
-              <div className="h-8 w-8 animate-spin rounded-full border-4 border-white/20 border-t-white" />
-            </div>
+            <Spinner aria-hidden className="size-8 text-white" />
           )}
 
           {imageError && (

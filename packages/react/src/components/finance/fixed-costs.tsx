@@ -20,6 +20,8 @@ import { fixedCostBars } from "./forecast-view";
 import { formatCentsRound, formatMonthShort } from "./format";
 import { COST_CATEGORIES, type CostCategory, type FinancePlan, type PlanSuggestion, type RecurringCost, type RecurringFrequency } from "./types";
 import { FINANCE_COLORS } from "./ui";
+import { Progress } from "../ui/progress";
+import type { CSSProperties } from "react";
 
 /** Nombre de cada categoría de coste (la API manda el suyo en `by_category[].label`, que manda). */
 export const DEFAULT_COST_CATEGORY_LABELS: Record<CostCategory, string> = {
@@ -188,9 +190,7 @@ export function FixedCosts({
           {bars.map((b) => (
             <li key={b.category} className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto] items-center gap-3 text-sm sm:grid-cols-[12rem_minmax(0,1fr)_auto]">
               <span className="truncate text-foreground">{totals.get(b.category)?.label ?? labels.categories[b.category]}</span>
-              <span className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                <span className="block h-full rounded-full" style={{ width: `${Math.max(b.pct, 1)}%`, background: FINANCE_COLORS.in }} />
-              </span>
+              <Progress value={Math.max(b.pct, 1)} aria-hidden className="*:data-[slot=progress-indicator]:bg-(--bar)" style={{ "--bar": FINANCE_COLORS.in } as CSSProperties} />
               <span className="text-right tabular-nums text-foreground">{labels.perMonthAmount(formatCentsRound(b.cents))}</span>
             </li>
           ))}

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { KanbanBoard, KanbanCard, KanbanCardSection, KanbanColumn, KanbanColumnTitle, KanbanEmpty } from '@autonexhub/react';
+import { KanbanBoard, KanbanCard, KanbanCardSection, KanbanColumn, KanbanColumnTitle, Empty, EmptyDescription } from '@autonexhub/react';
 
 /**
  * Kanban — the one board recipe (Negocios, Tareas, Candidatos, Incidencias). Presentation only: drag & drop is
@@ -27,7 +27,7 @@ export const Board: StoryObj = {
           <Card title="Resultados sin recibir" sub="Marta Ruiz · Web" />
         </KanbanColumn>
         <KanbanColumn title={<KanbanColumnTitle label="Propuesta" dotClassName="bg-(--chart-1)" />} count={0} isDropTarget>
-          <KanbanEmpty>Suelta aquí</KanbanEmpty>
+          <Empty className="border p-6"><EmptyDescription>Suelta aquí</EmptyDescription></Empty>
         </KanbanColumn>
       </KanbanBoard>
     </div>
@@ -47,7 +47,7 @@ export const EdgeFade: StoryObj = {
         {many.map((name, i) => (
           <KanbanColumn key={name} title={<KanbanColumnTitle label={name} />} count={i % 3}>
             {Array.from({ length: i % 3 }, (_, j) => <Card key={j} title={`Negocio ${i}-${j}`} sub="Ana López" />)}
-            {i % 3 === 0 && <KanbanEmpty>Sin negocios</KanbanEmpty>}
+            {i % 3 === 0 && <Empty className="border p-6"><EmptyDescription>Sin negocios</EmptyDescription></Empty>}
           </KanbanColumn>
         ))}
       </KanbanBoard>
@@ -61,7 +61,7 @@ export const WithoutFade: StoryObj = {
       <KanbanBoard fadeEdges={false}>
         {many.map((name) => (
           <KanbanColumn key={name} title={<KanbanColumnTitle label={name} />} count={0}>
-            <KanbanEmpty>Sin negocios</KanbanEmpty>
+            <Empty className="border p-6"><EmptyDescription>Sin negocios</EmptyDescription></Empty>
           </KanbanColumn>
         ))}
       </KanbanBoard>

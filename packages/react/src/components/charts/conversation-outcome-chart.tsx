@@ -1,6 +1,6 @@
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import { Info } from "@phosphor-icons/react";
-import { ChartEmptyState } from "../molecules/empty-state";
+import { ChartEmpty } from "./chart-empty";
 import { PanelChartTooltip } from "../molecules/panel-chart-tooltip";
 import { Skeleton } from "../ui/skeleton";
 import {
@@ -104,7 +104,7 @@ export const ConversationOutcomeChart = ({ data, total, loading = false, getDesc
         <h3 className="mb-4 text-base font-semibold tracking-tight text-foreground">
           {labels.title}
         </h3>
-        <ChartEmptyState title={labels.noData} />
+        <ChartEmpty title={labels.noData} />
       </div>
     );
   }

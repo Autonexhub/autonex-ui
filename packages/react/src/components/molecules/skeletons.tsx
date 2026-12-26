@@ -1,5 +1,6 @@
 import { Skeleton } from "../ui/skeleton";
 import { TableCell, TableRow } from "../ui/table";
+import { Card } from "../ui/card";
 
 interface TableSkeletonProps {
   /** Number of skeleton rows to render. Default 6. */
@@ -100,7 +101,7 @@ export const CardGridSkeleton = ({ count = 4, gridClass = "md:grid-cols-2" }: Ca
   return (
     <div className={`grid grid-cols-1 ${gridClass} gap-6`}>
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="rounded-xl border bg-card p-6 space-y-4 shadow-elev">
+        <Card key={i} className="gap-4 px-(--card-spacing)">
           <div className="flex items-center gap-3">
             <Skeleton className="h-5 w-5 rounded-sm" />
             <Skeleton className="h-5 w-24" />
@@ -108,7 +109,7 @@ export const CardGridSkeleton = ({ count = 4, gridClass = "md:grid-cols-2" }: Ca
           <Skeleton className="h-3 w-full" />
           <Skeleton className="h-3 w-4/5" />
           <Skeleton className="h-9 w-full mt-6" />
-        </div>
+        </Card>
       ))}
     </div>
   );
@@ -121,7 +122,7 @@ export const FormSkeleton = () => {
   return (
     <div className="space-y-6 max-w-2xl">
       {[1, 2].map((i) => (
-        <div key={i} className="rounded-xl border bg-card p-6 space-y-4 shadow-elev">
+        <Card key={i} className="gap-4 px-(--card-spacing)">
           <div className="space-y-2">
             <Skeleton className="h-5 w-40" />
             <Skeleton className="h-3 w-64" />
@@ -136,7 +137,7 @@ export const FormSkeleton = () => {
               <Skeleton className="h-9 w-full" />
             </div>
           </div>
-        </div>
+        </Card>
       ))}
     </div>
   );

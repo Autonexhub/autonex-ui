@@ -1,4 +1,5 @@
 import { cn } from "../../lib/utils";
+import { Progress } from "../ui/progress";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 
 export interface QuotaView {
@@ -90,7 +91,7 @@ export function QuotaCard({ view: data, collapsed, today, labels = defaultQuotaL
   const over = extra > 0;
   const remaining = Math.max(0, total - used);
   const tone: RingTone = over ? 'destructive' : pct >= 80 ? 'warning' : 'success';
-  const barColor = { success: 'bg-success', warning: 'bg-warning', destructive: 'bg-destructive' }[tone];
+  const barColor = progressTone[tone];
 
   const days = isAggregate ? null : daysUntilRenewal(data.period_start, today);
   const subline = isAggregate
@@ -141,9 +142,7 @@ export function QuotaCard({ view: data, collapsed, today, labels = defaultQuotaL
             <span className="text-xs text-muted-foreground">{l.used}</span>
             <span className="tabular-nums font-medium">{l.usedValue(used, total, pct)}</span>
           </div>
-          <div className="mt-2 h-1.5 rounded-full bg-border overflow-hidden">
-            <div className={cn('h-full rounded-full', barColor)} style={{ width: `${pct}%` }} />
-          </div>
+          <Progress value={pct} aria-label={l.used} aria-valuenow={pct} className={cn('mt-2', barColor)} />
           {over && (
             <div className="mt-2 text-xs tabular-nums text-destructive">{l.overPlan(fmt.format(extra))}</div>
           )}
@@ -159,9 +158,12 @@ export function QuotaCard({ view: data, collapsed, today, labels = defaultQuotaL
                     <span className="truncate text-xs">{o.name}</span>
                     <span className="text-xs tabular-nums text-muted-foreground">{Math.round(o.minutes_used)}/{o.pack_minutes}</span>
                   </div>
-                  <div className="mt-1 h-1 rounded-full bg-border overflow-hidden">
-                    <div className={cn('h-full rounded-full', pctOrg >= 100 ? 'bg-destructive' : pctOrg >= 80 ? 'bg-warning' : 'bg-success')} style={{ width: `${pctOrg}%` }} />
-                  </div>
+                  <Progress
+                    value={pctOrg}
+                    aria-label={o.name}
+                    aria-valuenow={pctOrg}
+                    className={cn('mt-1', progressTone[pctOrg >= 100 ? 'destructive' : pctOrg >= 80 ? 'warning' : 'success'])}
+                  />
                 </div>
               );
             })}
@@ -173,6 +175,12 @@ export function QuotaCard({ view: data, collapsed, today, labels = defaultQuotaL
 }
 
 type RingTone = 'success' | 'warning' | 'destructive';
+
+const progressTone: Record<RingTone, string> = {
+  success: '*:data-[slot=progress-indicator]:bg-success',
+  warning: '*:data-[slot=progress-indicator]:bg-warning',
+  destructive: '*:data-[slot=progress-indicator]:bg-destructive',
+};
 
 const ringStroke: Record<RingTone, string> = {
   success: 'stroke-success',
