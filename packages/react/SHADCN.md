@@ -2,38 +2,36 @@
 
 Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 
-50 idénticos, 10 con cambios y 3 sin original.
+48 idénticos, 12 con cambios y 0 sin original.
 
 | Componente | Estado | Qué cambia |
 |---|---|---|
 | accordion | Idéntico |  |
 | alert-dialog | Idéntico |  |
-| alert | Con cambios | variantes añadidas `warning`, `success` y las discretas `quiet-*` (sin caja) |
+| alert | Con cambios | entero de color suave y sin borde, con el icono y el título en el color y el texto en tinta (el original es una caja blanca con borde). Añadidas `warning` y `success` |
 | aspect-ratio | Idéntico |  |
 | attachment | Idéntico |  |
-| avatar | Con cambios | cuadrado para organizaciones, círculo para personas (03/09) |
-| badge | Con cambios | variantes añadidas `success`, `warning`, `info` y las `*-solid` |
+| avatar | Con cambios | cuadrado para organizaciones, círculo para personas |
+| badge | Con cambios | variantes añadidas `success`, `warning` e `info`, para los estados |
 | breadcrumb | Idéntico |  |
-| bubble | Con cambios | variantes añadidas `agent` (agente IA, azul suave) y `brand` |
+| bubble | Con cambios | variante añadida `agent`, para el agente de IA |
 | button-group | Idéntico |  |
-| button | Con cambios | variantes añadidas `brand`, `success` y `chip` |
-| calendar | Con cambios | se exporta también el tipo |
+| button | Idéntico |  |
+| calendar | Con cambios | meses y días en el idioma de `setLocale` |
 | card | Idéntico |  |
 | carousel | Idéntico |  |
 | chart | Idéntico |  |
-| checkbox | Idéntico |  |
+| checkbox | Con cambios | sin marcar, con borde en lugar de fondo gris, para que se vea; a medias, con el fondo de marcada y un guion (el original pinta la misma marca, sin fondo) |
 | code-block | Idéntico |  |
 | collapsible | Idéntico |  |
-| combobox | Con cambios |  |
+| combobox | Con cambios | dentro de un Dialog o un Sheet la lista se monta en él; fuera, Radix no la deja pulsar ni desplazar; con la lista abierta, Escape cierra la lista y no el diálogo |
 | command | Idéntico |  |
 | context-menu | Idéntico |  |
-| date-picker | Sin original |  |
 | dialog | Idéntico |  |
 | drawer | Idéntico |  |
 | dropdown-menu | Idéntico |  |
 | empty | Idéntico |  |
 | field | Idéntico |  |
-| form | Sin original |  |
 | hover-card | Idéntico |  |
 | input-group | Idéntico |  |
 | input-otp | Idéntico |  |
@@ -48,15 +46,14 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 | navigation-menu | Idéntico |  |
 | pagination | Idéntico |  |
 | popover | Idéntico |  |
-| progress | Idéntico |  |
-| radio-group | Idéntico |  |
+| progress | Con cambios | pasa `value`, que el original se deja, para que un lector de pantalla diga por dónde va |
+| radio-group | Con cambios | sin marcar, con borde en lugar de fondo gris, igual que `Checkbox` |
 | resizable | Idéntico |  |
-| rich-text-editor | Sin original |  |
 | scroll-area | Idéntico |  |
 | select | Idéntico |  |
 | separator | Idéntico |  |
-| sheet | Con cambios | texto accesible del botón de cerrar. panel lateral no modal, para ver un elemento con el listado vivo detrás. Va con `<Sheet modal={false}>`: sin velo, cierra con la X, Esc o un clic fuera. Se monta en la tarjeta del chasis, o en `container`. / |
-| sidebar | Idéntico |  |
+| sheet | Con cambios | `closeLabel`, el texto accesible del botón de cerrar; `inline`, un panel que no tapa la página, para ver un elemento con su lista viva detrás. Va con `<Sheet modal={false}>` y se cierra con la equis, Esc o un clic fuera. Se monta en la tarjeta de `AppShell`, o en `container` |
+| sidebar | Con cambios | el hueco de carga va en `bg-sidebar-accent`, porque nuestra barra es del mismo gris que `Skeleton` |
 | skeleton | Idéntico |  |
 | slider | Idéntico |  |
 | sonner | Con cambios | se reexporta `toast` para que la app y el Toaster usen la misma copia de sonner |
@@ -64,7 +61,7 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 | switch | Idéntico |  |
 | table | Idéntico |  |
 | tabs | Idéntico |  |
-| textarea | Con cambios | se exporta también el tipo |
+| textarea | Idéntico |  |
 | toggle-group | Idéntico |  |
 | toggle | Idéntico |  |
 | tooltip | Idéntico |  |

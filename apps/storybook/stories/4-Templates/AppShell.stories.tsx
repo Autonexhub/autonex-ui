@@ -1,44 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { AssistantSidePanel, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@autonexhub/react';
+import { AssistantSidePanel } from '@autonexhub/react';
 import { AppShellFrame } from './AppShellFrame';
+import { ConversationsPage } from './ConversationsPage';
 import { hilo, TURNOS } from '../assistant-mocks';
 
 const noop = () => undefined;
-
-const CONVERSACIONES = [
-  ['María López', 'Quiere cambiar su cita del jueves', '14:32'],
-  ['Carlos Ruiz', 'Pregunta el precio del bono de diez sesiones', '13:45'],
-  ['Ana Martínez', 'Pide hablar con una persona', '12:15'],
-  ['Pedro García', 'Confirma la reserva de las 18:00', '11:30'],
-  ['Lucía Ferrer', 'Quiere saber el horario del sábado', '10:58'],
-];
-
-const Pagina = () => (
-  <div className="flex flex-col gap-6 p-6">
-    <div className="flex flex-col gap-1">
-      <h1 className="text-xl font-semibold tracking-tight">Conversaciones</h1>
-      <p className="text-sm text-muted-foreground">Lo que han hablado hoy tus clientes con el agente.</p>
-    </div>
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Cliente</TableHead>
-          <TableHead>De qué han hablado</TableHead>
-          <TableHead className="text-right">Hora</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {CONVERSACIONES.map(([cliente, tema, hora]) => (
-          <TableRow key={cliente}>
-            <TableCell className="font-medium">{cliente}</TableCell>
-            <TableCell className="text-muted-foreground">{tema}</TableCell>
-            <TableCell className="text-right tabular-nums">{hora}</TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
-  </div>
-);
 
 const meta: Meta<typeof AppShellFrame> = {
   title: '4-Templates/AppShell',
@@ -66,7 +32,7 @@ En el móvil no hay barra de iconos: el botón de la cabecera abre la lista como
       },
     },
   },
-  args: { children: <Pagina /> },
+  args: { children: <ConversationsPage /> },
 };
 
 export default meta;
@@ -91,7 +57,7 @@ export const ConRambo: Story = {
     assistantOpen: true,
     assistantPanel: (close) => (
       <AssistantSidePanel
-        orgName="Joyas y Sangría"
+        orgName="Gimnasio Norte"
         active
         messages={hilo(TURNOS.busca)}
         onSend={noop}

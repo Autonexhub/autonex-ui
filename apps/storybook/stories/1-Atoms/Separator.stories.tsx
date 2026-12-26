@@ -1,58 +1,31 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { Separator } from '@autonexhub/react';
 
+/** Una línea entre dos cosas. Muchas veces basta con dejar más espacio. */
 const meta: Meta<typeof Separator> = {
   title: '1-Atoms/Separator',
   component: Separator,
   tags: ['autodocs'],
-  argTypes: {
-    orientation: {
-      control: 'radio',
-      options: ['horizontal', 'vertical'],
-      description: 'Dirección del separador',
-      table: {
-        defaultValue: { summary: 'horizontal' },
-      },
-    },
-    decorative: {
-      control: 'boolean',
-      description: 'Si es true, el separador es solo decorativo (sin rol de accesibilidad)',
-    },
-    className: {
-      control: 'text',
-      description: 'Clases CSS adicionales (márgenes, colores)',
-    },
-  },
-  parameters: {
-    docs: {
-      description: {
-        component: 'Divisor visual. Úsalo con moderación: a menudo basta con el espacio en blanco.',
-      },
-    },
-  },
 };
-
 export default meta;
 type Story = StoryObj<typeof Separator>;
 
-export const Horizontal: Story = {
-  name: 'Horizontal',
+export const HorizontalYVertical: Story = {
+  name: 'Horizontal y vertical',
   render: () => (
-    <div className="w-64">
-      <p className="text-sm">Contenido superior</p>
-      <Separator className="my-4" />
-      <p className="text-sm">Contenido inferior</p>
-    </div>
-  ),
-};
-
-export const Vertical: Story = {
-  name: 'Vertical',
-  render: () => (
-    <div className="flex h-8 items-center gap-4">
-      <span>Conversaciones</span>
-      <Separator orientation="vertical" />
-      <span>Contactos</span>
+    <div className="flex w-80 flex-col gap-4 text-sm">
+      <div className="flex flex-col gap-1">
+        <p className="font-medium">Gimnasio Norte</p>
+        <p className="text-muted-foreground">Tres centros y dos agentes.</p>
+      </div>
+      <Separator />
+      <div className="flex h-5 items-center gap-4">
+        <span>Conversaciones</span>
+        <Separator orientation="vertical" />
+        <span>Contactos</span>
+        <Separator orientation="vertical" />
+        <span>Reservas</span>
+      </div>
     </div>
   ),
 };

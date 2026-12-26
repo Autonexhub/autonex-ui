@@ -1,56 +1,24 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { Progress } from '@autonexhub/react';
+import { Field, FieldLabel, Progress } from '@autonexhub/react';
 
+/** Cuánto falta de algo que se sabe cuánto dura: una subida, un pack de minutos. Si no se sabe, `Spinner`. */
 const meta: Meta<typeof Progress> = {
   title: '1-Atoms/Progress',
   component: Progress,
   tags: ['autodocs'],
-  argTypes: {
-    value: {
-      control: { type: 'range', min: 0, max: 100, step: 1 },
-      description: 'Valor del progreso (0-100)',
-    },
-    className: {
-      control: 'text',
-      description: 'Clases CSS adicionales',
-    },
-  },
-  parameters: {
-    docs: {
-      description: {
-        component: 'Barra de progreso. Valor de 0 a 100.',
-      },
-    },
-  },
 };
-
 export default meta;
 type Story = StoryObj<typeof Progress>;
 
-export const Default: Story = {
-  name: 'Por defecto',
-  args: {
-    value: 60,
-  },
-  render: (args) => <Progress {...args} className="w-64" />,
-};
-
-export const States: Story = {
-  name: 'Estados',
+export const ConSuTexto: Story = {
+  name: 'Con su texto',
   render: () => (
-    <div className="space-y-4 w-64">
-      <div className="space-y-1">
-        <span className="text-sm">0%</span>
-        <Progress value={0} />
-      </div>
-      <div className="space-y-1">
-        <span className="text-sm">50%</span>
-        <Progress value={50} />
-      </div>
-      <div className="space-y-1">
-        <span className="text-sm">100%</span>
-        <Progress value={100} />
-      </div>
-    </div>
+    <Field className="w-80">
+      <FieldLabel htmlFor="subida">
+        Subiendo contactos
+        <span className="ml-auto tabular-nums">66 %</span>
+      </FieldLabel>
+      <Progress id="subida" value={66} />
+    </Field>
   ),
 };

@@ -1,5 +1,6 @@
 import { formatNumber } from "../../lib/format";
-import { Badge, type BadgeProps } from "../ui/badge";
+import type { BadgeProps } from "../../lib/props";
+import { Badge } from "../ui/badge";
 
 export interface ScoreBadgeProps extends Omit<BadgeProps, "variant" | "asChild" | "children"> {
   /** Nota, en la escala de `scale`. Sin nota se pinta un guion. */

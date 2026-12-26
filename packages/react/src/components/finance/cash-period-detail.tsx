@@ -11,7 +11,7 @@ import { formatCentsRound, formatDayShort } from "./format";
 import type { CashPeriod, CashPeriodLine } from "./types";
 
 export interface CashPeriodDetailLabels {
-  /** «Saldo final previsto: 9.761 €». */
+  /** «Saldo final previsto: 79.900 €». */
   detailClosing: (amount: string) => string;
   willIn: string;
   willOut: string;

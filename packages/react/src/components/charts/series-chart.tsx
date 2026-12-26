@@ -130,6 +130,13 @@ export function SeriesChart<Row extends object>({
   const rowAt = (value: string) => data.findIndex((row) => String(row[index]) === value)
   const endOf = (s: { key: string; label: string }) => (endText ? (endText as Record<string, string | undefined>)[s.key] : endLabels ? s.label : undefined)
 
+  /** Los puntos de una línea desde el primero que tiene cifra: en uno vacío, ECharts no sabría dónde empezar a escribir su nombre. */
+  const pointsOf = (key: string, lying: boolean) => {
+    const values = data.map((row) => numberIn(row, key))
+    const start = values.findIndex((v) => v !== null)
+    return start < 0 ? [] : values.map((v, i) => (lying ? [v, i] : [i, v])).slice(start)
+  }
+
   /** Las barras se tumban cuando la palabra más larga no cabe debajo de la suya. */
   const lies = (width: number) =>
     type === "bar" && (horizontal ?? (few && Math.max(0, ...names.flatMap((n) => n.split(" ")).map(textWidth)) > (width - 40) / names.length - 8))
@@ -199,7 +206,8 @@ export function SeriesChart<Row extends object>({
         trigger: "axis",
         axisPointer: { type: bars.length ? "shadow" : "line" },
         formatter: (params) => {
-          const row = data[[params].flat()[0]?.dataIndex]
+          const first = [params].flat()[0]
+          const row = data[Array.isArray(first?.value) ? Number(first.value[lying ? 1 : 0]) : first?.dataIndex]
           if (!row) return ""
           return tooltipContent(
             tooltip?.(row) ?? {
@@ -237,7 +245,7 @@ export function SeriesChart<Row extends object>({
                 },
                 endLabel: { show: ends.includes(s), formatter: endOf(s), distance: 8, color: "var(--muted-foreground)" },
                 labelLayout: { moveOverlap: "shiftY" as const },
-                data: data.map((row) => numberIn(row, s.key)),
+                data: pointsOf(s.key, lying),
               }),
         })),
         // Las rayas y los puntos con nombre van aparte: no se apagan con ninguna serie y el eje siempre llega a ellos.

@@ -196,7 +196,7 @@ const EXTRA_PREFIX = "x:";
  *   de los campos es fijo.
  * - Todos los menús son la lista de `FilterPopover`; el buscador sale solo con más de 7 opciones.
  *
- * Controlado: `value` + `onChange`. Los textos llegan por `labels` (el paquete no depende de i18n).
+ * Controlado: `value` + `onChange`. El hueco de debajo lo pone la página. Los textos llegan por `labels` (el paquete no depende de i18n).
  */
 export function FilterBar<S extends FilterBarState = FilterBarState>({
   fields,
@@ -353,7 +353,7 @@ export function FilterBar<S extends FilterBarState = FilterBarState>({
   }
 
   return (
-    <div className={cn("mb-6", className)}>
+    <div className={cn("flex flex-col gap-3", className)}>
       {/* UNA fila: buscador que crece, leadingSlot, filtros, "Más filtros" y, a la derecha, "Vista". Si no cabe,
           flex-wrap la parte en dos filas coherentes; nunca scroll horizontal. */}
       <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -394,7 +394,7 @@ export function FilterBar<S extends FilterBarState = FilterBarState>({
         )}
       </div>
       {chips.length > 0 && (
-        <div className={cn("mt-3", disabled && "pointer-events-none opacity-60")}>
+        <div className={cn(disabled && "pointer-events-none opacity-60")}>
           <ActiveFilters
             filters={chips}
             onRemove={removeChip}

@@ -339,7 +339,7 @@ export interface InvoiceTimelineEvent {
 
 export interface InvoiceTimelineLabels {
   empty: string
-  /** "18 oct 2026, 11:12, por Jonnathan" */
+  /** "18 oct 2026, 11:12, por Javier" */
   eventBy: (date: string, actor: string) => string
   /** "18 oct 2026, 07:00, automático" */
   eventAuto: (date: string) => string

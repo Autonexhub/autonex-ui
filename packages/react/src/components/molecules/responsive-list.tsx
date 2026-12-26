@@ -52,7 +52,7 @@ export interface ResponsiveListProps<T, K extends string | number> {
   /** Contenido de la tarjeta en móvil (< 768 px). El marco, el checkbox y el clic los pone la lista. */
   renderCard: (item: T) => ReactNode;
   getKey: (item: T) => K;
-  /** Nombre de la fila para lectores de pantalla ("Rdifusion"): "Seleccionar Rdifusion", "Ver detalles de Rdifusion". */
+  /** Nombre de la fila para lectores de pantalla ("Clínica Centro"): "Seleccionar Clínica Centro", "Ver detalles de Clínica Centro". */
   getRowLabel?: (item: T) => string;
   selection?: ResponsiveListSelection<T, K>;
   /** Fila con el detalle abierto (Sheet): se marca con `bg-muted`. */

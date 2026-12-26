@@ -236,13 +236,13 @@ function HireRow({ hire, index, onChange, onRemove, labels }: { hire: PlanHire; 
   const months = monthChoices([hire.start_month]).filter((m) => m >= currentMonth() || m === hire.start_month);
   return (
     <TableRow>
-      <TableCell className="min-w-40">
+      <TableCell className="min-w-28 px-1">
         <Input aria-label={labels.role(index + 1)} placeholder={labels.rolePlaceholder} value={hire.role} onChange={(e) => onChange({ ...hire, role: e.target.value })} />
       </TableCell>
-      <TableCell className="min-w-32">
+      <TableCell className="min-w-26 px-1">
         <NumberInput id={`hire-${index}`} label={labels.cost} kind="eur" max={100_000_000} value={hire.monthly_cents} onChange={(v) => onChange({ ...hire, monthly_cents: v })} />
       </TableCell>
-      <TableCell>
+      <TableCell className="px-1">
         <Select value={hire.start_month} onValueChange={(v) => onChange({ ...hire, start_month: v })}>
           <SelectTrigger aria-label={labels.from}>
             <SelectValue />
@@ -256,7 +256,7 @@ function HireRow({ hire, index, onChange, onRemove, labels }: { hire: PlanHire; 
           </SelectContent>
         </Select>
       </TableCell>
-      <TableCell>
+      <TableCell className="px-0">
         <Button variant="ghost" size="icon" onClick={onRemove} aria-label={labels.remove}>
           <Trash />
         </Button>
@@ -277,12 +277,12 @@ const GroupRow = ({ children }: { children: ReactNode }) => (
 /** Una hipótesis: su nombre, el valor (que se edita o se calcula) y el histórico al lado. */
 const DriverRow = ({ name, note, value, hist }: { name: ReactNode; note?: string; value: ReactNode; hist?: ReactNode }) => (
   <TableRow>
-    <TableRowHead className="py-1.5 whitespace-normal">
+    <TableRowHead className="px-2 py-1.5 whitespace-normal">
       {name}
       {note && <p className="text-xs text-muted-foreground">{note}</p>}
     </TableRowHead>
-    <TableCell className="w-36 py-1.5 text-right">{value}</TableCell>
-    <TableCell className="py-1.5 text-right text-muted-foreground">{hist}</TableCell>
+    <TableCell className="w-32 px-2 py-1.5 text-right">{value}</TableCell>
+    <TableCell className="px-2 py-1.5 text-right text-muted-foreground">{hist}</TableCell>
   </TableRow>
 );
 
@@ -483,8 +483,8 @@ export function ForecastDrivers({
               <TableHeader>
                 <TableRow>
                   <TableHead>{labels.hires.roleHeader}</TableHead>
-                  <TableHead>{labels.hires.costHeader}</TableHead>
-                  <TableHead>{labels.hires.fromHeader}</TableHead>
+                  <TableHead className="px-1">{labels.hires.costHeader}</TableHead>
+                  <TableHead className="px-1">{labels.hires.fromHeader}</TableHead>
                   <TableHead className="w-0" />
                 </TableRow>
               </TableHeader>

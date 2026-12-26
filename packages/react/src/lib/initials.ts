@@ -1,6 +1,6 @@
 /**
- * Las iniciales de un nombre: con dos palabras o más, dos letras; con una sola, una («Eurofitness» no es «EU»). Las
- * que van en minúscula entre otras con mayúscula no cuentan: «Joyas y Sangría» es «JS».
+ * Las iniciales de un nombre: con dos palabras o más, dos letras; con una sola, una («Fisioterapia» no es «FI»). Las
+ * que van en minúscula entre otras con mayúscula no cuentan: «Agua y Salud» es «AS».
  */
 export function initialsFromName(name?: string | null): string {
   const words = (name ?? "").trim().split(/\s+/).filter(Boolean)

@@ -22,7 +22,7 @@ const HomeState = ({ onSend = noop, onOpenChats }: { onSend?: (q: string) => voi
     <div className="grid min-h-[560px] flex-1 grid-rows-[1fr_auto_1fr] items-center justify-items-center">
       <div className="flex flex-col items-center justify-end self-end pb-10">
         <h1 className="mb-4 text-center text-2xl font-normal tracking-tight text-foreground sm:text-4xl">
-          Buenas tardes, <span className="font-medium">Joyas y Sangría</span>
+          Buenas tardes, <span className="font-medium">Gimnasio Norte</span>
         </h1>
         <p className="max-w-lg text-balance text-center text-sm text-muted-foreground">
           Versión beta: consulta conversaciones y métricas de tu organización.

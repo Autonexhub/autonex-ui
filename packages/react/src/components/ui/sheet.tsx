@@ -56,12 +56,12 @@ function SheetContent({
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
-  /** Autonex: texto accesible del botón de cerrar. */
+  /** Autonex: `closeLabel`, el texto accesible del botón de cerrar. */
   closeLabel?: string
   /**
-   * Autonex: panel lateral no modal, para ver un elemento con el listado vivo
-   * detrás. Va con `<Sheet modal={false}>`: sin velo, cierra con la X, Esc o un
-   * clic fuera. Se monta en la tarjeta del chasis, o en `container`.
+   * Autonex: `inline`, un panel que no tapa la página, para ver un elemento con
+   * su lista viva detrás. Va con `<Sheet modal={false}>` y se cierra con la equis,
+   * Esc o un clic fuera. Se monta en la tarjeta de `AppShell`, o en `container`.
    */
   inline?: boolean
   container?: HTMLElement | null

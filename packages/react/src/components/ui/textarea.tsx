@@ -14,7 +14,4 @@ function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
   )
 }
 
-// Autonex: se exporta también el tipo
-type TextareaProps = React.ComponentProps<typeof Textarea>
-
-export { Textarea, type TextareaProps }
+export { Textarea }

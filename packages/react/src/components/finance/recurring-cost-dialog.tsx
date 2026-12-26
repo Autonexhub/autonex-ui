@@ -65,7 +65,7 @@ export const DEFAULT_RECURRING_COST_DIALOG_LABELS: RecurringCostDialogLabels = {
   editTitle: "Editar coste fijo",
   description: "Es un supuesto: cuenta para la previsión de caja, no para la cuenta de resultados.",
   name: "Nombre",
-  namePlaceholder: "Ej: Nómina de Jonnathan",
+  namePlaceholder: "Ej: Nómina de Javier",
   nameRequired: "Pon un nombre",
   category: "Categoría",
   categories: DEFAULT_COST_CATEGORY_LABELS,

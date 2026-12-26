@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { ArrTrajectoryChart, CashFlowChart, CashOverviewChart, MrrBridgeChart, PairedBarsChart, cashMonthly, pairedRowsFromSeries } from '@autonexhub/react';
 import { inCard } from '../in-card';
-import { overviewFixture, planFixture, treasuryFixture, treasuryWeeksFixture } from './financeV2Fixtures';
-import { simulationFor } from './planStoryData';
+import { cash, plan, pnl, simulation, treasuryByMonth, treasuryByWeek } from '../finance-mocks';
 
 const meta: Meta = {
   title: '3-Organisms/Charts/FinanceCharts',
@@ -20,40 +19,35 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
-const { cash, pnl_12m: pnl } = overviewFixture;
-/** El forecast con el ahorro de cada mes multiplicado: Cielo ahorra más que Tierra, e Infierno menos. */
-const scenario = (factor: number) =>
-  cash.forecast.map((f) => ({ ...f, closing_cents: Math.round(cash.balance_cents + (f.closing_cents - cash.balance_cents) * factor) }));
-const cashWithScenarios = { ...cash, forecast_scenarios: { downside: scenario(0.4), base: cash.forecast, upside: scenario(1.4) } };
 const wide = (title: string) => [inCard(title, { width: 'max-w-5xl' })];
 
 export const Caja: Story = {
   name: 'Caja real y prevista',
   decorators: wide('Caja real y prevista'),
-  render: () => <CashOverviewChart series={cashMonthly(cashWithScenarios)} cushionCents={cash.cushion_cents} asOf={cash.as_of} storageKey={null} />,
+  render: () => <CashOverviewChart series={cashMonthly(cash)} cushionCents={cash.cushion_cents} asOf={cash.as_of} storageKey={null} />,
 };
 
 export const CobrosYPagos: Story = {
   name: 'Cobros, pagos y saldo por meses',
   decorators: wide('Cobros, pagos y saldo a 12 meses'),
-  render: () => <CashFlowChart data={treasuryFixture} onPeriodClick={() => undefined} />,
+  render: () => <CashFlowChart data={treasuryByMonth} onPeriodClick={() => undefined} />,
 };
 
 export const CobrosYPagosPorSemanas: Story = {
   name: 'Cobros, pagos y saldo por semanas',
   decorators: wide('Cobros, pagos y saldo a 13 semanas'),
-  render: () => <CashFlowChart data={treasuryWeeksFixture} onPeriodClick={() => undefined} />,
+  render: () => <CashFlowChart data={treasuryByWeek} onPeriodClick={() => undefined} />,
 };
 
 export const BajoElColchon: Story = {
   name: 'Por debajo del colchón',
-  decorators: wide('Con un colchón de 14.000 €'),
+  decorators: wide('Con un colchón de 85.000 €'),
   render: () => (
     <CashFlowChart
       data={{
-        ...treasuryFixture,
-        cushion_cents: 1_400_000,
-        breach: { period_start: treasuryFixture.periods[0].start, balance_cents: treasuryFixture.periods[0].closing_cents },
+        ...treasuryByMonth,
+        cushion_cents: 8_500_000,
+        breach: { period_start: treasuryByMonth.periods[0].start, balance_cents: treasuryByMonth.periods[0].closing_cents },
       }}
     />
   ),
@@ -70,7 +64,7 @@ export const IngresosYGastos: Story = {
 export const Trayectoria: Story = {
   name: 'Trayectoria del ARR',
   decorators: wide('Del ARR de hoy al objetivo'),
-  render: () => <ArrTrajectoryChart actualArr={planFixture.actual_arr ?? []} simulation={simulationFor('upside')} milestones={planFixture.milestones ?? []} />,
+  render: () => <ArrTrajectoryChart actualArr={plan.actual_arr ?? []} simulation={simulation('upside')} milestones={plan.milestones ?? []} />,
 };
 
 export const PuenteDelMrr: Story = {
@@ -80,16 +74,16 @@ export const PuenteDelMrr: Story = {
     <MrrBridgeChart
       row={{
         month: '2026-10',
-        start_cents: 292898,
-        new_cents: 214500,
-        expansion_cents: 18000,
+        start_cents: 2_570_000,
+        new_cents: 210_000,
+        expansion_cents: 40_000,
         reactivation_cents: 0,
-        contraction_cents: -75000,
-        churn_cents: -29000,
-        paused_cents: -15000,
-        timing_cents: -9000,
-        end_cents: 397398,
-        net_cents: 104500,
+        contraction_cents: -50_000,
+        churn_cents: -60_000,
+        paused_cents: -15_000,
+        timing_cents: 5_000,
+        end_cents: 2_700_000,
+        net_cents: 130_000,
       }}
     />
   ),

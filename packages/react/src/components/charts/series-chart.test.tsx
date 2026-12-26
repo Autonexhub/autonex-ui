@@ -42,6 +42,24 @@ describe("AreaChart", () => {
     expect(screen.queryByRole("button")).toBeNull()
   })
 
+  it("una previsión que empieza a mitad se dibuja entera y su globo dice el mes que es", async () => {
+    vi.spyOn(window, "matchMedia").mockReturnValue({ matches: false } as MediaQueryList)
+    const set = vi.spyOn(Element.prototype, "setAttribute")
+    const months = [
+      { month: "Oct", real: 10, forecast: null },
+      { month: "Nov", real: null, forecast: 12 },
+      { month: "Dic", real: null, forecast: 14 },
+    ]
+    const { container } = render(
+      <AreaChart label="Caja" data={months} index="month" series={[{ key: "real", label: "Real" }, { key: "forecast", label: "Previsión", dashed: true }]} />,
+    )
+    await waitFor(() => expect(textAt(container, "Previsión").x).toBeGreaterThan(400))
+    expect(set.mock.calls.filter(([, value]) => String(value).includes("NaN"))).toEqual([])
+    fireEvent.keyDown(screen.getByRole("img"), { key: "End" })
+    await waitFor(() => expect(container.querySelector("[data-row]")?.parentElement?.textContent).toContain("Dic"))
+    expect(container.querySelector("[data-row]")?.textContent).toBe("Previsión14")
+  })
+
   it("con las flechas se recorre como con el ratón y con Intro se abre el punto", async () => {
     const onSelect = vi.fn()
     const { container } = render(<AreaChart label="Conversaciones" data={days} index="day" series={channels} onSelect={onSelect} />)

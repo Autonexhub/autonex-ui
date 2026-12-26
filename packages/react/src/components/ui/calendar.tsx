@@ -19,7 +19,7 @@ function Calendar({
   showOutsideDays = true,
   captionLayout = "label",
   buttonVariant = "ghost",
-  // Autonex: en el idioma de `setLocale`
+  // Autonex: meses y días en el idioma de `setLocale`
   locale = calendarLocale(),
   formatters,
   components,
@@ -221,7 +221,4 @@ function CalendarDayButton({
   )
 }
 
-// Autonex: se exporta también el tipo
-type CalendarProps = React.ComponentProps<typeof Calendar>
-
-export { Calendar, CalendarDayButton, type CalendarProps }
+export { Calendar, CalendarDayButton }

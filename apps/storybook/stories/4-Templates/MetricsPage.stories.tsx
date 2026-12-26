@@ -50,20 +50,22 @@ function MetricsPage() {
   const [channel, setChannel] = useState('all');
   return (
     <TooltipProvider>
-      <div className="flex flex-col gap-6 px-10 py-6">
-        <div>
-          <h1 className="text-2xl font-semibold">Métricas</h1>
+      <div className="flex flex-col gap-6 px-4 py-6 md:px-10">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-semibold tracking-tight">Métricas</h1>
           <p className="text-sm text-muted-foreground">Cómo van tus conversaciones este mes</p>
         </div>
 
         <Tabs value={channel} onValueChange={setChannel}>
-          <TabsList>
-            <TabsTrigger value="all">Todos</TabsTrigger>
-            <TabsTrigger value="voice">Teléfono</TabsTrigger>
-            <TabsTrigger value="web">Web</TabsTrigger>
-            <TabsTrigger value="whatsapp">WhatsApp</TabsTrigger>
-            <TabsTrigger value="instagram">Instagram</TabsTrigger>
-          </TabsList>
+          <div className="scroll-fade-x scrollbar-none overflow-x-auto">
+            <TabsList variant="line">
+              <TabsTrigger value="all">Todas</TabsTrigger>
+              <TabsTrigger value="voice">Teléfono</TabsTrigger>
+              <TabsTrigger value="whatsapp">WhatsApp</TabsTrigger>
+              <TabsTrigger value="web">Web</TabsTrigger>
+              <TabsTrigger value="instagram">Instagram</TabsTrigger>
+            </TabsList>
+          </div>
         </Tabs>
 
         <StatCardGrid>

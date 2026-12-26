@@ -28,7 +28,7 @@ export const DEFAULT_STATEMENT_TABLE_LABELS: StatementTableLabels = {
   caption: "Cuenta de resultados de gestión, desplegable hasta la cuenta contable",
   eur: "Importes en euros",
   pctOfRevenue: "Porcentaje sobre ingresos",
-  legacyBand: "Histórico AJE GAMAN (aprox.)",
+  legacyBand: "Histórico (aprox.)",
   deltaHead: (what) => `Frente a ${what}`,
   incompleteNote: (months) => `* Faltan compras de ${months} en Holded: costes, EBITDA y resultado de esas columnas son provisionales y su variación es una estimación.`,
   unclassifiedHintLabel: "Qué es «Sin clasificar»",

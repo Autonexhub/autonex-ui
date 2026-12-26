@@ -10,12 +10,12 @@ const slot = (name: string) => document.querySelector(`[data-slot="${name}"]`) a
 describe("StatCard", () => {
   it("solo la cifra va grande; la variación y su contexto, en una frase debajo", () => {
     show(
-      <StatCard label="Ingreso mensual recurrente" value="4.124 €" delta={{ text: "+40,8 %", good: true }} hint="este mes, objetivo 5 %">
-        49.488 € al año
+      <StatCard label="Ingreso mensual recurrente" value="27.000 €" delta={{ text: "+5,1 %", good: true }} hint="este mes, objetivo 5 %">
+        324.000 € al año
       </StatCard>,
     );
-    expect(slot("card-title").textContent).toBe("4.124 €");
-    expect(slot("card-content").textContent).toBe("+40,8 % este mes, objetivo 5 %49.488 € al año");
+    expect(slot("card-title").textContent).toBe("27.000 €");
+    expect(slot("card-content").textContent).toBe("+5,1 % este mes, objetivo 5 %324.000 € al año");
   });
 
   it("la variación lleva color solo si se sabe si es buena o mala", () => {
@@ -31,8 +31,8 @@ describe("StatCard", () => {
   });
 
   it("una cifra estimada lo dice con una palabra al lado", () => {
-    show(<StatCard label="Resultado" value="+16.005 €" estimated />);
-    expect(slot("card-title").textContent).toBe("+16.005 €estimado");
+    show(<StatCard label="Resultado" value="+2.446 €" estimated />);
+    expect(slot("card-title").textContent).toBe("+2.446 €estimado");
     expect(slot("card-title").innerHTML).not.toContain("underline");
   });
 
@@ -45,7 +45,7 @@ describe("StatCard", () => {
   });
 
   it("con enlace, toda la tarjeta lleva a la página y la ayuda sigue aparte", () => {
-    show(<StatCard label="Caja" value="6.198 €" href="#tesoreria" info="Saldo del banco" />);
+    show(<StatCard label="Caja" value="82.400 €" href="#tesoreria" info="Saldo del banco" />);
     const link = screen.getByRole("link", { name: "Caja" });
     expect(link.getAttribute("href")).toBe("#tesoreria");
     expect(link.className).toContain("after:absolute");

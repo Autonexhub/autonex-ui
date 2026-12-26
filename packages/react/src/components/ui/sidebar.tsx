@@ -602,7 +602,7 @@ function SidebarMenuSkeleton({
       className={cn("flex h-8 items-center gap-2 rounded-xl px-2", className)}
       {...props}
     >
-      {/* Autonex: `bg-sidebar-accent`, porque nuestra barra es del mismo gris que `Skeleton` */}
+      {/* Autonex: el hueco de carga va en `bg-sidebar-accent`, porque nuestra barra es del mismo gris que `Skeleton` */}
       {showIcon && (
         <Skeleton
           className="size-4 rounded-xl bg-sidebar-accent"

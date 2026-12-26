@@ -16,7 +16,6 @@ const meta: Meta<typeof Message> = {
   title: '2-Molecules/Message',
   component: Message,
   tags: ['autodocs'],
-  argTypes: { align: { control: 'inline-radio', options: ['start', 'end'] } },
   parameters: {
     docs: {
       description: {
@@ -47,16 +46,6 @@ export const Default: Story = {
           <MessageFooter>Agente IA, 10:42</MessageFooter>
         </MessageContent>
       </Message>
-    </div>
-  ),
-};
-
-export const SinAvatar: Story = {
-  name: 'Sin avatar',
-  render: () => (
-    <div className="flex w-[28rem] flex-col gap-6">
-      <Message><MessageContent><Bubble variant="muted"><BubbleContent>El jueves, gracias.</BubbleContent></Bubble></MessageContent></Message>
-      <Message align="end"><MessageContent><Bubble variant="agent"><BubbleContent>Hecho. Te esperamos el jueves a las 10:00.</BubbleContent></Bubble></MessageContent></Message>
     </div>
   ),
 };

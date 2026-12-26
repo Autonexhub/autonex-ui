@@ -9,7 +9,7 @@ export interface MilestoneProgressLabels {
   title: string;
   info: string;
   none: string;
-  /** «Hoy 49,5 mil € al año, el 30 % de los 166 mil € de mar 27». */
+  /** «Hoy 324 mil € al año, el 93 % de los 350 mil € de dic 26». */
   line: (v: { now: string; target: string; month: string; pct: string }) => string;
   /** «Faltan 117.000 €, con 12.000 € de ingreso mensual nuevo cada mes». */
   gap: (v: { gap: string; mrr: string }) => string;

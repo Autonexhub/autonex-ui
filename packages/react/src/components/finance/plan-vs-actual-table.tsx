@@ -43,15 +43,15 @@ export function PlanVsActualTable({ data, labels: labelsProp }: { data: PlanVsAc
       <TableHeader>
         <TableRow>
           <TableHead className="font-normal text-muted-foreground">{closed.baseline ? labels.baseline : null}</TableHead>
-          <TableHead className="text-right">{labels.planCol(month)}</TableHead>
-          <TableHead className="text-right">{labels.actualCol(month)}</TableHead>
+          <TableHead className="text-right whitespace-normal">{labels.planCol(month)}</TableHead>
+          <TableHead className="text-right whitespace-normal">{labels.actualCol(month)}</TableHead>
           <TableHead className="text-right">{labels.deltaCol}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {closed.rows.map((r) => (
           <TableRow key={r.key}>
-            <TableRowHead>{labels.rows[r.key as keyof typeof labels.rows] ?? r.label}</TableRowHead>
+            <TableRowHead className="whitespace-normal">{labels.rows[r.key as keyof typeof labels.rows] ?? r.label}</TableRowHead>
             <TableCell className="text-right text-muted-foreground">{value(r, r.plan)}</TableCell>
             <TableCell className="text-right">{value(r, r.actual)}</TableCell>
             <TableCell className={cn("text-right font-medium", !r.delta ? "text-muted-foreground" : r.delta > 0 ? "text-success" : "text-destructive")}>

@@ -17,11 +17,6 @@ const meta: Meta<typeof Attachment> = {
   title: '2-Molecules/Attachment',
   component: Attachment,
   tags: ['autodocs'],
-  argTypes: {
-    state: { control: 'select', options: ['idle', 'uploading', 'processing', 'error', 'done'] },
-    size: { control: 'inline-radio', options: ['default', 'sm', 'xs'] },
-    orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
-  },
   parameters: {
     docs: {
       description: {

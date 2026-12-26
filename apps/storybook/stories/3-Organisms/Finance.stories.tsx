@@ -41,10 +41,9 @@ import {
   type PlanLevers,
   type PlanScenario,
   type PlanScenarioKey,
-  type PlanVsActual,
   type RecurringCost,
 } from '@autonexhub/react';
-import { overviewFixture, planFixture, resultsFixture, resultsYoyFixture, simulationFixture, treasuryFixture } from './financeV2Fixtures';
+import { plan, pnl, results, resultsLastYear, simulation, treasuryByMonth } from '../finance-mocks';
 
 const meta: Meta = {
   title: '3-Organisms/Finance',
@@ -86,8 +85,6 @@ const ALERTS: FinanceAlert[] = [
 export const Alertas: Story = { render: () => <AlertsTable alerts={ALERTS} /> };
 export const SinAlertas: Story = { name: 'Alertas, ninguna', render: () => <AlertsTable alerts={[]} total={0} /> };
 
-const pva = overviewFixture.plan_vs_actual as PlanVsActual;
-
 export const PlanFrenteAReal: Story = {
   name: 'Plan frente a lo real',
   render: () => (
@@ -99,14 +96,15 @@ export const PlanFrenteAReal: Story = {
       <CardContent>
         <PlanVsActualTable
           data={{
-            ...pva,
-            month: '2026-11',
+            month: '2026-10',
             scored: true,
             rows: [
-              { key: 'mrr', label: 'MRR', plan_cents: 506958, actual_cents: 480000, delta_cents: -26958 },
-              { key: 'new_mrr', label: 'MRR nuevo neto del mes', plan_cents: 94560, actual_cents: 67602, delta_cents: -26958 },
-              { key: 'customers', label: 'Clientes activos', plan: 17, actual: 18, delta: 1 },
+              { key: 'mrr', label: 'MRR', plan_cents: 2_780_000, actual_cents: 2_700_000, delta_cents: -80_000 },
+              { key: 'new_mrr', label: 'MRR nuevo neto del mes', plan_cents: 210_000, actual_cents: 130_000, delta_cents: -80_000 },
+              { key: 'customers', label: 'Clientes activos', plan: 96, actual: 97, delta: 1 },
             ],
+            current: null,
+            next_milestone: null,
           }}
         />
       </CardContent>
@@ -133,8 +131,7 @@ export const Sincronizacion: Story = {
 
 /* ---------- Cuenta de resultados ---------- */
 
-const { statement } = resultsFixture;
-const incompleteMonths = resultsFixture.series.filter((m) => m.costs_incomplete).map((m) => m.month);
+const incompleteMonths = pnl.filter((m) => m.costs_incomplete).map((m) => m.month);
 
 export const CuentaDeResultados: StoryObj<typeof StatementTable> = {
   name: 'Cuenta de resultados',
@@ -145,20 +142,20 @@ export const CuentaDeResultados: StoryObj<typeof StatementTable> = {
     showAccounts: { control: 'boolean', description: 'El número de cuenta junto al nombre.' },
   },
   render: ({ compare, mode, showAccounts }) => {
-    const s = compare === 'yoy' ? withExtraMonth(statement, resultsYoyFixture.statement) : statement;
+    const s = compare === 'yoy' ? withExtraMonth(results, resultsLastYear) : results;
     return <StatementTable columns={s.columns} rows={s.rows} compare={compare} mode={mode} showAccounts={showAccounts} incompleteMonths={incompleteMonths} />;
   },
 };
 
 export const CuentaDeResultadosDoceMeses: Story = {
   name: 'Cuenta de resultados, doce meses',
-  render: () => <StatementTable columns={statement.columns} rows={statement.rows} view="wide" incompleteMonths={incompleteMonths} />,
+  render: () => <StatementTable columns={results.columns} rows={results.rows} view="wide" incompleteMonths={incompleteMonths} />,
 };
 
 export const CuentaDeResultadosCargando: Story = {
   name: 'Cuenta de resultados, mientras llega un mes',
   render: () => {
-    const s = withPendingMonth(statement, '2025-10');
+    const s = withPendingMonth(results, '2025-10');
     return <StatementTable columns={s.columns} rows={s.rows} mode="pct" compare="yoy" showAccounts={false} loadingMonths={['2025-10']} />;
   },
 };
@@ -186,19 +183,19 @@ const deposit: AgingDeposit = {
   movement_description: 'Ingreso de Stripe',
   lines: [
     { document_number: 'F260019', client_name: 'Burger Norte', label: null, gross_cents: 50000 },
-    { document_number: 'F260020', client_name: 'Burger Norte', label: null, gross_cents: 92779 },
+    { document_number: 'F260020', client_name: 'Burger Norte', label: null, gross_cents: 96800 },
   ],
 };
 const inBank = { days_overdue: 6, bucket: '1_30', flags: ['cobrado_en_banco'], deposit } as Partial<AgingDocument>;
 const receivable: FinanceAging = {
   total_cents: 822779,
   estimated_real_cents: 680000,
-  deposited_cents: 142779,
+  deposited_cents: 146800,
   expected_30d_cents: 360000,
   dso_days: 32,
   buckets: [
     { key: 'por_vencer', label: 'Por vencer', count: 2, pending_cents: 360000 },
-    { key: '1_30', label: '1–30', count: 2, pending_cents: 142779 },
+    { key: '1_30', label: '1–30', count: 2, pending_cents: 146800 },
     { key: '31_60', label: '31–60', count: 1, pending_cents: 120000 },
     { key: 'sin_vencimiento', label: 'Sin vencimiento', count: 1, pending_cents: 200000 },
   ],
@@ -208,13 +205,13 @@ const receivable: FinanceAging = {
     invoice('F260031', 'Ávila Spa', 300000, { date: '2026-11-20', due_date: '2026-12-20' }),
     invoice('F260028', 'Ávila Dental', 200000, { date: '2026-11-01', due_date: null, bucket: 'sin_vencimiento' }),
     invoice('F260019', 'Burger Norte', 50000, inBank),
-    invoice('F260020', 'Burger Norte', 92779, inBank),
+    invoice('F260020', 'Burger Norte', 96800, inBank),
   ],
   by_contact: [
     { contact_id: 'z', contact_name: 'Zamora Fitness', pending_cents: 180000, overdue_cents: 120000, oldest_number: 'F260007', oldest_date: '2026-09-17', max_days_overdue: 40, count: 2 },
     { contact_id: 'a', contact_name: 'Ávila Spa', pending_cents: 300000, overdue_cents: 0, oldest_number: 'F260031', oldest_date: '2026-11-20', max_days_overdue: 0, count: 1 },
     { contact_id: 'd', contact_name: 'Ávila Dental', pending_cents: 200000, overdue_cents: 0, oldest_number: 'F260028', oldest_date: '2026-11-01', max_days_overdue: 0, count: 1 },
-    { contact_id: 'b', contact_name: 'Burger Norte', pending_cents: 142779, overdue_cents: 0, oldest_number: 'F260019', oldest_date: '2026-11-03', max_days_overdue: 0, count: 2 },
+    { contact_id: 'b', contact_name: 'Burger Norte', pending_cents: 146800, overdue_cents: 0, oldest_number: 'F260019', oldest_date: '2026-11-03', max_days_overdue: 0, count: 2 },
   ],
   methods_by_contact: {
     z: { method: 'sepa', organization_id: 1 },
@@ -251,24 +248,24 @@ export const CobrosPendientes: Story = {
 
 export const NadaPorPagar: Story = {
   name: 'Pagos pendientes, ninguno',
-  render: () => <ReceivablesPanel aging={treasuryFixture.payable} kind="payable" />,
+  render: () => <ReceivablesPanel aging={treasuryByMonth.payable} kind="payable" />,
 };
 
 export const CajaPorMeses: Story = {
   name: 'Caja por meses',
-  render: () => <CashFlowTable data={treasuryFixture} onPeriodClick={() => undefined} />,
+  render: () => <CashFlowTable data={treasuryByMonth} onPeriodClick={() => undefined} />,
 };
 
 export const DetalleDeUnMes: Story = {
   name: 'Caja, detalle de un mes',
-  render: () => <CashPeriodDetail period={treasuryFixture.periods[0]} onClose={() => undefined} />,
+  render: () => <CashPeriodDetail period={treasuryByMonth.periods[0]} onClose={() => undefined} />,
 };
 
 export const Colchon: Story = {
   name: 'Colchón mínimo de caja',
   parameters: { docs: { story: { inline: false, height: '340px' } } },
   render: function Render() {
-    const [cents, setCents] = useState(500_000);
+    const [cents, setCents] = useState(plan.cushion_cents);
     const [open, setOpen] = useState(true);
     return (
       <CushionEditor cushionCents={cents} onSave={setCents} open={open} onOpenChange={setOpen}>
@@ -282,18 +279,18 @@ export const Colchon: Story = {
 
 /* ---------- Plan y previsión ---------- */
 
-const milestones = planFixture.milestones ?? [];
+const milestones = plan.milestones ?? [];
 
 export const Escenarios: Story = {
   render: function Render() {
     const [active, setActive] = useState<PlanScenarioKey>('upside');
-    return <ScenarioCards compare={planFixture.compare ?? {}} active={active} onSelect={setActive} />;
+    return <ScenarioCards compare={plan.compare ?? {}} active={active} onSelect={setActive} />;
   },
 };
 
 export const PrevisionPorMeses: Story = {
   name: 'Previsión por meses',
-  render: () => <ForecastTable months={simulationFixture.months} cushionCents={simulationFixture.cushion_cents ?? 0} />,
+  render: () => <ForecastTable months={simulation('base').months} cushionCents={plan.cushion_cents} />,
 };
 
 const leversOf = ({ key: _key, label: _label, origin: _origin, ...levers }: PlanScenario): PlanLevers => levers;
@@ -302,28 +299,28 @@ export const Hipotesis: Story = {
   name: 'Hipótesis del plan',
   render: function Render() {
     const [scenario, setScenario] = useState<PlanScenarioKey>('base');
-    const saved = leversOf(planFixture.scenarios[scenario]);
-    const [levers, setLevers] = useState<PlanLevers>({ ...saved, discoveries_per_month: 200 });
+    const saved = leversOf(plan.scenarios[scenario]);
+    const [levers, setLevers] = useState<PlanLevers>({ ...saved, discoveries_per_month: 110 });
     return (
       <div className="max-w-md">
         <ForecastDrivers
           scenario={scenario}
           onScenario={(s) => {
             setScenario(s);
-            setLevers(leversOf(planFixture.scenarios[s]));
+            setLevers(leversOf(plan.scenarios[s]));
           }}
           levers={levers}
           saved={saved}
           onChange={setLevers}
-          history={planFixture.defaults_from_history?.base}
-          historyNotes={planFixture.defaults_from_history?.notes}
+          history={plan.defaults_from_history?.base}
+          historyNotes={plan.defaults_from_history?.notes}
           monthsUsed={6}
           dirty={JSON.stringify(levers) !== JSON.stringify(saved)}
           onSave={() => undefined}
           onReset={() => setLevers(saved)}
-          cushionCents={planFixture.cushion_cents}
+          cushionCents={plan.cushion_cents}
           onCushionSave={() => undefined}
-          fixedCostsMonthlyCents={planFixture.fixed_costs.monthly_total_cents}
+          fixedCostsMonthlyCents={plan.fixed_costs.monthly_total_cents}
           fixedCostsMissing
         />
       </div>
@@ -346,11 +343,11 @@ const cost = (id: number, name: string, category: RecurringCost['category'], amo
   notes: '',
 });
 const costs = [
-  cost(1, 'Nóminas socios', 'personal', 650_000, 28),
-  cost(2, 'HubSpot', 'comercial', 44_713, 1),
-  cost(3, 'LiveKit', 'cogs_saas', 31_023, 1),
-  cost(4, 'Asesoría', 'general', 7_689, 5),
-  cost(5, 'Zoom', 'general', 1_500, 12),
+  cost(1, 'Sueldos y Seguridad Social', 'personal', 1_850_000, 28),
+  cost(2, 'Publicidad', 'comercial', 320_000, 1),
+  cost(3, 'Telefonía', 'cogs_saas', 41_000, 1),
+  cost(4, 'Alquiler', 'general', 110_000, 5),
+  cost(5, 'Asesoría', 'general', 24_000, 12),
 ];
 
 export const CostesFijos: Story = {
@@ -358,17 +355,17 @@ export const CostesFijos: Story = {
   render: () => (
     <FixedCosts
       fixedCosts={{
-        monthly_total_cents: 734_925,
-        annual_total_cents: 8_819_100,
+        monthly_total_cents: 2_345_000,
+        annual_total_cents: 28_140_000,
         items: costs,
         by_category: [
-          { category: 'personal', label: 'Personal', monthly_cents: 650_000 },
-          { category: 'comercial', label: 'Ventas y marketing', monthly_cents: 44_713 },
-          { category: 'cogs_saas', label: 'Coste de servir (SaaS)', monthly_cents: 31_023 },
-          { category: 'general', label: 'Generales y administración', monthly_cents: 9_189 },
+          { category: 'personal', label: 'Personal', monthly_cents: 1_850_000 },
+          { category: 'comercial', label: 'Ventas y marketing', monthly_cents: 320_000 },
+          { category: 'cogs_saas', label: 'Coste de servir (SaaS)', monthly_cents: 41_000 },
+          { category: 'general', label: 'Generales y administración', monthly_cents: 134_000 },
         ],
       }}
-      suggestions={planFixture.suggestions}
+      suggestions={plan.suggestions}
       onAdd={() => undefined}
       onEdit={() => undefined}
       onDelete={() => undefined}
@@ -413,7 +410,7 @@ export const SiguienteHito: Story = {
   name: 'Siguiente hito',
   render: () => (
     <div className="flex max-w-xl flex-col gap-8">
-      <MilestoneProgress milestone={{ month: '2027-03', arr_cents: 16_600_000, arr_now_cents: 4_948_776, progress_bp: 2981, required_new_mrr_cents: 1_210_000 }} />
+      <MilestoneProgress milestone={{ month: '2026-12', arr_cents: 35_000_000, arr_now_cents: 32_400_000, progress_bp: 9257, required_new_mrr_cents: 216_667 }} />
       <MilestoneProgress milestone={null} />
     </div>
   ),

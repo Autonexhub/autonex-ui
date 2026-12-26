@@ -102,11 +102,11 @@ function reasons(source) {
   const found = [];
   let open = false;
   for (const raw of source.split("\n")) {
-    const comment = raw.trim().match(/^(?:\/\/|\/\*\*?|\{\/\*|\*)\s*(.*?)\s*(?:\*\/\}?)?$/);
+    const comment = raw.trim().match(/^(?:\/\/|\/\*\*?|\{\/\*|\*(?!\/))\s*(.*?)\s*(?:\*\/\}?)?$/);
     const start = comment?.[1].match(/^Autonex:\s*(.*)/);
     if (start) found.push(start[1]);
     else if (comment && open) found[found.length - 1] += ` ${comment[1]}`;
     open = Boolean(comment) && (Boolean(start) || open);
   }
-  return found.map((text) => text.trim().replace(/\.$/, "").replaceAll("|", "\\|")).join(". ");
+  return found.map((text) => text.trim().replace(/\.$/, "").replaceAll("|", "\\|")).join("; ");
 }

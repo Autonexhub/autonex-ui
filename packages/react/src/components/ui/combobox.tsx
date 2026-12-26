@@ -93,7 +93,7 @@ function useDialogContainer() {
   return { marker, container }
 }
 
-// Autonex: y con la lista abierta, Escape cierra la lista y no el diálogo.
+// Autonex: con la lista abierta, Escape cierra la lista y no el diálogo.
 function EscapeStaysInList() {
   React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {

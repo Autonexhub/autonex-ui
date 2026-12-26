@@ -39,7 +39,7 @@ const meta: Meta<typeof Badge> = {
     docs: {
       description: {
         component:
-          'La única pieza para estados y etiquetas. Es el original de shadcn/ui con tres variantes añadidas: `success`, `warning` e `info`. ' +
+          'La única pieza para estados y etiquetas. ' +
           'Los estados de cada módulo (Cobros, integraciones, canales, calidad…) no tienen diseño propio: solo eligen la variante y el texto. ' +
           'Verde = bien, azul = en curso, ámbar = pendiente, rojo = error, gris = neutro o cerrado.',
       },
@@ -60,13 +60,7 @@ function Grupo({ titulo, children }: { titulo: string; children: ReactNode }) {
   );
 }
 
-export const Default: Story = {
-  name: 'Por defecto',
-  args: { children: 'Etiqueta', variant: 'default' },
-};
-
-export const AllVariants: Story = {
-  name: 'Todas las variantes',
+export const Variantes: Story = {
   render: () => (
     <div className="flex flex-col gap-6">
       <Grupo titulo="Originales">
@@ -86,8 +80,8 @@ export const AllVariants: Story = {
   ),
 };
 
-export const WithIcons: Story = {
-  name: 'Con iconos',
+export const ConIcono: Story = {
+  name: 'Con icono',
   render: () => (
     <div className="flex flex-wrap items-center gap-2">
       <Badge variant="success"><CheckCircle data-icon="inline-start" /> Activa</Badge>

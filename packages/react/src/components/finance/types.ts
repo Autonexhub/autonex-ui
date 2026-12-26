@@ -157,7 +157,7 @@ export interface FinanceSyncRun {
   error?: string | null;
 }
 
-/** Origen de un mes: Holded antiguo (AJE GAMAN), Holded nuevo o los dos. */
+/** Origen de un mes: Holded antiguo, Holded nuevo o los dos. */
 export type MonthSource = 'legacy' | 'holded' | 'mixed';
 
 export interface RevenueByLine {
@@ -266,7 +266,7 @@ export interface PlanVsActualRow {
 }
 
 /**
- * `overview.plan_vs_actual`: plan Cielo (escenario `upside`, 1 M€ de ARR en dic-27) frente al real. Solo puntúa el último mes cerrado (`scored`; desvíos null si
+ * `overview.plan_vs_actual`: plan (escenario `upside`) frente al real. Solo puntúa el último mes cerrado (`scored`; desvíos null si
  * no); `current` es el mes en curso, informativo: plan del mes y MRR facturado a fecha, sin desvío.
  */
 export interface PlanVsActual {

@@ -1,115 +1,67 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { Avatar, AvatarFallback, AvatarImage } from '@autonexhub/react';
+import { Avatar, AvatarBadge, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarImage } from '@autonexhub/react';
 
+/**
+ * Una foto o, si no hay, las iniciales. Las personas van en círculo y las organizaciones en cuadrado (`shape="square"`),
+ * para no recortar su logo. `PersonAvatar` y `OrganizationAvatar` ya sacan las iniciales del nombre.
+ */
 const meta: Meta<typeof Avatar> = {
   title: '1-Atoms/Avatar',
   component: Avatar,
   tags: ['autodocs'],
-  argTypes: {
-    shape: {
-      control: 'inline-radio',
-      options: ['circle', 'square'],
-      description: 'circle para personas; square (esquina redondeada) para logos de organización',
-    },
-    className: {
-      control: 'text',
-      description: 'Clases CSS adicionales. Sirven para fijar el tamaño (h-6 w-6, h-8 w-8, h-10 w-10, h-12 w-12)',
-    },
-  },
-  parameters: {
-    docs: {
-      description: {
-        component: 'Avatar con imagen y alternativa de iniciales. Se compone con AvatarImage y AvatarFallback. Usa shape="square" para entidades (logos de organización): una marca cuadrada se recorta dentro de un círculo.',
-      },
-    },
-  },
 };
-
 export default meta;
 type Story = StoryObj<typeof Avatar>;
 
-export const WithImage: Story = {
-  name: 'Con imagen',
+export const PersonaYOrganizacion: Story = {
+  name: 'Persona y organización',
   render: () => (
-    <Avatar>
-      <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
-      <AvatarFallback>CN</AvatarFallback>
-    </Avatar>
+    <div className="flex items-center gap-4">
+      <Avatar>
+        <AvatarImage src="https://github.com/shadcn.png" alt="shadcn" />
+        <AvatarFallback>CN</AvatarFallback>
+      </Avatar>
+      <Avatar>
+        <AvatarFallback>MR</AvatarFallback>
+      </Avatar>
+      <Avatar shape="square">
+        <AvatarFallback>GN</AvatarFallback>
+      </Avatar>
+    </div>
   ),
 };
 
-export const Fallback: Story = {
-  name: 'Iniciales (sin imagen)',
-  render: () => (
-    <Avatar>
-      <AvatarFallback>MR</AvatarFallback>
-    </Avatar>
-  ),
-};
-
-export const Sizes: Story = {
+export const Tamanos: Story = {
   name: 'Tamaños',
   render: () => (
     <div className="flex items-center gap-4">
-      <Avatar className="h-6 w-6">
-        <AvatarFallback className="text-xs">S</AvatarFallback>
-      </Avatar>
-      <Avatar className="h-8 w-8">
-        <AvatarFallback className="text-sm">M</AvatarFallback>
-      </Avatar>
-      <Avatar className="h-10 w-10">
-        <AvatarFallback>L</AvatarFallback>
-      </Avatar>
-      <Avatar className="h-12 w-12">
-        <AvatarFallback>XL</AvatarFallback>
-      </Avatar>
+      {(['sm', 'default', 'lg'] as const).map((size) => (
+        <Avatar key={size} size={size}>
+          <AvatarFallback>MR</AvatarFallback>
+        </Avatar>
+      ))}
     </div>
   ),
 };
 
-export const AvatarGroup: Story = {
-  name: 'Grupo de avatares',
+/** `AvatarBadge` es el punto de estado, y `AvatarGroupCount`, cuántos más hay. */
+export const ConEstadoYEnGrupo: Story = {
+  name: 'Con estado y en grupo',
   render: () => (
-    <div className="flex -space-x-2">
-      <Avatar className="border-2 border-background">
-        <AvatarFallback>A</AvatarFallback>
+    <div className="flex items-center gap-8">
+      <Avatar>
+        <AvatarFallback>MR</AvatarFallback>
+        <AvatarBadge className="bg-success" aria-label="En línea" role="img" />
       </Avatar>
-      <Avatar className="border-2 border-background">
-        <AvatarFallback>B</AvatarFallback>
-      </Avatar>
-      <Avatar className="border-2 border-background">
-        <AvatarFallback>C</AvatarFallback>
-      </Avatar>
-      <Avatar className="border-2 border-background">
-        <AvatarFallback className="text-xs">+3</AvatarFallback>
-      </Avatar>
+      <AvatarGroup>
+        <Avatar>
+          <AvatarFallback>A</AvatarFallback>
+        </Avatar>
+        <Avatar>
+          <AvatarFallback>L</AvatarFallback>
+        </Avatar>
+        <AvatarGroupCount>+3</AvatarGroupCount>
+      </AvatarGroup>
     </div>
   ),
-};
-
-export const Shapes: Story = {
-  name: 'Formas',
-  render: () => (
-    <div className="flex items-end gap-6">
-      <div className="flex flex-col items-center gap-2">
-        <Avatar className="h-9 w-9">
-          <AvatarFallback>BP</AvatarFallback>
-        </Avatar>
-        <span className="text-xs text-muted-foreground">Personas</span>
-      </div>
-      <div className="flex flex-col items-center gap-2">
-        <Avatar shape="square" className="h-9 w-9">
-          <AvatarFallback>E</AvatarFallback>
-        </Avatar>
-        <span className="text-xs text-muted-foreground">Organizaciones</span>
-      </div>
-    </div>
-  ),
-  parameters: {
-    docs: {
-      description: {
-        story: 'Las personas van en círculo y las entidades (organizaciones) en cuadrado con esquina redondeada, para que un logo no se recorte.',
-      },
-    },
-  },
 };

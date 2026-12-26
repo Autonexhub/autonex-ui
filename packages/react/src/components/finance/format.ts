@@ -36,7 +36,7 @@ export const formatCentsRound = (cents: number): string => euros(cents);
 /** Con su signo: «+3.410 €», «−1.200 €». */
 export const formatCentsSigned = (cents: number): string => euros(cents, { signDisplay: "exceptZero" });
 
-/** En miles, para ejes y etiquetas: «49,5 mil €», «1 M€». */
+/** En miles, para ejes y etiquetas: «12,5 mil €», «1 M€». */
 export const formatCentsCompact = (cents: number): string => euros(cents, { notation: "compact", maximumFractionDigits: 1 });
 
 /** Para tablas, sin el símbolo (lo dice la cabecera) y los negativos entre paréntesis: «1.235», «(1.235)», «–» si es cero. */
@@ -73,5 +73,5 @@ export { formatDay as formatDayShort } from "../../lib/format";
 export const formatPeriodAxis = (p: { start: string; label: string }, horizon: "months" | "weeks"): string =>
   horizon === "months" ? capFirst(formatMonthAxis(p.start.slice(0, 7))) : p.label;
 
-/** «166 mil € en mar 27». */
+/** «350 mil € en dic 26». */
 export const milestoneLabel = (m: { month: string; arr_cents: number }): string => `${formatCentsCompact(m.arr_cents)} en ${formatMonthAxis(m.month)}`;

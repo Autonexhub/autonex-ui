@@ -151,9 +151,9 @@ export function railEntries(area: AreaId, onSelect: (area: AreaId) => void = noo
 }
 
 export const ORGANIZATIONS: WorkspaceOrganization[] = [
-  { id: '1', name: 'Joyas y Sangría' },
-  { id: '2', name: 'Eurofitness' },
-  { id: '3', name: 'Clínica Dental Sol' },
+  { id: '1', name: 'Gimnasio Norte' },
+  { id: '2', name: 'Piscinas Levante' },
+  { id: '3', name: 'Clínica Centro' },
 ];
 
 /** El selector de organización, que cambia de verdad. */

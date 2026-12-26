@@ -12,7 +12,7 @@ function Progress({
   return (
     <ProgressPrimitive.Root
       data-slot="progress"
-      // Autonex: el original no se lo pasa, y un lector de pantalla no sabe por dónde va
+      // Autonex: pasa `value`, que el original se deja, para que un lector de pantalla diga por dónde va
       value={value}
       className={cn(
         "relative flex h-3 w-full items-center overflow-x-hidden rounded-full bg-muted",

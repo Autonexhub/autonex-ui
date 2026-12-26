@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cn } from "../../lib/utils";
-import { Badge, type BadgeProps } from "../ui/badge";
+import type { BadgeProps } from "../../lib/props";
+import { Badge } from "../ui/badge";
 
 /** Dónde va el detalle: debajo (`stack`, celda de tabla), al lado (`inline`, tarjetas y fichas) o sin él (`none`). */
 export type BadgeDetail = "stack" | "inline" | "none";

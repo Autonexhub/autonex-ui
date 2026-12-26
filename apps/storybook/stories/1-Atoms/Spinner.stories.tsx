@@ -1,39 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { Badge, Button, Spinner } from '@autonexhub/react';
 
+/** Una acción en marcha: guardar, enviar, sincronizar. Mientras carga una pantalla o una lista, `Skeleton`. */
 const meta: Meta<typeof Spinner> = {
   title: '1-Atoms/Spinner',
   component: Spinner,
   tags: ['autodocs'],
-  parameters: {
-    docs: {
-      description: {
-        component:
-          'Giro de carga para una acción en curso (guardar, enviar, sincronizar). Mientras carga una pantalla o una lista se usa Skeleton. Pasa el `aria-label` en castellano.',
-      },
-    },
-  },
-  args: { 'aria-label': 'Cargando' },
 };
 export default meta;
 type Story = StoryObj<typeof Spinner>;
 
-export const Default: Story = { name: 'Por defecto' };
-
-export const Tamanos: Story = {
-  name: 'Tamaños',
-  render: () => (
-    <div className="flex items-center gap-4">
-      <Spinner aria-label="Cargando" className="size-3" />
-      <Spinner aria-label="Cargando" />
-      <Spinner aria-label="Cargando" className="size-6" />
-      <Spinner aria-label="Cargando" className="size-8" />
-    </div>
-  ),
-};
-
-export const EnBotonYBadge: Story = {
-  name: 'En un botón y en un badge',
+/** Con texto al lado, `aria-hidden`: el texto ya lo dice. */
+export const EnBotonYEtiqueta: Story = {
+  name: 'En un botón y en una etiqueta',
   render: () => (
     <div className="flex items-center gap-4">
       <Button disabled>
@@ -45,6 +24,17 @@ export const EnBotonYBadge: Story = {
       <Badge variant="secondary">
         <Spinner aria-hidden data-icon="inline-start" /> Sincronizando
       </Badge>
+    </div>
+  ),
+};
+
+export const Tamanos: Story = {
+  name: 'Tamaños',
+  render: () => (
+    <div className="flex items-center gap-4">
+      <Spinner className="size-3" />
+      <Spinner />
+      <Spinner className="size-6" />
     </div>
   ),
 };

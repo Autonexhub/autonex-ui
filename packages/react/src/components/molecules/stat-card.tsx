@@ -20,17 +20,17 @@ export const DEFAULT_STAT_CARD_LABELS: StatCardLabels = {
 
 export interface StatCardProps {
   label: string;
-  /** Solo la cifra, ya con su unidad («4.124 €»). «—» sale en gris: no hay dato. */
+  /** Solo la cifra, ya con su unidad («27.000 €»). «—» sale en gris: no hay dato. */
   value: ReactNode;
   /** La cifra es una estimación. El motivo se escribe debajo, en `hint` o en `children`. */
   estimated?: boolean;
   /** Cifra mala en sí misma (vencido, por debajo del mínimo): en rojo. */
   negative?: boolean;
-  /** Variación ya escrita y con signo («+40,8 %»). Verde si es buena noticia, roja si es mala, sin color si da igual. */
+  /** Variación ya escrita y con signo («+5,1 %»). Verde si es buena noticia, roja si es mala, sin color si da igual. */
   delta?: { text: string; good?: boolean | null };
   /** Contexto en una frase, tras la variación: «este mes, objetivo 5 %». */
   hint?: ReactNode;
-  /** Segunda línea u otra cosa pequeña: «49.488 € al año», una minigráfica. */
+  /** Segunda línea u otra cosa pequeña: «324.000 € al año», una minigráfica. */
   children?: ReactNode;
   /** Qué significa la cifra o cómo se calcula (la «i»). */
   info?: ReactNode;

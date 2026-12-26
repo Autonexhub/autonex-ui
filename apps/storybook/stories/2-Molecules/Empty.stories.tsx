@@ -9,7 +9,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@autonexhub/react';
-import { ChartBar, ChatCircle, MagnifyingGlass, Plus } from '@phosphor-icons/react';
+import { ChartBar, ChatCircle, Plus } from '@phosphor-icons/react';
 
 const meta: Meta<typeof Empty> = {
   title: '2-Molecules/Empty',
@@ -21,7 +21,7 @@ const meta: Meta<typeof Empty> = {
       description: {
         component:
           'Lo que se ve cuando no hay nada: una lista vacía, una búsqueda sin resultados o una gráfica sin datos. ' +
-          'Título corto, una frase que diga qué hacer y, si lo hay, un solo botón.\n\n' +
+          'Título corto, una frase que diga qué hacer y, si lo hay, un solo botón. Si no hay nada por culpa de un filtro, el botón es «Quitar filtros».\n\n' +
           '```\nEmpty\n├── EmptyHeader\n│   ├── EmptyMedia\n│   ├── EmptyTitle\n│   └── EmptyDescription\n└── EmptyContent\n```',
       },
     },
@@ -41,22 +41,6 @@ export const Default: Story = {
       </EmptyHeader>
       <EmptyContent>
         <Button><Plus data-icon="inline-start" /> Conectar canal</Button>
-      </EmptyContent>
-    </Empty>
-  ),
-};
-
-export const SinResultados: Story = {
-  name: 'Búsqueda sin resultados',
-  render: () => (
-    <Empty>
-      <EmptyHeader>
-        <EmptyMedia variant="icon"><MagnifyingGlass /></EmptyMedia>
-        <EmptyTitle>Ningún contacto coincide</EmptyTitle>
-        <EmptyDescription>Prueba con otro nombre o quita algún filtro.</EmptyDescription>
-      </EmptyHeader>
-      <EmptyContent>
-        <Button variant="outline">Quitar filtros</Button>
       </EmptyContent>
     </Empty>
   ),

@@ -1,70 +1,50 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@autonexhub/react';
 
+/** Cambiar lo que se ve debajo sin salir de la página. Para elegir un valor en un formulario, `ToggleGroup`. */
 const meta: Meta<typeof Tabs> = {
   title: '2-Molecules/Tabs',
   component: Tabs,
   tags: ['autodocs'],
-  argTypes: {
-    defaultValue: {
-      control: 'text',
-      description: 'Pestaña activa inicial (no controlado)',
-    },
-    value: {
-      control: 'text',
-      description: 'Pestaña activa (controlado)',
-    },
-    orientation: {
-      control: 'radio',
-      options: ['horizontal', 'vertical'],
-      description: 'Orientación de las pestañas',
-      table: {
-        defaultValue: { summary: 'horizontal' },
-      },
-    },
-    onValueChange: {
-      action: 'valueChange',
-      description: 'Se llama cuando cambia la pestaña activa',
-    },
-  },
-  parameters: {
-    docs: {
-      description: {
-        component: 'Navegación por pestañas. Por defecto van en una píldora gris; con `variant="line"`, subrayadas. En pantallas por canal, el orden es siempre Todas, Teléfono, Web, WhatsApp, Instagram y Manual.',
-      },
-    },
-  },
 };
-
 export default meta;
 type Story = StoryObj<typeof Tabs>;
 
-const secciones = [
-  ['comportamiento', 'Comportamiento'],
-  ['idioma', 'Idioma'],
-  ['reglas', 'Reglas'],
-];
-
-function Ejemplo({ variant }: { variant?: 'line' }) {
-  return (
-    <Tabs defaultValue="comportamiento" className="w-96">
-      <TabsList variant={variant}>
-        {secciones.map(([value, label]) => <TabsTrigger key={value} value={value}>{label}</TabsTrigger>)}
+/** Dentro de una tarjeta, una ventana o un panel. */
+export const EnUnPanel: Story = {
+  name: 'En un panel',
+  render: () => (
+    <Tabs defaultValue="resumen" className="w-96">
+      <TabsList>
+        <TabsTrigger value="resumen">Resumen</TabsTrigger>
+        <TabsTrigger value="mensajes">Mensajes</TabsTrigger>
+        <TabsTrigger value="audio" disabled>
+          Audio
+        </TabsTrigger>
       </TabsList>
-      {secciones.map(([value, label]) => (
-        <TabsContent key={value} value={value} className="pt-4">Ajustes de {label.toLowerCase()} del agente</TabsContent>
-      ))}
+      <TabsContent value="resumen">Quiere cambiar la cita del jueves al viernes por la tarde.</TabsContent>
+      <TabsContent value="mensajes">Doce mensajes en tres minutos.</TabsContent>
     </Tabs>
-  );
-}
-
-export const Default: Story = {
-  name: 'Por defecto',
-  render: () => <Ejemplo />,
+  ),
 };
 
-export const Line: Story = {
-  name: 'Con línea',
-  parameters: { docs: { description: { story: '`variant="line"` en `TabsList`.' } } },
-  render: () => <Ejemplo variant="line" />,
+/**
+ * Las secciones de una página, con `variant="line"`. Si no caben, se desplazan dentro de su hueco. Los canales van
+ * siempre en este orden.
+ */
+export const EnUnaPagina: Story = {
+  name: 'En una página',
+  render: () => (
+    <Tabs defaultValue="voice" className="w-80">
+      <div className="scroll-fade-x scrollbar-none overflow-x-auto">
+        <TabsList variant="line">
+          <TabsTrigger value="all">Todas</TabsTrigger>
+          <TabsTrigger value="voice">Teléfono</TabsTrigger>
+          <TabsTrigger value="whatsapp">WhatsApp</TabsTrigger>
+          <TabsTrigger value="web">Web</TabsTrigger>
+          <TabsTrigger value="instagram">Instagram</TabsTrigger>
+        </TabsList>
+      </div>
+    </Tabs>
+  ),
 };

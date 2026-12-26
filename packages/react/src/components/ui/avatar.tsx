@@ -9,7 +9,7 @@ function Avatar({
   ...props
 }: React.ComponentProps<typeof AvatarPrimitive.Root> & {
   size?: "default" | "sm" | "lg"
-  /** Autonex: cuadrado para organizaciones, círculo para personas (03/09) */
+  /** Autonex: cuadrado para organizaciones, círculo para personas */
   shape?: "circle" | "square"
 }) {
   return (

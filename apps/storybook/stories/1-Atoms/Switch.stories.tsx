@@ -1,92 +1,50 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { Switch } from '@autonexhub/react';
-import { Label } from '@autonexhub/react';
+import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, Switch } from '@autonexhub/react';
 
+/** Enciende o apaga un ajuste al momento, sin botón de guardar. En un formulario que se guarda, `Checkbox`. */
 const meta: Meta<typeof Switch> = {
   title: '1-Atoms/Switch',
   component: Switch,
   tags: ['autodocs'],
-  argTypes: {
-    checked: {
-      control: 'boolean',
-      description: 'Estado marcado (controlado)',
-    },
-    defaultChecked: {
-      control: 'boolean',
-      description: 'Estado marcado inicial (no controlado)',
-    },
-    disabled: {
-      control: 'boolean',
-      description: 'Deshabilita el interruptor',
-    },
-    size: {
-      control: 'radio',
-      options: ['default', 'sm'],
-      description: 'Tamaño del interruptor',
-      table: { defaultValue: { summary: 'default' } },
-    },
-    required: {
-      control: 'boolean',
-      description: 'Marca el campo como obligatorio en formularios',
-    },
-    onCheckedChange: {
-      action: 'checkedChange',
-      description: 'Se llama cuando cambia el estado marcado',
-    },
-  },
-  parameters: {
-    docs: {
-      description: {
-        component:
-          'Interruptor basado en Radix UI para ajustes de activado/desactivado. Checked = verde success (bg-success), unchecked = gris bg-input (decisión 2026-08-31).',
-      },
-    },
-  },
 };
-
 export default meta;
 type Story = StoryObj<typeof Switch>;
 
-export const Default: Story = {
-  name: 'Por defecto',
-};
-
-export const WithLabel: Story = {
-  name: 'Con etiqueta',
+export const EnUnaListaDeAjustes: Story = {
+  name: 'En una lista de ajustes',
   render: () => (
-    <div className="flex items-center space-x-2">
-      <Switch id="notificaciones" />
-      <Label htmlFor="notificaciones">Activar notificaciones</Label>
-    </div>
+    <FieldGroup className="w-96">
+      <Field orientation="horizontal">
+        <FieldContent>
+          <FieldLabel htmlFor="resumen">Resumen diario</FieldLabel>
+          <FieldDescription>Un correo cada mañana con lo que han hablado tus clientes.</FieldDescription>
+        </FieldContent>
+        <Switch id="resumen" defaultChecked />
+      </Field>
+      <Field orientation="horizontal">
+        <FieldContent>
+          <FieldLabel htmlFor="festivos">Atender en festivos</FieldLabel>
+          <FieldDescription>El agente coge las llamadas también esos días.</FieldDescription>
+        </FieldContent>
+        <Switch id="festivos" />
+      </Field>
+      <Field orientation="horizontal" data-disabled>
+        <FieldContent>
+          <FieldLabel htmlFor="grabar">Grabar las llamadas</FieldLabel>
+          <FieldDescription>Lo cambia el administrador de la organización.</FieldDescription>
+        </FieldContent>
+        <Switch id="grabar" defaultChecked disabled />
+      </Field>
+    </FieldGroup>
   ),
 };
 
-export const Checked: Story = {
-  name: 'Activado',
-  args: {
-    checked: true,
-  },
-};
-
-export const Disabled: Story = {
-  name: 'Deshabilitado',
-  args: {
-    disabled: true,
-  },
-};
-
-export const Sizes: Story = {
+export const Tamanos: Story = {
   name: 'Tamaños',
   render: () => (
-    <div className="flex items-center gap-6">
-      <div className="flex items-center space-x-2">
-        <Switch id="sw-sm" size="sm" defaultChecked />
-        <Label htmlFor="sw-sm">Pequeño (sm)</Label>
-      </div>
-      <div className="flex items-center space-x-2">
-        <Switch id="sw-default" defaultChecked />
-        <Label htmlFor="sw-default">Por defecto</Label>
-      </div>
+    <div className="flex items-center gap-4">
+      <Switch aria-label="Normal" defaultChecked />
+      <Switch aria-label="Pequeño" size="sm" defaultChecked />
     </div>
   ),
 };

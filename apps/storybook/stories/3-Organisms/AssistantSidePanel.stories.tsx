@@ -39,7 +39,7 @@ const meta: Meta<typeof AssistantSidePanel> = {
   ],
   args: {
     className: 'h-full w-[400px]',
-    orgName: 'Joyas y Sangría',
+    orgName: 'Gimnasio Norte',
     messages: [],
     active: false,
     onSend: noop,

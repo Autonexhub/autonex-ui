@@ -62,6 +62,8 @@ export interface FixedCostsLabels {
   /** Cabeceras que ordenan los costes dentro de cada categoría. */
   costHeader: string;
   dayHeader: string;
+  /** El día, junto a la frecuencia: en el móvil no hay columna para él. */
+  onDay: (day: number) => string;
   amountHeader: string;
   actionHeader: string;
   until: (month: string) => string;
@@ -96,7 +98,8 @@ export const DEFAULT_FIXED_COSTS_LABELS: FixedCostsLabels = {
   share: (category) => `Peso de ${category} sobre el total`,
   costHeader: "Coste",
   dayHeader: "Día",
-  amountHeader: "Importe al mes",
+  onDay: (day) => `día ${day}`,
+  amountHeader: "Al mes",
   actionHeader: "Acciones",
   until: (month) => `hasta ${month}`,
   paused: "en pausa",
@@ -201,7 +204,7 @@ export function FixedCosts({
             <TableHeader>
               <TableRow>
                 <SortableTableHead k="name" sort={sort} onToggle={onToggle}>{labels.costHeader}</SortableTableHead>
-                <SortableTableHead k="day" sort={sort} onToggle={onToggle}>{labels.dayHeader}</SortableTableHead>
+                <SortableTableHead k="day" sort={sort} onToggle={onToggle} className="max-sm:hidden">{labels.dayHeader}</SortableTableHead>
                 <SortableTableHead k="amount" sort={sort} onToggle={onToggle} className="text-right">{labels.amountHeader}</SortableTableHead>
                 <TableHead className="w-0">
                   <span className="sr-only">{labels.actionHeader}</span>
@@ -213,8 +216,8 @@ export function FixedCosts({
               return (
                 <TableBody key={cat} className="border-b last:border-b-0">
                   <TableRow>
-                    <TableHead scope="rowgroup">{name}</TableHead>
-                    <TableCell>{share.has(cat) && <Progress value={share.get(cat)} aria-label={labels.share(name)} className="max-w-40" />}</TableCell>
+                    <TableHead scope="rowgroup" className="py-2 whitespace-normal">{name}</TableHead>
+                    <TableCell className="max-sm:hidden">{share.has(cat) && <Progress value={share.get(cat)} aria-label={labels.share(name)} className="max-w-40" />}</TableCell>
                     <TableCell className="text-right font-medium">{formatCentsRound(totals.get(cat)?.monthly_cents ?? 0)}</TableCell>
                     <TableCell />
                   </TableRow>
@@ -224,11 +227,12 @@ export function FixedCosts({
                         <p>{c.name}</p>
                         <p className="text-xs text-muted-foreground">
                           {labels.frequencies[c.frequency]}
+                          <span className="sm:hidden">, {labels.onDay(c.day_of_month)}</span>
                           {c.end_month && `, ${labels.until(formatMonthAxis(c.end_month))}`}
                           {!c.active && `, ${labels.paused}`}
                         </p>
                       </TableRowHead>
-                      <TableCell>{c.day_of_month}</TableCell>
+                      <TableCell className="max-sm:hidden">{c.day_of_month}</TableCell>
                       <TableCell className="text-right">{formatCentsRound(monthly(c))}</TableCell>
                       <TableCell className="py-0">
                         <Button variant="ghost" size="icon-sm" onClick={() => onEdit(c)} aria-label={labels.editCost(c.name)}>

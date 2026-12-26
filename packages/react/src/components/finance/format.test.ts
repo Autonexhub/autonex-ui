@@ -5,13 +5,13 @@ const plain = (s: string) => s.replace(/[\u00a0\u202f]/g, " ");
 
 describe("cifras de Finanzas", () => {
   it("importes sin céntimos, con signo y en miles", () => {
-    expect(plain(formatCentsRound(412400))).toBe("4.124 €");
-    expect(plain(formatCentsRound(-412400))).toBe("−4.124 €");
-    expect(plain(formatCentsSigned(130600))).toBe("+1.306 €");
-    expect(plain(formatCentsSigned(-225700))).toBe("−2.257 €");
+    expect(plain(formatCentsRound(123400))).toBe("1.234 €");
+    expect(plain(formatCentsRound(-123400))).toBe("−1.234 €");
+    expect(plain(formatCentsSigned(210000))).toBe("+2.100 €");
+    expect(plain(formatCentsSigned(-319400))).toBe("−3.194 €");
     expect(plain(formatCentsSigned(20))).toBe("0 €");
-    expect(plain(formatCentsCompact(16600000))).toBe("166 mil €");
-    expect(plain(formatCentsCompact(4948800))).toBe("49,5 mil €");
+    expect(plain(formatCentsCompact(35000000))).toBe("350 mil €");
+    expect(plain(formatCentsCompact(1254000))).toBe("12,5 mil €");
     // Según la versión de Intl, con espacio o sin él.
     expect(plain(formatCentsCompact(100000000))).toMatch(/^1 M ?€$/);
   });
@@ -23,6 +23,6 @@ describe("cifras de Finanzas", () => {
 
   it("meses y hitos en palabras", () => {
     expect(formatMonthAxis("2027-03")).toBe("mar 27");
-    expect(plain(milestoneLabel({ month: "2027-03", arr_cents: 16600000 }))).toBe("166 mil € en mar 27");
+    expect(plain(milestoneLabel({ month: "2026-12", arr_cents: 35000000 }))).toBe("350 mil € en dic 26");
   });
 });

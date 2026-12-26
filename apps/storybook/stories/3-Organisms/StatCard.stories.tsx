@@ -32,17 +32,17 @@ export const EnFila: Story = {
   name: 'Cinco cifras en fila',
   render: () => (
     <StatCardGrid>
-      <StatCard label="Caja hoy" value="9.761 €" delta={{ text: '+1.306 €', good: true }} hint="en 30 días" href="#tesoreria" />
+      <StatCard label="Caja hoy" value="82.400 €" delta={{ text: '+8.200 €', good: true }} hint="en 30 días" href="#tesoreria" />
       <StatCard
         label="Ingreso mensual recurrente"
-        value="4.124 €"
-        delta={{ text: '+40,8 %', good: true }}
+        value="27.000 €"
+        delta={{ text: '+5,1 %', good: true }}
         hint="este mes, objetivo 5 %"
       >
-        49.488 € al año
+        324.000 € al año
       </StatCard>
-      <StatCard label="Resultado de octubre" value="+16.005 €" estimated hint="Faltan compras por apuntar en Holded" />
-      <StatCard label="Vencido" value="862 €" negative hint="3 facturas, la más antigua hace 18 días" />
+      <StatCard label="Resultado de octubre" value="+2.446 €" estimated hint="Faltan compras por apuntar en Holded" />
+      <StatCard label="Vencido" value="1.240 €" negative hint="3 facturas, la más antigua hace 18 días" />
       <StatCard
         label="Meses de caja"
         value="—"

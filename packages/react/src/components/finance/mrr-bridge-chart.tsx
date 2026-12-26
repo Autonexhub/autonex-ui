@@ -12,7 +12,7 @@ export interface MrrBridgeChartLabels {
   timingInfo: string;
   /** Qué es «En pausa», en su globo. */
   pausedInfo: string;
-  /** Para el lector de pantalla: «Puente del MRR de Octubre: de 2.929 € a 4.124 €». */
+  /** Para el lector de pantalla: «Puente del MRR de Octubre: de 25.700 € a 27.000 €». */
   aria: (v: { month: string; start: string; end: string }) => string;
 }
 

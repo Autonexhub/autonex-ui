@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { Fragment, useState } from 'react';
+import { Fragment, useState, type ComponentProps } from 'react';
 import {
   Button,
   Combobox,
@@ -22,6 +22,7 @@ import {
   DialogTitle,
   DialogTrigger,
   Field,
+  FieldGroup,
   FieldLabel,
   useComboboxAnchor,
 } from '@autonexhub/react';
@@ -48,9 +49,9 @@ const TECNICOS: Tecnico[] = [
   'Ana López', 'Bruno Sáez', 'Carla Núñez', 'Diego Martín', 'Elena Ríos', 'Félix Ortega', 'Gema Peña', 'Héctor Vidal', 'Inés Muñoz', 'Jaime Gil',
 ].map((label, i) => ({ value: String(i + 1), label }));
 
-function Lista() {
+function Opciones(props: ComponentProps<typeof ComboboxContent>) {
   return (
-    <ComboboxContent>
+    <ComboboxContent {...props}>
       <ComboboxEmpty>Nadie con ese nombre</ComboboxEmpty>
       <ComboboxList>
         {(t: Tecnico) => (
@@ -63,28 +64,13 @@ function Lista() {
   );
 }
 
-export const Default: Story = {
+export const Lista: Story = {
   ...opened('360px'),
-  name: 'Por defecto',
   render: () => (
-    <div className="w-64">
-      <Combobox items={TECNICOS}>
-        <ComboboxInput placeholder="Elige un técnico" />
-        <Lista />
-      </Combobox>
-    </div>
-  ),
-};
-
-export const ConBorrar: Story = {
-  name: 'Con botón de borrar',
-  render: () => (
-    <div className="w-64">
-      <Combobox items={TECNICOS} defaultValue={TECNICOS[2]}>
-        <ComboboxInput placeholder="Elige un técnico" showClear />
-        <Lista />
-      </Combobox>
-    </div>
+    <Combobox items={TECNICOS}>
+      <ComboboxInput className="w-64" placeholder="Elige un técnico" aria-label="Técnico" />
+      <Opciones />
+    </Combobox>
   ),
 };
 
@@ -104,16 +90,7 @@ function Varios() {
           )}
         </ComboboxValue>
       </ComboboxChips>
-      <ComboboxContent anchor={anchor}>
-        <ComboboxEmpty>Nadie con ese nombre</ComboboxEmpty>
-        <ComboboxList>
-          {(t: Tecnico) => (
-            <ComboboxItem key={t.value} value={t}>
-              {t.label}
-            </ComboboxItem>
-          )}
-        </ComboboxList>
-      </ComboboxContent>
+      <Opciones anchor={anchor} />
     </Combobox>
   );
 }
@@ -128,29 +105,27 @@ const GRUPOS = [
 export const Grupos: Story = {
   ...opened('360px'),
   render: () => (
-    <div className="w-64">
-      <Combobox items={GRUPOS}>
-        <ComboboxInput placeholder="Elige una persona" />
-        <ComboboxContent>
-          <ComboboxEmpty>Nadie con ese nombre</ComboboxEmpty>
-          <ComboboxList>
-            {(g: (typeof GRUPOS)[number], i: number) => (
-              <ComboboxGroup key={g.value} items={g.items}>
-                <ComboboxLabel>{g.value}</ComboboxLabel>
-                <ComboboxCollection>
-                  {(t: Tecnico) => (
-                    <ComboboxItem key={t.value} value={t}>
-                      {t.label}
-                    </ComboboxItem>
-                  )}
-                </ComboboxCollection>
-                {i < GRUPOS.length - 1 && <ComboboxSeparator />}
-              </ComboboxGroup>
-            )}
-          </ComboboxList>
-        </ComboboxContent>
-      </Combobox>
-    </div>
+    <Combobox items={GRUPOS}>
+      <ComboboxInput className="w-64" placeholder="Elige una persona" aria-label="Persona" />
+      <ComboboxContent>
+        <ComboboxEmpty>Nadie con ese nombre</ComboboxEmpty>
+        <ComboboxList>
+          {(g: (typeof GRUPOS)[number], i: number) => (
+            <ComboboxGroup key={g.value} items={g.items}>
+              <ComboboxLabel>{g.value}</ComboboxLabel>
+              <ComboboxCollection>
+                {(t: Tecnico) => (
+                  <ComboboxItem key={t.value} value={t}>
+                    {t.label}
+                  </ComboboxItem>
+                )}
+              </ComboboxCollection>
+              {i < GRUPOS.length - 1 && <ComboboxSeparator />}
+            </ComboboxGroup>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
   ),
 };
 
@@ -169,7 +144,7 @@ function DentroDeDialogo() {
           <FieldLabel htmlFor="tecnico">Técnico</FieldLabel>
           <Combobox items={TECNICOS} value={tecnico} onValueChange={setTecnico}>
             <ComboboxInput id="tecnico" placeholder="Elige un técnico" />
-            <Lista />
+            <Opciones />
           </Combobox>
         </Field>
       </DialogContent>
@@ -178,18 +153,30 @@ function DentroDeDialogo() {
 }
 
 export const EnDialogo: Story = {
-  name: 'Dentro de un diálogo',
+  name: 'Dentro de una ventana',
   parameters: { layout: 'padded', docs: { story: { inline: false, height: '320px' } } },
   render: () => <DentroDeDialogo />,
 };
 
-export const Desactivado: Story = {
+/** Con `showClear` se puede quitar lo elegido. */
+export const ConValor: Story = {
+  name: 'Con valor',
   render: () => (
-    <div className="w-64">
-      <Combobox items={TECNICOS} defaultValue={TECNICOS[0]} disabled>
-        <ComboboxInput disabled />
-        <Lista />
-      </Combobox>
-    </div>
+    <FieldGroup className="w-64">
+      <Field>
+        <FieldLabel htmlFor="quien">Quién lo lleva</FieldLabel>
+        <Combobox items={TECNICOS} defaultValue={TECNICOS[2]}>
+          <ComboboxInput id="quien" showClear />
+          <Opciones />
+        </Combobox>
+      </Field>
+      <Field data-disabled>
+        <FieldLabel htmlFor="abrio">Quién lo abrió</FieldLabel>
+        <Combobox items={TECNICOS} defaultValue={TECNICOS[0]} disabled>
+          <ComboboxInput id="abrio" disabled />
+          <Opciones />
+        </Combobox>
+      </Field>
+    </FieldGroup>
   ),
 };

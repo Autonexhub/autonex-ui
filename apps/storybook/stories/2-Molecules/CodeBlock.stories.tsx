@@ -21,10 +21,6 @@ const meta: Meta<typeof CodeBlock> = {
   title: '2-Molecules/CodeBlock',
   component: CodeBlock,
   tags: ['autodocs'],
-  argTypes: {
-    variant: { control: 'inline-radio', options: ['default', 'destructive'] },
-    size: { control: 'inline-radio', options: ['default', 'sm'] },
-  },
   parameters: {
     layout: 'padded',
     docs: {
@@ -38,29 +34,20 @@ const meta: Meta<typeof CodeBlock> = {
 export default meta;
 type Story = StoryObj<typeof CodeBlock>;
 
-export const Default: Story = {
-  name: 'Con cabecera y copiar',
-  render: () => (
+function Respuesta() {
+  const lineas = useHighlightedCode(JSON_EJEMPLO, 'json');
+  return (
     <CodeBlock className="max-w-lg">
       <CodeBlockHeader>
         <CodeBlockTitle>Reserva enviada</CodeBlockTitle>
         <CodeBlockActions><CodeBlockCopyButton value={JSON_EJEMPLO} /></CodeBlockActions>
       </CodeBlockHeader>
-      <CodeBlockContent>{JSON_EJEMPLO}</CodeBlockContent>
-    </CodeBlock>
-  ),
-};
-
-function Coloreado() {
-  const lineas = useHighlightedCode(JSON_EJEMPLO, 'json');
-  return (
-    <CodeBlock className="max-w-lg">
       <CodeBlockContent>{lineas.map((l, i) => <CodeBlockLine key={i}>{l}</CodeBlockLine>)}</CodeBlockContent>
     </CodeBlock>
   );
 }
 
-export const ConColores: Story = { name: 'Con colores', render: () => <Coloreado /> };
+export const ConCabecera: Story = { name: 'Con cabecera, copiar y colores', render: () => <Respuesta /> };
 
 export const Error: Story = {
   render: () => (

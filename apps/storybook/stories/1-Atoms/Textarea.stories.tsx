@@ -1,75 +1,32 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { Textarea } from '@autonexhub/react';
-import { Field, FieldLabel } from '@autonexhub/react';
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, Textarea } from '@autonexhub/react';
 
+/** Un campo de varias líneas: crece con lo que se escribe. Con botones dentro, `InputGroupTextarea`. */
 const meta: Meta<typeof Textarea> = {
   title: '1-Atoms/Textarea',
   component: Textarea,
   tags: ['autodocs'],
-  argTypes: {
-    placeholder: {
-      control: 'text',
-      description: 'Texto de ejemplo (placeholder)',
-    },
-    disabled: {
-      control: 'boolean',
-      description: 'Deshabilita el área de texto',
-    },
-    rows: {
-      control: { type: 'number', min: 1, max: 20 },
-      description: 'Número de líneas visibles',
-    },
-    value: {
-      control: 'text',
-      description: 'Valor (controlado)',
-    },
-    defaultValue: {
-      control: 'text',
-      description: 'Valor inicial (no controlado)',
-    },
-  },
-  parameters: {
-    docs: {
-      description: {
-        component:
-          'Campo de texto de varias líneas. Relleno bg-muted, rounded-2xl, sin resize manual (crece con el contenido via field-sizing donde el navegador lo soporta); error via aria-invalid.',
-      },
-    },
-  },
 };
-
 export default meta;
 type Story = StoryObj<typeof Textarea>;
 
-export const Default: Story = {
-  name: 'Por defecto',
-  args: {
-    placeholder: 'Escribe tu mensaje...',
-  },
-};
-
-export const WithLabel: Story = {
-  name: 'Con etiqueta',
+export const Estados: Story = {
   render: () => (
-    <Field className="w-80">
-      <FieldLabel htmlFor="message">Nota interna</FieldLabel>
-      <Textarea id="message" placeholder="Añade una nota sobre esta conversación" rows={4} />
-    </Field>
+    <FieldGroup className="w-80">
+      <Field>
+        <FieldLabel htmlFor="nota">Nota interna</FieldLabel>
+        <Textarea id="nota" placeholder="Prefiere que le llamen por la tarde" />
+        <FieldDescription>Solo la ve el equipo, nunca el cliente.</FieldDescription>
+      </Field>
+      <Field data-invalid>
+        <FieldLabel htmlFor="motivo">Motivo de la baja</FieldLabel>
+        <Textarea id="motivo" aria-invalid />
+        <FieldError>Escribe el motivo.</FieldError>
+      </Field>
+      <Field data-disabled>
+        <FieldLabel htmlFor="resumen">Resumen de la llamada</FieldLabel>
+        <Textarea id="resumen" defaultValue="Ha cambiado su cita al jueves a las 10:00." disabled />
+      </Field>
+    </FieldGroup>
   ),
-};
-
-export const Disabled: Story = {
-  name: 'Deshabilitado',
-  args: {
-    placeholder: 'Escribe tu mensaje...',
-    disabled: true,
-  },
-};
-
-export const Invalid: Story = {
-  name: 'Con error',
-  args: {
-    placeholder: 'Campo con error',
-    'aria-invalid': true,
-  },
 };

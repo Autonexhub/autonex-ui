@@ -4,8 +4,8 @@ import { initialsFromName } from "./initials"
 describe("initialsFromName", () => {
   it.each([
     ["Lucía Martín Soler", "LM"],
-    ["Eurofitness", "E"],
-    ["Joyas y Sangría", "JS"],
+    ["Fisioterapia", "F"],
+    ["Agua y Salud", "AS"],
     ["ana lópez", "AL"],
     ["  ", "?"],
     [null, "?"],

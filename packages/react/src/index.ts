@@ -1,5 +1,6 @@
 // Utilities
 export { cn } from "./lib/utils"
+export type { BadgeProps, ButtonProps, CalendarProps, TextareaProps } from "./lib/props"
 export { getLocale, setLocale } from "./lib/locale"
 export { formatDate, formatDateRange, formatDay, formatDuration, formatMoney, formatMoneyCents, formatNumber, formatPercent } from "./lib/format"
 export { defaultRenderLink } from "./lib/render-link"
@@ -10,7 +11,6 @@ export { useIsMobile } from "./hooks/use-mobile"
 
 // Core Components
 export { Button, buttonVariants } from "./components/ui/button"
-export type { ButtonProps } from "./components/ui/button"
 
 export {
   Card,
@@ -42,17 +42,6 @@ export { Label } from "./components/ui/label"
 // Form Components
 export { Checkbox } from "./components/ui/checkbox"
 
-export {
-  useFormField,
-  Form,
-  FormItem,
-  FormLabel,
-  FormControl,
-  FormDescription,
-  FormMessage,
-  FormField,
-} from "./components/ui/form"
-
 export { RadioGroup, RadioGroupItem } from "./components/ui/radio-group"
 
 export {
@@ -73,7 +62,6 @@ export { Slider } from "./components/ui/slider"
 export { Switch } from "./components/ui/switch"
 
 export { Textarea } from "./components/ui/textarea"
-export type { TextareaProps } from "./components/ui/textarea"
 
 export { Toggle, toggleVariants } from "./components/ui/toggle"
 
@@ -291,7 +279,6 @@ export { Alert, AlertTitle, AlertDescription, AlertAction, alertVariants } from 
 export { AspectRatio } from "./components/ui/aspect-ratio"
 
 export { Badge, badgeVariants } from "./components/ui/badge"
-export type { BadgeProps } from "./components/ui/badge"
 
 export {
   Breadcrumb,
@@ -353,7 +340,6 @@ export {
   Calendar,
   CalendarDayButton,
 } from "./components/ui/calendar"
-export type { CalendarProps } from "./components/ui/calendar"
 
 export {
   Carousel,

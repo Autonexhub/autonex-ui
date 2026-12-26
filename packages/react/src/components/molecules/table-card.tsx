@@ -23,7 +23,7 @@ export function TableCard({ className, ...props }: Omit<ComponentProps<typeof Ca
 }
 
 /** Tabla dentro de una tarjeta o de una ventana que ya tienen su margen: los extremos, a ras del título. */
-export const flushTable = "[&_tr>:first-child]:pl-0 [&_tr>:last-child]:pr-0";
+export const flushTable = "max-sm:[&_:is(td,th)]:px-2 [&_tr>:first-child]:pl-0 [&_tr>:last-child]:pr-0";
 
 /** La primera celda de una fila cuando le da nombre: cabecera de fila, con la altura y la letra de las demás celdas. */
 export function TableRowHead({ className, ...props }: ComponentProps<typeof TableHead>) {

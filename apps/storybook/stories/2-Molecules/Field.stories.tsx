@@ -1,5 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
   Field,
   FieldContent,
   FieldDescription,
@@ -9,191 +16,141 @@ import {
   FieldLegend,
   FieldSeparator,
   FieldSet,
-  FieldTitle,
-} from '@autonexhub/react';
-import { Input } from '@autonexhub/react';
-import { Textarea } from '@autonexhub/react';
-import { Checkbox } from '@autonexhub/react';
-import { Switch } from '@autonexhub/react';
-import { Button } from '@autonexhub/react';
-import {
+  Input,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Switch,
+  Textarea,
 } from '@autonexhub/react';
 
+/**
+ * Un campo de formulario: su nombre, el control, una ayuda y el error. Los formularios se hacen siempre con él, sea cual
+ * sea el control de dentro.
+ *
+ * ```
+ * FieldGroup
+ * └── Field
+ *     ├── FieldLabel
+ *     ├── Input, Select, Checkbox…
+ *     ├── FieldDescription
+ *     └── FieldError
+ * ```
+ */
 const meta: Meta<typeof Field> = {
   title: '2-Molecules/Field',
   component: Field,
   tags: ['autodocs'],
-  argTypes: {
-    orientation: {
-      control: 'select',
-      options: ['vertical', 'horizontal', 'responsive'],
-      description:
-        'vertical: label encima del control (formularios). horizontal: label y control en fila (switches, checkboxes). responsive: vertical en móvil, horizontal desde sm.',
-      table: { defaultValue: { summary: 'vertical' } },
-    },
-    className: {
-      control: 'text',
-      description: 'Clases adicionales (ancho, márgenes)',
-    },
-  },
-  parameters: {
-    docs: {
-      description: {
-        component:
-          'Patrón estándar de formularios: Field agrupa FieldLabel + control + FieldDescription + FieldError. Usar SIEMPRE que un control lleve label, en lugar de apilar Label/Input a mano. FieldGroup separa campos de un formulario, FieldSet/FieldLegend agrupan campos relacionados y FieldSeparator divide secciones. El estado de error se marca con aria-invalid en el control (pinta el anillo rojo, como input.tsx) + data-invalid en el Field + FieldError con el mensaje.',
-      },
-    },
-  },
 };
-
 export default meta;
 type Story = StoryObj<typeof Field>;
 
-export const Default: Story = {
-  name: 'Por defecto',
-  render: (args) => (
-    <Field {...args} className="w-96">
-      <FieldLabel htmlFor="nombre-default">Nombre</FieldLabel>
-      <Input id="nombre-default" placeholder="María García" />
-      <FieldDescription>Nombre y apellidos del contacto.</FieldDescription>
-    </Field>
-  ),
-  args: { orientation: 'vertical' },
-};
-
-export const WithError: Story = {
-  name: 'Con error',
+/** El error va con `data-invalid` en el campo y `aria-invalid` en el control. Dice qué hay que hacer. */
+export const AyudaYError: Story = {
+  name: 'Con ayuda y con error',
   render: () => (
-    <Field data-invalid="true" className="w-96">
-      <FieldLabel htmlFor="telefono-error">Teléfono</FieldLabel>
-      <Input
-        id="telefono-error"
-        type="tel"
-        defaultValue="12345"
-        aria-invalid="true"
-        aria-describedby="telefono-error-msg"
-      />
-      <FieldError id="telefono-error-msg">
-        Introduce un teléfono válido de 9 dígitos.
-      </FieldError>
-    </Field>
-  ),
-};
-
-export const Horizontal: Story = {
-  render: () => (
-    <div className="w-96 flex flex-col gap-4">
-      <Field orientation="horizontal">
-        <FieldContent>
-          <FieldTitle>Notificaciones por email</FieldTitle>
-          <FieldDescription>
-            Recibe un resumen diario de las conversaciones.
-          </FieldDescription>
-        </FieldContent>
-        <Switch id="notif-email" defaultChecked />
+    <FieldGroup className="w-80">
+      <Field>
+        <FieldLabel htmlFor="nombre">Nombre</FieldLabel>
+        <Input id="nombre" placeholder="Ej.: Lucía Martín" />
+        <FieldDescription>Como quieres que la llame el agente.</FieldDescription>
       </Field>
-      <Field orientation="horizontal">
-        <Checkbox id="acepta-terminos" />
-        <FieldLabel htmlFor="acepta-terminos" className="font-normal">
-          He leído y acepto la política de privacidad
-        </FieldLabel>
+      <Field data-invalid>
+        <FieldLabel htmlFor="telefono">Teléfono</FieldLabel>
+        <Input id="telefono" type="tel" defaultValue="61234" aria-invalid aria-describedby="telefono-error" />
+        <FieldError id="telefono-error">Faltan cifras: escribe las nueve.</FieldError>
       </Field>
-    </div>
+    </FieldGroup>
   ),
 };
 
-export const MultipleErrors: Story = {
-  name: 'Varios errores (prop errors)',
+/** Para una lista de ajustes: con `orientation="responsive"`, el control pasa debajo cuando no cabe al lado. */
+export const Ajustes: Story = {
+  name: 'Con el control al lado',
+  parameters: { layout: 'padded' },
   render: () => (
-    <Field data-invalid="true" className="w-96">
-      <FieldLabel htmlFor="password-errors">Contraseña</FieldLabel>
-      <Input id="password-errors" type="password" defaultValue="abc" aria-invalid="true" />
-      <FieldError
-        errors={[
-          { message: 'Debe tener al menos 8 caracteres.' },
-          { message: 'Debe incluir un número.' },
-        ]}
-      />
-    </Field>
-  ),
-};
-
-export const ContactForm: Story = {
-  name: 'Formulario de contacto (panel Marta)',
-  render: () => (
-    <form className="w-md rounded-lg border border-border bg-card p-6" onSubmit={(e) => e.preventDefault()}>
+    <FieldSet className="max-w-xl">
+      <FieldLegend>Avisos</FieldLegend>
+      <FieldDescription>Cuándo y cómo te avisamos de lo que pasa.</FieldDescription>
       <FieldGroup>
-        <FieldSet>
-          <FieldLegend>Nuevo contacto</FieldLegend>
-          <FieldDescription>
-            Se vinculará automáticamente a las conversaciones existentes por teléfono.
-          </FieldDescription>
+        <Field orientation="responsive">
+          <FieldContent>
+            <FieldLabel htmlFor="canal">Canal</FieldLabel>
+            <FieldDescription>Por dónde llegan los avisos.</FieldDescription>
+          </FieldContent>
+          <Select defaultValue="correo">
+            <SelectTrigger id="canal" className="w-40">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="correo">Correo</SelectItem>
+              <SelectItem value="whatsapp">WhatsApp</SelectItem>
+            </SelectContent>
+          </Select>
+        </Field>
+        <FieldSeparator />
+        <Field orientation="horizontal">
+          <FieldContent>
+            <FieldLabel htmlFor="resumen">Resumen diario</FieldLabel>
+            <FieldDescription>Las conversaciones de ayer, cada mañana a las 9:00.</FieldDescription>
+          </FieldContent>
+          <Switch id="resumen" defaultChecked />
+        </Field>
+      </FieldGroup>
+    </FieldSet>
+  ),
+};
+
+/** El formulario entero en una tarjeta. En una ventana es igual, con `Dialog` en vez de `Card`. */
+export const Formulario: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <Card className="max-w-md">
+      <CardHeader>
+        <CardTitle>Contacto nuevo</CardTitle>
+        <CardDescription>Se une solo a las conversaciones que ya tenga con ese teléfono.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form id="contacto" onSubmit={(e) => e.preventDefault()}>
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor="cf-nombre">Nombre completo</FieldLabel>
-              <Input id="cf-nombre" placeholder="María García López" />
+              <FieldLabel htmlFor="contacto-nombre">Nombre y apellidos</FieldLabel>
+              <Input id="contacto-nombre" autoComplete="off" />
             </Field>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
               <Field>
-                <FieldLabel htmlFor="cf-telefono">Teléfono</FieldLabel>
-                <Input id="cf-telefono" type="tel" placeholder="612 345 678" />
-                <FieldDescription>Con prefijo si no es +34.</FieldDescription>
+                <FieldLabel htmlFor="contacto-telefono">Teléfono</FieldLabel>
+                <Input id="contacto-telefono" type="tel" placeholder="612 345 678" />
               </Field>
               <Field>
-                <FieldLabel htmlFor="cf-email">Correo electrónico</FieldLabel>
-                <Input id="cf-email" type="email" placeholder="maria@ejemplo.com" />
+                <FieldLabel htmlFor="contacto-centro">Centro</FieldLabel>
+                <Select>
+                  <SelectTrigger id="contacto-centro">
+                    <SelectValue placeholder="Elige uno" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="norte">Centro Norte</SelectItem>
+                    <SelectItem value="sur">Centro Sur</SelectItem>
+                  </SelectContent>
+                </Select>
               </Field>
             </div>
             <Field>
-              <FieldLabel htmlFor="cf-org">Organización</FieldLabel>
-              <Select>
-                <SelectTrigger id="cf-org" className="w-full">
-                  <SelectValue placeholder="Selecciona una organización" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="eurofitness">Eurofitness Can Dragó</SelectItem>
-                  <SelectItem value="hemomadrid">Hemomadrid</SelectItem>
-                  <SelectItem value="mqa">Máis que Auga</SelectItem>
-                </SelectContent>
-              </Select>
+              <FieldLabel htmlFor="contacto-notas">Notas</FieldLabel>
+              <Textarea id="contacto-notas" placeholder="Prefiere que le llamen por la tarde" />
+              <FieldDescription>Solo las ve el equipo.</FieldDescription>
             </Field>
           </FieldGroup>
-        </FieldSet>
-
-        <FieldSeparator>Detalles opcionales</FieldSeparator>
-
-        <Field>
-          <FieldLabel htmlFor="cf-notas">Notas internas</FieldLabel>
-          <Textarea
-            id="cf-notas"
-            placeholder="Prefiere que le llamen por la tarde…"
-            rows={3}
-          />
-          <FieldDescription>Solo visibles para el equipo, nunca para el cliente.</FieldDescription>
-        </Field>
-
-        <Field orientation="horizontal">
-          <Checkbox id="cf-consentimiento" defaultChecked />
-          <FieldContent>
-            <FieldLabel htmlFor="cf-consentimiento">Consentimiento RGPD</FieldLabel>
-            <FieldDescription>
-              El contacto ha dado su consentimiento para recibir comunicaciones.
-            </FieldDescription>
-          </FieldContent>
-        </Field>
-
-        <Field orientation="horizontal">
-          <Button type="submit">Guardar contacto</Button>
-          <Button variant="outline" type="button">
-            Cancelar
-          </Button>
-        </Field>
-      </FieldGroup>
-    </form>
+        </form>
+      </CardContent>
+      <CardFooter className="justify-end gap-2">
+        <Button variant="outline">Cancelar</Button>
+        <Button type="submit" form="contacto">
+          Guardar
+        </Button>
+      </CardFooter>
+    </Card>
   ),
 };

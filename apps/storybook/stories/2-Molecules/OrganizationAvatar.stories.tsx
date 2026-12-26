@@ -10,7 +10,7 @@ const meta: Meta<typeof OrganizationAvatar> = {
     docs: {
       description: {
         component:
-          'La marca de una organización: el `Avatar` original, cuadrado y con sus tamaños (`size`). Casi ninguna tiene logo, así que lo normal son las iniciales: con dos palabras o más, dos letras; con una sola, una («Eurofitness» no es «EU»).',
+          'La marca de una organización: el `Avatar` original, cuadrado y con sus tamaños (`size`). Casi ninguna tiene logo, así que lo normal son las iniciales: con dos palabras o más, dos letras; con una sola, una («Fisioterapia» no es «FI»).',
       },
     },
   },

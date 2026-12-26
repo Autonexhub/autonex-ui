@@ -43,8 +43,8 @@ export default meta;
 type Story = StoryObj<typeof Table>;
 
 const conversations = [
-  { id: 1, title: 'Invitado a piscina exterior', contact: 'Recepción Can Dragó', channel: 'voice' as const, solved: true, messages: 7, time: '30 ago, 00:12' },
-  { id: 2, title: 'Consulta consigna y teléfono', contact: 'Recepción Can Dragó', channel: 'whatsapp' as const, solved: true, messages: 8, time: '29 ago, 19:59' },
+  { id: 1, title: 'Invitado a piscina exterior', contact: 'Lucía Martín', channel: 'voice' as const, solved: true, messages: 7, time: '30 ago, 00:12' },
+  { id: 2, title: 'Consulta consigna y teléfono', contact: 'Lucía Martín', channel: 'whatsapp' as const, solved: true, messages: 8, time: '29 ago, 19:59' },
   { id: 3, title: 'Horario y precio piscina', contact: 'María López', channel: 'instagram' as const, solved: false, messages: 28, time: '29 ago, 16:13' },
 ];
 
