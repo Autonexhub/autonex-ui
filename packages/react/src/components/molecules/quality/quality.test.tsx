@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { createRef } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import {
-  DimensionBars, FindingCard, GateBadge, GateRow, RapVerdictBadge, SeverityBadge, Sparkline, ToolCallTimeline,
-  TranscriptEvidence, formatOffset, rapVerdictState, sparklineSegments, type TranscriptEvidenceHandle,
+  DimensionBars, FindingCard, GateBadge, GateRow, RapVerdictBadge, SeverityBadge, ToolCallTimeline,
+  TranscriptEvidence, formatOffset, rapVerdictState, type TranscriptEvidenceHandle,
 } from "./index";
 
 describe("formatOffset", () => {
@@ -209,15 +209,5 @@ describe("ToolCallTimeline", () => {
     render(<ToolCallTimeline calls={[{ name: "reservar", output: "x".repeat(3000) }]} />);
     fireEvent.click(screen.getByRole("button", { name: /Ha reservado/ }));
     expect(screen.getByText(/^x+…$/).textContent!.length).toBe(2001);
-  });
-});
-
-describe("Sparkline", () => {
-  it("los null cortan la línea", () => {
-    const { segments } = sparklineSegments([1, 2, null, 3, 4], 100, 20);
-    expect(segments.length).toBe(2);
-    const { container } = render(<Sparkline values={[1, 2, null, 3, 4]} ariaLabel="Tendencia" />);
-    expect(container.querySelectorAll("polyline").length).toBe(2);
-    expect(screen.getByLabelText("Tendencia")).toBeTruthy();
   });
 });

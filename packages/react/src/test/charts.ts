@@ -38,3 +38,10 @@ export async function drawnText(container: HTMLElement): Promise<string[]> {
     return texts
   })
 }
+
+/** Dónde empieza (o acaba, según `anchor`) un texto del dibujo, en píxeles. */
+export function textAt(container: HTMLElement, text: string) {
+  const el = [...container.querySelectorAll("svg text")].find((t) => t.textContent?.replace(/\u00a0/g, " ") === text)
+  const at = /matrix\(1,0,0,1,([\d.-]+),([\d.-]+)\)|translate\(([\d.-]+)[ ,]([\d.-]+)\)/.exec(el?.getAttribute("transform") ?? "")?.filter((v) => v !== undefined) ?? []
+  return { x: Number(at[1]), y: Number(at[2]), anchor: el?.getAttribute("text-anchor") ?? "start" }
+}

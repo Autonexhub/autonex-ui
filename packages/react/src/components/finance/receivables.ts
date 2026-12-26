@@ -1,5 +1,4 @@
 import type { AgingContact, AgingDocument, CashPeriod, FinanceAging, FinanceBillingMethod, MethodsByContact } from "./types";
-import type { AgingBarBucket, AgingFiveKey } from "./chart-data";
 
 /**
  * Datos de Tesorería v3 en puro (sin React ni Intl) para probarlos con vitest: la tabla por cliente de
@@ -119,28 +118,4 @@ export function invoiceTermDays(docs: AgingDocument[]): number | null {
   let best: [number, number] | null = null;
   for (const [n, c] of counts) if (!best || c > best[1] || (c === best[1] && n < best[0])) best = [n, c];
   return best ? best[0] : null;
-}
-
-export interface AgingFigure {
-  key: AgingFiveKey;
-  label: string;
-  cents: number;
-  count: number;
-  /** Ya vencido (todo menos «por vencer»): se pinta en rojo si tiene importe. */
-  overdue: boolean;
-}
-
-const FIGURE_KEYS: AgingFiveKey[] = ['por_vencer', '1_30', '31_60', '60_mas'];
-
-/**
- * Antigüedad del pendiente en cuatro cifras (por vencer, 1–30, 31–60, más de 60) y «sin vencimiento» aparte:
- * no es un tramo de retraso, es lo que no tiene fecha. `noDue` es null si el tramo no viene en los datos.
- */
-export function agingFigures(buckets: AgingBarBucket[]): { figures: AgingFigure[]; noDue: AgingFigure | null } {
-  const figure = (b: AgingBarBucket): AgingFigure => ({ key: b.key, label: b.label, cents: b.cents, count: b.count ?? 0, overdue: b.key !== 'por_vencer' && b.key !== 'sin_vencimiento' });
-  const by = new Map(buckets.map((b) => [b.key, b]));
-  return {
-    figures: FIGURE_KEYS.flatMap((k) => (by.has(k) ? [figure(by.get(k)!)] : [])),
-    noDue: by.has('sin_vencimiento') ? figure(by.get('sin_vencimiento')!) : null,
-  };
 }

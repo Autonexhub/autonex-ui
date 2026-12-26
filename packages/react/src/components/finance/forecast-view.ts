@@ -1,25 +1,9 @@
 import { COST_CATEGORIES, PLAN_SCENARIOS, type ActualArrPoint, type CostCategory, type PlanCompareRow, type PlanLevers, type PlanMilestone, type PlanScenarioKey, type PlanSimulation, type RecurringCost } from "./types";
 
-/**
- * Cálculos puros de «Plan y forecast» (spec v3 §4.5): siguiente hito, valores tintados de las palancas,
- * embudo, la columna en vivo del escenario activo y las filas de la trayectoria de ARR.
- */
+/** Cálculos del plan: las palancas cambiadas, el embudo y las filas de la trayectoria de ARR. */
 
 const EPS = 1e-6;
 const differs = (a: number, b: number) => Math.abs(a - b) > EPS * Math.max(1, Math.abs(a), Math.abs(b));
-
-/** Siguiente hito del plan: el primero posterior al último mes real cuyo ARR aún no se ha alcanzado. */
-export function nextMilestone(
-  actualArr: ActualArrPoint[],
-  milestones: PlanMilestone[],
-): { milestone: PlanMilestone; currentArrCents: number; gapCents: number } | null {
-  const last = [...actualArr].sort((a, b) => a.month.localeCompare(b.month)).slice(-1)[0];
-  const current = last?.arr_cents ?? 0;
-  const next = [...milestones]
-    .sort((a, b) => a.month.localeCompare(b.month))
-    .find((m) => (!last || m.month > last.month) && m.arr_cents > current);
-  return next ? { milestone: next, currentArrCents: current, gapCents: next.arr_cents - current } : null;
-}
 
 /** Valor «tocado» (fondo tintado, patrón Causal): difiere del histórico o del escenario guardado. */
 export function isOverride(value: number | null | undefined, hist: number | null | undefined, saved: number | null | undefined): boolean {
@@ -52,43 +36,6 @@ export function funnelFlow(l: PlanLevers): { demos: number; proposals: number; c
   if (!f) return null;
   const closes = f.discoveries * f.close;
   return { demos: f.discoveries * f.demo, proposals: f.discoveries * f.proposal, closes, newMrrCents: Math.round(closes * f.centers * f.cents) };
-}
-
-/**
- * Columna de «Escenarios lado a lado» rehecha con la simulación en curso (misma receta que el `compare` del
- * servidor): así la tabla y las cifras se mueven al tocar una palanca, antes de guardar.
- */
-export function compareFromSimulation(sim: PlanSimulation, levers: PlanLevers, milestones: PlanMilestone[]): PlanCompareRow | null {
-  const rows = sim.months;
-  const last = rows[rows.length - 1];
-  if (!last) return null;
-  const arr = last.arr_cents ?? last.mrr_cents * 12;
-  let target: number | null = null;
-  for (const m of [...milestones].sort((a, b) => a.month.localeCompare(b.month))) if (m.month <= last.month) target = m.arr_cents;
-  let min = rows[0];
-  let costs = 0;
-  for (const r of rows) {
-    costs += r.costs_cents;
-    if (r.closing_cents < min.closing_cents) min = r;
-  }
-  const flow = funnelFlow(levers);
-  const unit = flow ? (levers.cents_per_center_month as number) : levers.arpa_new_cents;
-  return {
-    month: last.month,
-    discoveries_per_month: flow ? (levers.discoveries_per_month as number) : null,
-    closes_per_month: flow ? Math.round(flow.closes * 1000) / 1000 : levers.new_customers_per_month,
-    customers_dec: unit > 0 ? Math.round(last.mrr_cents / unit) : null,
-    mrr_dec_cents: last.mrr_cents,
-    arr_dec_cents: arr,
-    arr_target_pct: target && target > 0 ? Math.round((arr / target) * 1000) / 10 : null,
-    costs_monthly_cents: Math.round(costs / rows.length),
-    ebitda_dec_cents: last.ebitda_cents,
-    cash_min_cents: min.closing_cents,
-    cash_min_month: min.month,
-    break_even_month: sim.answers.break_even?.month ?? null,
-    break_even_already: sim.answers.break_even?.already ?? false,
-    costs_missing: sim.costs_missing ?? false,
-  };
 }
 
 export type ArrRow = { month: string; actual: number | null } & Record<PlanScenarioKey, number | null>;
@@ -150,9 +97,6 @@ export function milestonesServerError(message: string): 'count' | 'months' | 'ar
   if (/\bARR\b|arr_cents/.test(message)) return 'arr';
   return 'server';
 }
-
-/** El plan se abre en Cielo: es el escenario de referencia (los hitos del plan son los suyos). */
-export const defaultScenario = (): PlanScenarioKey => 'upside';
 
 export type ScenarioGapItem = { driver: 'discoveries' | 'closes'; from: number; to: number };
 

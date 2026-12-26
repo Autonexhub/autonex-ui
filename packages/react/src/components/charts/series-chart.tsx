@@ -1,6 +1,7 @@
 import { useState } from "react"
 import type { EChartsOption } from "echarts"
 import { formatNumber } from "../../lib/format"
+import { cn } from "../../lib/utils"
 import { DataTable } from "./data-table"
 import { ChartBox } from "./echart"
 import { SeriesLegend } from "./legend"
@@ -58,17 +59,38 @@ export interface BarChartProps<Row> extends CommonProps<Row> {
   horizontal?: boolean
 }
 
-/** Lo que usan las gráficas de Finanzas y no hace falta fuera. */
+export interface ChartPoint {
+  index: string
+  value: number
+  label: string
+  /** Color del punto. Si falta, tinta. */
+  color?: string
+  /** El nombre va debajo del punto y no encima. */
+  below?: boolean
+}
+
+/** Con lo que usan las gráficas de Finanzas y no hace falta fuera. */
 export interface SeriesChartProps<Row> extends CommonProps<Row> {
   type: "area" | "bar"
   endLabels?: boolean
   horizontal?: boolean
+  /** Lo que se lee al final de cada línea, en vez de su nombre: «Cielo 273 mil €». */
+  endText?: Partial<Record<Extract<keyof Row, string>, string>>
+  /** Puntos con nombre propio: el mínimo, un hito. */
+  points?: ChartPoint[]
+  /** Cuánto se ven las barras de una fila, de 0 a 1. */
+  barOpacity?: (row: Row) => number
+  /** Series apagadas, cuando las guarda quien usa la gráfica. */
+  hidden?: string[]
+  onHiddenChange?: (hidden: string[]) => void
 }
 
 /** Lo que ocupa un texto a 12 px, por alto. */
 const textWidth = (text: string) => text.length * 7
 /** Hasta aquí se escriben todos los nombres y todas las cifras. */
 const FEW = 8
+/** Desde este ancho caben nombres a la derecha del dibujo. El mismo que en la leyenda. */
+const WIDE = 480
 
 const numberIn = (row: object, key: string): number | null => {
   const value = (row as Record<string, unknown>)[key]
@@ -91,14 +113,22 @@ export function SeriesChart<Row extends object>({
   height = 288,
   endLabels = series.length > 1 && series.length <= 4,
   horizontal,
+  endText,
+  points = [],
+  barOpacity = () => 1,
+  hidden: hiddenProp,
+  onHiddenChange,
   className,
 }: SeriesChartProps<Row>) {
-  const [hidden, setHidden] = useState<string[]>([])
+  const [ownHidden, setOwnHidden] = useState<string[]>([])
+  const hidden = hiddenProp ?? ownHidden
   const all = series.map((s, i) => ({ ...s, type: s.type ?? type, color: s.color ?? CHART_COLORS[i % CHART_COLORS.length] }))
   const visible = all.filter((s) => !hidden.includes(s.key))
   const bars = visible.filter((s) => s.type === "bar")
   const names = data.map((row) => formatIndex(String(row[index])))
   const few = names.length <= FEW
+  const rowAt = (value: string) => data.findIndex((row) => String(row[index]) === value)
+  const endOf = (s: { key: string; label: string }) => (endText ? (endText as Record<string, string | undefined>)[s.key] : endLabels ? s.label : undefined)
 
   /** Las barras se tumban cuando la palabra más larga no cabe debajo de la suya. */
   const lies = (width: number) =>
@@ -113,17 +143,42 @@ export function SeriesChart<Row extends object>({
   const option = (width: number): EChartsOption => {
     const lying = lies(width)
     const written = bars.length === 1 && visible.length === 1 && (few || lying)
+    const lines = visible.filter((s) => s.type !== "bar")
+    const values = [...visible.flatMap((s) => data.map((row) => numberIn(row, s.key) ?? 0)), target?.value ?? 0]
+    const [lowest, highest] = [Math.min(...values), Math.max(...values)]
+    const wide = width >= WIDE && !lying
+    const lastOf = (s: { key: string }) => numberIn(data[data.length - 1], s.key)
     // Solo las líneas que llegan al final: el nombre de una que acaba antes taparía a las demás.
-    const ends = endLabels && width >= 480 ? visible.filter((s) => s.type !== "bar" && numberIn(data[data.length - 1], s.key) !== null) : []
+    const ends = wide ? lines.filter((s) => endOf(s) && lastOf(s) !== null) : []
+    // El del objetivo, también fuera; dentro si se juntaría con el de una línea, y en la leyenda si no hay ancho.
+    const outside = wide && target && !ends.some((s) => (Math.abs(lastOf(s)! - target.value) / (highest - lowest)) * height < 20) ? [target.label] : []
+    const atRight = [...ends.map((s) => endOf(s)!), ...outside]
+
+    /** El nombre de un punto crece hacia el lado en que las líneas le dejan sitio. */
+    const alignOf = ({ at, label, below }: { at: number; label: string; below?: boolean }) => {
+      const step = (width - 80 - Math.max(0, ...atRight.map(textWidth))) / names.length
+      const cells = (label.length * 6) / step
+      const edge = bars.length ? 0.5 : 0
+      const [before, after] = [at + edge >= cells, names.length - 1 - at + edge >= cells]
+      if (!before && !after) return "center" as const
+      const worst = (from: number, to: number) => {
+        const near = data.slice(Math.max(0, from), to).flatMap((row) => lines.map((s) => numberIn(row, s.key))).filter((v) => v !== null)
+        return below ? -Math.min(...near) : Math.max(...near)
+      }
+      const reach = Math.ceil(cells)
+      return before && (!after || worst(at - reach, at) <= worst(at + 1, at + 1 + reach)) ? ("right" as const) : ("left" as const)
+    }
     const category = {
       type: "category" as const,
       data: names,
       boundaryGap: bars.length > 0,
       inverse: lying,
+      // Con cifras bajo cero, el cero se tiene que ver.
+      axisLine: { show: lowest < 0, lineStyle: { color: fade("var(--muted-foreground)", 0.5) } },
       axisLabel: lying
-        ? { interval: 0, width: width * 0.4, overflow: "truncate" as const }
+        ? { interval: 0, width: width * 0.4, overflow: "break" as const, lineHeight: 14 }
         : few
-          ? { interval: 0, width: (width - 40) / names.length - 8, overflow: "break" as const }
+          ? { interval: 0, width: (width - 40) / names.length - 8, overflow: "break" as const, lineHeight: 14 }
           : { hideOverlap: true },
     }
     const value = {
@@ -136,7 +191,7 @@ export function SeriesChart<Row extends object>({
     return {
       grid: {
         top: marker ? 24 : written && !lying ? 20 : 8,
-        right: ends.length ? Math.max(...ends.map((s) => textWidth(s.label))) + 12 : lying && written ? Math.max(...data.map((row) => textWidth(formatValue(numberIn(row, bars[0].key) ?? 0)))) + 8 : 8,
+        right: atRight.length ? Math.max(...atRight.map(textWidth)) + 12 : lying && written ? Math.max(...data.map((row) => textWidth(formatValue(numberIn(row, bars[0].key) ?? 0)))) + 8 : bars.length ? 8 : textWidth(names[names.length - 1] ?? "") / 2,
       },
       xAxis: lying ? value : category,
       yAxis: lying ? category : value,
@@ -170,7 +225,7 @@ export function SeriesChart<Row extends object>({
                 barCategoryGap: "30%",
                 itemStyle: { borderColor: "var(--card)", borderWidth: s.stack ? 1 : 0 },
                 label: { show: written, position: lying ? ("right" as const) : ("top" as const), backgroundColor: "var(--card)", formatter: (p: { dataIndex: number }) => formatValue(numberIn(data[p.dataIndex], s.key) ?? 0) },
-                data: data.map((row, i) => ({ value: numberIn(row, s.key), itemStyle: { borderRadius: isTip(i, s.key, s.stack) ? (lying ? [0, 4, 4, 0] : [4, 4, 0, 0]) : 0 } })),
+                data: data.map((row, i) => ({ value: numberIn(row, s.key), itemStyle: { opacity: barOpacity(row), borderRadius: isTip(i, s.key, s.stack) ? (lying ? [0, 4, 4, 0] : [4, 4, 0, 0]) : 0 } })),
               }
             : {
                 type: "line" as const,
@@ -180,12 +235,12 @@ export function SeriesChart<Row extends object>({
                   opacity: s.type === "area" && !s.dashed ? 1 : 0,
                   color: { type: "linear" as const, x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: fade(s.color, 0.18) }, { offset: 1, color: fade(s.color, 0) }] },
                 },
-                endLabel: { show: ends.includes(s), formatter: s.label, distance: 8, color: "var(--muted-foreground)" },
+                endLabel: { show: ends.includes(s), formatter: endOf(s), distance: 8, color: "var(--muted-foreground)" },
                 labelLayout: { moveOverlap: "shiftY" as const },
                 data: data.map((row) => numberIn(row, s.key)),
               }),
         })),
-        // Las rayas de referencia van aparte: no se apagan con ninguna serie y el eje siempre llega a ellas.
+        // Las rayas y los puntos con nombre van aparte: no se apagan con ninguna serie y el eje siempre llega a ellos.
         {
           id: "$reference",
           type: "line" as const,
@@ -193,12 +248,30 @@ export function SeriesChart<Row extends object>({
           symbol: "none",
           lineStyle: { width: 0 },
           emphasis: { disabled: true, lineStyle: { width: 0 } },
-          data: names.map(() => target?.value ?? null),
+          data: data.map((row) => points.find((p) => p.index === String(row[index]))?.value ?? target?.value ?? null),
           markLine: {
             data: [
-              ...(target ? [{ [lying ? "xAxis" : "yAxis"]: target.value, label: { formatter: target.label } }] : []),
-              ...(marker ? [{ xAxis: data.findIndex((row) => String(row[index]) === marker.index), lineStyle: { type: "solid" as const, width: 1, color: fade("var(--muted-foreground)", 0.5) }, label: { formatter: marker.label, position: "end" as const } }] : []),
+              ...(target
+                ? [{ [lying ? "xAxis" : "yAxis"]: target.value, label: { show: wide, formatter: target.label, ...(outside.length ? { position: "end" as const, distance: 8 } : { backgroundColor: "var(--card)", padding: [2, 4] }) } }]
+                : []),
+              ...(marker ? [{ xAxis: rowAt(marker.index), lineStyle: { type: "solid" as const, width: 1, color: fade("var(--muted-foreground)", 0.5) }, label: { formatter: marker.label, position: "end" as const } }] : []),
             ],
+          },
+          markPoint: {
+            silent: true,
+            symbol: "circle",
+            symbolSize: 10,
+            // Con el fondo de la tarjeta, ninguna línea cruza el nombre.
+            label: { formatter: "{b}", color: "var(--foreground)", backgroundColor: "var(--card)", borderRadius: 4, padding: [2, 4], distance: 4 },
+            data: points
+              .map((p) => ({ ...p, at: rowAt(p.index) }))
+              .filter((p) => p.at >= 0)
+              .map((p) => ({
+                name: p.label,
+                coord: [p.at, p.value],
+                itemStyle: { color: p.color ?? "var(--foreground)", borderColor: "var(--card)", borderWidth: 2 },
+                label: { position: p.below ? ("bottom" as const) : ("top" as const), align: alignOf(p) },
+              })),
           },
         },
       ],
@@ -206,7 +279,7 @@ export function SeriesChart<Row extends object>({
   }
 
   return (
-    <div className={className ?? "relative w-full"}>
+    <div className={cn("@container relative w-full", className)}>
       <ChartBox label={label} option={option} height={height} count={data.length} axis={(width) => (lies(width) ? "y" : "x")} onSelect={onSelect && ((i) => onSelect(data[i]))}>
         <DataTable
           label={label}
@@ -220,7 +293,7 @@ export function SeriesChart<Row extends object>({
           }))}
         />
       </ChartBox>
-      {all.length > 1 && <SeriesLegend items={all} hidden={hidden} onHiddenChange={setHidden} />}
+      {(all.length > 1 || target) && <SeriesLegend items={all.length > 1 ? all : []} hidden={hidden} onHiddenChange={onHiddenChange ?? setOwnHidden} target={target?.label} />}
     </div>
   )
 }

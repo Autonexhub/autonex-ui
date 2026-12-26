@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react"
-import { drawnText, sizeCharts, useCharts } from "../../test/charts"
-import { AreaChart, BarChart } from "./series-chart"
+import { drawnText, sizeCharts, textAt, useCharts } from "../../test/charts"
+import { AreaChart, BarChart, SeriesChart } from "./series-chart"
 
 const days = [
   { day: "Lun", phone: 45, web: 14 },
@@ -56,9 +56,42 @@ describe("AreaChart", () => {
     expect(onSelect).toHaveBeenCalledWith(days[1])
   })
 
-  it("el objetivo es una línea con su nombre", async () => {
-    const { container } = render(<AreaChart label="Llamadas" data={days} index="day" series={[channels[0]]} target={{ value: 1000, label: "Objetivo 1.000" }} />)
-    expect(await drawnText(container)).toContain("Objetivo 1.000")
+  describe("el objetivo es una línea con su nombre", () => {
+    const target = { value: 1000, label: "Objetivo 1.000" }
+    /** Hasta dónde llega la línea discontinua: el borde derecho del dibujo. */
+    const edge = (el: HTMLElement) => Math.max(...[...el.querySelectorAll("svg path[stroke-dasharray]")].map((p) => Number(/L([\d.]+) /.exec(p.getAttribute("d") ?? "")?.[1] ?? 0)))
+
+    it("a la derecha, donde no tapa ningún dato", async () => {
+      const { container } = render(<AreaChart label="Llamadas" data={days} index="day" series={[channels[0]]} target={target} />)
+      await drawnText(container)
+      expect(textAt(container, target.label).x).toBeGreaterThan(edge(container))
+    })
+    it("dentro, si se junta con el nombre de una línea", async () => {
+      const close = [...days, { day: "Mié", phone: 1010, web: 14 }]
+      const { container } = render(<AreaChart label="Llamadas" data={close} index="day" series={channels} target={target} />)
+      await drawnText(container)
+      expect(textAt(container, target.label).x).toBeLessThan(edge(container))
+    })
+    it("en la leyenda, si no hay ancho", async () => {
+      sizeCharts(320)
+      const { container } = render(<AreaChart label="Llamadas" data={days} index="day" series={[channels[0]]} target={target} />)
+      expect(await drawnText(container)).not.toContain(target.label)
+      expect(screen.getByText(target.label)).toBeTruthy()
+    })
+  })
+})
+
+describe("SeriesChart", () => {
+  it("el nombre de un punto crece hacia donde la línea le deja sitio", async () => {
+    const side = async (values: number[]) => {
+      const data = values.map((v, i) => ({ month: `M${i}`, v }))
+      const { container } = render(<SeriesChart type="area" label="ARR" data={data} index="month" series={[{ key: "v", label: "ARR" }]} points={[{ index: "M4", value: values[4], label: "Hito" }]} />)
+      await drawnText(container)
+      return textAt(container, "Hito").anchor
+    }
+    const rising = [100, 200, 300, 400, 500, 600, 700, 800, 900]
+    expect(await side(rising)).toBe("end")
+    expect(await side([...rising].reverse())).toBe("start")
   })
 })
 
@@ -76,11 +109,7 @@ describe("BarChart", () => {
     const five = ["Cita", "Información", "Resuelto", "Derivado", "Sin resolver"].map((name, i) => ({ name, calls: 120 - i * 20 }))
     const { container } = render(<BarChart label="Resultados" data={five} index="name" series={[{ key: "calls", label: "Llamadas" }]} />)
     await drawnText(container)
-    const at = (text: string) => {
-      const el = [...container.querySelectorAll("svg text")].find((t) => t.textContent === text)
-      const [, x, y] = /matrix\(1,0,0,1,([\d.-]+),([\d.-]+)\)|translate\(([\d.-]+)[ ,]([\d.-]+)\)/.exec(el?.getAttribute("transform") ?? "")?.filter((v) => v !== undefined) ?? []
-      return { x: Number(x), y: Number(y) }
-    }
+    const at = (text: string) => textAt(container, text)
     expect(at("Cita").x).toBe(at("Información").x)
     expect(at("Cita").y).toBeLessThan(at("Información").y)
   })

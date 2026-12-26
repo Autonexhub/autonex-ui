@@ -540,9 +540,6 @@ export interface PlanLevers {
   cents_per_center_month?: number | null;
 }
 
-/** Claves del embudo comercial (las que se editan en el grupo «Embudo comercial»). */
-export const PLAN_FUNNEL_FIELDS = ['discoveries_per_month', 'demo_rate', 'proposal_rate', 'close_rate', 'centers_per_close', 'cents_per_center_month'] as const;
-
 export type PlanScenario = PlanLevers & {
   key?: PlanScenarioKey;
   label?: string;
@@ -636,12 +633,6 @@ export interface FinancePlan {
   compare?: Partial<Record<PlanScenarioKey, PlanCompareRow>>;
 }
 
-export interface PlanSimulateInput {
-  scenario?: PlanScenarioKey;
-  overrides?: Partial<PlanLevers>;
-  months?: number;
-}
-
 export interface PlanMonth {
   month: string;
   mrr_cents: number;
@@ -676,10 +667,4 @@ export interface PlanSimulation {
   };
   costs_missing?: boolean;
   others: Partial<Record<PlanScenarioKey, { month: string; closing_cents: number; mrr_cents?: number; arr_cents?: number }[]>>;
-}
-
-export interface FinanceSettings {
-  cushion_cents?: number;
-  /** Ids de cuenta bancaria de Holded que guardan el IVA (hasta 10). */
-  vat_account_ids?: string[];
 }

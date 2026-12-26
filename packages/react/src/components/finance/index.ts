@@ -18,11 +18,6 @@ export * from "./freshness";
 export * from "./form-inputs";
 export * from "./plan-vs-actual";
 
-// Piezas de gráfica
-export { ChartFrame, LegendRow, TooltipBox, EndLabel, todayLine } from "./chart-kit";
-export type { LegendItem, TooltipRow } from "./chart-kit";
-export { barShape } from "./bar-shape";
-
 // Componentes
 export { FreshnessLine, DEFAULT_FRESHNESS_LINE_LABELS } from "./freshness-line";
 export type { FreshnessLineLabels } from "./freshness-line";
@@ -39,15 +34,15 @@ export type { PlanVsActualTableLabels } from "./plan-vs-actual-table";
 export { ScenarioCards, DEFAULT_SCENARIO_CARDS_LABELS } from "./scenario-cards";
 export type { ScenarioCardsLabels } from "./scenario-cards";
 export { PairedBarsChart, DEFAULT_PAIRED_BARS_CHART_LABELS } from "./paired-bars-chart";
-export type { PairedBarsChartLabels } from "./paired-bars-chart";
+export type { PairedBarsChartLabels, PairedBarsChartProps } from "./paired-bars-chart";
 export { MrrBridgeChart, DEFAULT_MRR_BRIDGE_CHART_LABELS } from "./mrr-bridge-chart";
-export type { MrrBridgeChartLabels } from "./mrr-bridge-chart";
+export type { MrrBridgeChartLabels, MrrBridgeChartProps } from "./mrr-bridge-chart";
 export { ArrTrajectoryChart, DEFAULT_ARR_TRAJECTORY_CHART_LABELS } from "./arr-trajectory-chart";
-export type { ArrTrajectoryChartLabels } from "./arr-trajectory-chart";
+export type { ArrTrajectoryChartLabels, ArrTrajectoryChartProps } from "./arr-trajectory-chart";
 export { CashFlowChart, DEFAULT_CASH_FLOW_CHART_LABELS } from "./cash-flow-chart";
-export type { CashFlowChartLabels } from "./cash-flow-chart";
+export type { CashFlowChartLabels, CashFlowChartProps } from "./cash-flow-chart";
 export { CashOverviewChart, DEFAULT_CASH_OVERVIEW_CHART_LABELS, CASH_SCENARIOS_STORAGE_KEY } from "./cash-overview-chart";
-export type { CashOverviewChartLabels } from "./cash-overview-chart";
+export type { CashOverviewChartLabels, CashOverviewChartProps } from "./cash-overview-chart";
 export { StatementTable, DEFAULT_STATEMENT_TABLE_LABELS } from "./statement-table";
 export type { StatementTableLabels, StatementMode, StatementView } from "./statement-table";
 export { CashFlowTable, DEFAULT_CASH_FLOW_TABLE_LABELS } from "./cash-flow-table";

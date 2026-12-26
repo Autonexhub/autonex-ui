@@ -23,5 +23,3 @@ export { TranscriptEvidence, DEFAULT_TRANSCRIPT_ROLE_LABELS } from "./transcript
 export type { TranscriptEvidenceProps, TranscriptEvidenceHandle, TranscriptTurn } from "./transcript-evidence";
 export { ToolCallTimeline, DEFAULT_TOOL_CALL_TIMELINE_LABELS } from "./tool-call-timeline";
 export type { ToolCallTimelineProps, ToolCallTimelineLabels, ToolCallItem } from "./tool-call-timeline";
-export { Sparkline, sparklineSegments } from "./sparkline";
-export type { SparklineProps } from "./sparkline";
