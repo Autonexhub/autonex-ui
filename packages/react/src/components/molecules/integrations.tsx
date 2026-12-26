@@ -133,13 +133,13 @@ export function IntegrationPrompt({ title, description, actionLabel, onAction, i
   title: string; description?: string; actionLabel: string; onAction: () => void; icon?: React.ReactNode; className?: string;
 }) {
   return (
-    <div data-slot="integration-prompt" className={cn('flex flex-col gap-3 rounded-lg border border-dashed bg-card p-4 sm:flex-row sm:items-center', className)}>
+    <div data-slot="integration-prompt" className={cn('flex flex-wrap items-center gap-3 rounded-lg border border-dashed bg-card p-4', className)}>
       <ServiceIcon icon={icon} />
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 basis-48">
         <p className="text-sm font-medium text-foreground">{title}</p>
         {description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}
       </div>
-      <Button size="sm" variant="outline" onClick={onAction} className="shrink-0 self-start sm:self-auto">{actionLabel}</Button>
+      <Button size="sm" variant="outline" onClick={onAction} className="shrink-0">{actionLabel}</Button>
     </div>
   );
 }

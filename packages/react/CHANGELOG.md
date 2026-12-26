@@ -1,5 +1,17 @@
 # @autonexhub/react
 
+## 11.10.0
+
+### Minor Changes
+
+- Meeting recordings (Marta › Talento › candidate): `MeetingRecordingCard` (+ `MeetingRecordingCardSkeleton`) with
+  summary, action items and the transcript loaded on demand; `TranscriptView`, searchable without accents.
+- `SafeMarkdown`: third-party markdown rendered as React elements (no HTML injection; only http(s)/mailto links).
+
+### Patch Changes
+
+- IntegrationPrompt: in a narrow column the button goes below the text instead of squeezing it.
+
 ## 11.9.0
 
 ### Minor Changes
