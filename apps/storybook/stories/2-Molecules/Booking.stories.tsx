@@ -37,7 +37,7 @@ export const Recorrido: Story = {
         {step === 'time' && <BookingTimeStep date={date!} slots={SLOTS} loading={false} selected={time} hostTz="Europe/Madrid" guestTz="Europe/Madrid"
           onSelect={setTime} onBack={() => setDate(null)} />}
         {step === 'details' && <BookingDetailsStep value={details} onChange={setDetails} onSubmit={() => setDone(true)} onBack={() => setTime(null)}
-          submitting={false} error={null} summary={`${date} · ${time}`} />}
+          submitting={false} error={null} summary={`${date}, ${time}`} />}
         {step === 'done' && <BookingConfirmation email={details.email || 'ana@example.com'} positionTitle="Account Executive"
           result={{ meeting: { scheduled_at: `${date} ${time}:00`, duration_minutes: 30, timezone: 'Europe/Madrid', host_name: HOST.display_name,
             google_meet_link: 'https://meet.google.com/abc-defg-hij' }, manage_url: '#' }} />}
@@ -74,7 +74,7 @@ export const SinHorasLibres: Story = {
 
 export const ErrorAlReservar: Story = {
   render: () => <Shell><BookingDetailsStep value={{ name: 'Ana', email: 'ana@example.com', phone: '', notes: '' }} onChange={() => {}} onSubmit={() => {}}
-    onBack={() => {}} submitting={false} error="Esa hora ya no está libre. Elige otra." summary="miércoles, 23 de diciembre · 10:00" emailLocked /></Shell>,
+    onBack={() => {}} submitting={false} error="Esa hora ya no está libre. Elige otra." summary="miércoles, 23 de diciembre, 10:00" emailLocked /></Shell>,
 };
 
 export const ElegirConQuien: Story = {

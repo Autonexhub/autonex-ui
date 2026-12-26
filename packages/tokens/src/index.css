@@ -2,13 +2,13 @@
    Source of truth: Autonex Brand Design System */
 
 :root {
-  /* Base */
+  /* Base. El texto es #2C2E33, el mismo de la web; el negro #161617 queda para el botón principal. */
   --background: #ffffff;
-  --foreground: #161617;
+  --foreground: #2C2E33;
   --card: #ffffff;
-  --card-foreground: #161617;
+  --card-foreground: #2C2E33;
   --popover: #ffffff;
-  --popover-foreground: #161617;
+  --popover-foreground: #2C2E33;
 
   /* Primary */
   --primary: #161617;
@@ -16,7 +16,7 @@
 
   /* Secondary */
   --secondary: #F5F5F5;
-  --secondary-foreground: #161617;
+  --secondary-foreground: #2C2E33;
 
   /* Muted */
   --muted: #F5F5F5;
@@ -24,7 +24,7 @@
 
   /* Accent */
   --accent: #F5F5F5;
-  --accent-foreground: #161617;
+  --accent-foreground: #2C2E33;
 
   /* Destructive */
   --destructive: #B3392E;
@@ -37,11 +37,15 @@
   --brand-active: #3F7CF2;
   --brand-soft: #E4EEFF;
   --brand-foreground: #ffffff;
+  /* El azul en letra: el de la marca no llega a leerse sobre blanco (4,1 de contraste). */
+  --brand-text: #2461DB;
 
   /* Warning */
   --warning: #B4741A;
   --warning-foreground: #ffffff;
-  --warning-soft: #F8EEDC;
+  --warning-soft: #FDEEDD;
+  /* El ámbar en letra, por lo mismo. */
+  --warning-text: #96500C;
 
   /* Success */
   --success: #1E7A5A;
@@ -74,7 +78,7 @@
   --sidebar-primary: #161617;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #E9E9EB;
-  --sidebar-accent-foreground: #161617;
+  --sidebar-accent-foreground: #2C2E33;
   --sidebar-border: #E6E6E8;
   --sidebar-ring: #2F75FF;
 }
@@ -100,9 +104,11 @@
   --brand: #4C87F0;
   --brand-soft: rgba(76, 135, 240, 0.18);
   --brand-foreground: #ffffff;
+  --brand-text: #4C87F0;
   --warning: #f59e0b;
   --warning-foreground: oklch(0.205 0 0);
   --warning-soft: rgba(180, 116, 26, 0.22);
+  --warning-text: #f59e0b;
   --success: #069668;
   --success-foreground: oklch(0.985 0 0);
   --success-soft: rgba(30, 122, 90, 0.22);

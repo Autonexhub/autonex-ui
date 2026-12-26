@@ -162,8 +162,8 @@ export function FixedCosts({
     <Card id="costes-fijos" className={cn("scroll-mt-20 p-4 sm:p-5", className)}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-foreground">{labels.fixedTitle}</h2>
-          <p className="mt-1.5 text-[1.625rem] font-semibold leading-[1.1] tracking-[-0.02em] tabular-nums text-foreground">
+          <h2 className="text-base font-medium text-foreground">{labels.fixedTitle}</h2>
+          <p className="mt-1.5 text-2xl font-semibold tabular-nums text-foreground">
             {labels.perMonthAmount(formatCentsRound(fixedCosts.monthly_total_cents))}
           </p>
           <p className="mt-1 text-xs text-muted-foreground tabular-nums">
@@ -223,9 +223,9 @@ export function FixedCosts({
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm text-foreground">{c.name}</p>
                         <p className="text-xs text-muted-foreground">
-                          {labels.frequencies[c.frequency]} · {labels.dayN(c.day_of_month)}
-                          {c.end_month && ` · ${labels.until(formatMonthShort(c.end_month))}`}
-                          {!c.active && ` · ${labels.paused}`}
+                          {labels.frequencies[c.frequency]}, {labels.dayN(c.day_of_month)}
+                          {c.end_month && `, ${labels.until(formatMonthShort(c.end_month))}`}
+                          {!c.active && `, ${labels.paused}`}
                         </p>
                       </div>
                       <span className="text-sm tabular-nums text-foreground">{labels.perMonthAmount(formatCentsRound(monthly(c)))}</span>
@@ -269,7 +269,7 @@ export function FixedCosts({
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm text-foreground">{s.supplier}</p>
                     <p className="text-xs text-muted-foreground">
-                      {s.category_label ?? labels.categories[s.category]} · {labels.seenMonths(s.months_seen)}
+                      {s.category_label ?? labels.categories[s.category]}, {labels.seenMonths(s.months_seen)}
                     </p>
                   </div>
                   <span className="text-sm tabular-nums text-muted-foreground">{labels.approxPerMonth(formatCentsRound(s.avg_monthly_cents))}</span>

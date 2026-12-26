@@ -4,7 +4,7 @@ import { PropSelect, type PropSelectProps } from "./prop-select";
 
 /**
  * Prioridad al estilo Plane: icono en cuadrado de color (alerta / 1–3 barras / círculo tachado) y selector con
- * buscador. Valores: urgent · high · medium · low · null (sin prioridad). Etiquetas en español por defecto;
+ * buscador. Valores: urgent, high, medium, low, null (sin prioridad). Etiquetas en español por defecto;
  * `labels` las sustituye (i18n).
  */
 export type Priority = "urgent" | "high" | "medium" | "low";

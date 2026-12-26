@@ -8,14 +8,14 @@ export interface AgingFiguresLabels {
   aria: string;
   /** «3 facturas». */
   invoices: (count: number) => string;
-  /** «Sin vencimiento: 1.200 € · 2 facturas». */
+  /** «Sin vencimiento: 1.200 € en 2 facturas». */
   noDue: (amount: string, docs: string) => string;
 }
 
 export const DEFAULT_AGING_FIGURES_LABELS: AgingFiguresLabels = {
   aria: "Distribución del pendiente por antigüedad",
   invoices: (count) => `${count} ${count === 1 ? "factura" : "facturas"}`,
-  noDue: (amount, docs) => `Sin vencimiento: ${amount} · ${docs}`,
+  noDue: (amount, docs) => `Sin vencimiento: ${amount} en ${docs}`,
 };
 
 export interface AgingFiguresProps {

@@ -78,7 +78,7 @@ export const defaultBookingLabels: BookingLabels = {
   minutes: (n) => `${n} min`,
   videoCall: 'Videollamada',
   meeting: 'Reunión',
-  meetingFor: (p) => `Reunión · ${p}`,
+  meetingFor: (p) => `Reunión para ${p}`,
   hostTimezone: (c) => `Horas en hora de ${c}`,
   chooseHost: '¿Con quién quieres la reunión?',
   chooseDate: 'Elige un día',
@@ -103,7 +103,7 @@ export const defaultBookingLabels: BookingLabels = {
   noMeet: (h) => `${h} te enviará el enlace de la videollamada antes de la reunión.`,
   addGoogle: 'Añadir a Google Calendar',
   manage: 'Cambiar o cancelar',
-  calendarTitle: (h, p) => `Reunión con ${h}${p ? ` · ${p}` : ''}`,
+  calendarTitle: (h, p) => `Reunión con ${h}${p ? `, ${p}` : ''}`,
 };
 
 const useLabels = (labels?: Partial<BookingLabels>): BookingLabels =>
@@ -119,7 +119,7 @@ export function BookingProgress({ step, labels }: { step: BookingStepKey; labels
           <span
             aria-current={i === at ? 'step' : undefined}
             className={cn(
-              'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
+              'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-medium',
               i < at && 'bg-primary text-primary-foreground',
               i === at && 'border-2 border-primary text-primary',
               i > at && 'border border-border text-muted-foreground',
@@ -259,7 +259,7 @@ export function BookingTimeStep({ date, slots, loading, selected, hostTz, guestT
               >
                 <span className="text-sm font-medium tabular-nums">{s}{ranged && `–${endTime(date, s, durationMinutes!, hostTz)}`}</span>
                 {theirs && (
-                  <span className="text-[11px] tabular-nums opacity-80">
+                  <span className="text-xs tabular-nums opacity-80">
                     {theirs.time}{ranged && `–${endTime(date, s, durationMinutes!, hostTz, guestTz)}`}
                     {theirs.dayShift ? (theirs.dayShift < 0 ? ' −1' : ' +1') : ''}
                   </span>
@@ -329,7 +329,7 @@ export function BookingConfirmation({ result, email, positionTitle, labels }: {
       <CheckCircle className="mx-auto h-12 w-12 text-primary" weight="fill" />
       <div className="space-y-1">
         <h2 className="text-lg font-semibold">{l.doneTitle}</h2>
-        <p className="text-sm font-medium first-letter:uppercase">{dateLong(date, true)} · {time} ({tzCity(m.timezone)})</p>
+        <p className="text-sm font-medium first-letter:uppercase">{dateLong(date, true)}, {time} ({tzCity(m.timezone)})</p>
         <p className="text-sm text-muted-foreground">{l.doneDescription(email)}</p>
       </div>
       {m.google_meet_link ? (

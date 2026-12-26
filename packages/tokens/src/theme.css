@@ -46,6 +46,9 @@
   --color-brand-soft: var(--brand-soft);
   --color-ai: var(--ai);
   --color-ai-soft: var(--ai-soft);
+  /* `text-brand` y `text-warning` usan un tono más oscuro que los fondos (`bg-*`), para que se lean. */
+  --text-color-brand: var(--brand-text);
+  --text-color-warning: var(--warning-text);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

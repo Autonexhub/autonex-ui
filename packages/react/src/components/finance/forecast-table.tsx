@@ -56,7 +56,7 @@ export function ForecastTable({
         <tbody>
           {rows.map((r) => (
             <tr key={r.key} className={cn("border-b last:border-b-0", r.key === "cash" && "bg-muted/40")}>
-              <th scope="row" className={cn("sticky left-0 z-10 whitespace-nowrap px-3 py-1.5 text-left", r.key === "cash" ? "bg-muted" : "bg-card", r.strong ? "font-semibold text-foreground" : "font-normal text-foreground")}>
+              <th scope="row" className={cn("sticky left-0 z-10 whitespace-nowrap px-3 py-1.5 text-left", r.key === "cash" ? "bg-muted" : "bg-card", r.strong ? "font-medium text-foreground" : "font-normal text-foreground")}>
                 {r.label}
               </th>
               {months.map((m) => {

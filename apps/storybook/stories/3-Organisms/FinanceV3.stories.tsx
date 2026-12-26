@@ -98,8 +98,8 @@ export const TokensFinancieros: Story = {
 const resumenOctubre: FinanceStatProps[] = [
   { label: 'Caja hoy', value: '9.761 €', delta: { text: '▲ +1.306 €', good: true }, note: 'vs hace 30 días', href: '/finance/tesoreria' },
   { label: 'MRR facturado', value: '4.124 €', delta: { text: '▲ +40,8 %', good: true }, note: 'vs septiembre' },
-  { label: 'Resultado de octubre', value: '+16.005 €', estimate: true, note: '94 % sobre ingresos · sin compras en Holded' },
-  { label: 'Cobros pendientes', value: '9.133 €', delta: { text: '862 € vencidos', good: false }, note: '· 4 facturas' },
+  { label: 'Resultado de octubre', value: '+16.005 €', estimate: true, note: '94 % sobre ingresos, sin compras en Holded' },
+  { label: 'Cobros pendientes', value: '9.133 €', delta: { text: '862 € vencidos', good: false }, note: 'en 4 facturas' },
   { label: 'Runway', value: '—', note: 'resultado positivo 3 meses' },
 ];
 
@@ -112,8 +112,8 @@ export const TiraDeCifrasCuatroColumnas: Story = {
     <FinanceStatStrip
       columns={4}
       items={[
-        { label: 'Pendiente de cobro', value: '9.133 €', note: '9 facturas · 5 clientes' },
-        { label: 'Vencido', value: '862 €', negative: true, note: '3 facturas · la más antigua, 18 días' },
+        { label: 'Pendiente de cobro', value: '9.133 €', note: '9 facturas de 5 clientes' },
+        { label: 'Vencido', value: '862 €', negative: true, note: '3 facturas, la más antigua hace 18 días' },
         { label: 'Esperado en 30 días', value: '4.552 €', note: 'por vencimiento de factura' },
         { label: 'Días medios de cobro', value: '14 días', delta: { text: '▼ −2 días', good: true }, note: 'plazo en factura: 7 días' },
       ]}
@@ -127,7 +127,7 @@ const incomplete = pnl.filter((m) => m.costs_incomplete).map((m) => m.month);
 
 const Card = ({ title, children }: { title: string; children: ReactNode }) => (
   <div className="rounded-[10px] border border-border bg-card px-4 pb-3 pt-3.5">
-    <h3 className="mb-3 text-[0.9rem] font-semibold text-foreground">{title}</h3>
+    <h3 className="mb-3 text-sm font-medium text-foreground">{title}</h3>
     {children}
   </div>
 );
@@ -135,7 +135,7 @@ const Card = ({ title, children }: { title: string; children: ReactNode }) => (
 /** Ingresos y gastos de 12 meses (overview real): octubre rayado porque faltan compras en Holded. */
 export const BarrasPareadasIngresosYGastos: Story = {
   render: () => (
-    <Card title="Ingresos y gastos · 12 meses">
+    <Card title="Ingresos y gastos de 12 meses">
       <PairedBarsChart rows={pairedRows} incompleteMonths={incomplete} onMonthClick={() => undefined} />
     </Card>
   ),
@@ -147,7 +147,7 @@ export const ComponentesBaseOscuro: Story = {
     <div className="dark space-y-4 rounded-[10px] bg-background p-4 text-foreground">
       <FinanceStatStrip items={resumenOctubre} columns={5} />
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Ingresos y gastos · 12 meses">
+        <Card title="Ingresos y gastos de 12 meses">
           <PairedBarsChart rows={pairedRows} incompleteMonths={incomplete} />
         </Card>
       </div>
@@ -163,7 +163,7 @@ export const ComponentesBaseOscuro: Story = {
 const statement = resultsFixture.statement;
 const resultsIncomplete = resultsFixture.series.filter((m) => m.costs_incomplete).map((m) => m.month);
 
-/** Vista por defecto: sep 26 · oct 26 · Δ · 4T 26 · 2026; los bloques abiertos, las líneas plegadas. */
+/** Vista por defecto: sep 26, oct 26, Δ, 4T 26 y 2026; los bloques abiertos, las líneas plegadas. */
 export const TablaMesAnterior: Story = {
   render: () => <StatementTable columns={statement.columns} rows={statement.rows} incompleteMonths={resultsIncomplete} />,
 };
@@ -199,7 +199,7 @@ export const TablaPorcentajeSinNumeroDeCuenta: Story = {
 /** Mensual a 12 meses (/cash?horizon=months real): cobros pendiente/previsto, pagos, saldo, colchón y mínimo. */
 export const TesoreriaGraficoMensual: Story = {
   render: () => (
-    <Card title="Cobros, pagos y saldo · 12 meses">
+    <Card title="Cobros, pagos y saldo a 12 meses">
       <CashFlowChart data={treasuryFixture} height={320} onPeriodClick={() => undefined} />
     </Card>
   ),
@@ -217,10 +217,10 @@ export const TesoreriaSaldoRealHastaHoy: Story = {
   ),
 };
 
-/** El toggle «Semanal · 13 semanas»: el mismo motor con `horizon=weeks`. */
+/** El toggle «Semanal, 13 semanas»: el mismo motor con `horizon=weeks`. */
 export const TesoreriaGraficoSemanal: Story = {
   render: () => (
-    <Card title="Cobros, pagos y saldo · 13 semanas">
+    <Card title="Cobros, pagos y saldo a 13 semanas">
       <CashFlowChart data={treasuryWeeksFixture} height={320} onPeriodClick={() => undefined} />
     </Card>
   ),
@@ -234,7 +234,7 @@ const tightTreasury = {
 };
 export const TesoreriaBajoElColchon: Story = {
   render: () => (
-    <Card title="Cobros, pagos y saldo · colchón 14.000 €">
+    <Card title="Cobros, pagos y saldo con un colchón de 14.000 €">
       <CashFlowChart data={tightTreasury} height={320} />
     </Card>
   ),
@@ -304,8 +304,8 @@ const depositedAging: FinanceAging = {
 
 /**
  * Facturas ya ingresadas en el banco por un payout de Stripe y aún pendientes en Holded (`cobrado_en_banco`): el
- * cliente queda «en el banco» y al final; cada documento lleva «Cobrada · en el banco el {d}, falta conciliar en
- * Holded» y, con `renderDocumentDetail`, el desglose del ingreso. La nota de arriba la pasa la app en `note`
+ * cliente queda «en el banco» y al final; cada documento lleva «En el banco», el día del ingreso y que falta conciliar en
+ * Holded y, con `renderDocumentDetail`, el desglose del ingreso. La nota de arriba la pasa la app en `note`
  * (aquí con `depositedNoteText`); sin `note` no hay nota. Despliega «Burger Norte».
  */
 export const CobrosConFacturasEnElBanco: Story = {
@@ -318,13 +318,13 @@ export const CobrosConFacturasEnElBanco: Story = {
         d.deposit ? (
           <div className="space-y-1 rounded-lg bg-muted/50 p-3 text-sm">
             <p className="font-medium">
-              {d.deposit.movement_description ?? 'Ingreso de Stripe'} · 24 nov · <span className="tabular-nums">{eur(d.deposit.amount_cents)}</span>
+              {d.deposit.movement_description ?? 'Ingreso de Stripe'}, 24 nov, <span className="tabular-nums">{eur(d.deposit.amount_cents)}</span>
             </p>
             <ul className="divide-y">
               {d.deposit.lines.map((l) => (
                 <li key={l.document_number} className="flex justify-between gap-4 py-1">
                   <span>
-                    {l.document_number} <span className="text-muted-foreground">· {l.client_name}</span>
+                    {l.document_number} <span className="ml-3 text-muted-foreground">{l.client_name}</span>
                   </span>
                   <span className="tabular-nums">{eur(l.gross_cents)}</span>
                 </li>

@@ -3,7 +3,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { FilterList, FilterTrigger, type FilterOption } from "./filter-popover";
 
 /**
- * 'all' = todo lo permitido · si no, lista separada por comas de ids de centro
+ * 'all' = todo lo permitido; si no, lista separada por comas de ids de centro
  * y/o 'none' (sin centro): '3', '3,7', '3,none'. Es tal cual lo que va en
  * `?location_id=`.
  */

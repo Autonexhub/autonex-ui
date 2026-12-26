@@ -5,7 +5,7 @@ import { planVsActualView, type PlanVsActualViewRow } from "./plan-vs-actual";
 import type { PlanVsActual } from "./types";
 
 export interface PlanVsActualTableLabels {
-  /** Caption accesible: «Vs plan Road to €1M ARR · escenario Cielo». */
+  /** Caption accesible: «Vs plan Road to €1M ARR, escenario Cielo». */
   title: string;
   baseline: string;
   planCol: (month: string) => string;
@@ -16,7 +16,7 @@ export interface PlanVsActualTableLabels {
 }
 
 export const DEFAULT_PLAN_VS_ACTUAL_TABLE_LABELS: PlanVsActualTableLabels = {
-  title: "Vs plan Road to €1M ARR · escenario Cielo",
+  title: "Vs plan Road to €1M ARR, escenario Cielo",
   baseline: "Punto de partida del plan",
   planCol: (month) => `Plan ${month}`,
   actualCol: (month) => `Real ${month}`,
@@ -27,7 +27,7 @@ export const DEFAULT_PLAN_VS_ACTUAL_TABLE_LABELS: PlanVsActualTableLabels = {
 const unitNf = () => new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 0 });
 
 /**
- * «Vs plan Road to €1M ARR · escenario Cielo» del Resumen. La tabla puntuada es la del último mes cerrado: facturado
+ * «Vs plan Road to €1M ARR, escenario Cielo» del Resumen. La tabla puntuada es la del último mes cerrado: facturado
  * frente al plan de facturado, desvío con ▲ ▼ en verde o rojo (lo único con color) solo si la API lo puntúa; si el mes
  * cerrado es el arranque del plan, «Punto de partida del plan» sin desvío.
  */

@@ -272,7 +272,7 @@ export function FamilyServiceMatrix({
                       onCheckedChange={() => alternarFamilia(familia.servicios, estado)}
                       aria-label={l.toggleFamily(familia.name)}
                     />
-                    <span className="text-xs font-semibold uppercase tracking-wider">{familia.name}</span>
+                    <span className="text-xs font-medium">{familia.name}</span>
                     <span className="text-xs text-muted-foreground">({familia.servicios.length})</span>
                   </div>
                 </td>
@@ -366,7 +366,7 @@ interface Column {
   tariffId: number
   /** Primera tarifa de su centro: lleva la raya que separa un centro del siguiente. */
   firstOfLocation: boolean
-  /** "Chamberí · Abonado" (o solo "Chamberí" con una tarifa), para el recuadro de aviso. */
+  /** "Chamberí, Abonado" (o solo "Chamberí" con una tarifa), para el recuadro de aviso. */
   place: string
 }
 
@@ -403,7 +403,7 @@ interface PriceCellViewProps {
   /** Alguien lo dio por bueno ("Es correcto") con este precio: no avisa. */
   confirmed: boolean
   label: string
-  /** "Chamberí · Abonado": título del recuadro de aviso. */
+  /** "Chamberí, Abonado": título del recuadro de aviso. */
   place: string
   /** Lo que cobran los demás centros en esa tarifa, para explicar el aviso naranja. */
   usual: number | null
@@ -686,7 +686,7 @@ export function ServicePriceMatrix({
           locationId: loc.id,
           tariffId: t.id,
           firstOfLocation: j === 0,
-          place: variasTarifas ? `${loc.name} · ${t.name}` : loc.name,
+          place: variasTarifas ? `${loc.name}, ${t.name}` : loc.name,
         })),
       ),
     [locations, tariffs, variasTarifas],
@@ -723,7 +723,7 @@ export function ServicePriceMatrix({
               <th
                 key={loc.id}
                 colSpan={tariffs.length}
-                className={cn(celdaCabecera, "border-l", variasTarifas ? "text-center font-semibold" : "min-w-[110px] text-right")}
+                className={cn(celdaCabecera, "border-l", variasTarifas ? "text-center font-medium" : "min-w-[110px] text-right")}
               >
                 {loc.name}
               </th>
@@ -763,7 +763,7 @@ export function ServicePriceMatrix({
                     >
                       <CaretDown className={cn("h-4 w-4 transition-transform duration-200 ease-out", plegada && "-rotate-90")} />
                     </button>
-                    <span className="text-xs font-semibold uppercase tracking-wider">{grupo.name}</span>
+                    <span className="text-xs font-medium">{grupo.name}</span>
                     <span className="text-xs text-muted-foreground">({grupo.servicios.length})</span>
                   </div>
                 </td>

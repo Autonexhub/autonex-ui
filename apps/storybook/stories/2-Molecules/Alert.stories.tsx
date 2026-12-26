@@ -1,7 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { Alert, AlertAction, AlertDescription, AlertTitle, Button } from '@autonexhub/react';
-import { CheckCircle, Info, Warning, WarningCircle } from '@phosphor-icons/react';
+import { CheckCircle, Info, Warning, XCircle } from '@phosphor-icons/react';
 
+/**
+ * Aviso en banda, entero en el color suave de lo que pasa y sin borde: icono y título en el color, explicación en el
+ * color del texto. El icono va como primer hijo; `AlertAction` es el hueco del botón, arriba a la derecha.
+ */
 const meta: Meta<typeof Alert> = {
   title: '2-Molecules/Alert',
   component: Alert,
@@ -9,22 +13,8 @@ const meta: Meta<typeof Alert> = {
   argTypes: {
     variant: {
       control: 'select',
-      options: ['default', 'destructive', 'warning', 'success'],
-      description: 'Estilo visual: las variantes semánticas usan fondo suave (pares del DS), icono y título en el color semántico y descripción en tinta',
-      table: {
-        defaultValue: { summary: 'default' },
-      },
-    },
-    className: {
-      control: 'text',
-      description: 'Clases CSS adicionales (ancho, márgenes)',
-    },
-  },
-  parameters: {
-    docs: {
-      description: {
-        component: 'Aviso en banda para mensajes. Se compone con AlertTitle y AlertDescription; el icono va como primer hijo.',
-      },
+      options: ['default', 'warning', 'destructive', 'success'],
+      table: { defaultValue: { summary: 'default' } },
     },
   },
 };
@@ -32,81 +22,36 @@ const meta: Meta<typeof Alert> = {
 export default meta;
 type Story = StoryObj<typeof Alert>;
 
-export const Default: Story = {
-  name: 'Por defecto',
+const avisos = [
+  { variant: 'warning', Icon: Warning, title: 'Revisa los datos', text: 'Falta el NIF del cliente.' },
+  { variant: 'destructive', Icon: XCircle, title: 'No se ha podido cobrar', text: 'El banco ha devuelto el recibo.' },
+  { variant: 'success', Icon: CheckCircle, title: 'Cambios guardados', text: 'Ya se ven en la ficha del cliente.' },
+  { variant: 'default', Icon: Info, title: 'Solo administradores', text: 'Esta sección no la ve el resto del equipo.' },
+] as const;
+
+export const Variantes: Story = {
   render: () => (
-    <Alert className="w-96">
-      <Info className="h-4 w-4" />
-      <AlertTitle>Información</AlertTitle>
-      <AlertDescription>
-        La sincronización con ElevenLabs se ejecuta cada 10 minutos.
-      </AlertDescription>
-    </Alert>
+    <div className="flex max-w-md flex-col gap-3">
+      {avisos.map(({ variant, Icon, title, text }) => (
+        <Alert key={variant} variant={variant}>
+          <Icon weight="fill" />
+          <AlertTitle>{title}</AlertTitle>
+          <AlertDescription>{text}</AlertDescription>
+        </Alert>
+      ))}
+    </div>
   ),
 };
 
-export const Destructive: Story = {
-  name: 'Error',
-  render: () => (
-    <Alert variant="destructive" className="w-96">
-      <WarningCircle className="h-4 w-4" />
-      <AlertTitle>Error</AlertTitle>
-      <AlertDescription>
-        No se pudieron cargar las conversaciones. Inténtalo de nuevo.
-      </AlertDescription>
-    </Alert>
-  ),
-};
-
-export const Warning_: Story = {
-  name: 'Aviso',
-  render: () => (
-    <Alert variant="warning" className="w-96">
-      <Warning className="h-4 w-4" />
-      <AlertTitle>Atención</AlertTitle>
-      <AlertDescription>
-        Esta acción no se puede deshacer.
-      </AlertDescription>
-    </Alert>
-  ),
-};
-
-export const Success: Story = {
-  name: 'Éxito',
-  render: () => (
-    <Alert variant="success" className="w-96">
-      <CheckCircle className="h-4 w-4" />
-      <AlertTitle>Guardado</AlertTitle>
-      <AlertDescription>
-        Los cambios se han guardado correctamente.
-      </AlertDescription>
-    </Alert>
-  ),
-};
-
-export const AdminOnly: Story = {
-  name: 'Aviso solo para administradores',
-  render: () => (
-    <Alert className="w-96">
-      <WarningCircle className="h-4 w-4" />
-      <AlertTitle>Acceso restringido</AlertTitle>
-      <AlertDescription>
-        Esta sección solo está disponible para administradores.
-      </AlertDescription>
-    </Alert>
-  ),
-};
-
-/** `AlertAction`: hueco absoluto arriba a la derecha para un botón de acción o de cierre. */
 export const ConAccion: Story = {
   name: 'Con acción',
   render: () => (
-    <Alert variant="warning" className="w-md pr-24">
-      <Warning className="h-4 w-4" />
-      <AlertTitle>Suscripción a punto de vencer</AlertTitle>
-      <AlertDescription>Tu plan se renueva el 15 de noviembre. Revisa el método de pago.</AlertDescription>
+    <Alert variant="warning" className="max-w-md">
+      <Warning weight="fill" />
+      <AlertTitle>La tarjeta caduca este mes</AlertTitle>
+      <AlertDescription>Cámbiala antes del 15 de noviembre para no perder el cobro.</AlertDescription>
       <AlertAction>
-        <Button size="xs" variant="outline">Revisar</Button>
+        <Button size="xs" variant="outline">Cambiar</Button>
       </AlertAction>
     </Alert>
   ),

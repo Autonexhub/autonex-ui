@@ -11,7 +11,7 @@ export interface FinanceStatProps {
   value: string;
   /** Variación ya formateada («▲ +1.306 €»). `good` colorea solo el delta: verde, rojo o gris si es null. */
   delta?: { text: string; good: boolean | null };
-  /** Línea de contexto tras el delta («vs septiembre», «9 facturas · 5 clientes»). Nunca el umbral («objetivo ≥»). */
+  /** Línea de contexto tras el delta («vs septiembre», «9 facturas de 5 clientes»). Nunca el umbral («objetivo ≥»). */
   note?: string;
   /** Cifra estimada (costes incompletos…): subrayado punteado ámbar. */
   estimate?: boolean;
@@ -55,7 +55,7 @@ export function FinanceStat({
       )}
       <div
         className={cn(
-          "mb-1 mt-1.5 text-[1.625rem] font-semibold leading-[1.1] tracking-[-0.02em] tabular-nums",
+          "mb-1 mt-1.5 text-2xl font-semibold tabular-nums",
           negative ? "text-destructive" : value === "—" ? "text-muted-foreground" : "text-foreground",
           estimate && "underline decoration-warning decoration-dotted decoration-[1.5px] underline-offset-[5px]",
         )}

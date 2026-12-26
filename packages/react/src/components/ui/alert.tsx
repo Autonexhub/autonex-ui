@@ -7,20 +7,12 @@ const alertVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-card text-card-foreground",
-        destructive:
-          "bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current",
-        // Autonex: variantes añadidas `warning`, `success` y las discretas `quiet-*` (sin caja)
-        warning:
-          "bg-card text-warning *:data-[slot=alert-description]:text-warning/90 *:[svg]:text-current",
-        success:
-          "bg-card text-success *:data-[slot=alert-description]:text-success/90 *:[svg]:text-current",
-        "quiet-destructive":
-          "rounded-none border-0 bg-transparent px-0 py-0 text-foreground *:[svg]:text-destructive",
-        "quiet-warning":
-          "rounded-none border-0 bg-transparent px-0 py-0 text-foreground *:[svg]:text-warning",
-        "quiet-success":
-          "rounded-none border-0 bg-transparent px-0 py-0 text-foreground *:[svg]:text-success",
+        // Autonex: entero de color suave y sin borde, con el icono y el título en el color y el texto en tinta (el original
+        // es una caja blanca con borde). Añadidas `warning` y `success`
+        default: "border-transparent bg-muted text-foreground",
+        destructive: "border-transparent bg-destructive-soft text-destructive",
+        warning: "border-transparent bg-warning-soft text-warning",
+        success: "border-transparent bg-success-soft text-success",
       },
     },
     defaultVariants: {
@@ -65,7 +57,7 @@ function AlertDescription({
     <div
       data-slot="alert-description"
       className={cn(
-        "text-sm text-balance text-muted-foreground md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
+        "text-sm text-balance text-foreground md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
         className
       )}
       {...props}

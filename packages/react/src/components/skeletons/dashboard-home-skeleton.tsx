@@ -4,7 +4,7 @@ import { Skeleton } from "../ui/skeleton";
  * Skeleton de Rambo IA — calca la estructura REAL de la página (regla 01/09:
  * el skeleton es la promesa de lo que aparece). Desde el 03/09 la página es
  * solo el asistente y la CAJA DE ESCRIBIR es el centro exacto de la pantalla,
- * así que aquí se usa la misma rejilla de tres filas (1fr · auto · 1fr): el
+ * así que aquí se usa la misma rejilla de tres filas (1fr, auto, 1fr): el
  * saludo se apoya arriba, la caja ocupa el centro y el aviso cuelga abajo.
  * Medidas calcadas del hero real: caja 640px de ancho y 85px de alto.
  */

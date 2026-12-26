@@ -90,19 +90,19 @@ export default meta;
 type Story = StoryObj;
 
 export const Home: Story = {
-  name: '1 · Inicio',
+  name: 'Inicio',
   render: () => <HomeState />,
 };
 
 export const Cargando: Story = {
-  name: '2 · Cargando (Pensando…)',
+  name: 'Pensando',
   render: () => (
     <AssistantChat messages={[USER_Q]} pending thinkingWord="Pensando" onSend={noop} onReset={noop} />
   ),
 };
 
 export const RespuestaConResultados: Story = {
-  name: '3 · Respuesta con resultados',
+  name: 'Respuesta con resultados',
   render: () => (
     <AssistantChat
       messages={ANSWER_WITH_RESULTS}
@@ -114,7 +114,7 @@ export const RespuestaConResultados: Story = {
 };
 
 export const UnsupportedYError: Story = {
-  name: '4 · No soportado + error (Reintentar)',
+  name: 'Pregunta no soportada y error',
   render: () => (
     <AssistantChat
       messages={UNSUPPORTED_AND_ERROR}
@@ -165,7 +165,7 @@ const InteractiveDemo = () => {
 };
 
 export const Interactivo: Story = {
-  name: '5 · Interactivo (mock)',
+  name: 'Interactivo',
   parameters: {
     docs: {
       description: {
@@ -210,7 +210,7 @@ const ChatsPanelDemo = () => {
 };
 
 export const PanelDeChats: Story = {
-  name: '6 · Panel de Chats (historial)',
+  name: 'Historial de chats',
   parameters: {
     docs: {
       description: {

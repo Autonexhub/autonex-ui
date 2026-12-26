@@ -13,7 +13,7 @@ const row: MrrMovementMonth = {
   net_cents: 10000,
 };
 
-describe("bridgeSteps · En pausa", () => {
+describe("bridgeSteps: En pausa", () => {
   it("sin paused_cents, igual que antes", () => {
     expect(bridgeSteps(row).map((s) => [s.key, s.cents])).toEqual([
       ["start", 100000], ["new", 20000], ["churn", -10000], ["timing", 5000], ["end", 115000],
@@ -38,7 +38,7 @@ describe("bridgeSteps · En pausa", () => {
   });
 });
 
-describe("MrrBridgeChartLabels · compatibilidad", () => {
+describe("MrrBridgeChartLabels: compatibilidad", () => {
   it("los `steps` de 11.2 (sin `paused`) siguen siendo válidos", async () => {
     const { MrrBridgeChart } = await import("./mrr-bridge-chart");
     const labels: NonNullable<Parameters<typeof MrrBridgeChart>[0]["labels"]> = {

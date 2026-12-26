@@ -343,7 +343,7 @@ export function ServicePriceIssues({ issues, currency, onConfirm, labels, locale
             <li key={i.key} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <span className="text-foreground">
                 <span className="font-medium">{i.locationName}</span>
-                {i.tariffName && <span className="text-muted-foreground"> · {i.tariffName}</span>}
+                {i.tariffName && <span className="text-muted-foreground">, {i.tariffName}</span>}
                 {": "}
                 <span className="tabular-nums">{formatMoney(i.price, currency, locale)}</span>
                 <span className="text-muted-foreground">
@@ -401,7 +401,7 @@ export function ServiceReviewBadges({ issues, labels }: ServiceReviewBadgesProps
           variant="warning"
           layout="inline"
           detail={notices.length > 1 ? l.more(notices[0].label, notices.length - 1) : notices[0].label}
-          title={notices.length > 1 ? notices.map((i) => i.label).join(" · ") : undefined}
+          title={notices.length > 1 ? notices.map((i) => i.label).join(", ") : undefined}
         >
           {l.review}
         </BadgeWithDetail>

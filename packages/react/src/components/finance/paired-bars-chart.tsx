@@ -35,7 +35,7 @@ type Flat = { month: string; net: number } & Record<string, number | string>;
  * Barras pareadas por mes: entradas apiladas en verde junto a salidas apiladas en rojo, y el neto como
  * línea en tinta con puntos. Los meses incompletos (costes sin cargar) llevan la entrada rayada y la salida
  * al 50 %: la cifra existe pero no es de fiar. `band` sombrea en gris un tramo de meses con su etiqueta
- * (p. ej. «Histórico AJE GAMAN · hasta sep 26»). Clic en un mes → `onMonthClick`.
+ * (p. ej. «Histórico AJE GAMAN, hasta sep 26»). Clic en un mes → `onMonthClick`.
  */
 export function PairedBarsChart({
   rows,

@@ -11,7 +11,7 @@ import type { AgingDocument, CashPeriod, FinanceAging, FinanceAlert, RecurringCo
 const wrap = (ui: ReactElement) => render(<TooltipProvider>{ui}</TooltipProvider>);
 const click = (name: RegExp, n = 0) => fireEvent.click(screen.getAllByRole("button", { name })[n]);
 
-describe("AlertsTable · orden", () => {
+describe("AlertsTable: orden", () => {
   const alerts: FinanceAlert[] = [
     { id: "a", severity: "high", type: "Cobro", title: "Zamora sin cobrar", amount_cents: 5000 },
     { id: "b", severity: "low", type: "IVA", title: "Ávila revisar", amount_cents: null },
@@ -31,7 +31,7 @@ describe("AlertsTable · orden", () => {
   });
 });
 
-describe("CashPeriodDetail · orden", () => {
+describe("CashPeriodDetail: orden", () => {
   const period = {
     start: "2026-12-01",
     end: "2026-12-31",
@@ -76,7 +76,7 @@ describe("CashPeriodDetail · orden", () => {
   });
 });
 
-describe("FixedCosts · orden", () => {
+describe("FixedCosts: orden", () => {
   const cost = (id: number, name: string, cents: number, day: number): RecurringCost => ({
     id, name, category: "general", amount_cents: cents, vat_basis_points: 2100, frequency: "monthly", day_of_month: day,
     months_of_year: [], start_month: "2026-01", end_month: null, active: true, notes: "",
@@ -134,7 +134,7 @@ const agingFixture: FinanceAging = {
 
 const contacts = () => screen.getAllByRole("rowheader").map((th) => within(th).getByText(/Zamora|Ávila|barcelona|Valencia/).textContent);
 
-describe("ReceivablesPanel · orden de la tabla por cliente", () => {
+describe("ReceivablesPanel: orden de la tabla por cliente", () => {
   it("por defecto el más atrasado primero; luego por cliente, pendiente, más antigua y estado", () => {
     wrap(<ReceivablesPanel aging={agingFixture} kind="receivable" />);
     expect(contacts()).toEqual(["Zamora", "Ávila", "barcelona"]);

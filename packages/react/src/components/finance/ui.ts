@@ -41,7 +41,7 @@ export const PLAN_COLORS = {
   milestone: FINANCE_COLORS.plan,
 } as const;
 
-// ---- Lenguaje de gráfica del panel (Operaciones · Métricas), el mismo en todas las de Finanzas ----------
+// ---- Lenguaje de gráfica del panel (Operaciones, Métricas), el mismo en todas las de Finanzas ----------
 
 /** Ejes sin línea ni marcas, cifras a 11 px en gris (igual que «Uso por horas» y el Panel de control). */
 export const CHART_AXIS = { tick: { fontSize: 11, fill: "var(--muted-foreground)" }, tickLine: false, axisLine: false } as const;
@@ -75,4 +75,4 @@ export const CUSHION_LINE = { stroke: CASH_COLORS.cushion, strokeWidth: 1, strok
 
 /** Tarjeta de gráfica del panel: `Card` con p-6 y título text-base semibold (VoiceMetrics). */
 export const CHART_CARD = "flex min-w-0 flex-col gap-4 p-6";
-export const CHART_TITLE = "text-base font-semibold tracking-tight text-foreground";
+export const CHART_TITLE = "text-base font-medium text-foreground";

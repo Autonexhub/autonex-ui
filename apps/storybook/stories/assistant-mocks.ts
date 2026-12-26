@@ -15,22 +15,22 @@ export const MOCK_RESULTS_CONVERSATIONS: AssistantThreadResult[] = [
   {
     type: 'conversation',
     id: 'conv_9f2a',
-    title: 'Laura Martí · WhatsApp',
-    subtitle: 'Ayer 18:42 · Quería cambiar la hora de su clase de spinning',
+    title: 'Laura Martí, WhatsApp',
+    subtitle: 'Ayer 18:42, quería cambiar la hora de su clase de spinning',
     url: '/conversations?conversation=conv_9f2a',
   },
   {
     type: 'conversation',
     id: 'conv_7c11',
-    title: 'Llamada sin identificar · Teléfono',
-    subtitle: 'Ayer 12:05 · Preguntó por el horario de la piscina',
+    title: 'Llamada sin identificar, teléfono',
+    subtitle: 'Ayer 12:05, preguntó por el horario de la piscina',
     url: '/conversations?conversation=conv_7c11',
   },
   {
     type: 'conversation',
     id: 'conv_51d0',
-    title: 'Marc Vila · Web',
-    subtitle: 'Hace 2 días · Pidió información para darse de alta',
+    title: 'Marc Vila, Web',
+    subtitle: 'Hace 2 días, pidió información para darse de alta',
     url: '/conversations?conversation=conv_51d0',
   },
 ];
@@ -38,8 +38,8 @@ export const MOCK_RESULTS_CONVERSATIONS: AssistantThreadResult[] = [
 export const MOCK_RESULTS_METRICS: AssistantThreadResult[] = [
   {
     type: 'metrics',
-    title: 'Métricas de voz · últimos 7 días',
-    subtitle: '128 llamadas · 92 % atendidas · 3:12 de media',
+    title: 'Métricas de voz de los últimos 7 días',
+    subtitle: '128 llamadas, 92 % atendidas, 3:12 de media',
     url: '/metrics',
   },
 ];

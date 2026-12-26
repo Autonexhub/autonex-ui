@@ -25,7 +25,7 @@ type Story = StoryObj;
 
 /** Una métrica de `/kpis` como cifra de la tira: valor ya formateado por la API (`display`), umbral escrito debajo. */
 function statOf(k: FinanceKpi): FinanceStatProps {
-  const info = [k.definition ?? k.meaning, k.formula].filter(Boolean).join(' · ') || undefined;
+  const info = [k.definition ?? k.meaning, k.formula].filter(Boolean).join(' ') || undefined;
   if (!k.available) return { id: k.key, label: k.label, value: '—', note: k.why_unavailable ? `Sin datos: ${k.why_unavailable}` : 'Sin datos', info };
   return {
     id: k.key,
@@ -33,7 +33,7 @@ function statOf(k: FinanceKpi): FinanceStatProps {
     value: k.display || String(k.value),
     negative: k.band === 'bad',
     estimate: k.costs_incomplete,
-    note: k.detail?.length ? k.detail.slice(0, 2).join(' · ') : (k.threshold_label ?? k.caveat ?? undefined),
+    note: k.detail?.length ? k.detail.slice(0, 2).join(', ') : (k.threshold_label ?? k.caveat ?? undefined),
     info,
   };
 }
@@ -44,7 +44,7 @@ function Block({ data, index }: { data: FinanceKpis; index: number }) {
   const items = (g?.kpis ?? []).flatMap((key) => (byKey.has(key) ? [statOf(byKey.get(key) as FinanceKpi)] : []));
   return g ? (
     <section className="flex flex-col gap-2">
-      <h2 className="text-sm font-semibold text-foreground">{g.label}</h2>
+      <h2 className="text-sm font-medium text-foreground">{g.label}</h2>
       <FinanceStatStrip items={items} columns={4} />
     </section>
   ) : null;

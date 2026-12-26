@@ -276,7 +276,7 @@ function SortableBookmarkRow({ bookmark, reorderHint }: { bookmark: SidebarBookm
         <DotsSixVertical className="size-4" />
       </button>
       <Icon weight="light" className={cn(sidebarIconClass, "text-sidebar-foreground")} />
-      <span className="flex-1 truncate text-[13px]">{bookmark.label}</span>
+      <span className="flex-1 truncate text-sm">{bookmark.label}</span>
     </div>
   )
 }

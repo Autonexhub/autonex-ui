@@ -100,7 +100,7 @@ export const DEFAULT_RECEIVABLES_PANEL_LABELS: ReceivablesPanelLabels = {
   },
   ap: {
     pending: "Pendiente de pago",
-    pendingNote: ({ docs, contacts }) => `${docs} · ${contacts}`,
+    pendingNote: ({ docs, contacts }) => `${docs} de ${contacts}`,
     contacts: (count) => plural(count, "proveedor", "proveedores"),
     expected30: "A pagar en 30 días",
     caption: "Pagos pendientes por proveedor",
@@ -110,25 +110,25 @@ export const DEFAULT_RECEIVABLES_PANEL_LABELS: ReceivablesPanelLabels = {
   invoices: (count) => plural(count, "factura", "facturas"),
   daysN: (count) => plural(count, "día", "días"),
   overdue: "Vencido",
-  overdueNote: ({ docs, days }) => `${docs} · la más antigua, ${days}`,
-  nothingOverdue: "nada vencido",
+  overdueNote: ({ docs, days }) => `${docs}, la más antigua hace ${days}`,
+  nothingOverdue: "Nada vencido",
   due30: "Vence en 30 días",
-  byDueDate: "por vencimiento de factura",
+  byDueDate: "Por vencimiento de factura",
   dso: "Días medios de cobro",
   dsoHint: "Days Sales Outstanding: días medios entre la emisión de la factura y su cobro (cuentas a cobrar ÷ ventas × días del periodo).",
-  invoiceTerm: (days) => `plazo en factura: ${days}`,
+  invoiceTerm: (days) => `Plazo en factura: ${days}`,
   daysLate: (count) => plural(count, "día de retraso", "días de retraso"),
   byAge: "Por antigüedad",
-  byAgeNote: "según fecha de vencimiento",
+  byAgeNote: "Según fecha de vencimiento",
   buckets: { por_vencer: "Por vencer", "1_30": "1–30 días", "31_60": "31–60 días", "60_mas": "Más de 60 días", sin_vencimiento: "Sin vencimiento" },
   col: { pending: "Pendiente", overdue: "Vencido", oldest: "Más antigua", method: "Método", status: "Estado", action: "Acción" },
-  status: { overdue: "vencida", unreconciled: "posible cobro sin conciliar", test_amount: "importe de prueba", no_due: "sin vencimiento", on_time: "en plazo", deposited: "en el banco" },
-  flag: { posible_cobro_sin_conciliar: "posible cobro sin conciliar", importe_de_prueba: "importe de prueba", anulada: "anulada" },
-  depositedFlag: (date) => (date ? `Cobrada · en el banco el ${date}, falta conciliar en Holded` : "Cobrada · en el banco, falta conciliar en Holded"),
+  status: { overdue: "Vencida", unreconciled: "Posible cobro sin conciliar", test_amount: "Importe de prueba", no_due: "Sin vencimiento", on_time: "En plazo", deposited: "En el banco" },
+  flag: { posible_cobro_sin_conciliar: "Posible cobro sin conciliar", importe_de_prueba: "Importe de prueba", anulada: "Anulada" },
+  depositedFlag: (date) => (date ? `Ingresada el ${date}, falta conciliar en Holded` : "Falta conciliar en Holded"),
   noDocs: "Sin documentos pendientes.",
   docs: (count) => plural(count, "documento", "documentos"),
-  dueOn: (date) => `vence ${date}`,
-  noDue: "sin vencimiento",
+  dueOn: (date) => `Vence el ${date}`,
+  noDue: "Sin vencimiento",
   openInHolded: "Abrir en Holded",
   methods: { sepa: "SEPA", transfer: "Transferencia", none: "Sin método" },
   aging: {},
@@ -177,7 +177,7 @@ const defaultFormatDate = (ymd: string | null | undefined): string => {
  * la cuenta de cobros); por defecto, punto de color + nombre.
  *
  * Documentos cobrados en banco (`cobrado_en_banco`, payout de Stripe aún sin conciliar en Holded): siguen en la
- * tabla con la etiqueta «Cobrada · en el banco el {d}, falta conciliar en Holded» y sin retraso; el cliente que solo
+ * tabla con la etiqueta «En el banco», el día del ingreso en texto y sin retraso; el cliente que solo
  * tiene esos queda «en el banco», al final. `renderDocumentDetail` pinta bajo cada documento desplegado lo que la app
  * quiera (p. ej. el desglose del ingreso). `note` va encima de las cifras y solo si se pasa (sin nota por defecto:
  * la app decide; `depositedNoteText` da «X € ya están en el banco y solo falta conciliarlos en Holded»).
@@ -248,7 +248,7 @@ export function ReceivablesPanel({
     ? {
         label: labels.ar.pending,
         value: formatCentsRound(real),
-        note: [labels.ar.holdedNote(formatCentsRound(aging.total_cents)), ...(matched > 0 ? [labels.ar.matchedNote(formatCentsRound(matched))] : [])].join(" · "),
+        note: [labels.ar.holdedNote(formatCentsRound(aging.total_cents)), ...(matched > 0 ? [labels.ar.matchedNote(formatCentsRound(matched))] : [])].join(", "),
         info: labels.ar.tip({
           holded: formatCentsRound(aging.total_cents),
           cancelled: formatCentsRound(cancelled),
@@ -285,11 +285,10 @@ export function ReceivablesPanel({
     });
   }
 
+  /** Que no tenga vencimiento ya lo dice la columna Estado. */
   const oldestText = (r: ReceivableRow) => {
-    const d = r.oldest;
     if (r.max_days_overdue > 0) return labels.daysLate(r.max_days_overdue);
-    if (d?.due_date) return labels.dueOn(formatDayShort(d.due_date));
-    return labels.noDue;
+    return r.oldest?.due_date ? labels.dueOn(formatDayShort(r.oldest.due_date)) : null;
   };
 
   const method = (r: ReceivableRow) =>
@@ -310,7 +309,7 @@ export function ReceivablesPanel({
       <FinanceStatStrip items={stats} />
       <Card className="gap-0 overflow-hidden p-0">
         <div className="flex flex-wrap items-baseline justify-between gap-2 px-4 pt-4">
-          <h3 className="flex items-center gap-1 text-sm font-semibold text-foreground">{labels.byAge}</h3>
+          <h3 className="flex items-center gap-1 text-sm font-medium text-foreground">{labels.byAge}</h3>
           <span className="text-xs text-muted-foreground">{labels.byAgeNote}</span>
         </div>
         <div className="px-4 pb-4 pt-3">
@@ -367,16 +366,18 @@ export function ReceivablesPanel({
                           >
                             <CaretRight className={cn("size-3 shrink-0 text-muted-foreground transition-transform", isOpen && "rotate-90")} />
                             <span className="truncate">{r.contact_name}</span>
-                            <span className="shrink-0 text-xs font-normal text-muted-foreground">· {labels.docs(r.count)}</span>
+                            <span className="shrink-0 text-xs font-normal text-muted-foreground">{labels.docs(r.count)}</span>
                           </button>
                         </th>
                         <td className="whitespace-nowrap px-3 py-2 text-right text-foreground">{formatAccounting(r.pending_cents)}</td>
                         <td className={cn("whitespace-nowrap px-3 py-2 text-right", r.overdue_cents > 0 ? "font-medium text-destructive" : "text-muted-foreground")}>
                           {formatAccounting(r.overdue_cents)}
                         </td>
-                        <td className="whitespace-nowrap px-3 py-2 text-foreground/80">
-                          {r.oldest_number && <span className="text-muted-foreground">{r.oldest_number} · </span>}
-                          {oldestText(r)}
+                        <td className="px-3 py-2 whitespace-nowrap">
+                          <span className="flex gap-3">
+                            {r.oldest_number}
+                            <span className="text-muted-foreground">{oldestText(r)}</span>
+                          </span>
                         </td>
                         {ar && <td className="whitespace-nowrap px-3 py-2">{method(r)}</td>}
                         <td className="whitespace-nowrap px-3 py-2">
@@ -412,11 +413,12 @@ export function ReceivablesPanel({
                                         <span className="text-xs text-muted-foreground">{formatDate(d.date)}</span>
                                         <span className={cn("text-xs", late > 0 ? "text-destructive" : "text-muted-foreground")}>
                                           {d.due_date ? labels.dueOn(formatDate(d.due_date)) : labels.noDue}
-                                          {late > 0 && ` · ${labels.daysLate(late)}`}
+                                          {late > 0 && `, ${labels.daysLate(late)}`}
                                         </span>
                                         {banked && (
-                                          <span className="text-xs text-foreground">
-                                            <Badge variant={STATUS_VARIANT.deposited}>{labels.depositedFlag(d.deposit?.arrival_date ? formatDate(d.deposit.arrival_date) : null)}</Badge>
+                                          <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                                            <Badge variant={STATUS_VARIANT.deposited}>{labels.status.deposited}</Badge>
+                                            {labels.depositedFlag(d.deposit?.arrival_date ? formatDate(d.deposit.arrival_date) : null)}
                                           </span>
                                         )}
                                         {d.flags

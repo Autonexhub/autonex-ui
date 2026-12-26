@@ -215,7 +215,7 @@ export interface FinanceKpi {
   detail?: string[] | null;
 }
 
-/** Fila de «Alertas»: tipo · descripción · importe · acción. */
+/** Fila de «Alertas»: tipo, descripción, importe y acción. */
 export interface FinanceAlert {
   id: string;
   type?: string | null;

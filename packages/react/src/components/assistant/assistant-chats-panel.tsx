@@ -281,7 +281,7 @@ interface ChatRowProps {
 }
 
 function ChatRow({ chat, active, onSelect, onRename, onDelete, renameLabel, deleteLabel, unknownAuthor }: ChatRowProps) {
-  const meta = [chat.author || unknownAuthor, chat.date].filter(Boolean).join(" · ");
+  const meta = [chat.author || unknownAuthor, chat.date].filter(Boolean).join(", ");
 
   // Las acciones son botones HERMANOS del botón de la fila (nunca anidados):
   // `pr-16` reserva su hueco y solo aparecen al hover o con el foco dentro.

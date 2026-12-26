@@ -4,6 +4,7 @@ import { Switch } from '@autonexhub/react';
 import {
   FilterBar,
   applyLocalFilters,
+  formatDayShort,
   groupItems,
   type FilterBarExtraChip,
   type FilterBarState,
@@ -172,6 +173,9 @@ const rows = [
   { id: 3, title: 'Resultados sin recibir', status: 'resolved', owner: 2, center: 'Retiro', created_at: '2026-10-14' },
 ];
 
+const labelOf = (field: FilterField, value: string | number | null) =>
+  field.options.find((o) => o.value === value)?.label ?? (value === null ? 'Sin responsable' : String(value));
+
 /** `applyLocalFilters` + `groupItems`: filtrado y agrupación en cliente con el mismo estado. */
 export const LocalFiltering: Story = {
   name: 'Filtrar y agrupar en cliente',
@@ -183,7 +187,7 @@ export const LocalFiltering: Story = {
         getDate: (r) => r.created_at,
         search: (r) => r.title,
       });
-      return groupItems(filtered, state.groupBy, (r) => ({ key: String(state.groupBy === 'owner' ? r.owner : r.status), label: String(state.groupBy === 'owner' ? r.owner ?? 'Sin responsable' : r.status) }));
+      return groupItems(filtered, state.groupBy, (r) => ({ key: String(state.groupBy === 'owner' ? r.owner : r.status), label: labelOf(state.groupBy === 'owner' ? owner : status, state.groupBy === 'owner' ? r.owner : r.status) }));
     }, [state]);
     return (
       <div className="space-y-4">
@@ -191,7 +195,15 @@ export const LocalFiltering: Story = {
         {groups.map((g) => (
           <div key={g.key}>
             {g.label && <p className="mb-1 text-xs font-medium text-muted-foreground">{g.label}</p>}
-            <ul className="space-y-1 text-sm">{g.items.map((r) => <li key={r.id}>{r.title} · {r.center} · {r.created_at}</li>)}</ul>
+            <ul className="flex flex-col gap-1 text-sm">
+              {g.items.map((r) => (
+                <li key={r.id} className="flex gap-3">
+                  {r.title}
+                  <span className="text-muted-foreground">{r.center}</span>
+                  <span className="text-muted-foreground tabular-nums">{formatDayShort(r.created_at)}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         ))}
       </div>

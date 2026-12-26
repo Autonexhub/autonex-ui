@@ -107,7 +107,7 @@ export const ListaDeContactos: Story = {
         </ItemMedia>
         <ItemContent>
           <ItemTitle>María García</ItemTitle>
-          <ItemDescription>+34 612 345 678 · Socia desde 2023</ItemDescription>
+          <ItemDescription>+34 612 345 678, socia desde 2023</ItemDescription>
         </ItemContent>
         <ItemActions>
           <Badge variant="success">Activa</Badge>
@@ -122,7 +122,7 @@ export const ListaDeContactos: Story = {
         </ItemMedia>
         <ItemContent>
           <ItemTitle>Jordi Puig</ItemTitle>
-          <ItemDescription>+34 698 765 432 · Interesado en matrícula</ItemDescription>
+          <ItemDescription>+34 698 765 432, interesado en matrícula</ItemDescription>
         </ItemContent>
         <ItemActions>
           <Badge variant="warning">Pendiente</Badge>
@@ -137,7 +137,7 @@ export const ListaDeContactos: Story = {
         </ItemMedia>
         <ItemContent>
           <ItemTitle>Laura Sanz</ItemTitle>
-          <ItemDescription>+34 655 111 222 · Baja solicitada</ItemDescription>
+          <ItemDescription>+34 655 111 222, baja solicitada</ItemDescription>
         </ItemContent>
         <ItemActions>
           <Badge variant="destructive">Baja</Badge>

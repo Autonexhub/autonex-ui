@@ -48,7 +48,7 @@ const OPEN_BY_DEFAULT = ["revenue", "cost_to_serve", "opex"];
 /**
  * Cuenta de resultados de gestión al estilo Holded: concepto fijo a la izquierda y cada bloque desplegable
  * hasta la cuenta contable (número + nombre; `showAccounts` oculta el número). Vista `compact` (por
- * defecto): mes comparado · mes · Δ · trimestre · año; `wide`: los 12 meses, trimestre, año y Δ.
+ * defecto): mes comparado, mes, Δ, trimestre y año; `wide`: los 12 meses, trimestre, año y Δ.
  * `compare` elige el mes comparado (anterior o el mismo del año anterior; sin datos de ese mes no hay
  * Δ). La Δ está en efecto sobre el resultado (un coste que baja suma) y es lo único en verde/rojo, con ▲/▼
  * y signo (spec §4.8); los negativos van entre paréntesis en tinta normal. Filas de % en cursiva y siempre
@@ -117,9 +117,9 @@ export function StatementTable({
   const separator = (i: number) =>
     i > 0 && (shown[i].type === "delta" || ((shown[i].type === "quarter" || shown[i].type === "ytd") && shown[i - 1].type !== "quarter"));
   const short = (m: string) => capFirst(formatMonthAxis(m).replace(".", ""));
-  // Cabeceras en claro: «Oct 26», «4T 26 · oct», «2026 · ene–oct» y «Δ vs sept»; un * si faltan compras.
+  // Cabeceras en claro: «Oct 26», «4T 26, oct», «2026, ene–oct» y «Δ vs sept»; un * si faltan compras.
   const plainHead = (c: StatementColumn): string => {
-    if (c.type === "period" || (c.type === "prev" && period !== "month")) return c.span ? `${c.label} · ${c.span}` : c.label;
+    if (c.type === "period" || (c.type === "prev" && period !== "month")) return c.span ? `${c.label}, ${c.span}` : c.label;
     if (c.type === "month" || c.type === "prev") return short(c.from);
     if (c.type === "ytd") return c.to.slice(0, 4);
     return c.label.replace(/ \(.*\)$/, "").replace(/ 20(\d\d)/, " $1");
@@ -177,7 +177,7 @@ export function StatementTable({
     const n = r.account;
     const named = n !== undefined && r.label !== n;
     return (
-      <span className="truncate" title={n ? `${n} · ${r.label}` : r.label}>
+      <span className="truncate" title={n ? `${n} ${r.label}` : r.label}>
         {n && (showAccounts || !named) && <span className={cn("font-mono text-xs tabular-nums text-muted-foreground", named && "mr-2")}>{n}</span>}
         {named || !n ? r.label : null}
       </span>
@@ -201,7 +201,7 @@ export function StatementTable({
             className={cn(
               "sticky left-0 z-10 min-w-[240px] max-w-[360px] whitespace-nowrap px-3 py-1.5 text-left",
               subtotal ? "bg-muted" : "bg-card",
-              block ? "font-semibold text-foreground" : account ? "font-normal text-muted-foreground" : "font-normal text-foreground/80",
+              block ? "font-medium text-foreground" : account ? "font-normal text-muted-foreground" : "font-normal text-foreground/80",
               pctRow && "italic text-muted-foreground",
             )}
           >

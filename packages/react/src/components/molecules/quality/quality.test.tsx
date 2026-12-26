@@ -19,9 +19,8 @@ describe("GateBadge", () => {
   it("abierta, cerrada y sin medir", () => {
     const { rerender, container } = render(<GateBadge state={true} />);
     expect(screen.getByText("Abierta")).toBeTruthy();
-    rerender(<GateBadge state={false} label="Resolución" />);
+    rerender(<GateBadge state={false} />);
     expect(screen.getByText("Cerrada")).toBeTruthy();
-    expect(screen.getByText("Resolución ·")).toBeTruthy();
     rerender(<GateBadge state={null} />);
     expect(screen.getByText("Sin medir")).toBeTruthy();
     expect(container.querySelector("[data-state=unmeasured]")).toBeTruthy();
@@ -97,7 +96,8 @@ describe("FindingCard", () => {
     expect(screen.getByText("Rechazar")).toBeTruthy();
   });
   it("sin onGoTo no hay enlace", () => {
-    render(<FindingCard patternCode="T01" severity="low" turnIndex={3} />);
+    render(<FindingCard patternCode="T01" severity="low" dimension="ve" turnIndex={3} />);
+    expect(screen.getByText("Veracidad")).toBeTruthy();
     expect(screen.queryByText(/Ir al momento/)).toBeNull();
   });
 });

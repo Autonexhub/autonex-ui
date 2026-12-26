@@ -142,7 +142,7 @@ export const SistemaCompleto: Story = {
           <SheetContent>
             <SheetHeader>
               <SheetTitle>María López</SheetTitle>
-              <SheetDescription>Conversación por teléfono · 3:25 min · Resuelta</SheetDescription>
+              <SheetDescription>Conversación por teléfono, 3:25 min, resuelta</SheetDescription>
             </SheetHeader>
             <p className="text-sm text-muted-foreground mt-4">
               El panel lateral se usa para el detalle de conversaciones, contactos y

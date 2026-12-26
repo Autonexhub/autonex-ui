@@ -41,9 +41,9 @@ export const DEFAULT_CASH_FLOW_CHART_LABELS: CashFlowChartLabels = {
   margin: "Margen sobre el colchón",
   clickPeriod: "Clic para ver el detalle",
   cushionLabel: (amount) => `Colchón ${amount}`,
-  lowAnnotation: ({ amount, period }) => `mínimo ${amount} · ${period}`,
-  breachWeek: (period) => `Bajo colchón · sem. ${period}`,
-  breachMonth: (period) => `Bajo colchón · ${period}`,
+  lowAnnotation: ({ amount, period }) => `Mínimo ${amount} en ${period}`,
+  breachWeek: (period) => `Bajo colchón, semana del ${period}`,
+  breachMonth: (period) => `Bajo colchón en ${period}`,
 };
 
 /**
@@ -107,7 +107,7 @@ export function CashFlowChart({
         title={r.label}
         rows={[
           { label: labels.in, value: formatCentsRound(r.collections), color: FINANCE_COLORS.in, strong: true },
-          ...(r.forecast > 0 ? [{ label: `· ${labels.inPending}`, value: formatCentsRound(r.pending) }, { label: `· ${labels.inForecast}`, value: formatCentsRound(r.forecast) }] : []),
+          ...(r.forecast > 0 ? [{ label: labels.inPending, value: formatCentsRound(r.pending) }, { label: labels.inForecast, value: formatCentsRound(r.forecast) }] : []),
           { label: labels.out, value: formatCentsRound(r.out_abs), color: CASH_COLORS.out },
           { label: labels.closing, value: formatCentsRound(r.closing_cents), color: CASH_COLORS.balance, strong: true, dashed: r.closing_forecast !== null && r.closing_real === null },
           { label: labels.margin, value: formatCentsSigned(r.closing_cents - data.cushion_cents) },

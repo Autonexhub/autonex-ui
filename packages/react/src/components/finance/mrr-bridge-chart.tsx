@@ -69,7 +69,7 @@ export function MrrBridgeChart({ row, labels: labelsProp }: { row: MrrMovementMo
     const total = s.kind === "total";
     return (
       <TooltipBox
-        title={`${s.label} · ${capFirst(formatMonthLong(row.month))}`}
+        title={`${s.label}, ${formatMonthLong(row.month)}`}
         rows={[{ label: s.label, value: total ? formatCentsRound(s.cents) : formatCentsSigned(s.cents), color: colorOf(s), strong: true }]}
         note={s.key === "timing" ? labels.timingInfo : s.key === "paused" ? labels.pausedInfo : undefined}
       />

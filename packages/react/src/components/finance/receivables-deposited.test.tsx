@@ -41,7 +41,7 @@ const aging: FinanceAging = {
 
 const contacts = () => screen.getAllByRole("rowheader").map((th) => within(th).getByText(/Fitzgerald|Valencia/).textContent);
 
-describe("receivableRows · deposited", () => {
+describe("receivableRows: deposited", () => {
   it("un cliente con todo en el banco es `deposited` y va al final", () => {
     const rows = receivableRows(aging);
     expect(rows.map((r) => [r.contact_name, r.status])).toEqual([["Valencia", "on_time"], ["Fitzgerald", "deposited"]]);
@@ -56,14 +56,14 @@ describe("receivableRows · deposited", () => {
   });
 });
 
-describe("ReceivablesPanel · cobradas en banco", () => {
+describe("ReceivablesPanel: cobradas en banco", () => {
   it("estado «en el banco», ordenado tras las vencidas, y la nota que pasa la app", () => {
     wrap(<ReceivablesPanel aging={aging} kind="receivable" formatDate={(d) => d ?? "—"} note={depositedNoteText(aging)} />);
     expect(contacts()).toEqual(["Valencia", "Fitzgerald"]);
-    expect(text()).toContain("en el banco");
+    expect(text()).toContain("En el banco");
     expect(text()).toContain("1.428 € ya están en el banco y solo falta conciliarlos en Holded");
     // La cobrada en banco no cuenta como vencida.
-    expect(text()).toContain("nada vencido");
+    expect(text()).toContain("Nada vencido");
     fireEvent.click(screen.getByRole("button", { name: /^Estado$/ }));
     expect(contacts()).toEqual(["Valencia", "Fitzgerald"]);
     fireEvent.click(screen.getByRole("button", { name: /^Estado$/ }));
@@ -80,7 +80,7 @@ describe("ReceivablesPanel · cobradas en banco", () => {
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: /Fitzgerald/ }));
-    expect(text()).toContain("Cobrada · en el banco el 2026-11-24, falta conciliar en Holded");
+    expect(text()).toContain("Ingresada el 2026-11-24, falta conciliar en Holded");
     expect(screen.getByText("Detalle Payment From Stripe")).toBeTruthy();
     // Cobrada: no se pinta como retraso.
     expect(text()).not.toContain("días de retraso");
@@ -103,11 +103,11 @@ describe("ReceivablesPanel · cobradas en banco", () => {
     const noDate: FinanceAging = { ...aging, documents: [{ ...aging.documents[0], deposit: null }, aging.documents[1]] };
     wrap(<ReceivablesPanel aging={noDate} kind="receivable" />);
     fireEvent.click(screen.getByRole("button", { name: /Fitzgerald/ }));
-    expect(text()).toContain("Cobrada · en el banco, falta conciliar en Holded");
+    expect(text()).toContain("Falta conciliar en Holded");
   });
 });
 
-describe("ReceivablesPanel · compatibilidad de labels", () => {
+describe("ReceivablesPanel: compatibilidad de labels", () => {
   it("acepta grupos de textos de 11.2 (sin `deposited`, `depositedNote` ni `depositedFlag`) y completa los nuevos", () => {
     wrap(
       <ReceivablesPanel
@@ -119,6 +119,6 @@ describe("ReceivablesPanel · compatibilidad de labels", () => {
         }}
       />,
     );
-    expect(text()).toContain("en el banco");
+    expect(text()).toContain("En el banco");
   });
 });

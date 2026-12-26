@@ -60,7 +60,8 @@ export function GateRow({
                     {onSeek && moment ? (
                       <Button type="button" variant="link" size="xs" className="h-auto px-0" onClick={() => onSeek(q)}>
                         <Play weight="fill" aria-hidden="true" />
-                        {goToLabel} · {moment}
+                        {goToLabel}
+                        <span className="text-muted-foreground tabular-nums">{moment}</span>
                       </Button>
                     ) : null}
                   </div>

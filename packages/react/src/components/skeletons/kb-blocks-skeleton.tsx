@@ -37,7 +37,7 @@ export function KBBlocksSkeleton({ count = 5 }: KBBlocksSkeletonProps) {
         </Button>
       </div>
 
-      {/* Contador "N bloques · M activos" */}
+      {/* Contador "N bloques, M activos" */}
       <Skeleton className="mb-4 h-4 w-48" />
 
       {/* Block cards: misma rejilla que SortableCard */}

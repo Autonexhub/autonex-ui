@@ -73,8 +73,8 @@ export const TableSkeleton = ({ rows = 6, columns = 5, headers, checkboxColumn =
 export const AudioPlayerSkeleton = ({ className }: { className?: string }) => {
   return (
     <div className={`flex items-center gap-3 ${className ?? ""}`}>
-      {/* Calca la anatomía real del reproductor: -5s · play · +10s · tiempo ·
-          onda · duración · chip de velocidad · descargar */}
+      {/* Calca la anatomía real del reproductor: -5s, play, +10s, tiempo,
+          onda, duración, chip de velocidad y descargar */}
       <Skeleton className="size-8 shrink-0 rounded-full" />
       <Skeleton className="size-10 shrink-0 rounded-full" />
       <Skeleton className="size-8 shrink-0 rounded-full" />

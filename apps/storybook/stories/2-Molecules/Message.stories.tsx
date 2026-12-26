@@ -44,7 +44,7 @@ export const Default: Story = {
         <MessageAvatar><Avatar><AvatarFallback>IA</AvatarFallback></Avatar></MessageAvatar>
         <MessageContent>
           <Bubble variant="agent"><BubbleContent>Sí, el jueves a las 10:00 o el viernes a las 17:30. ¿Cuál te viene mejor?</BubbleContent></Bubble>
-          <MessageFooter>Agente IA · 10:42</MessageFooter>
+          <MessageFooter>Agente IA, 10:42</MessageFooter>
         </MessageContent>
       </Message>
     </div>

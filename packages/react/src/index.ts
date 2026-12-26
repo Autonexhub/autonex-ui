@@ -1,6 +1,7 @@
 // Utilities
 export { cn } from "./lib/utils"
 export { getLocale, setLocale } from "./lib/locale"
+export { formatDate, formatDateRange, formatNumber, formatPercent } from "./lib/format"
 
 // Hooks
 export { useIsMobile } from "./hooks/use-mobile"

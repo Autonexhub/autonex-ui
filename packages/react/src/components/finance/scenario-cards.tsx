@@ -40,7 +40,7 @@ export const DEFAULT_SCENARIO_CARDS_LABELS: ScenarioCardsLabels = {
   ofTarget: (pct) => `${pct} % del hito`,
   customers: "Centros",
   breakEven: "Break-even",
-  costsMissing: "n/d · faltan costes",
+  costsMissing: "Faltan costes",
   alreadyBreakEven: "ya",
   notInHorizon: "no en el horizonte",
   cashMin: "Caja mínima",
@@ -77,7 +77,7 @@ export function ScenarioCards({
   const sample = compare[cols[0]];
   return (
     <section className={cn("flex flex-col gap-3", className)} aria-labelledby="forecast-cards-title">
-      <h2 id="forecast-cards-title" className="text-base font-semibold tracking-tight text-foreground">
+      <h2 id="forecast-cards-title" className="text-base font-medium text-foreground">
         {labels.group(sample ? formatMonthAxis(sample.month) : "")}
       </h2>
       <div role="radiogroup" aria-label={labels.scenario} className="grid gap-3 sm:grid-cols-3">
@@ -120,15 +120,15 @@ export function ScenarioCards({
                 isActive && "border-foreground bg-muted/40",
               )}
             >
-              <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+              <div className="flex items-center gap-2 text-sm font-medium text-foreground">
                 <span className="w-4 shrink-0 border-t-2 border-dashed" style={{ borderColor: SCENARIO_COLORS[s] }} aria-hidden="true" />
                 {name}
               </div>
               <div>
-                <div className="text-[1.625rem] font-semibold leading-[1.1] tracking-[-0.02em] tabular-nums text-foreground">{formatCentsRound(c.arr_dec_cents)}</div>
+                <div className="text-2xl font-semibold tabular-nums text-foreground">{formatCentsRound(c.arr_dec_cents)}</div>
                 <div className="mt-1 text-xs text-muted-foreground tabular-nums">
                   ARR {formatMonthAxis(c.month)}
-                  {c.arr_target_pct !== null && ` · ${labels.ofTarget(int(c.arr_target_pct))}`}
+                  {c.arr_target_pct !== null && `, ${labels.ofTarget(int(c.arr_target_pct))}`}
                 </div>
               </div>
               <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm tabular-nums">

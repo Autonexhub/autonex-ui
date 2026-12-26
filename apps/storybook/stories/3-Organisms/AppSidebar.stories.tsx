@@ -36,9 +36,9 @@ Sin cabecera de organización: el selector vive arriba del rail. Empieza por el 
 (17px, Inter 600, \`tracking-tight\`) y solo lista los módulos de ese reino. Pie: cuota de minutos
 (el usuario está en el rail). **Plegada desaparece** (se desliza bajo el rail).
 
-**Ítems** (01/09 y 03/09): 32px (en px, no rem: con la base a 15px \`h-8\` daba 30px) · texto 13px
-peso 380 · iconos Phosphor *light* 18px · gap 16px · títulos de sección 11px medium con aire 8/4px ·
-activo = **píldora gris** (\`bg-sidebar-accent\`, #E9E9EB) con tinta sin bold ·
+**Ítems** (01/09 y 03/09): 32px (en px, no rem: con la base a 15px \`h-8\` daba 30px), texto 14px,
+iconos Phosphor *light* 18px, gap 16px, títulos de sección 12px medium con aire 8/4px,
+activo = **píldora gris** (\`bg-sidebar-accent\`, #E9E9EB) con tinta sin bold,
 hover = **gris suave** (\`bg-sidebar-accent/60\`; el blanco de antes no se veía sobre la tarjeta blanca).
 
 Decisión 29/10: se probó la píldora blanca con filo y sombra estilo Intercom (exigía teñir la tarjeta

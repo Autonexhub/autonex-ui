@@ -12,7 +12,7 @@ export function SectionHeader({ title, actions, prefixAction }: SectionHeaderPro
       <div className="flex items-center justify-between h-12 px-5">
         <div className="flex items-center gap-2.5">
           {prefixAction}
-          <h1 className="text-[14px] font-medium text-foreground tracking-[-0.006em]">
+          <h1 className="text-sm font-medium text-foreground">
             {title}
           </h1>
         </div>

@@ -37,7 +37,7 @@ type Story = StoryObj;
 
 const Card = ({ title, children }: { title: string; children: ReactNode }) => (
   <div className="max-w-2xl rounded-[10px] border border-border bg-card px-4 pb-3 pt-3.5">
-    <h3 className="mb-3 text-[0.9rem] font-semibold text-foreground">{title}</h3>
+    <h3 className="mb-3 text-sm font-medium text-foreground">{title}</h3>
     {children}
   </div>
 );
@@ -79,7 +79,7 @@ function stats(o: FinanceOverview): FinanceStatProps[] {
       value: result.month_cents !== undefined ? formatCentsSigned(result.month_cents) : '—',
       negative: (result.month_cents ?? 0) < 0,
       estimate: result.costs_incomplete,
-      note: result.costs_incomplete ? `${ref} · sin compras en Holded` : ref,
+      note: result.costs_incomplete ? `${ref}, sin compras en Holded` : ref,
     });
   }
   out.push({
@@ -122,7 +122,7 @@ export const CincoCifrasConRunway: Story = {
 /** Área real en tinta, previsión base en azul discontinuo y colchón en gris punteado. */
 export const CajaRealYPrevision: Story = {
   render: () => (
-    <Card title="Caja · real y previsión">
+    <Card title="Caja real y prevista">
       <CashOverviewChart series={cashMonthly(overviewFixture.cash)} cushionCents={overviewFixture.cash.cushion_cents} asOf={overviewFixture.cash.as_of} height={250} storageKey={null} />
     </Card>
   ),
@@ -133,7 +133,7 @@ const pva = overviewFixture.plan_vs_actual as PlanVsActual;
 /** Lo que trae la API el 6-nov: octubre es el punto de partida del plan (sin desvío) y noviembre va a fecha, en gris y sin puntuar. */
 export const PlanVsRealPuntoDePartida: Story = {
   render: () => (
-    <Card title="Vs plan Road to €1M ARR · escenario Cielo">
+    <Card title="Vs plan Road to €1M ARR, escenario Cielo">
       <PlanVsActualTable data={pva} />
     </Card>
   ),
@@ -142,7 +142,7 @@ export const PlanVsRealPuntoDePartida: Story = {
 /** Un mes cerrado después del arranque: facturado frente a plan de facturado, desvío con ▲▼ en verde o rojo. */
 export const PlanVsRealMesCerradoPuntuado: Story = {
   render: () => (
-    <Card title="Vs plan Road to €1M ARR · escenario Cielo">
+    <Card title="Vs plan Road to €1M ARR, escenario Cielo">
       <PlanVsActualTable
         data={{
           ...pva,

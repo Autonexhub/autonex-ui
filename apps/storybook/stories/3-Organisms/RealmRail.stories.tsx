@@ -18,8 +18,8 @@ const meta: Meta<typeof RealmRail> = {
       description: {
         component: `
 **Qué es:** la navegación principal. Arriba la **organización** (selector), después los **reinos**
-— Agentes IA · Operaciones · CRM —, un separador y los **contextos** que el usuario puede ver
-(Admin · Finanzas · DevOps). Abajo **Buscar** (⌘K), **Rambo IA** (abre el panel derecho)
+(Agentes IA, Operaciones y CRM), un separador y los **contextos** que el usuario puede ver
+(Admin, Finanzas y DevOps). Abajo **Buscar** (⌘K), **Rambo IA** (abre el panel derecho)
 y el **avatar** con el menú de usuario.
 
 **Estados:**

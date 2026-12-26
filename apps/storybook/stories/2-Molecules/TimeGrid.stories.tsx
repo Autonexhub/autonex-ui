@@ -46,8 +46,8 @@ export const Clases: StoryObj = {
         }))}
         renderItem={(s, { hovered, height }) => (
           <>
-            <div className="font-semibold tabular-nums text-muted-foreground">{s.start}–{s.end}</div>
-            <div className={hovered ? 'font-semibold' : 'truncate font-semibold'}>{s.title}</div>
+            <div className="font-medium tabular-nums text-muted-foreground">{s.start}–{s.end}</div>
+            <div className={hovered ? 'font-medium' : 'truncate font-medium'}>{s.title}</div>
             {(hovered || height > 42) && <div className="truncate text-muted-foreground">{s.who}</div>}
           </>
         )}
@@ -64,9 +64,9 @@ export const Agenda: StoryObj = {
   render: function Agenda() {
     const [blocked, setBlocked] = useState<Record<string, TimeGridArea[]>>({ '3': [{ start: '11:00', end: '12:00', className: 'bg-muted', title: 'Bloqueado' }] });
     const items: Block[] = [
-      { id: 'i1', col: '0', start: '10:00', end: '10:30', kind: 'interview', title: 'Laura Vidal · Account Executive' },
+      { id: 'i1', col: '0', start: '10:00', end: '10:30', kind: 'interview', title: 'Laura Vidal, Account Executive' },
       { id: 'b1', col: '1', start: '12:00', end: '13:00', kind: 'busy', title: 'Ocupado' },
-      { id: 'i2', col: '4', start: '16:00', end: '16:45', kind: 'interview', title: 'Marc Soler · Backend' },
+      { id: 'i2', col: '4', start: '16:00', end: '16:45', kind: 'interview', title: 'Marc Soler, Backend' },
     ];
     return (
       <TimeGrid
@@ -84,8 +84,8 @@ export const Agenda: StoryObj = {
         itemStyle={(b) => (b.kind === 'interview' ? { borderLeft: '3px solid var(--primary)' } : {})}
         renderItem={(b) => (
           <>
-            <div className="font-semibold tabular-nums text-muted-foreground">{b.start}–{b.end}</div>
-            <div className="truncate font-semibold">{b.title}</div>
+            <div className="font-medium tabular-nums text-muted-foreground">{b.start}–{b.end}</div>
+            <div className="truncate font-medium">{b.title}</div>
           </>
         )}
       />

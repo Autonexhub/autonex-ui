@@ -96,7 +96,7 @@ export const DEFAULT_FORECAST_DRIVERS_LABELS: ForecastDriversLabels = {
   },
   loadFixed: "cargar ↓",
   editFixed: "editar ↓",
-  flowNote: ({ demos, proposals }) => `${demos} demos · ${proposals} propuestas al mes`,
+  flowNote: ({ demos, proposals }) => `${demos} demos y ${proposals} propuestas al mes`,
   order: {
     proposal_gt_demo: "La tasa de propuesta no puede superar la de demo (son acumuladas sobre discoveries).",
     close_gt_proposal: "La tasa de firma no puede superar la de propuesta (son acumuladas sobre discoveries).",
@@ -122,7 +122,7 @@ export const DEFAULT_FORECAST_DRIVERS_LABELS: ForecastDriversLabels = {
 };
 
 type NumKey = Exclude<keyof PlanLevers, "hires">;
-/** int: entero · num: hasta 2 decimales · eur: céntimos · pct: % tal cual (churn) · rate: fracción 0–1 que se edita como % con un decimal. */
+/** int: entero; num: hasta 2 decimales; eur: céntimos; pct: % tal cual (churn); rate: fracción 0–1 que se edita como % con un decimal. */
 type Kind = "int" | "num" | "eur" | "pct" | "rate";
 type Driver = { key: NumKey; kind: Kind; max: number };
 
@@ -276,7 +276,7 @@ function GroupHead({ children, aside, first }: { children: ReactNode; aside?: Re
   return (
     <tr>
       <th colSpan={3} scope="colgroup" className={cn("pb-1 text-left", first ? "pt-2" : "pt-4")}>
-        <span className="flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
           {children}
           {aside}
         </span>
@@ -396,7 +396,7 @@ export function ForecastDrivers({
     <Card className="flex flex-col gap-4 p-4">
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-foreground">{labels.title}</h2>
+          <h2 className="text-sm font-medium text-foreground">{labels.title}</h2>
           {historyNotes && historyNotes.length > 0 && (
             <InfoTip label={labels.methodology}>
               <ul className="list-disc space-y-0.5 pl-4">
@@ -494,7 +494,7 @@ export function ForecastDrivers({
 
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{labels.hires.title}</h3>
+          <h3 className="text-xs text-muted-foreground">{labels.hires.title}</h3>
           <Button
             variant="ghost"
             size="sm"

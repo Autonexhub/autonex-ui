@@ -89,7 +89,7 @@ export const ChannelStackedHourlyChart = ({
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-foreground tracking-tight">
+        <h2 className="text-base font-medium text-foreground">
           {labels.title}
         </h2>
       </div>

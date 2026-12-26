@@ -95,13 +95,13 @@ export const Shapes: Story = {
         <Avatar className="h-9 w-9">
           <AvatarFallback>BP</AvatarFallback>
         </Avatar>
-        <span className="text-xs text-muted-foreground">circle · personas</span>
+        <span className="text-xs text-muted-foreground">Personas</span>
       </div>
       <div className="flex flex-col items-center gap-2">
         <Avatar shape="square" className="h-9 w-9">
           <AvatarFallback>E</AvatarFallback>
         </Avatar>
-        <span className="text-xs text-muted-foreground">square · organización</span>
+        <span className="text-xs text-muted-foreground">Organizaciones</span>
       </div>
     </div>
   ),

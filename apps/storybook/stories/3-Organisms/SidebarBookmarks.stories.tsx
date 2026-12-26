@@ -117,7 +117,7 @@ function Demo({ initial }: { initial: Mod[] }) {
         onRemove={(id) => setBookmarks((list) => list.filter((b) => b.id !== id))}
         onReorder={reorder}
       />
-      <div className="mb-1 flex h-[36px] shrink-0 items-center px-2.5 text-[17px] font-semibold tracking-tight text-foreground">
+      <div className="mb-1 flex h-[36px] shrink-0 items-center px-2.5 text-lg font-semibold tracking-tight text-foreground">
         Agentes IA
       </div>
       {item('metrics', true)}
@@ -167,7 +167,7 @@ export const AdministrarMarcadores: Story = {
         <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
           Administrar marcadores
         </Button>
-        <p className="mt-2 text-xs text-muted-foreground">Orden actual: {bookmarks.map((b) => b.label).join(' · ')}</p>
+        <p className="mt-2 text-xs text-muted-foreground">Orden actual: {bookmarks.map((b) => b.label).join(', ')}</p>
         <SidebarBookmarksDialog
           open={open}
           onOpenChange={setOpen}

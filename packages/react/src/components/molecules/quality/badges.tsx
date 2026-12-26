@@ -17,8 +17,6 @@ export interface GateBadgeProps {
   state: GateState;
   /** El dato no identifica bien el caso (p. ej. recontacto cuando el teléfono no es el de quien llama). */
   lowConfidence?: boolean;
-  /** Nombre de la puerta: pinta «label · estado». */
-  label?: string;
   labels?: GateBadgeLabels;
   lowConfidenceLabel?: string;
   /** Dónde va el aviso de poca confianza. */
@@ -31,7 +29,7 @@ export const DEFAULT_LOW_CONFIDENCE_LABEL = "Dato poco fiable";
 
 /** Estado de una puerta RAP: abierta (verde), cerrada (roja) o sin medir (gris). */
 export function GateBadge({
-  state, lowConfidence, label, labels, lowConfidenceLabel = DEFAULT_LOW_CONFIDENCE_LABEL, detail = "stack", className,
+  state, lowConfidence, labels, lowConfidenceLabel = DEFAULT_LOW_CONFIDENCE_LABEL, detail = "stack", className,
 }: GateBadgeProps) {
   const l = { ...DEFAULT_GATE_LABELS, ...labels };
   return (
@@ -43,7 +41,6 @@ export function GateBadge({
       data-state={state === true ? "open" : state === false ? "closed" : "unmeasured"}
       className={className}
     >
-      {label ? <span>{label} ·</span> : null}
       {state === true ? l.open : state === false ? l.closed : l.unmeasured}
     </BadgeWithDetail>
   );

@@ -76,7 +76,7 @@ export function CashFlowTable({
             className={cn(
               "sticky left-0 z-10 whitespace-nowrap px-3 py-1.5 text-left",
               isClosing ? "bg-muted" : "bg-card",
-              strong ? "font-semibold text-foreground" : "font-normal text-foreground/80",
+              strong ? "font-medium text-foreground" : "font-normal text-foreground/80",
             )}
           >
             <span className="flex items-center gap-1.5" style={{ paddingLeft: depth * 16 }}>
@@ -112,7 +112,7 @@ export function CashFlowTable({
                   "whitespace-nowrap px-2.5 py-1.5 text-right",
                   cell.tone === "bad" ? "text-destructive" : strong ? "text-foreground" : "text-foreground/80",
                   strong && "font-medium",
-                  low && "bg-warning-soft font-semibold",
+                  low && "bg-warning-soft font-medium",
                   selected === columns[i]?.start && !low && "bg-muted/60",
                 )}
                 title={low ? labels.belowCushion : undefined}
@@ -121,7 +121,7 @@ export function CashFlowTable({
               </td>
             );
           })}
-          <td className={cn("whitespace-nowrap border-l px-3 py-1.5 text-right", strong && "font-semibold", totCell?.tone === "bad" ? "text-destructive" : "text-foreground")}>
+          <td className={cn("whitespace-nowrap border-l px-3 py-1.5 text-right", strong && "font-medium", totCell?.tone === "bad" ? "text-destructive" : "text-foreground")}>
             {totCell?.text ?? ""}
           </td>
         </tr>

@@ -168,7 +168,7 @@ export const DEMO_TODAY = new Date(2026, 9, 29); // 29 oct 2026
 type ModuleRow = [string, IconType, boolean?];
 
 /** Lista de módulos del reino (el contenido de `SidebarShell` en OperationsSidebar):
- *  Marcadores · título del reino · módulos. "Todas" lleva su caret y los canales
+ *  Marcadores, título del reino y módulos. "Todas" lleva su caret y los canales
  *  cuelgan en UNA sub-lista con línea a la izquierda, como el Collapsible real. */
 export function DemoModulesBody({ realm, active, bookmarks = true }: { realm: RealmId; active?: string; bookmarks?: boolean }) {
   const items = REALM_MODULES[realm];
@@ -185,7 +185,7 @@ export function DemoModulesBody({ realm, active, bookmarks = true }: { realm: Re
   return (
     <div className="flex w-full min-w-0 flex-col gap-0.5 p-2">
       {bookmarks && <SidebarBookmarksItem bookmarks={DEMO_BOOKMARKS} onRemove={noop} onReorder={noop} />}
-      <div className="mb-1 flex h-[36px] shrink-0 items-center px-2.5 text-[17px] font-semibold tracking-tight text-foreground">
+      <div className="mb-1 flex h-[36px] shrink-0 items-center px-2.5 text-lg font-semibold tracking-tight text-foreground">
         {REALM_LABELS[realm]}
       </div>
       {blocks.map((b, i) => {

@@ -14,7 +14,7 @@ export type PersonAvatarSize = "xs" | "sm";
 export interface PersonAvatarProps {
   /** `null` = sin asignar: círculo de línea discontinua. */
   person: PersonAvatarPerson | null | undefined;
-  /** `xs` 20px (menús, etiquetas en línea) · `sm` 24px (filas, tarjetas). Por defecto `sm`. */
+  /** `xs` 20px (menús, etiquetas en línea); `sm` 24px (filas, tarjetas). Por defecto `sm`. */
   size?: PersonAvatarSize;
   /** Texto del hueco vacío (title + aria-label). Por defecto, "Sin asignar". */
   emptyLabel?: string;
@@ -22,8 +22,8 @@ export interface PersonAvatarProps {
 }
 
 const SIZES: Record<PersonAvatarSize, string> = {
-  xs: "size-5 text-[10px]",
-  sm: "size-6 text-[11px]",
+  xs: "size-5 text-xs",
+  sm: "size-6 text-xs",
 };
 
 /**

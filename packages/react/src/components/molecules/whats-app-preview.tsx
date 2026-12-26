@@ -56,7 +56,7 @@ export function WhatsAppPreview({
     <div className={`rounded-lg bg-[#e5ddd5] p-3 dark:bg-[#0b141a] ${className ?? ''}`} style={{ minHeight }}>
       <div className="max-w-full rounded-lg rounded-tl-none bg-white p-2 shadow-xs dark:bg-[#202c33]">
         {header && (
-          <p className="text-[13px] font-semibold text-[#111b21] dark:text-[#e9edef]">{header}</p>
+          <p className="text-[13px] font-medium text-[#111b21] dark:text-[#e9edef]">{header}</p>
         )}
         <p className="whitespace-pre-wrap text-[13px] leading-[1.4] text-[#111b21] dark:text-[#e9edef]">
           {hasBody ? body : emptyLabel}

@@ -134,7 +134,7 @@ export function QuotaCard({ view: data, collapsed, today, labels = defaultQuotaL
       </PopoverTrigger>
       <PopoverContent className="w-72 p-0 overflow-hidden" align="start" side="right">
         <div className="px-3 py-2.5 border-b">
-          <div className="text-sm font-semibold">{isAggregate ? l.globalTitle : (data.pack_name ?? l.title)}</div>
+          <div className="text-sm font-medium">{isAggregate ? l.globalTitle : (data.pack_name ?? l.title)}</div>
           <div className="mt-0.5 text-xs text-muted-foreground">{l.currentMonth}</div>
         </div>
         <div className="px-3 py-2.5 border-b bg-muted/20">
@@ -149,7 +149,7 @@ export function QuotaCard({ view: data, collapsed, today, labels = defaultQuotaL
         </div>
         {isAggregate && data.per_org && data.per_org.length > 0 && (
           <div className="py-1 max-h-[40vh] overflow-y-auto">
-            <div className="px-3 py-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">{l.perOrg(data.per_org.length)}</div>
+            <div className="px-3 py-1 text-xs text-muted-foreground">{l.perOrg(data.per_org.length)}</div>
             {data.per_org.map((o) => {
               const pctOrg = o.pack_minutes > 0 ? Math.min(100, Math.round((o.minutes_used / o.pack_minutes) * 100)) : 0;
               return (

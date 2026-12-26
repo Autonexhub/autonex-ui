@@ -62,7 +62,7 @@ function Action({ action, renderLink }: { action: NonNullable<FinanceAlert["acti
 }
 
 /**
- * «Alertas» compacta (05-rediseno.md §0.4): tabla de máx. 5 filas · tipo · descripción · importe · acción,
+ * «Alertas» compacta (05-rediseno.md §0.4): tabla de máx. 5 filas con tipo, descripción, importe y acción,
  * ordenada por la API por importe en juego. El resto, plegado. Los enlaces internos los pinta `renderLink`
  * (la app pasa su router); los externos, un `<a>`. Las cabeceras ordenan (asc → desc → sin orden; sin orden, el de la
  * API) antes de plegar: se ven las 5 primeras del orden elegido.
@@ -99,7 +99,7 @@ export function AlertsTable({
   return (
     <Card className={cn("overflow-hidden p-0", className)}>
       <div className="flex items-baseline justify-between gap-3 border-b px-4 py-3">
-        <h2 className="text-sm font-semibold text-foreground">
+        <h2 className="text-sm font-medium text-foreground">
           {title ?? labels.title}
           <span className="ml-2 font-normal text-muted-foreground tabular-nums">{count}</span>
         </h2>

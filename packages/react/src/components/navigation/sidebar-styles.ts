@@ -18,7 +18,7 @@
 
 /** Ítem de navegación: base común (texto, aire, radio). */
 export const sidebarItemBase =
-  "flex w-full items-center gap-4 rounded-lg px-2.5 text-[13px] font-[380] transition-colors"
+  "flex w-full items-center gap-4 rounded-lg px-2.5 text-sm transition-colors"
 
 /** Ítem activo: píldora gris más oscura con tinta, sin bold (03/09). */
 export const sidebarItemActive = "bg-sidebar-accent text-foreground font-normal"
@@ -40,7 +40,7 @@ export const sidebarIconClass = "size-[18px] shrink-0"
 
 /** Título de sección (eyebrow): 11px medium con aire entre módulos. */
 export const sidebarSectionLabel =
-  "mt-1.5 mb-0.5 flex h-[32px] shrink-0 items-center px-3 text-[11px] font-medium uppercase tracking-wider text-sidebar-foreground"
+  "mt-1.5 mb-0.5 flex h-[32px] shrink-0 items-center px-3 text-xs text-muted-foreground"
 
 /** Chincheta de Marcadores: hermana del enlace (fuera del <a>, superpuesta a la
  *  derecha) dentro de un envoltorio `group/nav relative`. Invisible hasta el

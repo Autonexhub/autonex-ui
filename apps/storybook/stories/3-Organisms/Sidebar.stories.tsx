@@ -120,9 +120,9 @@ function BasicSidebarExample() {
         <SidebarHeader className="p-4">
           <div className="flex items-center gap-2">
             <div className="h-8 w-8 rounded-lg bg-brand flex items-center justify-center">
-              <span className="text-brand-foreground font-bold text-sm">M</span>
+              <span className="text-brand-foreground text-sm font-medium">M</span>
             </div>
-            <span className="font-semibold">Marta</span>
+            <span className="font-medium">Marta</span>
           </div>
         </SidebarHeader>
         <SidebarContent>
@@ -199,9 +199,9 @@ function CollapsibleMenuExample() {
         <SidebarHeader className="p-4">
           <div className="flex items-center gap-2">
             <div className="h-8 w-8 rounded-lg bg-brand flex items-center justify-center">
-              <span className="text-brand-foreground font-bold text-sm">M</span>
+              <span className="text-brand-foreground text-sm font-medium">M</span>
             </div>
-            <span className="font-semibold">Marta</span>
+            <span className="font-medium">Marta</span>
           </div>
         </SidebarHeader>
         <SidebarContent>
@@ -289,7 +289,7 @@ function IconOnlyExample() {
       <Sidebar collapsible="icon">
         <SidebarHeader className="p-2">
           <div className="h-8 w-8 rounded-lg bg-brand flex items-center justify-center mx-auto">
-            <span className="text-brand-foreground font-bold text-sm">M</span>
+            <span className="text-brand-foreground text-sm font-medium">M</span>
           </div>
         </SidebarHeader>
         <SidebarContent>
@@ -348,9 +348,9 @@ function FloatingExample() {
         <SidebarHeader className="p-4">
           <div className="flex items-center gap-2">
             <div className="h-8 w-8 rounded-lg bg-brand flex items-center justify-center">
-              <span className="text-brand-foreground font-bold text-sm">M</span>
+              <span className="text-brand-foreground text-sm font-medium">M</span>
             </div>
-            <span className="font-semibold">Marta</span>
+            <span className="font-medium">Marta</span>
           </div>
         </SidebarHeader>
         <SidebarContent>

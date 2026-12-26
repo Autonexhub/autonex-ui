@@ -106,7 +106,7 @@ export function SidebarNavItem({
         <>
           <span className="min-w-0 flex-1 truncate">{label}</span>
           {badge && (
-            <Badge variant="secondary" className="h-4 shrink-0 px-1.5 text-[10px] font-medium">
+            <Badge variant="secondary" className="shrink-0">
               {badge}
             </Badge>
           )}

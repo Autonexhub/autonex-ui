@@ -247,7 +247,7 @@ export const Calidad: Story = {
       <Grupo titulo="Puertas">
         <GateBadge state={true} />
         <GateBadge state={null} />
-        <GateBadge state={false} label="Sin recontacto" lowConfidence detail="inline" />
+        <GateBadge state={false} lowConfidence detail="inline" />
       </Grupo>
       <div className="flex flex-col gap-3">
         <p className="text-sm text-muted-foreground">Veredicto</p>

@@ -1,6 +1,5 @@
-import { Globe } from "@phosphor-icons/react"
 import { ChartEmpty } from "./chart-empty"
-import { Badge } from "../ui/badge"
+import { formatNumber, formatPercent } from "../../lib/format"
 import { Progress } from "../ui/progress"
 import type { CSSProperties } from "react"
 
@@ -44,7 +43,7 @@ export interface LanguageDistributionChartProps {
   labels?: Partial<LanguageDistributionChartLabels>
 }
 
-// Sin banderas: el idioma se identifica por su nombre + el código ISO en un Badge.
+// Sin banderas ni código: el idioma se identifica por su nombre.
 const BAR_COLORS = ["var(--chart-1)", "var(--chart-4)", "var(--chart-6)", "var(--chart-5)", "var(--chart-3)", "var(--chart-2)"]
 
 export const LanguageDistributionChart = ({ data, total, labels: labelsProp }: LanguageDistributionChartProps) => {
@@ -54,7 +53,7 @@ export const LanguageDistributionChart = ({ data, total, labels: labelsProp }: L
   if (!data.length || onlySpanish) {
     return (
       <div>
-        <h3 className="mb-4 text-base font-semibold tracking-tight text-foreground">{labels.title}</h3>
+        <h3 className="mb-4 text-base font-medium text-foreground">{labels.title}</h3>
         <ChartEmpty title={onlySpanish ? labels.onlySpanish : labels.noData} height={160} />
       </div>
     )
@@ -62,38 +61,27 @@ export const LanguageDistributionChart = ({ data, total, labels: labelsProp }: L
 
   return (
     <div>
-      <h3 className="mb-4 text-base font-semibold tracking-tight text-foreground">{labels.title}</h3>
-      <div className="space-y-2.5">
+      <h3 className="mb-4 text-base font-medium text-foreground">{labels.title}</h3>
+      <div className="flex flex-col gap-3">
         {data.map((item, i) => {
           const name = labels.languageName(item.lang)
-          const pct = total > 0 ? ((item.cnt / total) * 100).toFixed(1) : "0"
+          const share = total > 0 ? Math.round((item.cnt / total) * 1000) / 10 : 0
           const color = BAR_COLORS[i % BAR_COLORS.length]
           return (
-            <div key={item.lang} className="flex items-center gap-3">
-              <div className="flex w-10 shrink-0 items-center justify-center">
-                {item.lang ? (
-                  <Badge variant="secondary" className="w-full justify-center uppercase tabular-nums">
-                    {item.lang}
-                  </Badge>
-                ) : (
-                  <Globe className="h-5 w-5 text-muted-foreground" />
-                )}
+            <div key={item.lang} className="flex flex-col gap-1">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-sm font-medium text-foreground">{name}</span>
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  {formatNumber(item.cnt)} ({formatPercent(item.cnt, total, 1)})
+                </span>
               </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-sm font-medium text-foreground">{name}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {item.cnt} ({pct}%)
-                  </span>
-                </div>
-                <Progress
-                  value={Math.max(parseFloat(pct), 1)}
-                  aria-label={name}
-                  aria-valuenow={parseFloat(pct)}
-                  className="*:data-[slot=progress-indicator]:bg-(--bar)"
-                  style={{ "--bar": color } as CSSProperties}
-                />
-              </div>
+              <Progress
+                value={Math.max(share, 1)}
+                aria-label={name}
+                aria-valuenow={share}
+                className="*:data-[slot=progress-indicator]:bg-(--bar)"
+                style={{ "--bar": color } as CSSProperties}
+              />
             </div>
           )
         })}

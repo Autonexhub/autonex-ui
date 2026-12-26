@@ -80,11 +80,11 @@ export const EmailTimingChart = ({
           {period === "24h" ? labels.last24h : labels.last30d}
           {!loading && (
             <>
-              {" · "}
+              {", "}
               {labels.sentCount(totalSent)}
               {totalFailed > 0 && (
                 <>
-                  {" · "}
+                  {", "}
                   {labels.failedCount(totalFailed)}
                 </>
               )}

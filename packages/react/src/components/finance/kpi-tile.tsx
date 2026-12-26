@@ -103,7 +103,7 @@ export function KpiTile({
       {(sub || estimate) && (
         <div className="mt-0.5 truncate text-xs text-muted-foreground tabular-nums">
           {sub}
-          {estimate && <span>{sub ? " · " : ""}{labels.estimatedShort}</span>}
+          {estimate && <span>{sub ? ", " : ""}{labels.estimatedShort}</span>}
         </div>
       )}
     </>

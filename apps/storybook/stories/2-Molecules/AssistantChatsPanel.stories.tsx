@@ -12,7 +12,7 @@ const meta: Meta<typeof AssistantChatsPanel> = {
     docs: {
       description: {
         component:
-          'Historial de chats: panel derecho en la variante flotante `inline` del `Sheet`, con buscador, fila "Nueva conversación", lista (título + autor · fecha), renombrar en línea y borrar con `AlertDialog`. Presentacional: la lista, `loading`, `error` y `query` los aporta la app.',
+          'Historial de chats: panel derecho en la variante flotante `inline` del `Sheet`, con buscador, fila "Nueva conversación", lista (título, autor y fecha), renombrar en línea y borrar con `AlertDialog`. Presentacional: la lista, `loading`, `error` y `query` los aporta la app.',
       },
     },
   },

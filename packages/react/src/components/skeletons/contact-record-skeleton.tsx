@@ -3,7 +3,7 @@ import { Card } from '../ui/card';
 
 /**
  * Skeleton de la ficha de contacto — calca las TRES columnas reales de
- * `ContactoDetalle` (340px · 1fr · 340px, mismo grid y mismo `xl:flex-1`)
+ * `ContactoDetalle` (340px, 1fr, 340px, mismo grid y mismo `xl:flex-1`)
  * con alturas mínimas estables para que nada salte al llegar los datos:
  * identidad (fila "‹ Contactos" + avatar + nombre + teléfono/email + propiedades),
  * centro (Resumen de conversaciones + Actividad), derecha (Resumen para agente

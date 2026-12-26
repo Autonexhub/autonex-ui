@@ -9,9 +9,9 @@ export interface MilestoneProgressLabels {
   title: string;
   info: string;
   none: string;
-  /** «ARR hoy 49 K€ de 166 K€ · mar 27 · 30 %». */
+  /** «Hoy 49 K€ al año, el 30 % de los 166 K€ de mar 27». */
   line: (v: { now: string; target: string; month: string; pct: string }) => string;
-  /** «faltan 117 K€ · 12 K€ de MRR nuevo al mes». */
+  /** «Faltan 117.000 €, con 12.000 € de ingreso mensual nuevo cada mes». */
   gap: (v: { gap: string; mrr: string }) => string;
   gapOnly: (v: { gap: string }) => string;
   aria: (target: string) => string;
@@ -21,9 +21,9 @@ export const DEFAULT_MILESTONE_PROGRESS_LABELS: MilestoneProgressLabels = {
   title: "Siguiente hito",
   info: "Los hitos del plan son los del escenario Cielo: es el que el plan quiere alcanzar.",
   none: "Sin hitos pendientes",
-  line: ({ now, target, month, pct }) => `ARR hoy ${now} de ${target} · ${month} · ${pct} %`,
-  gap: ({ gap, mrr }) => `faltan ${gap} · ${mrr} de MRR nuevo al mes`,
-  gapOnly: ({ gap }) => `faltan ${gap}`,
+  line: ({ now, target, month, pct }) => `Hoy ${now} al año, el ${pct} % de los ${target} de ${month}`,
+  gap: ({ gap, mrr }) => `Faltan ${gap}, con ${mrr} de ingreso mensual nuevo cada mes`,
+  gapOnly: ({ gap }) => `Faltan ${gap}`,
   aria: (target) => `Avance hacia el hito de ${target}`,
 };
 
@@ -36,8 +36,8 @@ export interface MilestoneProgressValue {
 }
 
 /**
- * «Siguiente hito» del Plan (R1): barra de avance del ARR de hoy hacia el hito de Cielo («ARR hoy 49 K€ de 166 K€ ·
- * mar 27 · 30 %») y debajo lo que falta y el MRR nuevo al mes que haría falta. Sin hito pendiente, lo dice.
+ * «Siguiente hito» del Plan (R1): barra de avance del ARR de hoy hacia el hito de Cielo («Hoy 49 K€ al
+ * año, el 30 % de los 166 K€ de mar 27») y debajo lo que falta y el ingreso mensual nuevo que haría falta. Sin hito pendiente, lo dice.
  */
 export function MilestoneProgress({
   milestone,
@@ -52,7 +52,7 @@ export function MilestoneProgress({
   if (!milestone) {
     return (
       <Card className={cn("flex items-center gap-2 px-6 py-4", className)}>
-        <h2 className="text-sm font-semibold text-foreground">{labels.title}</h2>
+        <h2 className="text-sm font-medium text-foreground">{labels.title}</h2>
         <span className="text-sm text-muted-foreground">{labels.none}</span>
       </Card>
     );
@@ -65,7 +65,7 @@ export function MilestoneProgress({
         <h2 className="text-xs font-medium">{labels.title}</h2>
         <InfoTip label={labels.title}>{labels.info}</InfoTip>
       </div>
-      <p className="text-base font-semibold tabular-nums text-foreground">
+      <p className="text-base font-medium tabular-nums text-foreground">
         {labels.line({ now: formatArrShort(milestone.arr_now_cents), target, month: formatMonthAxis(milestone.month), pct: formatMonthsNumber(Math.round(pct)) })}
       </p>
       <Progress value={pct} className="h-2" aria-label={labels.aria(target)} />

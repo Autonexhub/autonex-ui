@@ -150,25 +150,26 @@ export const ChartColors: Story = {
   ),
 };
 
+const letters = [
+  { name: 'Título de página', use: '24 px, 600', className: 'text-2xl font-semibold tracking-tight' },
+  { name: 'Título de tarjeta o ventana', use: '16 px, 500', className: 'text-base font-medium' },
+  { name: 'Nombre de la fila, botón o etiqueta', use: '14 px, 500', className: 'text-sm font-medium' },
+  { name: 'Texto', use: '14 px, 400', className: 'text-sm' },
+  { name: 'Texto secundario', use: '14 px, 400 en gris', className: 'text-sm text-muted-foreground' },
+  { name: 'Detalle', use: '12 px, 400 en gris', className: 'text-xs text-muted-foreground' },
+  { name: 'Código e identificadores', use: '14 px, letra de código', className: 'font-mono text-sm' },
+];
+
 export const Typography: Story = {
   render: () => (
-    <Section title="Tipografía" description="Inter Variable para toda la interfaz.">
-      <div className="space-y-3">
-        <p className="text-4xl font-medium tracking-tight">
-          Display · 36px medium
-        </p>
-        <p className="text-2xl font-medium tracking-tight">
-          Heading · 24px medium
-        </p>
-        <p className="text-lg font-medium">Subtitle · 18px medium</p>
-        <p className="text-sm">
-          Body · 14px regular — el tamaño base de la interfaz para la mayoría de
-          texto en tablas, tarjetas y formularios.
-        </p>
-        <p className="text-sm text-muted-foreground">
-          Muted · 14px — texto secundario y descripciones.
-        </p>
-        <p className="font-mono text-sm">Mono · métricas, IDs, timestamps</p>
+    <Section title="Tipografía" description="Inter Variable, con tres pesos: 600 solo en el título de la página y la cifra grande, 500 en títulos y nombres, 400 en el resto. Nada por debajo de 12 px.">
+      <div className="flex flex-col">
+        {letters.map(({ name, use, className }) => (
+          <div key={name} className="flex items-baseline justify-between gap-4 border-b border-border py-3 last:border-0">
+            <span className={className}>{name}</span>
+            <span className="text-xs text-muted-foreground">{use}</span>
+          </div>
+        ))}
       </div>
     </Section>
   ),

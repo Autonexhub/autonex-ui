@@ -64,7 +64,7 @@ export interface AppShellProps {
  * Chasis inset del panel (decisión Bruno 03/09 + reinos 29/10): lienzo gris
  * `bg-sidebar` bajo toda la superficie; rail y tarjeta de módulos fijos a la
  * izquierda; el contenido de la página es una tarjeta blanca flotante con la
- * cabecera dentro (`[trigger] Reino › Página › Entidad · Comentarios · Rambo IA`);
+ * cabecera dentro (`[trigger] Reino › Página › Entidad, Comentarios, Rambo IA`);
  * panel del asistente opcional a la derecha. Presentacional: no conoce el
  * router, la sesión ni los contextos; solo recibe slots, flags y etiquetas.
  */

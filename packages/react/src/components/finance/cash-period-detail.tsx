@@ -73,8 +73,8 @@ function LineRow({ line, labels, renderLink }: { line: CashPeriodLine; labels: C
         )}
         <span className="text-xs text-muted-foreground">
           {labels.kind[line.kind] ?? line.kind}
-          {line.date && ` · ${formatDayShort(line.date)}`}
-          {line.is_estimate && ` · ${labels.estimatedShort}`}
+          {line.date && `, ${formatDayShort(line.date)}`}
+          {line.is_estimate && `, ${labels.estimatedShort}`}
         </span>
       </div>
       <span className="shrink-0 tabular-nums text-foreground">{formatCentsRound(Math.abs(line.amount_cents))}</span>
@@ -119,7 +119,7 @@ function Column({
           <span className="size-2.5 rounded-[3px]" style={{ background: color }} />
           {title}
         </h3>
-        <span className="text-sm font-semibold tabular-nums text-foreground">{formatCentsRound(Math.abs(total))}</span>
+        <span className="text-sm font-medium tabular-nums text-foreground">{formatCentsRound(Math.abs(total))}</span>
       </header>
       {lines.length === 0 ? (
         <p className="py-3 text-sm text-muted-foreground">{empty}</p>
@@ -170,7 +170,7 @@ export function CashPeriodDetail({
     <Card className={cn("p-5", className)}>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-foreground">{period.label}</h2>
+          <h2 className="text-base font-medium text-foreground">{period.label}</h2>
           <p className="text-sm text-muted-foreground">{labels.detailClosing(formatCentsRound(period.closing_cents))}</p>
         </div>
         {onClose && (

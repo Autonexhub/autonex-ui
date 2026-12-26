@@ -46,7 +46,8 @@ interface IntegrationStatusProps {
 function statusDetail({ state, account, meta, error }: IntegrationStatusProps, labels?: Partial<IntegrationStatusLabels>) {
   if (state === 'error' && error) return error;
   const managed = state === 'platform' && (labels?.platform ?? defaultIntegrationStatusLabels.platform);
-  return [managed, account, meta].filter(Boolean).join(' · ');
+  const facts = [managed, account, meta].filter(Boolean);
+  return facts.length > 0 && <span className="flex flex-wrap gap-x-3">{facts.map((fact) => <span key={String(fact)}>{fact}</span>)}</span>;
 }
 
 export function IntegrationStatusBadge({ labels, detail = 'stack', className, ...status }: IntegrationStatusProps & {

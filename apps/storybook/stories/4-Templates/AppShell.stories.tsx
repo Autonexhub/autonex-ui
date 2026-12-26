@@ -38,8 +38,8 @@ const meta: Meta = {
 De izquierda a derecha, todo sobre el **lienzo** gris \`bg-sidebar\` (#F5F5F5, \`h-screen overflow-hidden\`):
 
 1. **Rail de reinos (48px)** sobre el lienzo, sin tarjeta: organización arriba, los **reinos**
-   (Agentes IA · Operaciones · CRM), separador, los **contextos** a los que tienes acceso
-   (Admin · Finanzas · DevOps) y abajo Buscar (⌘K), Rambo IA y el avatar.
+   (Agentes IA, Operaciones y CRM), separador, los **contextos** a los que tienes acceso
+   (Admin, Finanzas y DevOps) y abajo Buscar (⌘K), Rambo IA y el avatar.
    - Activo sobre el lienzo = **píldora blanca** con sombra mínima.
    - **Al pasar el ratón** (retardo 150ms) se despliega como **tarjeta blanca de alto completo**
      (208px, esquinas derechas redondeadas, \`shadow-elev\`) **por encima** de todo, sin mover la página.
@@ -52,8 +52,8 @@ De izquierda a derecha, todo sobre el **lienzo** gris \`bg-sidebar\` (#F5F5F5, \
    **Plegar** (botón de la cabecera) la **oculta entera**: se desliza por debajo del rail
    mientras el contenido se abre (300ms ease-out a la vez).
 3. **Tarjeta de contenido** \`bg-background rounded-xl border border-border shadow-elev\` con la
-   **cabecera dentro** (\`h-12 border-b\`): [plegar] **Reino › Página** (› Entidad en fichas) ·
-   Comentarios · botón **Rambo IA** en lila (\`bg-ai-soft text-ai\`, igual abierto que cerrado).
+   **cabecera dentro** (\`h-12 border-b\`): [plegar] **Reino › Página** (› Entidad en fichas),
+   Comentarios y botón **Rambo IA** en lila (\`bg-ai-soft text-ai\`, igual abierto que cerrado).
 4. **Panel de Rambo IA (400px, opcional)**: tarjeta a la derecha que **estrecha** el contenido.
    Es un slot (\`assistantPanel\`): ver 3-Organisms/AssistantSidePanel.
 
@@ -155,7 +155,7 @@ export const AlturaCompleta: Story = {
       {/* Patrón: h-full + flex; cada panel scrollea por dentro. Nunca calc(100vh). */}
       <div className="flex h-full overflow-hidden">
         <div className="flex w-80 shrink-0 flex-col border-r border-border">
-          <div className="flex h-12 shrink-0 items-center border-b border-border px-4 text-sm font-semibold">Conversaciones</div>
+          <div className="flex h-12 shrink-0 items-center border-b border-border px-4 text-sm font-medium">Conversaciones</div>
           <div className="flex-1 min-h-0 overflow-y-auto">
             {Array.from({ length: 30 }, (_, i) => (
               <div key={i} className={`border-b border-border px-4 py-3 text-sm ${i === 0 ? 'bg-muted' : ''}`}>
@@ -166,7 +166,7 @@ export const AlturaCompleta: Story = {
           </div>
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex h-12 shrink-0 items-center border-b border-border px-5 text-sm font-semibold">Contacto 1</div>
+          <div className="flex h-12 shrink-0 items-center border-b border-border px-5 text-sm font-medium">Contacto 1</div>
           <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4 text-sm text-muted-foreground">
             {Array.from({ length: 24 }, (_, i) => (
               <p key={i} className="mb-3">Mensaje {i + 1} del hilo.</p>

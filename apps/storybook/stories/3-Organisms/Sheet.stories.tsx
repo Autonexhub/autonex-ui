@@ -208,7 +208,7 @@ export const ConPie: Story = {
           <SheetTitle>Editar contacto</SheetTitle>
           <SheetDescription>Los cambios se aplican a todas sus conversaciones.</SheetDescription>
         </SheetHeader>
-        <div className="py-4 text-sm text-muted-foreground">Juan García · +34 612 345 678</div>
+        <div className="py-4 text-sm text-muted-foreground">Juan García, +34 612 345 678</div>
         <SheetFooter>
           <SheetClose asChild>
             <Button variant="ghost">Cancelar</Button>

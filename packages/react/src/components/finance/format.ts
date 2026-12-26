@@ -72,12 +72,7 @@ export const formatMonthLong = (ym: string): string => {
   return new Intl.DateTimeFormat(getLocale(), { month: 'long', year: 'numeric' }).format(new Date(Number(m[1]), Number(m[2]) - 1, 1));
 };
 
-/** «2026-11-03» → «3 nov». */
-export const formatDayShort = (ymd: string): string => {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(ymd);
-  if (!m) return ymd;
-  return new Intl.DateTimeFormat(getLocale(), { day: 'numeric', month: 'short' }).format(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
-};
+export { formatDay as formatDayShort } from "../../lib/format";
 
 /** Valor de una métrica según su unidad. `null` si no hay valor (la UI pinta N/D con su razón). */
 export function formatMetricValue(unit: 'cents' | 'pct_bp' | 'months' | 'days' | 'ratio_x100', value: number | null, labels: { months: (n: string) => string; days: (n: string) => string }): string | null {
@@ -151,8 +146,8 @@ export function formatArrShort(cents: number): string {
   return eur >= 1_000_000 ? `${short(eur / 1_000_000)} M€` : `${short(Math.round(eur / 1000))} K€`;
 }
 
-/** «166 K€ · mar 27». */
-export const milestoneLabel = (m: { month: string; arr_cents: number }): string => `${formatArrShort(m.arr_cents)} · ${formatMonthAxis(m.month)}`;
+/** «166 K€ en mar 27». */
+export const milestoneLabel = (m: { month: string; arr_cents: number }): string => `${formatArrShort(m.arr_cents)} en ${formatMonthAxis(m.month)}`;
 
 /** Importe de tabla con signo explícito y sin «€» (la cabecera lo dice): 123456 → «+1.235», −123456 → «−1.235». */
 export const formatSignedPlain = (cents: number): string => {

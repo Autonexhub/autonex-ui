@@ -119,7 +119,7 @@ export function TimeGrid<T>({
             return (
               <div key={col.key} className="min-w-34 flex-1 border-l border-border">
                 <div className={cn('flex h-10 flex-col items-center justify-center border-b border-border px-1', col.highlight && 'bg-accent/40')}>
-                  <span className="truncate text-xs font-semibold">{col.label}</span>
+                  <span className="truncate text-xs font-medium">{col.label}</span>
                   {col.sub && <span className="truncate text-[10px] text-muted-foreground">{col.sub}</span>}
                 </div>
                 <div
@@ -209,14 +209,14 @@ export function TimeGrid<T>({
                     );
                   })}
                   {selecting && (
-                    <div data-testid="time-grid-selection" className="pointer-events-none absolute left-0.5 right-0.5 z-20 rounded-md border border-primary bg-primary/10 px-1 text-[10px] font-semibold tabular-nums text-primary"
+                    <div data-testid="time-grid-selection" className="pointer-events-none absolute left-0.5 right-0.5 z-20 rounded-md border border-primary bg-primary/10 px-1 text-[10px] font-medium tabular-nums text-primary"
                       style={{ top: (selecting.from - startMin) * PX_PER_MIN, height: (selecting.to - selecting.from) * PX_PER_MIN }}>
                       {label(selecting.from)}–{label(selecting.to)}
                     </div>
                   )}
                   {indicator?.col === col.key && (
                     <div className="pointer-events-none absolute left-0 right-0 z-20 flex items-center" style={{ top: (indicator.min - startMin) * PX_PER_MIN }}>
-                      <span className="rounded bg-primary px-1 text-[10px] font-semibold tabular-nums text-primary-foreground">{label(indicator.min)}</span>
+                      <span className="rounded bg-primary px-1 text-[10px] font-medium tabular-nums text-primary-foreground">{label(indicator.min)}</span>
                       <div className="h-0.5 flex-1 bg-primary" />
                     </div>
                   )}

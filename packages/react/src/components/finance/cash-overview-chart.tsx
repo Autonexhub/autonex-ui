@@ -52,7 +52,7 @@ function readVisible(storageKey: string | null): PlanScenarioKey[] {
 }
 
 /**
- * «Caja · real y previsión» del Resumen (spec v3 §4.2): saldo real a cierre de mes como área en tinta, la previsión
+ * «Caja real y prevista» del Resumen (spec v3 §4.2): saldo real a cierre de mes como área en tinta, la previsión
  * de cada escenario del plan (Infierno, Tierra, Cielo) en discontinuo y el colchón en una línea fina continua gris,
  * el «Hoy» marcado y cada escenario con su cifra final. Cada escenario se enciende o apaga con su casilla; la
  * elección se recuerda en este navegador (`storageKey`, `null` = no recordar). Misma fuente que Tesorería.

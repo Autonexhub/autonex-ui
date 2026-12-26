@@ -51,7 +51,7 @@ function deltaColumn(cols: StatementColumn[], compare: CompareMode): StatementCo
   return { key: 'delta', label: 'Δ', type: 'delta', from: cmp.from, to: cur.key, source: null };
 }
 
-/** Vista por mes: mes comparado · mes · Δ. Sin mes comparado, solo el mes. El trimestre y el año tienen su vista. */
+/** Vista por mes: mes comparado, mes y Δ. Sin mes comparado, solo el mes. El trimestre y el año tienen su vista. */
 export function defaultColumns(cols: StatementColumn[], compare: CompareMode): StatementColumn[] {
   const cur = currentColumn(cols);
   if (!cur) return [];
@@ -72,7 +72,7 @@ export function wideColumns(cols: StatementColumn[], compare: CompareMode): Stat
 }
 
 /**
- * Vista por trimestre o año (`statements.quarter|year` de la API): periodo anterior comparable · periodo · Δ; en
+ * Vista por trimestre o año (`statements.quarter|year` de la API): periodo anterior comparable, periodo y Δ; en
  * ancha, todos los periodos y la Δ. El anterior comparable va recortado a los mismos meses que lleva el actual.
  */
 export function periodColumns(cols: StatementColumn[], view: 'compact' | 'wide'): StatementColumn[] {

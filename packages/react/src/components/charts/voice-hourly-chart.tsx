@@ -45,7 +45,7 @@ export const VoiceHourlyChart = ({ data, color = "var(--chart-1)", labels: label
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-foreground tracking-tight">{labels.title}</h2>
+        <h2 className="text-base font-medium text-foreground">{labels.title}</h2>
       </div>
       {sinActividad ? (
         <ChartEmpty title={labels.noData} />
@@ -53,7 +53,7 @@ export const VoiceHourlyChart = ({ data, color = "var(--chart-1)", labels: label
         <ResponsiveContainer width="100%" height={288} className="mt-6">
           <AreaChart data={chartData} margin={{ top: 12, right: 12, left: 0, bottom: 0 }}>
             <defs>
-              {/* Un solo color: el del canal. Relleno 0.30→0 según DesignRules · Charts. */}
+              {/* Un solo color: el del canal. Relleno 0.30→0 según DesignRules, Charts. */}
               <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor={color} stopOpacity={0.3} />
                 <stop offset="100%" stopColor={color} stopOpacity={0} />

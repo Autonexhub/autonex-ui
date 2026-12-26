@@ -67,7 +67,7 @@ export function AgendaExceptions({ items, busy, today, onAdd, onRemove, labels: 
             {items.map((e) => (
               <li key={e.date} className="flex items-center gap-3 px-3 py-2 text-sm">
                 <span className="flex-1 first-letter:uppercase">{dateLong(e.date, true)}</span>
-                <span className="text-muted-foreground">{e.kind === 'off' ? l.off : `${l.custom} · ${e.ranges.join(', ')}`}</span>
+                <span className="text-muted-foreground">{e.kind === 'off' ? l.off : `${l.custom}, ${e.ranges.join(', ')}`}</span>
                 <Button variant="ghost" size="icon" className="h-8 w-8" disabled={busy} aria-label={l.remove(e.date)} onClick={() => onRemove(e.date)}>
                   <Trash className="h-4 w-4" />
                 </Button>

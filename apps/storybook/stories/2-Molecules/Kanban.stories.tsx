@@ -20,11 +20,11 @@ export const Board: StoryObj = {
     <div className="h-[520px]">
       <KanbanBoard>
         <KanbanColumn title={<KanbanColumnTitle label="Pendiente" variant="warning" />} count={2} footer="1 urgente">
-          <Card title="Cambio de cita del jueves" sub="Ana López · WhatsApp" selected />
-          <Card title="Factura duplicada" sub="Luis Gil · Llamada" />
+          <Card title="Cambio de cita del jueves" sub="Ana López, WhatsApp" selected />
+          <Card title="Factura duplicada" sub="Luis Gil, llamada" />
         </KanbanColumn>
         <KanbanColumn title={<KanbanColumnTitle label="En progreso" variant="info" />} count={1}>
-          <Card title="Resultados sin recibir" sub="Marta Ruiz · Web" />
+          <Card title="Resultados sin recibir" sub="Marta Ruiz, Web" />
         </KanbanColumn>
         <KanbanColumn title={<KanbanColumnTitle label="Propuesta" dotClassName="bg-(--chart-1)" />} count={0} isDropTarget>
           <Empty className="border p-6"><EmptyDescription>Suelta aquí</EmptyDescription></Empty>

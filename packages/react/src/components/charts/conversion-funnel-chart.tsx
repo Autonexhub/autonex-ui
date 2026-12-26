@@ -75,7 +75,7 @@ export const ConversionFunnelChart = ({ data, dropoffs, labels: labelsProp }: Co
   if (!data.length) {
     return (
       <div>
-        <h3 className="mb-5 text-base font-semibold tracking-tight text-foreground">
+        <h3 className="mb-5 text-base font-medium text-foreground">
           {labels.title}
         </h3>
         <ChartEmpty title={labels.noData} />
@@ -85,7 +85,7 @@ export const ConversionFunnelChart = ({ data, dropoffs, labels: labelsProp }: Co
 
   return (
     <div>
-      <h3 className="mb-5 text-base font-semibold tracking-tight text-foreground">
+      <h3 className="mb-5 text-base font-medium text-foreground">
         {labels.title}
       </h3>
 
@@ -123,7 +123,7 @@ export const ConversionFunnelChart = ({ data, dropoffs, labels: labelsProp }: Co
               {isExpanded && dropoffData && (
                 <div className="w-full max-w-md mb-1 px-4">
                   <div className="bg-muted/50 rounded-md p-3 space-y-1.5">
-                    <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                    <p className="mb-2 text-xs text-muted-foreground">
                       {labels.dropoffReason}
                     </p>
                     {Object.entries(dropoffData).map(([label, count]) => {
@@ -166,7 +166,7 @@ export const ConversionFunnelChart = ({ data, dropoffs, labels: labelsProp }: Co
                 <span className="truncate text-xs font-medium text-primary-foreground">
                   {step.step}
                 </span>
-                <span className="ml-2 whitespace-nowrap text-sm font-semibold text-primary-foreground">
+                <span className="ml-2 whitespace-nowrap text-sm font-medium text-primary-foreground">
                   {step.count}
                 </span>
               </div>

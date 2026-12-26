@@ -18,7 +18,7 @@ const order = () => screen.getAllByRole("row").slice(1).map((r) => within(r).get
 const renderList = (props: Partial<React.ComponentProps<typeof ResponsiveList<Row, number>>> = {}) =>
   render(<ResponsiveList<Row, number> items={items} columns={columns} getKey={(r) => r.id} renderCard={(r) => r.name} {...props} />);
 
-describe("ResponsiveList · orden", () => {
+describe("ResponsiveList: orden", () => {
   it("sin orden respeta el orden de entrada; solo las columnas con sortValue son ordenables", () => {
     renderList();
     expect(order()).toEqual(["Zamora", "Ávila", "barcelona"]);

@@ -41,7 +41,7 @@ export const Default: Story = {
       <AttachmentMedia><FilePdf /></AttachmentMedia>
       <AttachmentContent>
         <AttachmentTitle>presupuesto-2026.pdf</AttachmentTitle>
-        <AttachmentDescription>PDF · 2,4 MB</AttachmentDescription>
+        <AttachmentDescription>PDF, 2,4 MB</AttachmentDescription>
       </AttachmentContent>
       <AttachmentActions>
         <AttachmentAction aria-label="Descargar presupuesto-2026.pdf"><DownloadSimple /></AttachmentAction>
@@ -73,7 +73,7 @@ export const Estados: Story = {
         <AttachmentMedia><FileXls /></AttachmentMedia>
         <AttachmentContent>
           <AttachmentTitle>tarifas.xlsx</AttachmentTitle>
-          <AttachmentDescription>Excel · 80 KB</AttachmentDescription>
+          <AttachmentDescription>Excel, 80 KB</AttachmentDescription>
         </AttachmentContent>
         <AttachmentActions><AttachmentAction aria-label="Quitar tarifas.xlsx"><X /></AttachmentAction></AttachmentActions>
       </Attachment>
@@ -90,7 +90,7 @@ export const Tamanos: Story = {
           <AttachmentMedia><FilePdf /></AttachmentMedia>
           <AttachmentContent>
             <AttachmentTitle>contrato.pdf</AttachmentTitle>
-            {size !== 'xs' && <AttachmentDescription>PDF · 120 KB</AttachmentDescription>}
+            {size !== 'xs' && <AttachmentDescription>PDF, 120 KB</AttachmentDescription>}
           </AttachmentContent>
         </Attachment>
       ))}
@@ -107,7 +107,7 @@ export const Imagenes: Story = {
           <AttachmentMedia><ImageSquare /></AttachmentMedia>
           <AttachmentContent>
             <AttachmentTitle>{n}</AttachmentTitle>
-            <AttachmentDescription>JPG · 900 KB</AttachmentDescription>
+            <AttachmentDescription>JPG, 900 KB</AttachmentDescription>
           </AttachmentContent>
         </Attachment>
       ))}

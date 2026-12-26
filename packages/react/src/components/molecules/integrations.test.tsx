@@ -23,7 +23,7 @@ describe("estados de una integración", () => {
     const { rerender } = render(<IntegrationCard {...servicio} state="error" error="La sesión ha caducado" account="hola@ejemplo.es" />)
     expect(screen.getByText("La sesión ha caducado")).toBeTruthy()
     rerender(<IntegrationCard {...servicio} state="platform" account="hola@ejemplo.es" meta="Última sincronización hace 5 min" />)
-    expect(screen.getByText("Lo gestiona Autonex · hola@ejemplo.es · Última sincronización hace 5 min")).toBeTruthy()
+    for (const fact of ["Lo gestiona Autonex", "hola@ejemplo.es", "Última sincronización hace 5 min"]) expect(screen.getByText(fact)).toBeTruthy()
     rerender(<IntegrationDetailHeader {...servicio} state="error" error="La sesión ha caducado" />)
     expect(screen.getByText("La sesión ha caducado")).toBeTruthy()
   })

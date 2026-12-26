@@ -57,7 +57,7 @@ type Story = StoryObj;
 
 const kpi = (key: string): FinanceKpi | undefined => overviewFixture.kpis.find((k) => k.key === key);
 const ref = formatMonthAxis(overviewFixture.reference_month);
-const info = (k?: FinanceKpi) => [k?.definition, k?.formula].filter(Boolean).join(' · ') || undefined;
+const info = (k?: FinanceKpi) => [k?.definition, k?.formula].filter(Boolean).join(' ') || undefined;
 const pct = (f: number) => new Intl.NumberFormat('es-ES', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(f);
 
 /** Los 6 KPIs del Resumen con las cifras del overview real (lo formatea la app; el paquete solo pinta). */
@@ -123,17 +123,17 @@ function resumenKpis(): KpiTileProps[] {
   return items;
 }
 
-export const KpiStripResumen: Story = { name: 'KpiStrip · Resumen (6 KPIs)', render: () => <KpiStrip items={resumenKpis()} /> };
-export const KpiStripCargando: Story = { name: 'KpiStrip · cargando', render: () => <KpiStripSkeleton /> };
+export const KpiStripResumen: Story = { name: 'Cifras del resumen', render: () => <KpiStrip items={resumenKpis()} /> };
+export const KpiStripCargando: Story = { name: 'Cifras cargando', render: () => <KpiStripSkeleton /> };
 
 export const Alertas: Story = {
-  name: 'AlertsTable',
+  name: 'Alertas',
   render: () => <AlertsTable alerts={overviewFixture.alerts} total={overviewFixture.alerts_total} />,
 };
-export const AlertasVacia: Story = { name: 'AlertsTable · sin alertas', render: () => <AlertsTable alerts={[]} total={0} /> };
+export const AlertasVacia: Story = { name: 'Sin alertas', render: () => <AlertsTable alerts={[]} total={0} /> };
 
 export const CajaResumen: Story = {
-  name: 'CashOverviewChart · caja real + forecast',
+  name: 'Caja real y prevista',
   render: () => (
     <Card className="p-4">
       <CashOverviewChart series={cashMonthly(overviewFixture.cash)} cushionCents={overviewFixture.cash.cushion_cents} asOf={overviewFixture.cash.as_of} storageKey={null} />
@@ -142,7 +142,7 @@ export const CajaResumen: Story = {
 };
 
 export const CashFlow: Story = {
-  name: 'CashFlowChart + CashFlowTable · 13 semanas',
+  name: 'Cobros y pagos en 13 semanas',
   render: () => (
     <>
       <Card className="p-4">
@@ -154,15 +154,15 @@ export const CashFlow: Story = {
 };
 
 export const DetallePeriodo: Story = {
-  name: 'CashPeriodDetail · cobros y pagos de una semana',
+  name: 'Cobros y pagos de una semana',
   render: () => <CashPeriodDetail period={treasuryWeeksFixture.periods[0]} onClose={() => undefined} />,
 };
 
-export const CuentasACobrar: Story = { name: 'ReceivablesPanel · AR', render: () => <ReceivablesPanel aging={treasuryFixture.receivable} kind="receivable" /> };
-export const CuentasAPagar: Story = { name: 'ReceivablesPanel · AP vacía', render: () => <ReceivablesPanel aging={treasuryFixture.payable} kind="payable" /> };
+export const CuentasACobrar: Story = { name: 'Pendiente de cobro', render: () => <ReceivablesPanel aging={treasuryFixture.receivable} kind="receivable" /> };
+export const CuentasAPagar: Story = { name: 'Nada pendiente de pago', render: () => <ReceivablesPanel aging={treasuryFixture.payable} kind="payable" /> };
 
 export const PygDeGestion: Story = {
-  name: 'StatementTable · PyG de gestión',
+  name: 'Cuenta de resultados',
   render: () => (
     <StatementTable
       columns={resultsFixture.statement.columns}
@@ -172,12 +172,12 @@ export const PygDeGestion: Story = {
   ),
 };
 export const PygPctIngresos: Story = {
-  name: 'StatementTable · % sobre ingresos',
+  name: 'Cuenta de resultados en % sobre ingresos',
   render: () => <StatementTable columns={resultsFixture.statement.columns} rows={resultsFixture.statement.rows} mode="pct" />,
 };
 
 export const Forecast: Story = {
-  name: 'ForecastTable · detalle mensual del escenario',
+  name: 'Detalle mensual del escenario',
   render: () => <ForecastTable months={simulationFixture.months} cushionCents={simulationFixture.cushion_cents ?? 0} />,
 };
 
@@ -226,4 +226,4 @@ function RulesChart() {
   );
 }
 
-export const EtiquetaFinalYHoy: Story = { name: 'Reglas R4 · EndLabel + todayLine()', render: () => <RulesChart /> };
+export const EtiquetaFinalYHoy: Story = { name: 'Etiqueta final y marca de hoy', render: () => <RulesChart /> };

@@ -5,7 +5,7 @@ import { DemoOrgSwitcher, demoRailEntries } from '../4-Templates/AppShellFrame';
 
 /**
  * Menú de usuario (`UserMenu`, componente presentacional del paquete): avatar → menú con
- * Configuración · TEMA · IDIOMA · Cerrar sesión. Desde el 29/10 vive al pie del
+ * Configuración, Tema, Idioma y Cerrar sesión. Desde el 29/10 vive al pie del
  * rail de reinos (`variant="rail"`); en móvil, al pie del drawer.
  */
 const meta: Meta<typeof UserMenu> = {
@@ -18,9 +18,8 @@ const meta: Meta<typeof UserMenu> = {
       description: {
         component: `
 **Qué es:** el acceso a la cuenta del usuario. Pulsar el avatar abre el menú: cabecera con nombre y
-email · **Configuración** · **TEMA** (sol / luna / monitor) · **IDIOMA** (Español · English · Català)
-· **Cerrar sesión**. TEMA e IDIOMA comparten patrón: eyebrow
-\`text-[11px] uppercase tracking-wider text-muted-foreground\` + fila segmentada con la opción activa
+email, **Configuración**, **Tema** (sol, luna o monitor), **Idioma** (Español, English y Català) y
+**Cerrar sesión**. Tema e Idioma comparten patrón: etiqueta gris y fila segmentada con la opción activa
 en \`bg-muted text-foreground\`.
 
 **Presentacional:** recibe \`user\` (\`{ name, email, initials?, avatarUrl? }\`), \`theme\` / \`onThemeChange\`,

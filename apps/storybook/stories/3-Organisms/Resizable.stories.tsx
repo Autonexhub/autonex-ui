@@ -91,19 +91,19 @@ export const ThreePanels: Story = {
     <ResizablePanelGroup orientation="horizontal" className="min-h-[200px] rounded-lg border">
       <ResizablePanel defaultSize="25%" minSize="15%">
         <div className="flex h-full items-center justify-center bg-muted/50 p-6">
-          <span className="text-sm font-semibold">Barra lateral</span>
+          <span className="text-sm font-medium">Barra lateral</span>
         </div>
       </ResizablePanel>
       <ResizableHandle withHandle />
       <ResizablePanel defaultSize="50%">
         <div className="flex h-full items-center justify-center p-6">
-          <span className="font-semibold">Contenido principal</span>
+          <span className="font-medium">Contenido principal</span>
         </div>
       </ResizablePanel>
       <ResizableHandle withHandle />
       <ResizablePanel defaultSize="25%" minSize="15%">
         <div className="flex h-full items-center justify-center bg-muted/50 p-6">
-          <span className="text-sm font-semibold">Panel</span>
+          <span className="text-sm font-medium">Panel</span>
         </div>
       </ResizablePanel>
     </ResizablePanelGroup>
@@ -116,7 +116,7 @@ export const Nested: Story = {
     <ResizablePanelGroup orientation="horizontal" className="min-h-[300px] rounded-lg border">
       <ResizablePanel defaultSize="25%">
         <div className="flex h-full items-center justify-center bg-muted/50 p-6">
-          <span className="text-sm font-semibold">Barra lateral</span>
+          <span className="text-sm font-medium">Barra lateral</span>
         </div>
       </ResizablePanel>
       <ResizableHandle />
@@ -124,13 +124,13 @@ export const Nested: Story = {
         <ResizablePanelGroup orientation="vertical">
           <ResizablePanel defaultSize="70%">
             <div className="flex h-full items-center justify-center p-6">
-              <span className="font-semibold">Área principal</span>
+              <span className="font-medium">Área principal</span>
             </div>
           </ResizablePanel>
           <ResizableHandle />
           <ResizablePanel defaultSize="30%">
             <div className="flex h-full items-center justify-center bg-muted/30 p-6">
-              <span className="text-sm font-semibold">Panel inferior</span>
+              <span className="text-sm font-medium">Panel inferior</span>
             </div>
           </ResizablePanel>
         </ResizablePanelGroup>
@@ -145,7 +145,7 @@ export const EmailLayout: Story = {
     <ResizablePanelGroup orientation="horizontal" className="min-h-[400px] rounded-lg border">
       <ResizablePanel defaultSize="20%" minSize="15%">
         <div className="flex h-full flex-col bg-muted/30 p-4">
-          <h3 className="mb-4 font-semibold">Carpetas</h3>
+          <h3 className="mb-4 font-medium">Carpetas</h3>
           <ItemGroup className="gap-1">
             {['Bandeja de entrada', 'Enviados', 'Borradores', 'Spam'].map((folder) => (
               <Item key={folder} size="xs" asChild>
@@ -162,7 +162,7 @@ export const EmailLayout: Story = {
       <ResizableHandle withHandle />
       <ResizablePanel defaultSize="30%" minSize="20%">
         <div className="flex h-full flex-col p-4">
-          <h3 className="mb-4 font-semibold">Mensajes</h3>
+          <h3 className="mb-4 font-medium">Mensajes</h3>
           <ItemGroup className="gap-2">
             {[1, 2, 3, 4].map((i) => (
               <Item key={i} variant="outline" size="sm" asChild>
@@ -180,7 +180,7 @@ export const EmailLayout: Story = {
       <ResizableHandle withHandle />
       <ResizablePanel defaultSize="50%">
         <div className="flex h-full flex-col p-4">
-          <h3 className="mb-4 font-semibold">Detalle</h3>
+          <h3 className="mb-4 font-medium">Detalle</h3>
           <p className="text-sm text-muted-foreground">
             Selecciona un mensaje para ver su contenido completo.
           </p>

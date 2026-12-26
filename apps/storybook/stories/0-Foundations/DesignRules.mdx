@@ -55,14 +55,13 @@ Icon-only (`showLabel={false}`) shows the channel glyph (Phosphor) in the channe
 ## Density (medidas propias, 2026-09-01)
 
 Densidad decidida por Bruno el 01/09: sidebar items **32px** tall (`h-8`, 20px icons, `px-2.5`,
-regular weight — active gets medium); table text **14px/20** (`text-[14px] leading-5`, decisión Bruno 03/09; antes 15/24) with `px-4 py-3` cells and 48px
-header (`text-sm font-normal` on `bg-muted` — mismo gris que la sidebar, Bruno 01/09); default buttons **40px** (`h-10 px-5`); page titles **24px** (`text-2xl
-font-semibold`). Colors were NOT part of this package.
+regular weight — active gets medium); table text **14px/20** (`text-sm`) with `px-4 py-3` cells and 48px
+header (`text-sm font-normal` on `bg-muted` — mismo gris que la sidebar, Bruno 01/09); default buttons **40px** (`h-10 px-5`); page titles **24px** (`text-2xl font-semibold`). Colors were NOT part of this package.
 
 **Escala base (decisión Bruno 03/09)**: `html { font-size: 93.75% }` = **15px**. Probado A/B/C/D en
 páginas reales: Inter tiene la x-height mayor que otras sans a los mismos px, y a 16px el panel se
 leía grande y sin aire frente a los SaaS de referencia. Todo el panel va en rem, así que baja
-uniforme (~6%); las tablas a 14px fijos (`text-[14px] leading-5` en ui/table; con base 15 el `text-sm` daría 13,1). La sidebar sigue a 13px fijos. No volver a 16px ni
+uniforme (~6%); tablas y sidebar incluidas (`text-sm`). No volver a 16px ni
 bajar a 14px (la compacta se descartó) sin decisión de Bruno.
 
 **Neutros (decisión Bruno 02/09)**: tinta `#161617`; grises neutros `#F5F5F5` (muted/sidebar/cabeceras),
@@ -122,13 +121,13 @@ DELANTE del contenido (el panel lateral no modal, ver *Paneles laterales*) lleva
 ## Audio Player (decisiones Bruno 01/09)
 
 Receta única en los 3 reproductores (Conversaciones, CRM, Storage):
-sin caja gris alrededor · onda WaveSurfer de **micro-barras 2px casi pegadas**
-(`barWidth:2 barGap:1 barRadius:2`, silueta continua suavizada) ·
-reproducido y cursor = `--foreground` · resto = muted-foreground al 35% **SÓLIDO**
+sin caja gris alrededor; onda WaveSurfer de **micro-barras 2px casi pegadas**
+(`barWidth:2 barGap:1 barRadius:2`, silueta continua suavizada);
+reproducido y cursor = `--foreground`; resto = muted-foreground al 35% **SÓLIDO**
 (`color-mix(... 35%, white)` — nunca alpha: WaveSurfer hereda el alpha al pintar el
-progreso) · play redondo `bg-primary` con icono compensado `-ml-0.5` y hover/focus de
-halo oficial (`ring-2 ring-ring/30`) · chip de velocidad = píldora Badge secondary que
-cicla al toque · carga = `AudioPlayerSkeleton` (calca la anatomía real del player).
+progreso); play redondo `bg-primary` con icono compensado `-ml-0.5` y hover/focus de
+halo oficial (`ring-2 ring-ring/30`); chip de velocidad = píldora Badge secondary que
+cicla al toque; carga = `AudioPlayerSkeleton` (calca la anatomía real del player).
 
 ## Charts
 
@@ -141,7 +140,7 @@ fill gradient 0.30→0, dotted grid without vertical lines, axes without lines, 
 La celda de KPI (componente único `KPICell`, todas las pestañas y orgs) tiene TRES estados
 y los tres se muestran — ninguno se "simplifica":
 dato + histórico → flecha de tendencia diagonal + % + "vs N días anteriores" (N = días del
-filtro) · dato sin histórico → "Sin datos previos" · sin dato → valor "–" sin sublínea.
+filtro); dato sin histórico → "Sin datos previos"; sin dato → valor "–" sin sublínea.
 Etiqueta "Ahorro anual" (sin "proyectado"; la fórmula vive en el tooltip ⓘ).
 
 ## Motion (decisión Bruno 01/09)
@@ -168,7 +167,7 @@ Dialogs open centered (fade + zoom). Sheets slide in from the right. Nothing ent
 
 ## Chasis (decisión Bruno 03/09)
 
-Probados en vivo A (actual) y B (inset) con un interruptor de desarrollo; **B · inset es el
+Probados en vivo A (actual) y B (inset) con un interruptor de desarrollo; **B (inset) es el
 chasis único** y el interruptor se retiró. Receta (vive en `MainLayout.tsx` + `SidebarShell.tsx`;
 calcada en 4-Templates/AppShell):
 
@@ -228,7 +227,7 @@ Scores render through the official **`<ScoreBadge>`** component (`@/components/S
 never a hand-made pill, never a bare number. Los scores van en **rectángulo SÓLIDO
 de esquinas suaves** (`*-solid` + `rounded-md`, revisión Bruno 01/09, diseño del diseñador):
 color y silueta los distinguen de las píldoras suaves de estado. Thresholds are normalized
-across scales (5, 10 or 100): **≥ 80% success · ≥ 60% warning · below destructive**.
+across scales (5, 10 or 100): **≥ 80% success, ≥ 60% warning, below destructive**.
 `autonex_score` (1-5) in the app uses the dedicated `<AutonexScore>` with the same thresholds.
 **Exception (decided 2026-08-31):** dashboard KPI cards MAY show a score as a large headline
 number ("7.8 /10") — the badge rule applies to tables, lists and detail rows.
@@ -244,9 +243,9 @@ Vigilado en `design:check`.
 
 "Como Gmail": el estado de lectura se lee por **fondo + peso**, nunca por un punto de color.
 
-| Estado | Fondo | Remitente · Asunto · Fecha |
+| Estado | Fondo | Remitente, asunto y fecha |
 |--------|-------|----------------------------|
-| No leído | `bg-card` (blanco) | `font-semibold text-foreground` |
+| No leído | `bg-card` (blanco) | `font-medium text-foreground` |
 | Leído | `bg-muted/60` (gris tenue) | peso normal; asunto en `text-foreground`, fecha en `text-muted-foreground` |
 | Seleccionado (click o checkbox) | `bg-muted` pleno, hover `bg-muted/80` | el peso sigue el estado de lectura |
 
@@ -384,7 +383,7 @@ El **checkbox de selección de la cabecera** va SIEMPRE con `className="border-b
 |-----------|---------|
 | Page section navigation | `line` (default) |
 | Short filter (2-3 items) | `default` (segmented) |
-| Conmutar vistas dentro de un panel/drawer (Resumen · Mensajes) | `default` (segmented) — decisión Bruno 02/09, en TODOS los paneles de conversación |
+| Conmutar vistas dentro de un panel/drawer (Resumen y Mensajes) | `default` (segmented) — decisión Bruno 02/09, en TODOS los paneles de conversación |
 
 ## Agente IA (color y naming — decisión Bruno 02/09)
 
@@ -470,7 +469,7 @@ misma página, sin navegar. Componentes en `components/assistant/`; story 4-Temp
 
 ## Channel Order (Canonical)
 
-Always: **Todos · Teléfono · Web · WhatsApp · Instagram · Manual**
+Always: **Todos, Teléfono, Web, WhatsApp, Instagram, Manual**
 
 ## Filters
 

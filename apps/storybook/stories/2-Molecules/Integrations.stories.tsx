@@ -25,7 +25,7 @@ export const Catalogo: Story = {
         state="error" error="El token de Meta caducó el 20/12. Vuelve a conectar." onOpen={noop} />
       <IntegrationCard name="LiveKit" description="Llamadas de los agentes de voz." icon={<Microphone />} state="platform" onOpen={noop} />
       <IntegrationCard name="Claude (MCP)" description="Usa Marta desde Claude con tu clave personal." icon={<Robot />}
-        state="connected" meta="2 claves activas · usada hoy" onOpen={noop} />
+        state="connected" meta="2 claves activas, usada hoy" onOpen={noop} />
       <IntegrationCard name="Holded" description="Facturas y contactos para Finanzas." icon={<Coins />} state="unconfigured" onOpen={noop} />
     </div>
   ),

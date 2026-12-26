@@ -35,7 +35,7 @@ const FieldRow = ({ labelWidth = "w-24" }: { labelWidth?: string }) => (
 export const ProfileSkeleton = ({ className }: { className?: string }) => {
   return (
     <div className={cn("space-y-6", className)}>
-      {/* 1 · Foto de perfil */}
+      {/* 1. Foto de perfil */}
       <CardShell>
         <div className="flex items-center gap-6">
           <Skeleton className="h-24 w-24 shrink-0 rounded-full" />
@@ -46,7 +46,7 @@ export const ProfileSkeleton = ({ className }: { className?: string }) => {
         </div>
       </CardShell>
 
-      {/* 2 · Información personal */}
+      {/* 2. Información personal */}
       <CardShell>
         <div className="grid grid-cols-2 gap-4">
           <FieldRow labelWidth="w-20" />
@@ -59,7 +59,7 @@ export const ProfileSkeleton = ({ className }: { className?: string }) => {
         </div>
       </CardShell>
 
-      {/* 3 · Logotipo de la organización */}
+      {/* 3. Logotipo de la organización */}
       <CardShell>
         <div className="flex items-center gap-4">
           <Skeleton className="h-16 w-16 shrink-0 rounded-lg" />
@@ -78,7 +78,7 @@ export const ProfileSkeleton = ({ className }: { className?: string }) => {
         </div>
       </CardShell>
 
-      {/* 4 · Preferencias de organización (un Select) */}
+      {/* 4. Preferencias de organización (un Select) */}
       <CardShell>
         <div className="space-y-2">
           <Skeleton className="h-3 w-36" />
@@ -91,7 +91,7 @@ export const ProfileSkeleton = ({ className }: { className?: string }) => {
         </div>
       </CardShell>
 
-      {/* 5 · Contraseña, con el medidor de fuerza */}
+      {/* 5. Contraseña, con el medidor de fuerza */}
       <CardShell>
         <FieldRow labelWidth="w-32" />
         <FieldRow labelWidth="w-32" />
@@ -111,7 +111,7 @@ export const ProfileSkeleton = ({ className }: { className?: string }) => {
         </div>
       </CardShell>
 
-      {/* 6 · Sesión */}
+      {/* 6. Sesión */}
       <CardShell>
         <Skeleton className="h-10 w-36 rounded-4xl" />
       </CardShell>

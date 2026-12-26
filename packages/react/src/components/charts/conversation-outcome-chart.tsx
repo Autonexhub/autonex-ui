@@ -90,7 +90,7 @@ export const ConversationOutcomeChart = ({ data, total, loading = false, getDesc
   if (loading) {
     return (
       <div>
-        <h3 className="mb-4 text-base font-semibold tracking-tight text-foreground">
+        <h3 className="mb-4 text-base font-medium text-foreground">
           {labels.title}
         </h3>
         <OutcomeChartSkeleton />
@@ -101,7 +101,7 @@ export const ConversationOutcomeChart = ({ data, total, loading = false, getDesc
   if (sorted.length === 0) {
     return (
       <div>
-        <h3 className="mb-4 text-base font-semibold tracking-tight text-foreground">
+        <h3 className="mb-4 text-base font-medium text-foreground">
           {labels.title}
         </h3>
         <ChartEmpty title={labels.noData} />
@@ -111,7 +111,7 @@ export const ConversationOutcomeChart = ({ data, total, loading = false, getDesc
 
   return (
     <div>
-      <h3 className="mb-4 text-base font-semibold tracking-tight text-foreground">
+      <h3 className="mb-4 text-base font-medium text-foreground">
         {labels.title}
       </h3>
 
@@ -176,7 +176,7 @@ export const ConversationOutcomeChart = ({ data, total, loading = false, getDesc
                       <TooltipContent className="max-w-56">{description}</TooltipContent>
                     </UiTooltip>
                   )}
-                  <span className="font-semibold tabular-nums text-foreground">{item.count}</span>
+                  <span className="font-medium tabular-nums text-foreground">{item.count}</span>
                   <span className="w-12 text-right text-xs tabular-nums text-muted-foreground">
                     {item.percentage.toFixed(1)}%
                   </span>

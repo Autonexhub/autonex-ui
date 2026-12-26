@@ -4,6 +4,7 @@ import { Badge } from "../../ui/badge";
 import { Button } from "../../ui/button";
 import { cn } from "../../../lib/utils";
 import { SeverityBadge, type Severity } from "./badges";
+import { RAP_DIMENSIONS } from "./dimension-bars";
 import { momentLabel } from "./format";
 
 export interface FindingCardLabels {
@@ -83,14 +84,12 @@ export function FindingCard({
       )}
     >
       <header className="flex flex-wrap items-center gap-2">
-        <span className="font-mono text-xs font-semibold text-foreground">{patternCode}</span>
+        <span className="font-mono text-xs font-medium text-foreground">{patternCode}</span>
         {patternLabel ? <span className="min-w-0 text-sm font-medium text-foreground">{patternLabel}</span> : null}
         <span className="ml-auto flex flex-wrap items-center gap-1.5">
           <SeverityBadge severity={severity} />
           {dimension ? (
-            <Badge variant="secondary" className="font-mono uppercase">
-              {dimension}
-            </Badge>
+            <Badge variant="secondary">{RAP_DIMENSIONS.find((d) => d.key === dimension)?.label ?? dimension}</Badge>
           ) : null}
           {confidence !== null && confidence !== undefined ? (
             <span className="text-xs tabular-nums text-muted-foreground">{labels.confidence(Math.round(Number(confidence) * 100))}</span>
@@ -109,7 +108,8 @@ export function FindingCard({
           {onGoTo && moment ? (
             <Button type="button" variant="link" size="xs" className="h-auto px-0" onClick={onGoTo}>
               <Play weight="fill" aria-hidden="true" />
-              {labels.goTo} · {moment}
+              {labels.goTo}
+              <span className="text-muted-foreground tabular-nums">{moment}</span>
             </Button>
           ) : null}
           {verdict === "confirmed" ? (

@@ -45,7 +45,7 @@ const ALERTS: FinanceAlert[] = [
 ];
 
 /** Tipo, descripción e importe ordenan la lista entera antes de plegarla en 5. */
-export const AlertasOrdenables: Story = { name: 'AlertsTable · ordenable', render: () => <AlertsTable alerts={ALERTS} /> };
+export const AlertasOrdenables: Story = { name: 'Alertas ordenables', render: () => <AlertsTable alerts={ALERTS} /> };
 
 const PERIOD = {
   start: '2026-12-01',
@@ -57,9 +57,9 @@ const PERIOD = {
   opening_cents: 584200,
   net_cents: 391900,
   lines: [
-    { kind: 'invoice', direction: 'in', label: 'Zamora Fitness · F-10', amount_cents: 42000, date: '2026-12-20', href: null },
+    { kind: 'invoice', direction: 'in', label: 'Zamora Fitness, F-10', amount_cents: 42000, date: '2026-12-20', href: null },
     { kind: 'recurring_billing', direction: 'in', label: 'Ávila Spa', amount_cents: 409900, date: null, href: null, is_estimate: true },
-    { kind: 'invoice', direction: 'in', label: 'avila dental · F-2', amount_cents: 120000, date: '2026-12-05', href: null },
+    { kind: 'invoice', direction: 'in', label: 'avila dental, F-2', amount_cents: 120000, date: '2026-12-05', href: null },
     { kind: 'fixed_cost', direction: 'out', label: 'Alquiler oficina', amount_cents: -120000, date: '2026-12-01', href: null },
     { kind: 'purchase', direction: 'out', label: 'Hosting', amount_cents: -60000, date: '2026-12-15', href: null },
   ],
@@ -67,7 +67,7 @@ const PERIOD = {
 
 /** Concepto, fecha e importe ordenan cobros y pagos a la vez; sin fecha, al final. */
 export const DetalleDePeriodoOrdenable: Story = {
-  name: 'CashPeriodDetail · ordenable',
+  name: 'Cobros y pagos ordenables',
   render: () => <CashPeriodDetail period={PERIOD} onClose={() => undefined} />,
 };
 
@@ -103,7 +103,7 @@ const FIXED: FinancePlan['fixed_costs'] = {
 
 /** Coste, día e importe ordenan dentro de cada categoría; las categorías no se mueven. */
 export const CostesFijosOrdenables: Story = {
-  name: 'FixedCosts · ordenable',
+  name: 'Costes fijos ordenables',
   render: () => (
     <FixedCosts fixedCosts={FIXED} suggestions={[]} onAdd={() => {}} onEdit={() => {}} onDelete={() => {}} onAddSuggestion={() => {}} />
   ),
@@ -147,6 +147,6 @@ const AGING: FinanceAging = {
 
 /** Cliente, pendiente, vencido, más antigua, método y estado ordenan la tabla por cliente. */
 export const CobrosPorClienteOrdenable: Story = {
-  name: 'ReceivablesPanel · tabla por cliente ordenable',
+  name: 'Cobros por cliente ordenables',
   render: () => <ReceivablesPanel aging={AGING} kind="receivable" />,
 };

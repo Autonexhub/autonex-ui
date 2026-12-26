@@ -6,13 +6,13 @@
 // documentados en stories/0-Foundations/Colors.mdx). Así el mismo dato se pinta con el
 // mismo azul en la barra, en el tooltip y en el resto del panel.
 //
-// Tokens: chart-1 Blue · chart-2 Mint · chart-3 Lilac · chart-4 Sky · chart-5 Coral ·
+// Tokens: chart-1 Blue, chart-2 Mint, chart-3 Lilac, chart-4 Sky, chart-5 Coral,
 // chart-6 Periwinkle. Los neutros (gray/lightGray/darkGray) no son datos: van a los
 // tokens neutros del sistema (muted-foreground / foreground).
 //
 // Equivalencias sin token propio entre los 6 (se eligió el más cercano):
-//   red, yellow → chart-5 (coral, el más cálido) · lime → chart-2 (mint) ·
-//   purple, fuchsia, pink → chart-3 (lilac) · indigo → chart-6 (periwinkle).
+//   red, yellow → chart-5 (coral, el más cálido), lime → chart-2 (mint),
+//   purple, fuchsia, pink → chart-3 (lilac), indigo → chart-6 (periwinkle).
 
 export type ColorUtility = 'bg' | 'stroke' | 'fill' | 'text';
 
