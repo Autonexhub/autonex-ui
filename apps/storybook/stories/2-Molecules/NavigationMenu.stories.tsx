@@ -28,7 +28,7 @@ type Story = StoryObj<typeof NavigationMenu>;
 const PRODUCTS = [
   ['Agentes de voz', 'Atienden las llamadas a cualquier hora.'],
   ['Agentes de texto', 'Responden por WhatsApp, Instagram y la web.'],
-  ['Base de conocimiento', 'Lo que tus agentes saben de tu negocio.'],
+  ['Base de conocimientos', 'Lo que tus agentes saben de tu negocio.'],
 ];
 
 export const ConDesplegable: Story = {

@@ -16,7 +16,7 @@ const meta: Meta<typeof WhatsAppPreview> = {
     docs: {
       description: {
         component:
-          'Simula el mensaje tal y como lo verá el cliente en WhatsApp. Usa los colores reales de WhatsApp: excepción documentada en DesignRules (Bruno 02/09); no reutilizar esos hex fuera de la previsualización.',
+          'Simula el mensaje tal y como lo verá el cliente en WhatsApp. Lleva los colores de WhatsApp, y solo aquí.',
       },
     },
   },

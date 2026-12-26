@@ -23,27 +23,25 @@ type Story = StoryObj<typeof Tooltip>;
 
 export const Lados: Story = {
   render: () => (
-    <div className="flex flex-col items-center gap-14 pt-10">
+    <div className="flex flex-col items-center gap-6 pt-10">
       <Tooltip open>
         <TooltipTrigger asChild>
           <Button variant="outline">Arriba</Button>
         </TooltipTrigger>
         <TooltipContent>Arriba, si no se dice nada</TooltipContent>
       </Tooltip>
-      <div className="flex gap-10">
-        <Tooltip open>
-          <TooltipTrigger asChild>
-            <Button variant="outline">Izquierda</Button>
-          </TooltipTrigger>
-          <TooltipContent side="left">A la izquierda</TooltipContent>
-        </Tooltip>
-        <Tooltip open>
-          <TooltipTrigger asChild>
-            <Button variant="outline">Derecha</Button>
-          </TooltipTrigger>
-          <TooltipContent side="right">A la derecha</TooltipContent>
-        </Tooltip>
-      </div>
+      <Tooltip open>
+        <TooltipTrigger asChild>
+          <Button variant="outline">Izquierda</Button>
+        </TooltipTrigger>
+        <TooltipContent side="left">A la izquierda</TooltipContent>
+      </Tooltip>
+      <Tooltip open>
+        <TooltipTrigger asChild>
+          <Button variant="outline">Derecha</Button>
+        </TooltipTrigger>
+        <TooltipContent side="right">A la derecha</TooltipContent>
+      </Tooltip>
       <Tooltip open>
         <TooltipTrigger asChild>
           <Button variant="outline">Abajo</Button>

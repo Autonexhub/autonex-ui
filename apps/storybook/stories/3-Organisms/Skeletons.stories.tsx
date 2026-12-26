@@ -109,7 +109,7 @@ export const Servicio: Story = {
 export const Perfil: Story = { render: () => <ProfileSkeleton className="max-w-3xl" /> };
 
 export const Conocimiento: Story = {
-  name: 'Base de conocimiento',
+  name: 'Base de conocimientos',
   render: () => <KBBlocksSkeleton count={3} />,
 };
 

@@ -24,6 +24,8 @@ toast.error('No se pudo conectar', { action: { label: 'Reintentar', onClick: ret
 // Se mueve solo de «Guardando…» a guardado o a error
 toast.promise(save(), { loading: 'Guardando…', success: 'Cambios guardados', error: 'No se pudo guardar' });
 \`\`\`
+
+Sale en claro o en oscuro según el \`ThemeProvider\` de \`next-themes\`. Si la aplicación no lo usa, se le dice con \`theme\`; si no, sigue al ordenador.
 `,
       },
     },
@@ -34,7 +36,7 @@ export default meta;
 type Story = StoryObj;
 
 /** Los avisos de una historia, fijos y desplegados para verlos todos a la vez. */
-function Avisos({ show }: { show: () => void }) {
+function Avisos({ show, dark }: { show: () => void; dark: boolean }) {
   useEffect(() => {
     show();
     return () => {
@@ -43,7 +45,7 @@ function Avisos({ show }: { show: () => void }) {
   }, [show]);
   return (
     <div className="h-110">
-      <Toaster expand visibleToasts={9} duration={Infinity} />
+      <Toaster theme={dark ? 'dark' : 'light'} expand visibleToasts={9} duration={Infinity} />
     </div>
   );
 }
@@ -65,10 +67,10 @@ const acciones = () => {
   });
 };
 
-export const Tipos: Story = { render: () => <Avisos show={tipos} /> };
+export const Tipos: Story = { render: (_, { globals }) => <Avisos show={tipos} dark={globals.theme === 'Oscuro'} /> };
 
 export const ConAccion: Story = {
   name: 'Con texto y acción',
   parameters: { docs: { story: { height: '220px' } } },
-  render: () => <Avisos show={acciones} />,
+  render: (_, { globals }) => <Avisos show={acciones} dark={globals.theme === 'Oscuro'} />,
 };

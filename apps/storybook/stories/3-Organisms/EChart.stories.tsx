@@ -35,7 +35,8 @@ export const Radar: Story = {
       tooltip: { trigger: 'item' },
       radar: {
         indicator: ['Saludo', 'Datos correctos', 'Resolución', 'Tono', 'Cierre'].map((name) => ({ name, max: 100 })),
-        axisName: { color: 'var(--muted-foreground)' },
+        // Cada palabra en su línea: en un móvil, «Datos correctos» no cabe al lado.
+        axisName: { color: 'var(--muted-foreground)', lineHeight: 14, formatter: (name = '') => name.replace(' ', '\n') },
         splitArea: { show: false },
         splitLine: { lineStyle: { color: 'var(--border)' } },
         axisLine: { lineStyle: { color: 'var(--border)' } },
