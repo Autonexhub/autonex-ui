@@ -1,115 +1,91 @@
 # Autonex UI
 
-A React component library built on Radix UI primitives with Tailwind CSS styling.
+Los componentes de las aplicaciones de Autonex. La base es [shadcn/ui](https://ui.shadcn.com) copiado tal cual; lo nuestro es el tema, los textos en español y las piezas que hacen falta en cada pantalla.
 
-## Packages
+Se ven todos en [storybook.autonexhub.es](https://storybook.autonexhub.es). La página «Reglas» dice con qué pieza se hace cada cosa.
 
-| Package | Version | Description |
-|---------|---------|-------------|
-| `@autonexhub/react` | 1.0.0 | 40+ React components |
-| `@autonexhub/tokens` | 0.1.0 | Design tokens & Tailwind preset |
+| Paquete | Qué trae |
+|---------|----------|
+| `@autonexhub/react` | Los componentes |
+| `@autonexhub/tokens` | El tema para Tailwind 4: colores, letra y esquinas, en claro y en oscuro |
 
-## Installation
+## Usarla en una aplicación
 
-### 1. Configure GitHub Packages registry
+Hacen falta React 19 y Tailwind 4.
 
-Create or update `.npmrc` in your project root:
+1. En el `.npmrc` del proyecto, el registro de GitHub Packages. `GITHUB_TOKEN` es un [token](https://github.com/settings/tokens) con permiso `read:packages`:
 
-```
-@autonexhub:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
-```
+   ```
+   @autonexhub:registry=https://npm.pkg.github.com
+   //npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+   ```
 
-Set `GITHUB_TOKEN` environment variable with a [Personal Access Token](https://github.com/settings/tokens) that has `read:packages` scope.
+2. Los dos paquetes y la letra:
 
-### 2. Install packages
+   ```bash
+   pnpm add @autonexhub/react @autonexhub/tokens @fontsource-variable/inter
+   ```
 
-```bash
-pnpm add @autonexhub/react @autonexhub/tokens
-```
+3. En el CSS, el tema y dónde están las clases de la librería:
 
-### 3. Configure Tailwind
+   ```css
+   @import "tailwindcss";
+   @import "@autonexhub/tokens/theme.css";
+   @source "../node_modules/@autonexhub/react/dist";
+   ```
 
-```js
-// tailwind.config.js
-import { autonexPreset } from '@autonexhub/tokens/tailwind.preset'
+4. Al arrancar, una sola vez:
 
-export default {
-  presets: [autonexPreset],
-  content: [
-    './src/**/*.{js,ts,jsx,tsx}',
-    './node_modules/@autonexhub/react/dist/**/*.{js,mjs}'
-  ]
-}
-```
+   ```tsx
+   import "@fontsource-variable/inter"
+   import { setLocale, Toaster, TooltipProvider } from "@autonexhub/react"
 
-### 4. Import CSS tokens
+   // El idioma de las cifras, las fechas y los calendarios. De serie, español.
+   setLocale("es-ES")
 
-```css
-/* globals.css */
-@import '@autonexhub/tokens';
-```
+   root.render(
+     <TooltipProvider>
+       <App />
+       <Toaster />
+     </TooltipProvider>,
+   )
+   ```
 
-## Usage
+El modo oscuro es la clase `dark` en `<html>`. Los textos de cada componente vienen en español y se cambian con `labels`.
 
-```tsx
-import { Button, Card, CardHeader, CardTitle, CardContent } from '@autonexhub/react'
-
-export function Example() {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Hello</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <Button>Click me</Button>
-      </CardContent>
-    </Card>
-  )
-}
-```
-
-## Components
-
-### Core
-Button, Card, Dialog, Input, Label
-
-### Form
-Checkbox, Form, RadioGroup, Select, Slider, Switch, Textarea, Toggle, ToggleGroup
-
-### Overlay
-Accordion, AlertDialog, Avatar, Collapsible, ContextMenu, DropdownMenu, HoverCard, Menubar, NavigationMenu, Popover, Progress, ScrollArea, Separator, Tabs, Tooltip
-
-### Additional
-Alert, AspectRatio, Badge, Breadcrumb, Drawer, Sheet, Skeleton, Sonner (toasts), Table
-
-### Utilities
-- `cn()` - Class name merging (clsx + tailwind-merge)
-- `useIsMobile()` - Responsive breakpoint hook
-
-## Development
+## Trabajar en la librería
 
 ```bash
-# Install dependencies
 pnpm install
-
-# Build all packages
-pnpm build
-
-# Type check
+pnpm storybook     # http://localhost:6006, con los cambios al momento
 pnpm typecheck
+pnpm test
+pnpm build
 ```
 
-## Release
+| Carpeta | Qué hay |
+|---------|---------|
+| `packages/react/src/components/ui` | Los componentes de shadcn/ui |
+| `packages/react/src/components` | Los nuestros, hechos con ellos |
+| `packages/tokens/src` | El tema |
+| `apps/storybook/stories` | Un ejemplo de cada estado, y las reglas |
 
-Releases are automated via GitHub Actions:
+### Partir siempre del original
 
-1. Create a changeset: `pnpm changeset`
-2. Commit and push
-3. Run version: `pnpm version-packages`
-4. Commit and push
-5. Trigger release workflow from GitHub Actions
+Antes de crear un componente se busca en shadcn/ui, que tiene [servidor MCP](https://ui.shadcn.com/docs/mcp) (`.mcp.json`) y skill (`.claude/skills/shadcn`) ya puestos en este repositorio.
 
-## License
+```bash
+cd packages/react
+npx shadcn@latest add <nombre>
+pnpm shadcn:check            # compara todos con el original y escribe SHADCN.md
+pnpm shadcn:check <nombre>   # enseña las diferencias de uno
+```
 
-MIT
+- En `components/ui` solo hay originales. Lo que se cambie lleva un comentario `Autonex:` que dice por qué; sin él, `shadcn:check` falla.
+- Los textos que ellos traen en inglés se traducen en `scripts/shadcn-texts.json`.
+- [SHADCN.md](packages/react/SHADCN.md) dice cuáles son idénticos y qué cambia en los demás.
+
+## Publicar
+
+1. Subir la versión en los dos `package.json`, siempre la misma, y contar los cambios en los dos `CHANGELOG.md`.
+2. Al entrar en `main` se publican los paquetes y se actualiza Storybook.

@@ -1,5 +1,17 @@
 # @autonexhub/tokens
 
+## 12.0.0
+
+### Major Changes
+
+- El tema es CSS para Tailwind 4: `@import "@autonexhub/tokens/theme.css"`. Sale `@autonexhub/tokens/tailwind.preset`.
+- El texto pasa de `#161617` a `#2C2E33`, el mismo de la web. El negro queda para el botón principal.
+- `text-brand` y `text-warning` usan un tono más oscuro que sus fondos (`--brand-text`, `--warning-text`), para que se lean.
+- Las gráficas tienen otros colores, de `--chart-1` a `--chart-6`: terracota, turquesa, lavanda, magenta, azul y dorado. Verde, rojo y ámbar quedan para bien, error y aviso.
+- Nuevos `--chart-heat-1` a `--chart-heat-3` y `--chart-funnel-1` a `--chart-funnel-4`.
+- Fuera `--brand-hover` y `--brand-active`.
+- Quien pide menos movimiento en su sistema no ve animaciones.
+
 ## 11.9.0
 
 ## 11.8.0
