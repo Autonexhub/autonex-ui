@@ -232,7 +232,7 @@ export function SeriesChart<Row extends object>({
                 barGap: "10%",
                 barCategoryGap: "30%",
                 itemStyle: { borderColor: "var(--card)", borderWidth: s.stack ? 1 : 0 },
-                label: { show: written, position: lying ? ("right" as const) : ("top" as const), backgroundColor: "var(--card)", formatter: (p: { dataIndex: number }) => formatValue(numberIn(data[p.dataIndex], s.key) ?? 0) },
+                label: { show: written, position: lying ? ("right" as const) : ("top" as const), backgroundColor: "var(--card)", padding: [0, 3], formatter: (p: { dataIndex: number }) => formatValue(numberIn(data[p.dataIndex], s.key) ?? 0) },
                 data: data.map((row, i) => ({ value: numberIn(row, s.key), itemStyle: { opacity: barOpacity(row), borderRadius: isTip(i, s.key, s.stack) ? (lying ? [0, 4, 4, 0] : [4, 4, 0, 0]) : 0 } })),
               }
             : {

@@ -32,6 +32,9 @@ export interface WorkspaceSwitcherProps {
   labels?: Partial<WorkspaceSwitcherLabels>
 }
 
+/** En la barra, el botón mide lo que el logo y tiene sus esquinas: con las del botón, más redondas, se las recortaría. */
+const onRail = "md:h-8 md:rounded-md md:p-0"
+
 /** La organización en la que estás y, si se puede, cambiar a otra. Va arriba de la barra; plegada, solo el logo. */
 export function WorkspaceSwitcher({
   organizations,
@@ -54,7 +57,7 @@ export function WorkspaceSwitcher({
     row = <SidebarMenuSkeleton showIcon />
   } else if (!canSwitch) {
     row = (
-      <SidebarMenuButton asChild size="lg" className="pointer-events-none md:h-8 md:p-0">
+      <SidebarMenuButton asChild size="lg" className={`pointer-events-none ${onRail}`}>
         <div>{identity}</div>
       </SidebarMenuButton>
     )
@@ -79,7 +82,7 @@ export function WorkspaceSwitcher({
         noResultsLabel={l.noResults}
         noOptionsLabel={l.noResults}
         trigger={
-          <SidebarMenuButton type="button" size="lg" className="data-open:bg-sidebar-accent md:h-8 md:p-0">
+          <SidebarMenuButton type="button" size="lg" className={`data-open:bg-sidebar-accent ${onRail}`}>
             {identity}
             <CaretUpDownIcon className="mr-2 ml-auto" />
           </SidebarMenuButton>

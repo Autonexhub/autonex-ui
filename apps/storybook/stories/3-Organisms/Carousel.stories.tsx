@@ -23,7 +23,7 @@ const FOTOS = ['Recepción', 'Piscina', 'Sala', 'Pádel', 'Sauna'];
 /** Cuántas se ven a la vez lo dice el ancho de cada una, con `basis-*`. Sin él, una. */
 export const Horizontal: Story = {
   render: () => (
-    <Carousel opts={{ align: 'start' }} className="mx-12 w-80">
+    <Carousel opts={{ align: 'start' }} className="mx-12 w-64 sm:w-80">
       <CarouselContent>
         {FOTOS.map((foto) => (
           <CarouselItem key={foto} className="basis-1/2">

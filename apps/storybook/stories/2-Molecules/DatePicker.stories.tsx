@@ -30,7 +30,7 @@ export const Campo: Story = {
   ...opened('420px'),
   name: 'En un formulario',
   render: () => (
-    <div className="flex w-lg gap-4">
+    <div className="grid w-72 gap-4 sm:w-lg sm:grid-cols-2">
       <Field>
         <FieldLabel htmlFor="desde">Desde</FieldLabel>
         <Interactivo id="desde" size="field" />

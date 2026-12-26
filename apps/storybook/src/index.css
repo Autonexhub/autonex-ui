@@ -4,6 +4,15 @@
 @source "../stories";
 @source "../../../packages/react/src";
 
+/* En un móvil, ningún ejemplo es más ancho que la pantalla. */
+#storybook-root {
+  min-width: 0;
+  max-width: 100%;
+}
+#storybook-root > * {
+  max-width: 100%;
+}
+
 /* En la página de documentación, cada historia sobre el fondo del tema. */
 .docs-story {
   background: var(--background);
