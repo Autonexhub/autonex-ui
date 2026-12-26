@@ -82,7 +82,7 @@ export function StatCard({
         </CardDescription>
         <CardTitle
           className={cn(
-            "flex flex-wrap items-baseline gap-x-2 text-2xl font-semibold tabular-nums",
+            "flex flex-wrap items-baseline gap-x-2 text-2xl font-medium tabular-nums",
             negative ? "text-destructive" : value === "—" && "text-muted-foreground",
           )}
         >

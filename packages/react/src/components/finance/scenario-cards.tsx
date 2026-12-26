@@ -125,7 +125,7 @@ export function ScenarioCards({
                 <FieldContent className="gap-3 tabular-nums">
                   <div>
                     <FieldTitle id={`${id}-${s}-name`}>{labels.scenarios[s]}</FieldTitle>
-                    <p className="text-2xl font-semibold">{formatCentsRound(c.arr_dec_cents)}</p>
+                    <p className="text-2xl font-medium">{formatCentsRound(c.arr_dec_cents)}</p>
                     <FieldDescription>
                       {labels.perYearIn(formatMonthAxis(c.month))}
                       {c.arr_target_pct !== null && `, ${labels.ofTarget(int(c.arr_target_pct))}`}

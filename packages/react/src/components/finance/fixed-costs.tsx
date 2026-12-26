@@ -170,7 +170,7 @@ export function FixedCosts({
         <CardDescription>
           <h2>{labels.fixedTitle}</h2>
         </CardDescription>
-        <CardTitle className="text-2xl font-semibold tabular-nums">{labels.perMonthAmount(formatCentsRound(fixedCosts.monthly_total_cents))}</CardTitle>
+        <CardTitle className="text-2xl font-medium tabular-nums">{labels.perMonthAmount(formatCentsRound(fixedCosts.monthly_total_cents))}</CardTitle>
         <p className="text-xs text-muted-foreground tabular-nums">
           {labels.perYearAmount(formatCentsRound(fixedCosts.annual_total_cents ?? fixedCosts.monthly_total_cents * 12))}
         </p>

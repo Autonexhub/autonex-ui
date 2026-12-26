@@ -45,7 +45,7 @@ export function AssistantSidePanel({ orgName, active, onClose, labels, className
       aria-label={l.assistantName}
       className={cn(
         // El mismo marco que la tarjeta de la página (`SidebarInset` en `AppShell`).
-        "flex h-full min-h-0 flex-col overflow-hidden rounded-2xl bg-background shadow-sm",
+        "flex h-full min-h-0 flex-col overflow-hidden rounded-2xl bg-background shadow-elev ring-1 ring-border dark:shadow-none",
         className,
       )}
     >

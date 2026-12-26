@@ -103,7 +103,7 @@ export function AppShell({
     >
       {rail}
       {sidebar}
-      <SidebarInset data-shell-panel-host="" className="m-2 min-w-0 overflow-hidden rounded-2xl shadow-sm md:ml-0">
+      <SidebarInset data-shell-panel-host="" className="m-2 min-w-0 overflow-hidden rounded-2xl shadow-elev ring-1 ring-border md:ml-0 dark:shadow-none">
         <header className="@container/header flex h-12 shrink-0 items-center gap-2 border-b px-4">
           <SidebarTrigger className="-ml-1" aria-label={l.toggleSidebar} />
           <Separator orientation="vertical" className="mr-2 data-vertical:h-4 data-vertical:self-auto" />

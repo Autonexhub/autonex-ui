@@ -91,7 +91,7 @@ function Lines({
   return (
     <section className="min-w-0">
       <h3 className="text-muted-foreground">{title}</h3>
-      <p className="text-2xl font-semibold tabular-nums">{formatCentsRound(Math.abs(total))}</p>
+      <p className="text-2xl font-medium tabular-nums">{formatCentsRound(Math.abs(total))}</p>
       {lines.length === 0 ? (
         <p className="mt-2 text-muted-foreground">{empty}</p>
       ) : (

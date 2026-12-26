@@ -2,7 +2,7 @@
 
 Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 
-50 idénticos, 10 con cambios y 3 sin original.
+49 idénticos, 11 con cambios y 3 sin original.
 
 | Componente | Estado | Qué cambia |
 |---|---|---|
@@ -12,13 +12,13 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 | aspect-ratio | Idéntico |  |
 | attachment | Idéntico |  |
 | avatar | Con cambios | cuadrado para organizaciones, círculo para personas (03/09) |
-| badge | Con cambios | variantes añadidas `success`, `warning`, `info` y las `*-solid` |
+| badge | Con cambios | letra en peso 400, como las insignias del Design System. variantes añadidas `success`, `warning`, `info` y las `*-solid` |
 | breadcrumb | Idéntico |  |
 | bubble | Con cambios | variantes añadidas `agent` (agente IA, azul suave) y `brand` |
 | button-group | Idéntico |  |
 | button | Con cambios | variantes añadidas `brand`, `success` y `chip` |
 | calendar | Con cambios | se exporta también el tipo |
-| card | Idéntico |  |
+| card | Con cambios | borde fino y la sombra del Design System, casi invisible; en oscuro, ninguna |
 | carousel | Idéntico |  |
 | chart | Idéntico |  |
 | checkbox | Idéntico |  |

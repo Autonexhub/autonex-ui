@@ -141,7 +141,7 @@ export const ConversationOutcomeChart = ({ data, total, loading = false, getDesc
           {/* Center label */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
             <div className="text-center">
-              <p className="text-2xl font-semibold text-foreground">{total}</p>
+              <p className="text-2xl font-medium text-foreground">{total}</p>
               <p className="text-xs text-muted-foreground">{labels.calls}</p>
             </div>
           </div>

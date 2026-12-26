@@ -75,7 +75,8 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 
-  --shadow-elev: 0 1px 2px rgba(34, 34, 34, 0.04), 0 2px 8px rgba(34, 34, 34, 0.04);
+  /* `shadow-card` del Design System: la única sombra de lo que no flota, siempre junto a un borde. */
+  --shadow-elev: 0 1px 2px rgba(22, 22, 23, 0.04), 0 2px 8px rgba(22, 22, 23, 0.04);
 }
 
 /* Texto escrito por alguien (`prose`): colores del tema en lugar de los grises azulados del plugin, en claro y oscuro. */

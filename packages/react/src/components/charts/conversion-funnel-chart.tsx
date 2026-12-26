@@ -179,7 +179,7 @@ export const ConversionFunnelChart = ({ data, dropoffs, labels: labelsProp }: Co
       {data.length >= 2 && data[0].count > 0 && (
         <div className="mt-5 pt-4 border-t border-border flex items-center justify-between text-sm">
           <span className="text-muted-foreground">{labels.conversionRate}</span>
-          <span className="font-semibold text-success text-lg">
+          <span className="font-medium text-success text-lg">
             {((data[data.length - 1].count / data[0].count) * 100).toFixed(1)}%
           </span>
         </div>

@@ -140,34 +140,34 @@ export const DailyStatsChart: React.FC<DailyStatsChartProps> = ({ data, labels: 
       <div className="flex flex-wrap gap-6 mb-4">
         <div>
           <p className="text-xs text-muted-foreground">{labels.totalCost}</p>
-          <p className="text-2xl font-semibold text-foreground">{totals.total_cost.toFixed(2)} €</p>
+          <p className="text-2xl font-medium text-foreground">{totals.total_cost.toFixed(2)} €</p>
         </div>
         <div>
           <p className="text-xs text-muted-foreground">{labels.costPerConv}</p>
-          <p className="text-lg font-semibold text-foreground">{totals.cost_per_conversation.toFixed(2)} €</p>
+          <p className="text-lg font-medium text-foreground">{totals.cost_per_conversation.toFixed(2)} €</p>
         </div>
         <div>
           <p className="text-xs text-muted-foreground">{labels.avgCallsPerDay}</p>
-          <p className="text-lg font-semibold text-foreground">{totals.avg_calls_per_day}</p>
+          <p className="text-lg font-medium text-foreground">{totals.avg_calls_per_day}</p>
         </div>
         {hasBookings && (
           <div>
             <p className="text-xs text-muted-foreground">{labels.bookingsPerDay}</p>
-            <p className="text-lg font-semibold text-foreground">{totals.avg_bookings_per_day}</p>
+            <p className="text-lg font-medium text-foreground">{totals.avg_bookings_per_day}</p>
           </div>
         )}
         <div>
           <p className="text-xs text-muted-foreground">{labels.avgDuration}</p>
-          <p className="text-lg font-semibold text-foreground">{formatDuration(totals.avg_duration_seconds)}</p>
+          <p className="text-lg font-medium text-foreground">{formatDuration(totals.avg_duration_seconds)}</p>
         </div>
         <div>
           <p className="text-xs text-muted-foreground">{labels.costPerMinute}</p>
-          <p className="text-lg font-semibold text-foreground">{totals.cost_per_minute.toFixed(2)} €</p>
+          <p className="text-lg font-medium text-foreground">{totals.cost_per_minute.toFixed(2)} €</p>
         </div>
         {totals.cost_per_booking !== null && totals.total_bookings > 0 && (
           <div>
             <p className="text-xs text-muted-foreground">{labels.costPerBooking}</p>
-            <p className="text-lg font-semibold text-foreground">{totals.cost_per_booking.toFixed(2)} €</p>
+            <p className="text-lg font-medium text-foreground">{totals.cost_per_booking.toFixed(2)} €</p>
           </div>
         )}
       </div>
