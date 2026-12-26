@@ -12,6 +12,8 @@
 - Fuera `--brand-hover` y `--brand-active`.
 - Quien pide menos movimiento en su sistema no ve animaciones.
 
+## 11.10.0
+
 ## 11.9.0
 
 ## 11.8.0

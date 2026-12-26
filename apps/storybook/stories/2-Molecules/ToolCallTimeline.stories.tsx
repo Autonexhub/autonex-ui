@@ -7,6 +7,7 @@ const meta: Meta<typeof ToolCallTimeline> = {
   tags: ['autodocs'],
   parameters: {
     docs: {
+      story: { autoplay: true },
       description: {
         component:
           'Lo que ha hecho el agente durante la llamada, en palabras. Al abrir un paso se ve la herramienta, lo que envió y lo que recibió; la hora salta a ese segundo del audio (`onSeek`). La app puede dar su propia frase con `labels.step`. Sobre `Trace` y `CodeBlock`.',

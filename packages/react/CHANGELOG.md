@@ -122,6 +122,7 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 | `LanguageDistributionChart` | `title` | `chart`, `others` |
 | `LocationMultiSelect` | | `name`, `noResults` |
 | `MandateStatus` | `summary` | `revoked` |
+| `MeetingRecordingCard` | | `done`, `pending` |
 | `PairedBarsChart` | | `chart` |
 | `RapVerdictBadge` | `indeterminate`, `pass`, `fail`, `no_basis` | `states`, `details` |
 | `ReceivablesPanel` | `aging` | `noDueTotal` |
@@ -132,6 +133,7 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 | `StatementTable` | `deltaVs` | |
 | `TimeSelect` | `search` | |
 | `TopicsBubbleChart` | | `chart`, `count` |
+| `TranscriptView` | | `list` |
 | `WorkspaceSwitcher` | `loading` | |
 
 ### Minor Changes
@@ -143,6 +145,18 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 - `LocationMultiSelect` admite `id`, para unirlo a su `FieldLabel`.
 - `TableCard`, `TableRowHead`, `RowToggle`, `flushTable`, `useSort`, `sortRows` y `nextSort`, para que todas las tablas sean la misma.
 - `setLocale`, `getLocale`, `formatNumber`, `formatPercent`, `formatDate`, `formatDateRange`, `formatDay`, `formatDuration` y `formatMoneyCents`.
+
+## 11.10.0
+
+### Minor Changes
+
+- Meeting recordings (Marta › Talento › candidate): `MeetingRecordingCard` (+ `MeetingRecordingCardSkeleton`) with
+  summary, action items and the transcript loaded on demand; `TranscriptView`, searchable without accents.
+- `SafeMarkdown`: third-party markdown rendered as React elements (no HTML injection; only http(s)/mailto links).
+
+### Patch Changes
+
+- IntegrationPrompt: in a narrow column the button goes below the text instead of squeezing it.
 
 ## 11.9.0
 

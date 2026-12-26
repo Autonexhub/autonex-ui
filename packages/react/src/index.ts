@@ -568,3 +568,11 @@ export {
   defaultIntegrationStatusLabels,
 } from "./components/molecules/integrations"
 export type { IntegrationState, IntegrationStatusLabels, IntegrationCardProps } from "./components/molecules/integrations"
+export { SafeMarkdown } from "./components/molecules/safe-markdown"
+export {
+  MeetingRecordingCard, MeetingRecordingCardSkeleton, TranscriptView, groupTranscript,
+  defaultMeetingRecordingLabels, defaultTranscriptLabels,
+} from "./components/molecules/meeting-recording"
+export type {
+  MeetingRecordingCardProps, MeetingRecordingLabels, RecordingAction, TranscriptLine, TranscriptLabels,
+} from "./components/molecules/meeting-recording"

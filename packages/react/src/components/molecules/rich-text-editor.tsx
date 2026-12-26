@@ -15,6 +15,7 @@ import {
   TextHTwoIcon,
   TextItalicIcon,
 } from "@phosphor-icons/react";
+import { prose } from "../../lib/prose";
 import { cn } from "../../lib/utils";
 import { InputGroup, InputGroupAddon, InputGroupButton } from "../ui/input-group";
 import { Kbd } from "../ui/kbd";
@@ -143,19 +144,8 @@ export function RichTextEditor({
         style={{ minHeight }}
         className={cn(
           "w-full overflow-auto p-3 outline-hidden",
-          "prose prose-sm max-w-none dark:prose-invert",
-          "prose-headings:font-semibold prose-headings:tracking-tight",
-          "prose-h2:mt-4 prose-h2:mb-2 prose-h2:text-lg",
-          "prose-h3:mt-3 prose-h3:mb-1 prose-h3:text-base",
-          "prose-p:my-2 prose-p:leading-relaxed",
-          "prose-strong:font-semibold",
-          "prose-ol:my-2 prose-ul:my-2 prose-li:my-0.5",
-          "prose-a:underline",
-          "prose-code:rounded-md prose-code:bg-background prose-code:px-1 prose-code:py-0.5",
-          "prose-pre:rounded-xl prose-pre:bg-background prose-pre:p-3 prose-pre:text-foreground",
-          // Solo lo que hay escrito: `prose` añade comillas a las citas y acentos al código.
-          "prose-code:before:content-none prose-code:after:content-none [&_blockquote_p]:before:content-none [&_blockquote_p]:after:content-none",
-          "[&>:first-child]:mt-0 [&>:last-child]:mb-0",
+          prose,
+          "prose-code:bg-background prose-pre:bg-background",
           "empty:before:pointer-events-none empty:before:text-muted-foreground empty:before:content-[attr(data-placeholder)]",
           disabled && "cursor-not-allowed opacity-50",
         )}

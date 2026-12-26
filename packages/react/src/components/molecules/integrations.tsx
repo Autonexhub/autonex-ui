@@ -137,7 +137,8 @@ export function IntegrationPrompt({ title, description, actionLabel, onAction, i
   return (
     <Item variant="outline" className={className}>
       <ServiceIcon icon={icon} />
-      <ItemContent>
+      {/* Si no caben 12 rem de texto, el botón baja en lugar de estrecharlo. */}
+      <ItemContent className="basis-48">
         <ItemTitle>{title}</ItemTitle>
         {description && <ItemDescription>{description}</ItemDescription>}
       </ItemContent>
