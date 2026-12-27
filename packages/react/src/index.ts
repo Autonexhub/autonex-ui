@@ -427,6 +427,16 @@ export { ListPagination, DEFAULT_LIST_PAGINATION_LABELS, type ListPaginationLabe
 export { PeriodNav, DEFAULT_PERIOD_NAV_LABELS, type PeriodNavLabels, type PeriodNavProps } from "./components/molecules/period-nav"
 export { KanbanBoard, KanbanColumn, KanbanColumnTitle, KanbanCard, KanbanCardSection } from "./components/molecules/kanban"
 export type { KanbanBoardProps } from "./components/molecules/kanban"
+export {
+  SortableGroup,
+  SortableGroups,
+  SortableHandle,
+  SortableItem,
+  SortableList,
+  SortableRow,
+  DEFAULT_SORTABLE_LABELS,
+} from "./components/molecules/sortable"
+export type { SortableGroupsProps, SortableLabels, SortableListProps } from "./components/molecules/sortable"
 export { TimeGrid, layoutLanes, timeToMin } from "./components/molecules/time-grid"
 export type { TimeGridProps, TimeGridColumn, TimeGridSpan, TimeGridArea } from "./components/molecules/time-grid"
 export { PriorityIcon, PrioritySelect, PRIORITY_ORDER, PRIORITY_META, priorityKey, priorityRank } from "./components/molecules/priority"

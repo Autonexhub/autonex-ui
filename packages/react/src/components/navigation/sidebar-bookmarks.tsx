@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { BookmarkSimpleIcon, CaretRightIcon, PencilSimpleIcon, PushPinSlashIcon } from "@phosphor-icons/react"
 import { defaultRenderLink, type RenderLink } from "../../lib/render-link"
-import { SortableList, SortableRow } from "../molecules/sortable-list"
+import { SortableList, SortableRow, type SortableLabels } from "../molecules/sortable"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog"
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
 import { Separator } from "../ui/separator"
@@ -51,6 +51,8 @@ export interface SidebarBookmarksItemProps {
   /** Los ids en su nuevo orden. */
   onReorder: (ids: string[]) => void
   labels?: Partial<SidebarBookmarksLabels>
+  /** Lo que se oye al mover uno con el teclado. */
+  sortLabels?: Partial<SortableLabels>
   renderLink?: RenderLink
 }
 
@@ -63,6 +65,7 @@ export function SidebarBookmarksItem({
   onRemove,
   onReorder,
   labels,
+  sortLabels,
   renderLink = defaultRenderLink,
 }: SidebarBookmarksItemProps) {
   const l = { ...DEFAULT_SIDEBAR_BOOKMARKS_LABELS, ...labels }
@@ -164,9 +167,9 @@ export function SidebarBookmarksItem({
             <DialogTitle>{l.title}</DialogTitle>
             <DialogDescription>{l.reorderHint}</DialogDescription>
           </DialogHeader>
-          <SortableList ids={bookmarks.map((b) => b.id)} onReorder={onReorder}>
+          <SortableList ids={bookmarks.map((b) => b.id)} onReorder={onReorder} labels={sortLabels}>
             {bookmarks.map(({ id, label, icon: Icon }) => (
-              <SortableRow key={id} id={id} handleLabel={`${l.reorderHint}: ${label}`}>
+              <SortableRow key={id} id={id} handleLabel={`${l.reorderHint}: ${label}`} className="flex-nowrap gap-2 p-1 hover:bg-muted">
                 <Icon className="size-4 shrink-0" />
                 <span className="truncate">{label}</span>
               </SortableRow>

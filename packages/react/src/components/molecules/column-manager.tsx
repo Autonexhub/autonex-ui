@@ -12,7 +12,7 @@ import {
 } from "../ui/popover";
 import { Separator } from "../ui/separator";
 import { FILTER_MENU, FilterTrigger } from "./filter-popover";
-import { SortableList, SortableRow } from "./sortable-list";
+import { SortableList, SortableRow, type SortableLabels } from "./sortable";
 
 export interface ColumnDefinition {
   id: string;
@@ -36,6 +36,8 @@ interface ColumnManagerProps {
   description?: string;
   /** Acción secundaria opcional, ej. "Gestionar parámetros…". */
   footer?: React.ReactNode;
+  /** Lo que se oye al mover una con el teclado. */
+  sortLabels?: Partial<SortableLabels>;
 }
 
 /** El botón «Columnas» de una tabla: qué columnas se ven y en qué orden. */
@@ -48,6 +50,7 @@ export function ColumnManager({
   label = 'Columnas',
   description = 'Arrastra para reordenar',
   footer,
+  sortLabels,
 }: ColumnManagerProps) {
   const [open, setOpen] = useState(false);
   const place = (id: string) => {
@@ -65,9 +68,9 @@ export function ColumnManager({
         <PopoverHeader className="px-2 pt-1">
           <PopoverDescription>{description}</PopoverDescription>
         </PopoverHeader>
-        <SortableList ids={ordered.map((c) => c.id)} onReorder={onOrderChange}>
+        <SortableList ids={ordered.map((c) => c.id)} onReorder={onOrderChange} labels={sortLabels}>
           {ordered.map((c) => (
-            <SortableRow key={c.id} id={c.id} handleLabel={`${description}: ${c.label}`}>
+            <SortableRow key={c.id} id={c.id} handleLabel={`${description}: ${c.label}`} className="flex-nowrap gap-2 p-1 hover:bg-muted">
               <Checkbox
                 id={`col-${c.id}`}
                 checked={visibleColumns.includes(c.id)}

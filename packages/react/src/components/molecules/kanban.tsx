@@ -1,4 +1,4 @@
-import { forwardRef, type HTMLAttributes, type ReactNode, type Ref } from 'react';
+import { forwardRef, type ComponentProps, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 import { Badge } from '../ui/badge';
 import { Card } from '../ui/card';
 import { cn } from '../../lib/utils';
@@ -11,7 +11,7 @@ import { cn } from '../../lib/utils';
  *  - Columna: bandeja gris con la cabecera dentro (`KanbanColumnTitle`, contador y un extra: importe, «+») y un pie
  *    opcional con el resumen.
  *  - Tarjeta: `Card` (`KanbanCard`).
- *  - Solo pinta: el arrastre (HTML5 o dnd-kit) lo pone cada página por props y `ref`.
+ *  - Arrastrar: `SortableGroups` por fuera, y cada columna y cada tarjeta dentro de su `SortableGroup` y su `SortableItem`.
  */
 
 export interface KanbanBoardProps {
@@ -41,16 +41,15 @@ export function KanbanColumnTitle({ label, variant = 'secondary', dotClassName }
   );
 }
 
-interface KanbanColumnProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
+interface KanbanColumnProps extends Omit<ComponentProps<'section'>, 'title'> {
   title: ReactNode;
   /** Sin él (mientras carga) no se pinta. */
   count?: number;
   /** A la derecha de la cabecera: importe, botón "+"… */
   extra?: ReactNode;
   footer?: ReactNode;
-  /** Algo se está arrastrando encima: la bandeja se oscurece un paso. */
+  /** Lo que se arrastra caería aquí: la bandeja se oscurece un paso. Con `SortableGroup` ya lo hace sola. */
   isDropTarget?: boolean;
-  /** Ref del área de tarjetas (dnd-kit `useDroppable().setNodeRef`). */
   bodyRef?: Ref<HTMLDivElement>;
 }
 
@@ -58,7 +57,7 @@ export function KanbanColumn({ title, count, extra, footer, isDropTarget, bodyRe
   return (
     <section
       className={cn(
-        'group/col flex h-full w-[300px] shrink-0 flex-col overflow-hidden rounded-4xl transition-colors',
+        'group/col flex h-full w-[300px] shrink-0 flex-col overflow-hidden rounded-4xl transition-colors data-drop-target:bg-muted',
         isDropTarget ? 'bg-muted' : 'bg-muted/60',
         className,
       )}
@@ -86,13 +85,24 @@ interface KanbanCardProps extends HTMLAttributes<HTMLDivElement> {
   dragging?: boolean;
 }
 
-/** Tarjeta: `Card`. El relleno lo pone el contenido (`KanbanCardSection`). */
-export const KanbanCard = forwardRef<HTMLDivElement, KanbanCardProps>(({ selected, dragging, className, ...rest }, ref) => (
+/** Tarjeta: `Card`. El relleno lo pone el contenido (`KanbanCardSection`). Con `onClick` se abre también con el teclado. */
+export const KanbanCard = forwardRef<HTMLDivElement, KanbanCardProps>(({ selected, dragging, className, onClick, onKeyDown, ...rest }, ref) => (
   <Card
     ref={ref}
     size="sm"
+    {...(onClick && { role: 'button', tabIndex: 0 })}
+    onClick={onClick}
+    onKeyDown={(e) => {
+      onKeyDown?.(e);
+      // Si se arrastra, espacio la coge (y ya viene parado) e Intro la suelta.
+      if (!onClick || e.defaultPrevented || e.target !== e.currentTarget || e.currentTarget.hasAttribute('data-dragging')) return;
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      e.currentTarget.click();
+    }}
     className={cn(
       'relative gap-0 rounded-2xl py-0 text-left transition-shadow outline-hidden hover:ring-foreground/20 focus-visible:ring-3 focus-visible:ring-ring/30',
+      onClick && 'cursor-pointer',
       selected && 'ring-foreground/40 hover:ring-foreground/40',
       dragging && 'opacity-40',
       className,

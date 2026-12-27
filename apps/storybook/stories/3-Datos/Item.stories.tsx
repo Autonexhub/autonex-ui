@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { CaretRight, Copy, DotsThree, Globe, PencilSimple, Phone, WhatsappLogo } from '@phosphor-icons/react';
 import {
@@ -14,6 +15,8 @@ import {
   ItemHeader,
   ItemMedia,
   ItemTitle,
+  SortableList,
+  SortableRow,
 } from '@autonexhub/react';
 
 /**
@@ -85,6 +88,43 @@ export const ParaElegir: Story = {
       ))}
     </ItemGroup>
   ),
+};
+
+const CAMPOS: Record<string, { name: string; kind: string }> = {
+  centro: { name: 'Centro', kind: 'Lista de opciones' },
+  alta: { name: 'Fecha de alta', kind: 'Fecha' },
+  tutor: { name: 'Nombre del tutor', kind: 'Texto' },
+  bono: { name: 'Sesiones del bono', kind: 'Número' },
+};
+
+function Fields() {
+  const [ids, setIds] = useState(Object.keys(CAMPOS));
+  return (
+    <SortableList ids={ids} onReorder={setIds} className="w-96">
+      {ids.map((id) => (
+        <SortableRow key={id} id={id} handleLabel={`Mover «${CAMPOS[id].name}»`}>
+          <ItemContent>
+            <ItemTitle>{CAMPOS[id].name}</ItemTitle>
+            <ItemDescription>{CAMPOS[id].kind}</ItemDescription>
+          </ItemContent>
+          <ItemActions>
+            <Button variant="ghost" size="icon-sm" aria-label={`Editar «${CAMPOS[id].name}»`}>
+              <PencilSimple />
+            </Button>
+          </ItemActions>
+        </SortableRow>
+      ))}
+    </SortableList>
+  );
+}
+
+/**
+ * Con `SortableList` y un `SortableRow` por fila, para los campos de una ficha o las etapas de un embudo. Con el ratón se coge
+ * de cualquier parte; con el dedo y con el teclado, del asa: espacio la coge, las flechas la llevan y espacio la suelta.
+ */
+export const ParaOrdenar: Story = {
+  name: 'Lista para ordenar',
+  render: () => <Fields />,
 };
 
 const persona = (
