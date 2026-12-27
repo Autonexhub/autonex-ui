@@ -123,7 +123,8 @@ export function IntegrationDetailHeader({ name, description, service, icon, acti
   return (
     <Item className="p-0">
       <IntegrationIcon service={service} icon={icon} />
-      <ItemContent>
+      {/* Si no caben 14 rem de texto, los botones bajan en lugar de estrecharlo. */}
+      <ItemContent className="basis-56">
         <h1 className="text-lg leading-tight font-semibold">{name}</h1>
         <ItemDescription className="line-clamp-none">{description}</ItemDescription>
         <IntegrationStatusBadge {...status} labels={statusLabels} detail="inline" className="mt-1" />
