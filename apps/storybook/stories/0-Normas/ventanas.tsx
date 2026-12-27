@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { CheckCircleIcon, XCircleIcon } from '@phosphor-icons/react';
 import { Badge, cn } from '@autonexhub/react';
 
 const Line = ({ className }: { className?: string }) => <span className={cn('block h-1.5 rounded-full bg-muted-foreground/25', className)} />;
@@ -126,4 +127,82 @@ export function Choice({ piece, name, when, examples }: ChoiceProps) {
 
 export const Choices = ({ children }: { children: ReactNode }) => (
   <div className="sb-unstyled my-6 grid gap-4 font-sans text-foreground sm:grid-cols-2">{children}</div>
+);
+
+/** Una caja con texto de verdad, para los ejemplos que se leen. */
+function Box({ title, actions, danger, className, children }: { title: string; actions?: [string, string]; danger?: boolean; className?: string; children?: ReactNode }) {
+  return (
+    <div className={cn('flex flex-col gap-2 rounded-2xl border bg-popover p-3 text-xs text-popover-foreground shadow-lg', className)}>
+      <p className="font-medium">{title}</p>
+      {children}
+      {actions && (
+        <div className="mt-auto flex justify-end gap-1.5 pt-1">
+          <span className="rounded-full border px-2 py-0.5">{actions[0]}</span>
+          <span className={cn('rounded-full px-2 py-0.5', danger ? 'bg-destructive/10 text-destructive' : 'bg-primary text-primary-foreground')}>{actions[1]}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const Veil = ({ children }: { children: ReactNode }) => <div className="absolute inset-0 grid place-items-center bg-black/30">{children}</div>;
+const SIDE = 'absolute inset-y-1.5 right-1.5 w-1/2';
+const Fields = ({ count }: { count: number }) => Array.from({ length: count }, (_, i) => <Input key={i} />);
+const Talk = () => (
+  <>
+    <span className="block h-4 w-3/4 rounded-full bg-muted" />
+    <span className="block h-4 w-2/3 self-end rounded-full bg-brand-soft" />
+    <span className="block h-4 w-1/2 rounded-full bg-muted" />
+  </>
+);
+
+const PAIRS: { rule: string; yes: [string, ReactNode]; no: [string, ReactNode] }[] = [
+  {
+    rule: 'Ver una conversación',
+    yes: ['En un panel: la lista sigue a mano y se pasa a la siguiente.', <Page active={1}><Box title="Anna Puig" className={SIDE}><Talk /></Box></Page>],
+    no: ['En una ventana: tapa la lista y hay que cerrarla para ver otra.', <Page><Veil><Box title="Anna Puig" className="w-3/5"><Talk /></Box></Veil></Page>],
+  },
+  {
+    rule: 'Añadir a alguien al equipo',
+    yes: ['Más de 4 campos, en un panel. Los botones siempre se ven.', <Page><Box title="Añadir a alguien" actions={['Cancelar', 'Enviar']} className={SIDE}><Fields count={4} /></Box></Page>],
+    no: ['En una ventana no cabe: los botones se quedan fuera.', <Page><Veil><Box title="Añadir a alguien" className="mt-6 h-56 w-3/5 self-start"><Fields count={9} /></Box></Veil></Page>],
+  },
+  {
+    rule: 'Borrar un contacto',
+    yes: ['El título dice qué se borra, y el botón repite el verbo en rojo.', <Page><Veil><Box title="¿Borrar a Marta Vidal?" actions={['Cancelar', 'Borrar']} danger className="w-3/4"><p className="text-muted-foreground">No se puede deshacer.</p></Box></Veil></Page>],
+    no: ['No se sabe qué va a pasar ni qué se acepta.', <Page><Veil><Box title="¿Estás seguro?" actions={['No', 'Aceptar']} className="w-3/4"><p className="text-muted-foreground">Confirma la acción.</p></Box></Veil></Page>],
+  },
+  {
+    rule: 'Editar desde un panel abierto',
+    yes: ['Se edita en el mismo panel.', <Page active={1}><Box title="Editar a Nora Gil" actions={['Cancelar', 'Guardar']} className={SIDE}><Fields count={3} /></Box></Page>],
+    no: ['Otra ventana encima: dos cosas abiertas y dos que cerrar.', <Page active={1}><Box title="Nora Gil" className={SIDE}><Fields count={3} /></Box><Veil><Box title="Editar a Nora Gil" actions={['Cancelar', 'Guardar']} className="w-3/5"><Fields count={2} /></Box></Veil></Page>],
+  },
+];
+
+/** Cada norma, bien y mal hecha. */
+export const YesNo = () => (
+  <div className="sb-unstyled my-6 flex flex-col gap-4 font-sans text-foreground">
+    {PAIRS.map(({ rule, yes, no }) => (
+      <div key={rule} className="flex flex-col gap-3 rounded-3xl border bg-card p-4 text-card-foreground">
+        <p className="px-1 text-base font-medium">{rule}</p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {[yes, no].map(([why, drawing], i) => (
+            <div key={why} className="flex flex-col gap-3">
+              {drawing}
+              <p className="flex gap-2 px-1 text-sm">
+                {i === 0 ? (
+                  <CheckCircleIcon weight="fill" className="size-5 shrink-0 text-success" />
+                ) : (
+                  <XCircleIcon weight="fill" className="size-5 shrink-0 text-destructive" />
+                )}
+                <span>
+                  <strong className="font-medium">{i === 0 ? 'Así sí.' : 'Así no.'}</strong> {why}
+                </span>
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
 );
