@@ -14,6 +14,7 @@ import {
   ServiceDetailSkeleton,
   TableCard,
   TableSkeleton,
+  TimeGridSkeleton,
   VoiceMetricsSkeleton,
 } from '@autonexhub/react';
 
@@ -61,6 +62,11 @@ export const SkeletonsLista: Story = {
 };
 
 export const SkeletonsTarjetas: Story = { name: 'Skeletons: tarjetas', render: () => <CardGridSkeleton count={2} /> };
+
+export const SkeletonsRejilla: Story = {
+  name: 'Skeletons: rejilla horaria',
+  render: () => <TimeGridSkeleton columns={5} />,
+};
 
 export const SkeletonsMensajes: Story = {
   name: 'Skeletons: mensajes',

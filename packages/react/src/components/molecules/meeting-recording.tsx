@@ -4,11 +4,9 @@ import {
   CaretDownIcon,
   MagnifyingGlassIcon,
   VideoCameraIcon,
-  XCircleIcon,
 } from "@phosphor-icons/react";
 import { actionBelow } from "../../lib/action-below";
 import { cn } from "../../lib/utils";
-import { Alert, AlertAction, AlertTitle } from "../ui/alert";
 import { Bubble, BubbleContent } from "../ui/bubble";
 import { Button } from "../ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
@@ -17,6 +15,7 @@ import { Empty, EmptyDescription } from "../ui/empty";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { Message, MessageContent, MessageHeader } from "../ui/message";
 import { Skeleton } from "../ui/skeleton";
+import { LoadError } from "./load-error";
 import { SafeMarkdown, TaskIcon } from "./safe-markdown";
 import { ServiceIcon, type ServiceName } from "./service-icon";
 
@@ -331,15 +330,7 @@ export function MeetingRecordingCard({ service, title, meta, summary, actions, u
             </CollapsibleTrigger>
             <CollapsibleContent>
               {failed ? (
-                <Alert variant="destructive">
-                  <XCircleIcon weight="fill" />
-                  <AlertTitle>{l.transcriptError}</AlertTitle>
-                  <AlertAction>
-                    <Button variant="outline" size="xs" onClick={() => void load()}>
-                      {l.retry}
-                    </Button>
-                  </AlertAction>
-                </Alert>
+                <LoadError title={l.transcriptError} onRetry={() => void load()} labels={{ retry: l.retry }} />
               ) : transcript ? (
                 <TranscriptView lines={transcript} labels={transcriptLabels} />
               ) : (

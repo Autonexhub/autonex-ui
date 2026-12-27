@@ -5,12 +5,9 @@ import {
   Button,
   ChannelBadge,
   ColumnManager,
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
+  EmptyState,
   FilterBar,
+  Page,
   ResponsiveList,
   ScoreBadge,
   Separator,
@@ -129,12 +126,7 @@ export function ConversationsPage({ initialSelected = [] }: { initialSelected?: 
   });
 
   return (
-    <div className="flex flex-col gap-6 px-4 py-6 md:px-10">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Conversaciones</h1>
-        <p className="text-sm text-muted-foreground">Lo que han hablado hoy tus clientes con el agente.</p>
-      </div>
-
+    <Page title="Conversaciones" description="Lo que han hablado hoy tus clientes con el agente.">
       <Tabs value={channel} onValueChange={setChannel}>
         <div className="scroll-fade-x scrollbar-none overflow-x-auto">
           <TabsList>
@@ -212,12 +204,10 @@ export function ConversationsPage({ initialSelected = [] }: { initialSelected?: 
             </div>
           )}
           empty={
-            <Empty>
-              <EmptyHeader>
-                <EmptyTitle>Ninguna conversación coincide</EmptyTitle>
-                <EmptyDescription>Prueba con otro canal o quita algún filtro.</EmptyDescription>
-              </EmptyHeader>
-              <EmptyContent>
+            <EmptyState
+              title="Ninguna conversación coincide"
+              description="Prueba con otro canal o quita algún filtro."
+              action={
                 <Button
                   variant="outline"
                   onClick={() => {
@@ -227,11 +217,11 @@ export function ConversationsPage({ initialSelected = [] }: { initialSelected?: 
                 >
                   Quitar filtros
                 </Button>
-              </EmptyContent>
-            </Empty>
+              }
+            />
           }
         />
       </div>
-    </div>
+    </Page>
   );
 }

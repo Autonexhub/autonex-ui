@@ -19,6 +19,7 @@ import { cover } from "../../lib/cover";
 import { capFirst } from "../../lib/format";
 import { initialsFromName } from "../../lib/initials";
 import { cn } from "../../lib/utils";
+import { EmptyState } from "./empty-state";
 import { ServiceIcon } from "./service-icon";
 
 /**
@@ -210,13 +211,7 @@ export function BookingDateStep({ days, loading, selected, onSelect, labels }: {
   const free = useMemo(() => new Set(days.map((d) => d.date)), [days]);
   if (loading) return <Skeleton className="mx-auto h-72 w-64 rounded-2xl" />;
   if (!days.length) return (
-    <Empty className="p-6">
-      <EmptyHeader>
-        <EmptyMedia variant="icon"><CalendarBlankIcon /></EmptyMedia>
-        <EmptyTitle>{l.noDatesTitle}</EmptyTitle>
-        <EmptyDescription>{l.noDatesDescription}</EmptyDescription>
-      </EmptyHeader>
-    </Empty>
+    <EmptyState className="p-6" icon={<CalendarBlankIcon />} title={l.noDatesTitle} description={l.noDatesDescription} />
   );
   const first = fromDateKey(days[0]!.date);
   const last = fromDateKey(days[days.length - 1]!.date);

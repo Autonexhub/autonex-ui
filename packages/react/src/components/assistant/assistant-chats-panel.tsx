@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { DotsThreeIcon, MagnifyingGlassIcon, PencilSimpleIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { cover } from "../../lib/cover";
 import { cn } from "../../lib/utils";
+import { EmptyState } from "../molecules/empty-state";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,7 +21,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "../ui/empty";
 import { Input } from "../ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "../ui/item";
@@ -167,18 +167,17 @@ export function AssistantChatsPanel({
                 ))}
               </ItemGroup>
             ) : error || chats.length === 0 ? (
-              <Empty className="p-6">
-                <EmptyHeader>
-                  <EmptyTitle>{empty}</EmptyTitle>
-                </EmptyHeader>
-                {error && onRetry && (
-                  <EmptyContent>
+              <EmptyState
+                className="p-6"
+                title={empty}
+                action={
+                  error && onRetry && (
                     <Button variant="outline" size="sm" onClick={onRetry}>
                       {l.retry}
                     </Button>
-                  </EmptyContent>
-                )}
-              </Empty>
+                  )
+                }
+              />
             ) : (
               <ItemGroup>
                 {chats.map((chat) =>

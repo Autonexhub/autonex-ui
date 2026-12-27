@@ -1,10 +1,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
+  EmptyState,
   ResponsiveList,
   formatMoneyCents,
   type ResponsiveListColumn,
@@ -79,12 +76,7 @@ export const ResponsiveListVacio: Story = {
   args: {
     items: [],
     empty: (
-      <Empty>
-        <EmptyHeader>
-          <EmptyTitle>Sin resultados</EmptyTitle>
-          <EmptyDescription>Prueba con otros filtros.</EmptyDescription>
-        </EmptyHeader>
-      </Empty>
+      <EmptyState title="Sin resultados" description="Prueba con otros filtros." />
     ),
   },
 };

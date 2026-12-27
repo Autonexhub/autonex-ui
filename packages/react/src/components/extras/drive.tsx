@@ -34,10 +34,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu"
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty"
+import { EmptyState } from "../molecules/empty-state"
 import { fileIcon } from "../../lib/file-icon"
-import { formatFileSize } from "../../lib/format"
-import { getLocale } from "../../lib/locale"
+import { formatFileSize, formatShortDate } from "../../lib/format"
 
 /** Archivo del Drive. */
 export interface DriveFile {
@@ -100,16 +99,11 @@ export interface FileCardProps {
 
 const formatUpdated = (iso: string, l: FileCardLabels): string => {
   const date = new Date(iso)
-  const now = new Date()
-  const days = Math.floor((now.getTime() - date.getTime()) / 86_400_000)
+  const days = Math.floor((Date.now() - date.getTime()) / 86_400_000)
   if (days === 0) return l.today
   if (days === 1) return l.yesterday
   if (days < 7) return l.daysAgo(days)
-  return new Intl.DateTimeFormat(getLocale(), {
-    day: "numeric",
-    month: "short",
-    year: date.getFullYear() !== now.getFullYear() ? "numeric" : undefined,
-  }).format(date)
+  return formatShortDate(date)
 }
 
 interface FileAction {
@@ -238,14 +232,7 @@ export function GridView({
 }: GridViewProps) {
   if (folders.length === 0 && files.length === 0) {
     return (
-      <Empty>
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <FolderOpenIcon />
-          </EmptyMedia>
-          <EmptyTitle>{labels?.emptyTitle ?? DEFAULT_GRID_VIEW_LABELS.emptyTitle}</EmptyTitle>
-        </EmptyHeader>
-      </Empty>
+      <EmptyState icon={<FolderOpenIcon />} title={labels?.emptyTitle ?? DEFAULT_GRID_VIEW_LABELS.emptyTitle} />
     )
   }
 

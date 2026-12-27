@@ -8,7 +8,14 @@
 
 - `FileUpload`: subir archivos, arrastrándolos o eligiéndolos. Una zona, una fila para un formulario (`size="sm"`) o encima de una página entera (`children`). Mira el tipo y lo que pesa, y enseña cómo va cada archivo.
 - `DateRangePicker`: de qué día a qué día, con días futuros y atajos (hoy, mañana, resto de la semana, próxima semana, próximo mes). Para filtrar lo que ya ha pasado sigue `DateRangeFilter`.
+- `Page`: el título, las acciones y los márgenes de una página. Con `fill`, ocupa el alto de la ventana.
+- `EmptyState`, `LoadError` y `ChartCard`: `Empty`, `Alert` y `Card` ya montados para cuando no hay nada, cuando algo no ha cargado y para una gráfica.
+- `SearchField`: `Combobox` ya montado para un formulario.
+- `ListPagination`: el pie de una lista que llega por páginas («101–125 de 1.240»).
+- `PeriodNav`: pasar de una semana o de un mes a otro, y volver a hoy.
+- `TimeGridSkeleton`: `TimeGrid` mientras carga.
 - `formatFileSize`: lo que ocupa un archivo («1,2 MB»).
+- `formatTime`, `formatShortDate`, `formatDateTime`, `formatWeekdayDate`, `formatDayHeading`, `formatWeek`, `formatMonth`, `formatWeekday` y `weekdayNames`: la hora, el día, la semana y el mes en el idioma de `setLocale`.
 
 #### Opciones nuevas
 
@@ -20,7 +27,7 @@
 
 #### Textos que ya se pueden cambiar
 
-- `closeLabel` en `DialogContent` y `DialogFooter`, `label` en `SidebarTrigger` y `SidebarRail`, `mobileTitle` y `mobileDescription` en `Sidebar`, y `labels` en `ChannelBadge`.
+- `clearLabel` en `ComboboxInput`, `closeLabel` en `DialogContent` y `DialogFooter`, `label` en `SidebarTrigger` y `SidebarRail`, `mobileTitle` y `mobileDescription` en `Sidebar`, y `labels` en `ChannelBadge`.
 - Textos nuevos en `labels`: `breadcrumb` en `AppShell`; `close` en `SidebarBookmarksItem`, `ImageViewerModal`, `ImageCropModal`, `EditableNameTable`, `RecurringCostDialog` y `MilestonesDialog`; `close`, `expand`, `collapse` y `resize` en `AssistantChatsPanel`; y `closeLabel` en el `create` de `PropSelect`.
 
 ## 12.0.1

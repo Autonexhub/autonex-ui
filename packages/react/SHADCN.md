@@ -21,7 +21,7 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 | checkbox | Con cambios | sin marcar, con borde en lugar de fondo gris, para que se vea; a medias, con el fondo de marcada y un guion (el original pinta la misma marca, sin fondo) |
 | code-block | Idéntico |  |
 | collapsible | Idéntico |  |
-| combobox | Con cambios | dentro de un Dialog o un Sheet la lista se monta en él; fuera, Radix no la deja pulsar ni desplazar; con la lista abierta, Escape cierra la lista y no el diálogo |
+| combobox | Con cambios | el aspa dice qué hace; en el original, un lector de pantalla solo lee «botón»; dentro de un Dialog o un Sheet la lista se monta en él; fuera, Radix no la deja pulsar ni desplazar; con la lista abierta, Escape cierra la lista y no el diálogo |
 | command | Idéntico |  |
 | context-menu | Idéntico |  |
 | dialog | Con cambios | `closeLabel`, el texto del botón de cerrar, el de la equis y el del pie |

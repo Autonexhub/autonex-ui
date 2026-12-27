@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type ComponentProps, type FormEvent, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, DotsThree, DownloadSimple, Link, Plus, Star, Trash } from '@phosphor-icons/react';
 import type { Meta, StoryObj } from '@storybook/react';
 import {
@@ -35,6 +35,7 @@ import {
   Message,
   MessageContent,
   MessageFooter,
+  Page,
   PersonAvatar,
   ResponsiveList,
   ScoreBadge,
@@ -80,24 +81,15 @@ export default meta;
 type Story = StoryObj<typeof Sheet>;
 
 /** La página de detrás. `AppShell` ya marca su tarjeta con `data-shell-panel-host`: aquí se hace a mano. */
-function Page({ title, description, action, children }: { title: string; description: string; action?: ReactNode; children: ReactNode }) {
-  return (
-    <div className="h-svh bg-sidebar p-2">
-      <div data-shell-panel-host className="relative h-full overflow-hidden rounded-2xl bg-background shadow-sm">
-        <div className="flex h-full flex-col gap-6 overflow-y-auto px-4 py-6 md:px-10">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex flex-col gap-1">
-              <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-              <p className="text-sm text-muted-foreground">{description}</p>
-            </div>
-            {action}
-          </div>
-          {children}
-        </div>
+const Behind = (page: ComponentProps<typeof Page>) => (
+  <div className="h-svh bg-sidebar p-2">
+    <div data-shell-panel-host className="relative h-full overflow-hidden rounded-2xl bg-background shadow-sm">
+      <div className="h-full overflow-y-auto">
+        <Page {...page} />
       </div>
     </div>
-  );
-}
+  </div>
+);
 
 const TwoLines = ({ title, detail }: { title: string; detail: string }) => (
   <>
@@ -144,10 +136,10 @@ function AddPerson() {
   };
 
   return (
-    <Page
+    <Behind
       title="Equipo"
       description="Quién trabaja aquí y qué puede hacer."
-      action={
+      actions={
         <Button onClick={() => setOpen(true)}>
           <Plus data-icon="inline-start" /> Añadir
         </Button>
@@ -287,7 +279,7 @@ function AddPerson() {
         </SheetContent>
       </Sheet>
       {question}
-    </Page>
+    </Behind>
   );
 }
 
@@ -440,7 +432,7 @@ function ConversationDetail() {
   const index = CONVERSATIONS.findIndex((c) => c.id === selected);
   const c = CONVERSATIONS[index];
   return (
-    <Page title="Conversaciones" description="Lo que han hablado hoy tus clientes con el agente.">
+    <Behind title="Conversaciones" description="Lo que han hablado hoy tus clientes con el agente.">
       <Conversations selected={selected} onSelect={setSelected} />
       <Sheet open={c !== undefined} onOpenChange={(open) => !open && setSelected(null)} modal={false}>
         <SheetContent inline size="lg" onOpenAutoFocus={(e) => e.preventDefault()} onPointerDownOutside={keepOnList}>
@@ -479,7 +471,7 @@ function ConversationDetail() {
           )}
         </SheetContent>
       </Sheet>
-    </Page>
+    </Behind>
   );
 }
 
@@ -492,7 +484,7 @@ export const Cargando: Story = {
     const [open, setOpen] = useState(true);
     const c = CONVERSATIONS[0];
     return (
-      <Page title="Conversaciones" description="Lo que han hablado hoy tus clientes con el agente.">
+      <Behind title="Conversaciones" description="Lo que han hablado hoy tus clientes con el agente.">
         <Conversations selected={open ? c.id : null} onSelect={() => setOpen(true)} />
         <Sheet open={open} onOpenChange={setOpen} modal={false}>
           <SheetContent inline size="lg" onOpenAutoFocus={(e) => e.preventDefault()} onPointerDownOutside={keepOnList}>
@@ -509,7 +501,7 @@ export const Cargando: Story = {
             </div>
           </SheetContent>
         </Sheet>
-      </Page>
+      </Behind>
     );
   },
 };

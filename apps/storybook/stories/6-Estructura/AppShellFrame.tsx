@@ -53,6 +53,7 @@ import {
   AppShell,
   AppSidebar,
   Button,
+  Page,
   PropSelect,
   QuotaCard,
   SidebarBookmarksItem,
@@ -77,7 +78,7 @@ import {
 
 const noop = () => {};
 
-interface Page {
+interface MenuPage {
   label: string;
   /** Con grupos, el icono va en el grupo y las páginas no llevan. */
   icon?: SidebarIcon;
@@ -90,10 +91,10 @@ interface Section {
   icon: SidebarIcon;
   badge?: string;
   /** Con menos de tres páginas no hay segunda barra. */
-  groups: Array<{ label?: string; icon?: SidebarIcon; pages: Page[] }>;
+  groups: Array<{ label?: string; icon?: SidebarIcon; pages: MenuPage[] }>;
 }
 
-const pages = (...labels: string[]): Page[] => labels.map((label) => ({ label }));
+const pages = (...labels: string[]): MenuPage[] => labels.map((label) => ({ label }));
 const RamboIcon: SidebarIcon = () => <BirdIcon className="text-ai" />;
 
 export type SectionId =
@@ -387,7 +388,7 @@ function DemoPages({
     );
   const toggle = (label: string) => setBookmarks((all) => (all.includes(label) ? all.filter((b) => b !== label) : [...all, label]));
   const settings = section === 'settings';
-  const found = (p: Page) => p.label.toLowerCase().includes(search.trim().toLowerCase());
+  const found = (p: MenuPage) => p.label.toLowerCase().includes(search.trim().toLowerCase());
 
   return (
     <>
@@ -571,10 +572,7 @@ export function AppShellFrame({
         {first && children ? (
           children
         ) : (
-          <div className="flex flex-col gap-1 px-4 py-6 md:px-10">
-            <h1 className="text-2xl font-semibold tracking-tight">{(first && entity) || page}</h1>
-            <p className="text-sm text-muted-foreground">Aquí va la página.</p>
-          </div>
+          <Page title={(first && entity) || page} description="Aquí va la página." />
         )}
       </AppShell>
     </TooltipProvider>

@@ -1,7 +1,6 @@
 import { Fragment, useState, type ReactNode } from "react";
 import { ArrowSquareOut } from "@phosphor-icons/react";
-import { formatDay } from "../../lib/format";
-import { getLocale } from "../../lib/locale";
+import { formatDay, formatShortDate } from "../../lib/format";
 import { cn } from "../../lib/utils";
 import { sortRows, useSort } from "../molecules/sort-rows";
 import { SortableTableHead } from "../molecules/sortable-table-head";
@@ -160,10 +159,7 @@ export function depositedNoteText(aging: Pick<FinanceAging, "deposited_cents">, 
 /** Fecha de calendario `yyyy-MM-dd` → «18 oct» (con el año si no es el actual). */
 const defaultFormatDate = (ymd: string | null | undefined): string => {
   const m = ymd ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd) : null;
-  if (!m) return "—";
-  const date = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-  const sameYear = Number(m[1]) === new Date().getFullYear();
-  return new Intl.DateTimeFormat(getLocale(), sameYear ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" }).format(date);
+  return m ? formatShortDate(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) : "—";
 };
 
 /**

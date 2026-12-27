@@ -140,3 +140,15 @@ export const ListSkeleton = ({ count = 5 }: { count?: number }) => (
     ))}
   </ItemGroup>
 );
+
+/** Un `TimeGrid` mientras carga: los días arriba y sus columnas, con el sitio de las horas a la izquierda. */
+export const TimeGridSkeleton = ({ columns = 7, label = "Cargando" }: { columns?: number; label?: string }) => (
+  <div role="status" aria-label={label} className="flex gap-2 pl-12">
+    {Array.from({ length: columns }, (_, i) => (
+      <div key={i} className="flex min-w-0 flex-1 flex-col gap-2">
+        <Skeleton className="mx-auto h-8 w-20 max-w-full" />
+        <Skeleton className="h-140 w-full" />
+      </div>
+    ))}
+  </div>
+);

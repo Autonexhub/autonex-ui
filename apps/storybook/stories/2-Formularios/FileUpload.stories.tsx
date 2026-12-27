@@ -18,7 +18,7 @@ import {
 } from '@autonexhub/react';
 
 const meta: Meta<typeof FileUpload> = {
-  title: 'Formularios/FileUpload',
+  title: 'Formularios/Input',
   component: FileUpload,
   tags: ['autodocs'],
   parameters: {
@@ -70,8 +70,8 @@ function useSubidas(inicial: UploadFile[]) {
   };
 }
 
-export const Varios: Story = {
-  name: 'Varios archivos',
+export const FileUploadVarios: Story = {
+  name: 'FileUpload: varios archivos',
   render: function Render() {
     const subidas = useSubidas([
       { id: 1, name: 'Tarifas 2027.xlsx', size: 81_920, state: 'uploading', progress: 64 },
@@ -89,8 +89,8 @@ export const Varios: Story = {
 const LOGO = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#2FA39A"/><circle cx="20" cy="20" r="9" fill="#fff"/></svg>')}`;
 
 /** Con `size="sm"`, una fila igual de alta que el archivo que la sustituye: al elegirlo, el formulario no se mueve. */
-export const EnFormulario: Story = {
-  name: 'En un formulario',
+export const FileUploadEnFormulario: Story = {
+  name: 'FileUpload: en un formulario',
   render: function Render() {
     const [cv, setCv] = useState<File | null>(null);
     const [parte, setParte] = useState<UploadFile | null>({ name: 'Justificante médico.pdf', size: 340_000 });
@@ -148,8 +148,8 @@ function ConArchivoEncima({ children }: { children: React.ReactNode }) {
 }
 
 /** Con algo dentro, se suelta encima de toda la página. `choose` abre el selector desde el botón que se quiera. */
-export const EncimaDeUnaPagina: Story = {
-  name: 'Encima de una página',
+export const FileUploadEncimaDeUnaPagina: Story = {
+  name: 'FileUpload: encima de una página',
   render: () => (
     <ConArchivoEncima>
       <FileUpload multiple onFiles={() => {}} hint="Se guardan en «Contratos»">

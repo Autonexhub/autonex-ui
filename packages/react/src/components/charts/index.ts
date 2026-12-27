@@ -1,3 +1,4 @@
+export { ChartCard, type ChartCardProps } from "./chart-card"
 export { EChart, type EChartProps } from "./echart"
 export { AreaChart, BarChart, type AreaChartProps, type BarChartProps, type ChartSeries } from "./series-chart"
 export { DonutChart, type DonutChartProps, type DonutSlice } from "./donut-chart"

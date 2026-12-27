@@ -69,14 +69,15 @@ Una etiqueta (`Badge`) dice en qué punto está algo. El motivo va al lado, en t
 
 - De arriba abajo: título con sus acciones, pestañas, filtros y contenido.
 - Las pestañas (`Tabs`) son iguales en todas partes: en una página, en una tarjeta y en un panel.
-- Los márgenes los pone la página: `px-4 py-6 md:px-10` por fuera y `gap-6` entre bloques. Ningún componente trae margen propio.
-- Lo que va junto va en una `Card`. No se mete una tarjeta dentro de otra.
+- Los márgenes los pone `Page`: `px-4 py-6 md:px-10` por fuera y `gap-6` entre bloques. Ningún componente trae margen propio.
+- Lo que va junto va en una `Card`, y una gráfica, en `ChartCard`. No se mete una tarjeta dentro de otra.
 
 ## Listados
 
 - `FilterBar` y `ResponsiveList`, como en «Estructura/ListPage». Las columnas se eligen con `ColumnManager`, a la derecha de los filtros. En el móvil, cada fila pasa a ser una ficha.
 - La primera columna es el nombre, con el detalle debajo en gris. Las cifras, a la derecha y con `tabular-nums`.
 - La fila elegida o abierta va en `bg-muted`.
+- Si llega por páginas, `ListPagination` debajo.
 - El detalle de una fila se abre en un panel (`Sheet` con `inline`): la lista sigue a mano detrás. Cuándo toca ventana y cuándo panel, en [Ventanas y menús](?path=/docs/normas-ventanas-y-menús--docs).
 
 ## Formularios
@@ -86,7 +87,7 @@ Una etiqueta (`Badge`) dice en qué punto está algo. El motivo va al lado, en t
 - Ningún campo sin pista: un ejemplo («Ej.: Horarios de verano») o una línea de ayuda.
 - La unidad, dentro del campo con `InputGroup`: €, %, días.
 - El error sale debajo de su campo y dice cómo arreglarlo.
-- Con pocas opciones, `Select`. Si hay que buscar, `Combobox`. Los archivos, `FileUpload`.
+- Con pocas opciones, `Select`. Si hay que buscar, `SearchField`. Los archivos, `FileUpload`.
 - Una fecha, `DatePicker`. De un día a otro, `DateRangePicker`.
 - La opción que hoy no se puede elegir se queda en la lista, apagada y con su motivo (`disabled` y `hint` en `PropSelect`).
 - Un periodo se elige siempre de la misma lista: «Hoy», «Últimos 7 días», «Este mes»… (`DateRangeFilter` o la fecha de `FilterBar`).
@@ -96,8 +97,8 @@ Una etiqueta (`Badge`) dice en qué punto está algo. El motivo va al lado, en t
 | Situación | Qué se ve |
 |-----------|-----------|
 | Cargando | `Skeleton` con la forma de lo que viene. Los títulos ya se leen |
-| Sin datos | `Empty`: qué falta y el botón para empezar |
-| Ha fallado | `Alert` en rojo con «Reintentar» |
+| Sin datos | `EmptyState`: qué falta y el botón para empezar |
+| Ha fallado | `LoadError`: el aviso en rojo con «Reintentar», en el sitio de lo que falta |
 
 ## Conversaciones
 
@@ -122,7 +123,7 @@ Una etiqueta (`Badge`) dice en qué punto está algo. El motivo va al lado, en t
 
 - De tú, en frases cortas. Mayúscula solo al empezar.
 - Sin el punto a media altura para separar: una coma, un paréntesis o dos líneas.
-- Las cifras y las fechas, con `formatNumber`, `formatMoney` y `formatDate`: siguen el idioma de `setLocale`.
+- Las cifras y las fechas, con `formatNumber`, `formatMoney`, `formatDate` y las demás `format…`: siguen el idioma de `setLocale`.
 - En otro idioma, cada componente recibe sus textos en `labels`. Los originales, en la prop de cada uno: `closeLabel` en `DialogContent` y `SheetContent`, `label` en `SidebarTrigger`, `aria-label` en `Pagination` y `Breadcrumb`.
 - Sin nombres técnicos: «Base de conocimientos», «Comportamiento».
 
