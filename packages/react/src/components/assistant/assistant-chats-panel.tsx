@@ -115,7 +115,6 @@ export function AssistantChatsPanel({
           side="right"
           inline
           container={container}
-          className="outline-none data-[side=right]:w-90 data-[side=right]:max-w-[calc(100%-1rem)] data-[side=right]:min-w-0"
           // El foco, al panel: en el buscador abriría el teclado del móvil encima de la lista.
           onOpenAutoFocus={(e) => {
             e.preventDefault();
@@ -124,12 +123,12 @@ export function AssistantChatsPanel({
           // Escape mientras se cambia un nombre solo deja el nombre como estaba.
           onEscapeKeyDown={(e) => renaming !== null && e.preventDefault()}
         >
-          <SheetHeader className="pb-4">
+          <SheetHeader>
             <SheetTitle>{l.title}</SheetTitle>
             <SheetDescription>{l.privacy}</SheetDescription>
           </SheetHeader>
 
-          <div className="px-6 pb-2">
+          <div className="px-6 pt-4 pb-2">
             <InputGroup>
               <InputGroupAddon>
                 <MagnifyingGlassIcon />
@@ -234,7 +233,7 @@ export function AssistantChatsPanel({
           </div>
 
           {onNewChat && (
-            <SheetFooter className="pt-4">
+            <SheetFooter>
               <Button variant="outline" onClick={onNewChat}>
                 <PlusIcon data-icon="inline-start" />
                 {l.newChat}

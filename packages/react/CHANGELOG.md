@@ -53,7 +53,7 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 | `Alert` | Fuera `quiet-destructive`, `quiet-warning` y `quiet-success`: las normales ya son de color suave |
 | `Bubble` | Fuera `brand` |
 | `CommandDialog` | Ya no trae `Command`: va dentro, con su `shouldFilter` |
-| `SheetContent` | `hideCloseButton` → `showCloseButton`. Fuera `variant`: queda `inline` |
+| `SheetContent` | `hideCloseButton` → `showCloseButton`. Fuera `variant`: queda `inline`, con dos anchos (`size`) |
 | `Calendar` | Las props son las de `react-day-picker` 10: `initialFocus` → `autoFocus`, `fromMonth` → `startMonth`, `toMonth` → `endMonth` |
 | `AreaChart`, `BarChart` | `series` (`key`, `label` y `color`) en lugar de `categories` y `colors`. `label` es obligatoria: la lee el lector de pantalla |
 | `Sparkline` | `stroke` → `color`. Fuera `strokeWidth`, `min` y `max` |
@@ -80,6 +80,7 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 - `Select`: las opciones van dentro de `SelectGroup`; sueltas, salen pegadas al borde de la lista. El campo mide lo que su texto (en un formulario, `className="w-full"`) y la lista se abre encima de él. Para abrirla debajo, `position="popper"`.
 - `Card` deja 24 px arriba, abajo y entre sus hijos. Lo que iba suelto dentro va en `CardContent`; una tabla, en `TableCard`.
 - `SheetContent` no trae relleno: lo llevan `SheetHeader` y `SheetFooter`, y el cuerpo lo pone con `px-6`.
+- `SheetContent` con `inline` mide 440 px, o 560 con `size="lg"`, y en el móvil ocupa toda la pantalla. Antes, el 58 % de la página. Quita los anchos puestos con `className`. Su cabecera y su pie llevan una línea, y los botones van a la derecha.
 - `Dialog` mide 448 px, no tiene alto máximo ni se desplaza solo. Para uno largo, el ejemplo «Contenido largo» de Storybook.
 - `PopoverContent` separa sus hijos 16 px.
 - `DropdownMenuContent` mide lo que su botón, y 192 px como poco. Con textos largos, `className="w-56"`.

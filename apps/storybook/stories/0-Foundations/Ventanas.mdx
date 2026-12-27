@@ -4,21 +4,52 @@ import { Meta } from '@storybook/blocks';
 
 # Ventanas y menús
 
-Todo lo que se pone encima de la página. Cada uno tiene un solo uso; si dos encajan, gana el primero de la lista.
+Si hay que parar, es una ventana en el centro. Si se sigue trabajando con la página, es un panel a la derecha.
+
+## Cuál toca
+
+Cuatro preguntas, en este orden. Vale la primera que sea sí.
+
+| Pregunta | Toca | Por ejemplo |
+|----------|------|-------------|
+| ¿Es elegir una acción o cambiar un ajuste pequeño? | **Menú**, pegado a su botón | Editar, ordenar, filtrar por estado |
+| ¿Hay que contestar antes de seguir, o son hasta 4 campos? | **Ventana** | Borrar un contacto, crear una lista |
+| ¿Es el detalle de una fila, o un formulario más largo? | **Panel** | Una conversación, añadir a alguien al equipo |
+| ¿No cabe en 560 px? | **Página** | El editor de correos |
+
+Rambo no es ninguno de los cuatro: es parte de la estructura y no tapa la página.
+
+## Cómo es cada uno
+
+| | Ventana | Panel |
+|---|---------|-------|
+| Componente | `Dialog`; si es una pregunta, `AlertDialog` | `Sheet` con `modal={false}` y `SheetContent` con `inline` |
+| Ancho | 448 px | 440 px para rellenar, 560 px (`size="lg"`) para leer |
+| Dónde | En el centro de la pantalla | A la derecha, dentro de la página y a 8 px de su borde |
+| Lo de detrás | Con velo: no se puede tocar | Sin velo: la lista sigue funcionando y la fila abierta queda marcada |
+| Botones | Abajo a la derecha: Cancelar y la acción | Igual, siempre a la vista |
+| Cómo se cierra | Equis, Esc, Cancelar o clic fuera. Una pregunta, solo contestando | Equis, Esc, Cancelar o clic fuera. Otra fila cambia lo que enseña |
+| En el móvil | En el centro | Toda la pantalla |
+
+## Que esté completo
+
+- Un título que nombra lo que se va a hacer y, si ayuda, una línea gris debajo. El botón repite el verbo: «¿Borrar el contacto?» y «Borrar», nunca «Aceptar».
+- Un formulario largo va por secciones, con `FieldSet` y `FieldLegend`. Lo que no se entiende solo lleva su línea de ayuda.
+- Se desplaza lo del medio. El título y los botones no se mueven.
+- Mientras carga, el panel ya enseña lo que sabe la fila y el resto en `Skeleton`.
+- Al salir con algo escrito, pregunta «¿Salir sin guardar?».
+
+## Y además
+
+- No se abre una ventana desde otra, ni un formulario encima de un panel. Encima solo puede salir una pregunta.
+- Lo que borra va en rojo (`variant="destructive"`) y siempre pregunta antes. Si se puede deshacer, no pregunta: lo hace y ofrece «Deshacer».
+- El espacio, el ancho y el tamaño del título son los del componente: no se cambian en cada página.
+
+## Los menús y los avisos
 
 | Pieza | Para qué | Cómo se cierra |
 |-------|----------|----------------|
+| `DropdownMenu` | Una lista de acciones o de opciones | Al elegir o al pulsar fuera |
+| `Popover` | Ajustar algo pequeño, con campos | Al pulsar fuera |
 | `Tooltip` | El nombre de un botón que solo tiene icono | Al apartar el ratón |
 | `Sonner` | Confirmar algo que ya ha pasado: «Cambios guardados» | Solo, a los pocos segundos |
-| `DropdownMenu` | Una lista de acciones o de opciones | Al elegir o al pulsar fuera |
-| `Popover` | Ajustar algo pequeño sin salir de la página | Al pulsar fuera |
-| `AlertDialog` | Preguntar antes de borrar o de afectar a otros | Solo respondiendo |
-| `Dialog` | Un formulario corto | Con sus botones, la equis o Esc |
-| `Sheet` | El detalle de una fila, o algo largo con pasos | Con la equis, Esc o pulsando fuera |
-
-En el móvil, `Drawer` hace de `Dialog`.
-
-- El título nombra lo que se va a hacer y el botón repite el verbo: «¿Borrar el contacto?» y «Borrar», nunca «Aceptar».
-- Lo que borra va en rojo (`variant="destructive"`) y siempre pregunta antes. Si se puede deshacer, no pregunta: lo hace y ofrece «Deshacer».
-- No se abre una ventana desde otra. Si hace falta, es un paso más de la misma.
-- El espacio, el ancho y el tamaño del título son los del componente: no se cambian en cada página.

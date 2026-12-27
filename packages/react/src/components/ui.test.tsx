@@ -5,6 +5,7 @@ import { DatePicker } from "./molecules/date-picker"
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "./ui/dialog"
 import { PaginationNext, PaginationPrevious } from "./ui/pagination"
 import { Toaster, toast } from "./ui/sonner"
+import { Sheet, SheetContent, SheetTitle } from "./ui/sheet"
 import { Spinner } from "./ui/spinner"
 
 afterEach(cleanup)
@@ -100,5 +101,32 @@ describe("DatePicker", () => {
     expect(screen.getByRole("button", { name: /01\/11\/2026/ })).toBeTruthy()
     fireEvent.click(screen.getByLabelText("Quitar fecha"))
     expect(onChange).toHaveBeenCalledWith(null)
+  })
+})
+
+describe("panel sin velo", () => {
+  const panel = (size?: "lg") => {
+    render(
+      <Sheet open modal={false}>
+        <SheetContent inline size={size} aria-describedby={undefined}>
+          <SheetTitle>Añadir a alguien</SheetTitle>
+        </SheetContent>
+      </Sheet>,
+    )
+    return screen.getByRole("dialog").className.split(" ")
+  }
+
+  it("mide 440 px para rellenar y 560 para leer, y en el móvil ocupa toda la pantalla", () => {
+    const form = panel()
+    expect(form).toContain("md:data-[side=right]:w-110")
+    expect(form).toContain("data-[side=right]:w-full")
+    expect(form).not.toContain("data-[side=right]:w-3/4")
+    cleanup()
+    expect(panel("lg")).toContain("md:data-[side=right]:w-140")
+  })
+
+  it("no tapa la página", () => {
+    panel()
+    expect(document.querySelector("[data-slot=sheet-overlay]")).toBeNull()
   })
 })
