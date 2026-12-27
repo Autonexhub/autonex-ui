@@ -516,6 +516,8 @@ export { ServiceIcon } from "./components/molecules/service-icon"
 export type { ServiceIconProps, ServiceName } from "./components/molecules/service-icon"
 export { ReplyComposer, DEFAULT_REPLY_COMPOSER_LABELS } from "./components/molecules/reply-composer"
 export type { ReplyComposerProps, ReplyComposerLabels, ReplyMode } from "./components/molecules/reply-composer"
+export { StageTrack, DEFAULT_STAGE_TRACK_LABELS } from "./components/molecules/stage-track"
+export type { ProcessStage, StageTrackProps, StageTrackLabels } from "./components/molecules/stage-track"
 export { SafeMarkdown } from "./components/molecules/safe-markdown"
 export {
   MeetingRecordingCard, MeetingRecordingCardSkeleton, TranscriptView, groupTranscript,

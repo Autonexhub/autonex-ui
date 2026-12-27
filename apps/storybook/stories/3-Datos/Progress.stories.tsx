@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { Field, FieldTitle, Progress } from '@autonexhub/react';
 
-/** Cuánto falta de algo que se sabe cuánto dura: una subida, un pack de minutos. Si no se sabe, `Spinner`. */
+/** Cuánto falta de algo que se mide: una subida, un pack de minutos. Si no se sabe, `Spinner`. Las etapas de un proceso van con `StageTrack`. */
 const meta: Meta<typeof Progress> = {
   title: 'Datos/Progress',
   component: Progress,

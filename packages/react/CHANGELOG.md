@@ -15,6 +15,7 @@
 - `PeriodNav`: pasar de una semana o de un mes a otro, y volver a hoy.
 - `TimeGridSkeleton`: `TimeGrid` mientras carga.
 - `ReplyComposer`: la caja para responder a un cliente o dejar una nota al equipo. La nota va en ámbar y dice que solo la ve el equipo. En una llamada, solo nota (`mode="note"` sin `onModeChange`); si ahora no se puede responder, enseña por qué (`blocked`).
+- `StageTrack`: por qué etapa va un proceso, como una candidatura o un negocio: las hechas, la actual con su nombre y las que faltan, unidas por una línea y con el día en que se entró en cada una. Si se cierra antes de acabar, dice cómo y cuándo (`closed`).
 - `BadgeWithDetail`: una etiqueta con su motivo en gris, debajo o al lado. Ya la usaban los estados de Cobros y de las integraciones por dentro.
 - `formatFileSize`: lo que ocupa un archivo («1,2 MB»).
 - `formatTime`, `formatShortDate`, `formatDateTime`, `formatWeekdayDate`, `formatDayHeading`, `formatWeek`, `formatMonth`, `formatWeekday` y `weekdayNames`: la hora, el día, la semana y el mes en el idioma de `setLocale`.
