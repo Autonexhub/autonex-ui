@@ -20,8 +20,8 @@ import {
   ItemDescription,
   ItemGroup,
   ItemTitle,
+  useUnsavedChanges,
 } from '@autonexhub/react';
-import { useUnsavedChanges } from '../unsaved-changes';
 
 const meta: Meta<typeof Dialog> = {
   title: 'Avisos y ventanas/Dialog',

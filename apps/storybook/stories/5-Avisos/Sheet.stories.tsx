@@ -1,4 +1,4 @@
-import { Fragment, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react';
+import { Fragment, useState, type FormEvent, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, DotsThree, DownloadSimple, Link, PhoneDisconnectIcon, PhoneIcon, Plus, Star, Trash, WrenchIcon } from '@phosphor-icons/react';
 import type { Meta, StoryObj } from '@storybook/react';
 import {
@@ -43,7 +43,6 @@ import {
   MessageScrollerItem,
   MessageScrollerProvider,
   MessageScrollerViewport,
-  Page,
   PersonAvatar,
   PropSelect,
   ReplyComposer,
@@ -68,10 +67,11 @@ import {
   TabsList,
   TabsTrigger,
   formatTime,
+  useUnsavedChanges,
   type ChannelType,
   type ReplyMode,
 } from '@autonexhub/react';
-import { useUnsavedChanges } from '../unsaved-changes';
+import { Behind } from '../behind';
 
 const meta: Meta<typeof Sheet> = {
   title: 'Avisos y ventanas/Sheet',
@@ -91,17 +91,6 @@ const meta: Meta<typeof Sheet> = {
 
 export default meta;
 type Story = StoryObj<typeof Sheet>;
-
-/** La página de detrás. `AppShell` ya marca su tarjeta con `data-shell-panel-host`: aquí se hace a mano. */
-const Behind = (page: ComponentProps<typeof Page>) => (
-  <div className="h-svh bg-sidebar p-2">
-    <div data-shell-panel-host className="relative h-full overflow-hidden rounded-2xl bg-background shadow-sm">
-      <div className="h-full overflow-y-auto">
-        <Page {...page} />
-      </div>
-    </div>
-  </div>
-);
 
 const TwoLines = ({ title, detail }: { title: string; detail: string }) => (
   <>

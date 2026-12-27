@@ -17,6 +17,7 @@
 - `ReplyComposer`: la caja para responder a un cliente o dejar una nota al equipo. La nota va en ámbar y dice que solo la ve el equipo. En una llamada, solo nota (`mode="note"` sin `onModeChange`); si ahora no se puede responder, enseña por qué (`blocked`).
 - `StageTrack`: por qué etapa va un proceso, como una candidatura o un negocio: las hechas, la actual con su nombre y las que faltan, unidas por una línea y con el día en que se entró en cada una. Si se cierra antes de acabar, dice cómo y cuándo (`closed`).
 - `SortableList` y `SortableRow`: una lista que se ordena arrastrando, la que `ColumnManager` ya usaba por dentro. Y `SortableGroups`, `SortableGroup`, `SortableItem` y `SortableHandle`, para llevar una tarjeta de una columna de `Kanban` a otra o una fila de un grupo a otro. Con el ratón se coge de cualquier parte; con el dedo, del asa o manteniendo pulsada la tarjeta; con el teclado, espacio la coge, las flechas la llevan y espacio la suelta. Al soltarla, `onMove` dice en qué grupo queda y delante de cuál.
+- `useUnsavedChanges`: al cerrar una ventana o un panel con algo escrito, pregunta «¿Salir sin guardar?».
 - `BadgeWithDetail`: una etiqueta con su motivo en gris, debajo o al lado. Ya la usaban los estados de Cobros y de las integraciones por dentro.
 - `formatFileSize`: lo que ocupa un archivo («1,2 MB»).
 - `formatTime`, `formatShortDate`, `formatDateTime`, `formatWeekdayDate`, `formatDayHeading`, `formatWeek`, `formatMonth`, `formatWeekday` y `weekdayNames`: la hora, el día, la semana y el mes en el idioma de `setLocale`.
@@ -35,6 +36,7 @@
 - `Item`: también se nota al pasar por encima cuando es un botón.
 - `KanbanCard`: con `onClick`, se llega a ella con el teclado y se abre con Intro o con espacio.
 - `DatePicker`: `disabled`, `aria-label`, `aria-invalid` y `aria-describedby`. Si hoy no se puede elegir, se abre por el primer día que sí.
+- `RecurringCostDialog` y `MilestonesDialog` son ahora un panel, para ver la previsión mientras se rellenan. Preguntan antes de salir con algo escrito y, si no se puede guardar, siguen abiertos y lo dicen.
 - `Alert`, `TabsList` y `SheetContent` escriben su variante o su tamaño en el HTML (`data-variant`, `data-size`).
 
 #### Arreglos
@@ -46,14 +48,19 @@
 - `SidebarNavItem`: con chincheta, el nombre tiene más sitio. «Base de conocimientos» se lee entero.
 - Lo que se desplaza ya no se corta a secas: llega a una línea debajo del título de una `KanbanColumn` y del buscador de `AssistantChatsPanel`, y se desvanece también arriba en `AssistantSidePanel`, `TranscriptEvidence` y `QuotaCard`.
 - `KanbanColumn`: con más tarjetas de las que caben, se desplazan en vez de aplastarse.
+- `CushionEditor`: si no se puede guardar, sigue abierto con lo escrito y lo dice.
+- `ReceivablesPanel`: si la tabla no cabe, se corta el nombre del cliente y no el último botón. `ScenarioCards` ya no parte «Caja mínima» en dos líneas.
+- Gráficas con objetivo: su nombre ya no pisa lo que se lee al final de una línea, ni su raya cruza el texto.
+- `FreshnessLine`: sin margen propio.
 - Ordenar columnas o marcadores: Escape deja la fila donde estaba y ya no cierra la ventana, y una fila más alta que otra no se deforma al moverla.
 
 #### Textos que ya se pueden cambiar
 
 - `clearLabel` en `ComboboxInput`, `closeLabel` en `DialogContent` y `DialogFooter`, `label` en `SidebarTrigger` y `SidebarRail`, `mobileTitle` y `mobileDescription` en `Sidebar`, y `labels` en `ChannelBadge`.
 - `sortLabels` en `ColumnManager` y `SidebarBookmarksItem`: lo que se oye al mover una fila con el teclado.
+- La zona de `Toaster` se llama «Avisos» para quien no ve la pantalla. Se cambia con `containerAriaLabel`.
 - `startLabel` y `endLabel` en `TranscriptEvidence`: «Inicio de la llamada» y «Fin de la llamada».
-- Textos nuevos en `labels`: `pin` en `AppSidebar`, donde `collapse` es ahora «Dejar de fijar la lista»; `breadcrumb` en `AppShell`; `close` en `SidebarBookmarksItem`, `ImageViewerModal`, `ImageCropModal`, `EditableNameTable`, `RecurringCostDialog` y `MilestonesDialog`; `close`, `expand`, `collapse` y `resize` en `AssistantChatsPanel`; y `closeLabel` en el `create` de `PropSelect`.
+- Textos nuevos en `labels`: `saveError` en `CushionEditor`; `saveError`, `unsaved` y los tres apartados (`what`, `howMuch` y `when`) en `RecurringCostDialog`; `unsaved` en `MilestonesDialog`; `pin` en `AppSidebar`, donde `collapse` es ahora «Dejar de fijar la lista»; `breadcrumb` en `AppShell`; `close` en `SidebarBookmarksItem`, `ImageViewerModal`, `ImageCropModal`, `EditableNameTable`, `RecurringCostDialog` y `MilestonesDialog`; `close`, `expand`, `collapse` y `resize` en `AssistantChatsPanel`; y `closeLabel` en el `create` de `PropSelect`.
 
 ## 12.0.1
 

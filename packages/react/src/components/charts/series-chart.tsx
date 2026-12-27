@@ -147,11 +147,21 @@ export function SeriesChart<Row extends object>({
     return !pile.length || pile[pile.length - 1].key === key
   }
 
+  /** Hasta dónde llega una fila, hacia arriba y hacia abajo: en una pila, la suma de sus tramos. */
+  const piled = (row: Row) => {
+    const reach: Record<string, [number, number]> = {}
+    for (const { key, stack } of visible) {
+      const value = numberIn(row, key) ?? 0
+      ;(reach[stack ? `pila ${stack}` : key] ??= [0, 0])[value < 0 ? 1 : 0] += value
+    }
+    return Object.values(reach).flat()
+  }
+
   const option = (width: number): EChartsOption => {
     const lying = lies(width)
     const written = bars.length === 1 && visible.length === 1 && (few || lying)
     const lines = visible.filter((s) => s.type !== "bar")
-    const values = [...visible.flatMap((s) => data.map((row) => numberIn(row, s.key) ?? 0)), target?.value ?? 0]
+    const values = [...data.flatMap(piled), target?.value ?? 0]
     const [lowest, highest] = [Math.min(...values), Math.max(...values)]
     const wide = width >= WIDE && !lying
     const lastOf = (s: { key: string }) => numberIn(data[data.length - 1], s.key)
@@ -161,9 +171,8 @@ export function SeriesChart<Row extends object>({
     const reaching = wide ? lines.filter((s) => endOf(s) && lastOf(s) !== null) : []
     // Si dos se juntan, ninguno: la leyenda ya los dice. Con cifra (`endText`) se quedan, y ECharts los separa.
     const ends = !endText && reaching.some((a, i) => reaching.slice(i + 1).some((b) => touching(lastOf(a)!, lastOf(b)!))) ? [] : reaching
-    // El del objetivo, también fuera; dentro si se juntaría con el de una línea, y en la leyenda si no hay ancho.
-    const outside = wide && target && !ends.some((s) => touching(lastOf(s)!, target.value)) ? [target.label] : []
-    const atRight = [...ends.map((s) => endOf(s)!), ...outside]
+    // El del objetivo va con ellos, separado por ECharts si se junta con alguno. Si no hay ancho, está en la leyenda.
+    const atRight = [...ends.map((s) => endOf(s)!), ...(wide && target ? [target.label] : [])]
 
     /** El nombre de un punto crece hacia el lado en que las líneas le dejan sitio. */
     const alignOf = ({ at, label, below }: { at: number; label: string; below?: boolean }) => {
@@ -253,6 +262,24 @@ export function SeriesChart<Row extends object>({
               }),
         })),
         // Las rayas y los puntos con nombre van aparte: no se apagan con ninguna serie y el eje siempre llega a ellos.
+        ...(target
+          ? [
+              {
+                id: "$target",
+                type: "line" as const,
+                silent: true,
+                symbol: "none",
+                lineStyle: { width: 0 },
+                emphasis: { disabled: true, lineStyle: { width: 0 } },
+                data: data.map(() => target.value),
+                // Por encima de su raya, que está en 5: el fondo del nombre la tapa.
+                z: 6,
+                markLine: { data: [{ [lying ? "xAxis" : "yAxis"]: target.value, label: { show: false } }] },
+                endLabel: { show: wide, formatter: target.label, distance: 4, color: "var(--muted-foreground)", backgroundColor: "var(--card)", padding: [2, 0, 2, 4] },
+                labelLayout: { moveOverlap: "shiftY" as const },
+              },
+            ]
+          : []),
         {
           id: "$reference",
           type: "line" as const,
@@ -260,14 +287,9 @@ export function SeriesChart<Row extends object>({
           symbol: "none",
           lineStyle: { width: 0 },
           emphasis: { disabled: true, lineStyle: { width: 0 } },
-          data: data.map((row) => points.find((p) => p.index === String(row[index]))?.value ?? target?.value ?? null),
+          data: data.map((row) => points.find((p) => p.index === String(row[index]))?.value ?? null),
           markLine: {
-            data: [
-              ...(target
-                ? [{ [lying ? "xAxis" : "yAxis"]: target.value, label: { show: wide, formatter: target.label, ...(outside.length ? { position: "end" as const, distance: 8 } : { backgroundColor: "var(--card)", padding: [2, 4] }) } }]
-                : []),
-              ...(marker ? [{ xAxis: rowAt(marker.index), lineStyle: { type: "solid" as const, width: 1, color: fade("var(--muted-foreground)", 0.5) }, label: { formatter: marker.label, position: "end" as const } }] : []),
-            ],
+            data: marker ? [{ xAxis: rowAt(marker.index), lineStyle: { type: "solid" as const, width: 1, color: fade("var(--muted-foreground)", 0.5) }, label: { formatter: marker.label, position: "end" as const } }] : [],
           },
           markPoint: {
             silent: true,

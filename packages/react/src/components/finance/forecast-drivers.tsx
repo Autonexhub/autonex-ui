@@ -471,7 +471,7 @@ export function ForecastDrivers({
 
         <section className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <h3 className="font-medium">{labels.hires.title}</h3>
+            <h2 className="font-medium">{labels.hires.title}</h2>
             <Button
               variant="outline"
               size="sm"

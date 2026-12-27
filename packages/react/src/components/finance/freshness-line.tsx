@@ -39,7 +39,7 @@ export function FreshnessLine({ data, labels: labelsProp }: { data: FinanceFresh
           : labels.syncDays(age.n);
   const parts = [labels.asOf(date), sync, labels.closedMonth(formatMonthName(data.last_closed_month))];
   return (
-    <p className="mt-1 flex flex-wrap gap-x-4 text-sm text-muted-foreground">
+    <p className="flex flex-wrap gap-x-4 text-sm text-muted-foreground">
       {parts.map((part) => <span key={part}>{part}</span>)}
     </p>
   );

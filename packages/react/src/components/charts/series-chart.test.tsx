@@ -97,11 +97,20 @@ describe("AreaChart", () => {
       await drawnText(container)
       expect(textAt(container, target.label).x).toBeGreaterThan(edge(container))
     })
-    it("dentro, si se junta con el nombre de una línea", async () => {
-      const close = [...days, { day: "Mié", phone: 1010, web: 14 }]
-      const { container } = render(<AreaChart label="Llamadas" data={close} index="day" series={channels} target={target} />)
-      await drawnText(container)
-      expect(textAt(container, target.label).x).toBeLessThan(edge(container))
+    it.each([
+      ["sola", []],
+      ["con barras apiladas", [{ key: "a", label: "Fijo", type: "bar", stack: "s" }, { key: "b", label: "Variable", type: "bar", stack: "s" }]],
+    ] as const)("a ninguna altura pisa lo que se lee al final de la línea, %s", async (_, bars) => {
+      const rows = [{ month: "Oct", v: 1010, a: 900, b: 1200 }, { month: "Nov", v: 400, a: 800, b: 700 }]
+      for (let value = 0; value <= 1000; value += 25) {
+        const { container, unmount } = render(
+          <SeriesChart type="area" label="Caja" data={rows} index="month" series={[...bars, { key: "v", label: "Saldo" }]} endText={{ v: "Saldo 400" }} target={{ value, label: "Colchón" }} />,
+        )
+        await drawnText(container)
+        const [name, end] = [textAt(container, "Colchón"), textAt(container, "Saldo 400")]
+        expect(Math.abs(name.y - end.y), `con ${value}: ${JSON.stringify([name, end])}`).toBeGreaterThanOrEqual(14)
+        unmount()
+      }
     })
     it("en la leyenda, si no hay ancho", async () => {
       sizeCharts(320)
