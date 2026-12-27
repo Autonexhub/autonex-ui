@@ -55,6 +55,8 @@ function AccordionTrigger({
   )
 }
 
+// Autonex: el `div` de dentro, sin `h-(--radix-accordion-content-height)`: Radix lo mide cerrado, 0, y al abrirse con ese
+// alto se quedaba en el relleno, con el texto cortado
 function AccordionContent({
   className,
   children,
@@ -66,8 +68,6 @@ function AccordionContent({
       className="overflow-hidden px-4 text-sm data-open:animate-accordion-down data-closed:animate-accordion-up"
       {...props}
     >
-      {/* Autonex: sin `h-(--radix-accordion-content-height)`. Radix mide el bloque cerrado, 0, y al abrirse con ese alto
-          se quedaba en el relleno, con el texto cortado */}
       <div
         className={cn(
           "pt-0 pb-4 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",

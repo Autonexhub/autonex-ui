@@ -6,7 +6,7 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 
 | Componente | Estado | Qué cambia |
 |---|---|---|
-| accordion | Con cambios | sin `h-(--radix-accordion-content-height)`. Radix mide el bloque cerrado, 0, y al abrirse con ese alto |
+| accordion | Con cambios | el `div` de dentro, sin `h-(--radix-accordion-content-height)`: Radix lo mide cerrado, 0, y al abrirse con ese alto se quedaba en el relleno, con el texto cortado |
 | alert-dialog | Idéntico |  |
 | alert | Con cambios | el botón va en su propia columna (en el original flota sobre 72 px reservados, y «Reintentar», que mide más, tapaba el final del texto); entero de color suave y sin borde, con el icono y el título en el color y el texto en tinta (el original es una caja blanca con borde). Añadidas `warning` y `success`; la variante, escrita en el HTML como en `Badge` o `Button` |
 | attachment | Idéntico |  |
