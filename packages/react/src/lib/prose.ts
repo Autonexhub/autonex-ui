@@ -5,7 +5,8 @@ export const prose = [
   "prose-h2:mt-4 prose-h2:mb-2 prose-h2:text-lg",
   "prose-h3:mt-3 prose-h3:mb-1 prose-h3:text-base",
   "prose-p:my-2 prose-p:leading-relaxed",
-  "prose-strong:font-semibold",
+  // La negrita, solo la que escribe alguien: `prose` la pone también en el código y en la cabecera de las tablas.
+  "prose-strong:font-semibold prose-code:font-normal prose-th:font-medium",
   "prose-ol:my-2 prose-ul:my-2 prose-li:my-0.5",
   "prose-a:underline",
   "prose-code:rounded-md prose-code:px-1 prose-code:py-0.5",
