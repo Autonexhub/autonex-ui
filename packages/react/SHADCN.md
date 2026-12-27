@@ -44,7 +44,7 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 | scroll-area | Idéntico |  |
 | select | Idéntico |  |
 | separator | Idéntico |  |
-| sheet | Con cambios | `closeLabel`, el texto accesible del botón de cerrar; `inline`, un panel que no tapa la página, para ver un elemento con su lista viva detrás. Va con `<Sheet modal={false}>` y se cierra con la equis, Esc o un clic fuera. Se monta en la tarjeta de `AppShell`, o en `container` |
+| sheet | Con cambios | `closeLabel`, el texto accesible del botón de cerrar; `inline`, un panel que no tapa la página, para ver un elemento con su lista viva detrás. Va con `<Sheet modal={false}>` y se cierra con la equis, Esc o un clic fuera. Se monta en la tarjeta de `AppShell`, o en `container`. La cabecera y los botones quedan fijos, y en el móvil ocupa toda la pantalla; `size`, el ancho con `inline`: 440 px para rellenar y, con `lg`, 560 px para leer; `expandLabel`, `collapseLabel` y `resizeLabel`, los textos para ampliar un panel con `inline`: con el botón de al lado de la equis, arrastrando su borde o con las flechas, hasta 960 px. Se recuerda el último ancho |
 | sidebar | Con cambios | el hueco de carga va en `bg-sidebar-accent`, porque nuestra barra es del mismo gris que `Skeleton` |
 | skeleton | Idéntico |  |
 | slider | Con cambios | `aria-label` nombra lo que se arrastra, con «mínimo» y «máximo» si son dos (el original lo deja en la caja, donde no se lee) |

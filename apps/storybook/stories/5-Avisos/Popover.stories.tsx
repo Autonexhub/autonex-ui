@@ -23,7 +23,7 @@ const meta: Meta<typeof Popover> = {
       story: { inline: false, height: '340px' },
       description: {
         component:
-          'Un recuadro junto al botón que lo abre, para ajustar algo sin salir de la página. Con `PopoverAnchor` sale de otro elemento. Para una lista de acciones está `DropdownMenu`; para un texto de ayuda, `Tooltip`.',
+          'Un recuadro junto al botón que lo abre, para ajustar algo sin salir de la página. Con `PopoverAnchor` sale de otro elemento. Para una lista de acciones está `DropdownMenu`; para un texto de ayuda, `Tooltip`. Cuándo toca cada uno está en [Ventanas y menús](?path=/docs/normas-ventanas-y-menús--docs).',
       },
     },
   },

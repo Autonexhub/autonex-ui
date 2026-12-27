@@ -24,7 +24,7 @@ const meta: Meta<typeof AlertDialog> = {
       story: { inline: false, height: '360px' },
       description: {
         component:
-          'La pregunta antes de hacer algo que no se deshace o que afecta a otros. No se cierra pulsando fuera: hay que responder. El título nombra lo que se va a hacer, el texto dice qué pasa después y el botón repite el verbo.',
+          'La pregunta antes de hacer algo que no se deshace o que afecta a otros. No se cierra pulsando fuera: hay que responder. El título nombra lo que se va a hacer, el texto dice qué pasa después y el botón repite el verbo. Cuándo toca cada uno está en [Ventanas y menús](?path=/docs/normas-ventanas-y-menús--docs).',
       },
     },
   },

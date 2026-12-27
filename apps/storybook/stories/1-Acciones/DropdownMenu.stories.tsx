@@ -29,7 +29,7 @@ const meta: Meta<typeof DropdownMenu> = {
       story: { inline: false, height: '360px' },
       description: {
         component:
-          'El menú que abre un botón. Los grupos se separan con `DropdownMenuSeparator` y lo que borra va el último, con `variant="destructive"`. Para elegir un valor de un formulario está `Select`.',
+          'El menú que abre un botón. Los grupos se separan con `DropdownMenuSeparator` y lo que borra va el último, con `variant="destructive"`. Para elegir un valor de un formulario está `Select`. Cuándo toca cada uno está en [Ventanas y menús](?path=/docs/normas-ventanas-y-menús--docs).',
       },
     },
   },

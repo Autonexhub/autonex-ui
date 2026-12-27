@@ -1,11 +1,12 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Alert, AlertAction, AlertTitle } from "./ui/alert"
 import { Calendar } from "./ui/calendar"
 import { DatePicker } from "./molecules/date-picker"
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "./ui/dialog"
 import { PaginationNext, PaginationPrevious } from "./ui/pagination"
 import { Toaster, toast } from "./ui/sonner"
+import { Sheet, SheetContent, SheetTitle } from "./ui/sheet"
 import { Spinner } from "./ui/spinner"
 
 afterEach(cleanup)
@@ -120,5 +121,63 @@ describe("DatePicker", () => {
     expect(screen.getByRole("button", { name: /01\/11\/2026/ })).toBeTruthy()
     fireEvent.click(screen.getByLabelText("Quitar fecha"))
     expect(onChange).toHaveBeenCalledWith(null)
+  })
+})
+
+describe("panel sin velo", () => {
+  beforeEach(() => localStorage.clear())
+  const width = () => screen.getByRole("dialog").style.getPropertyValue("--panel-width")
+  const panel = (size?: "lg") => {
+    render(
+      <Sheet open modal={false}>
+        <SheetContent inline size={size} aria-describedby={undefined}>
+          <SheetTitle>Añadir a alguien</SheetTitle>
+        </SheetContent>
+      </Sheet>,
+    )
+    return screen.getByRole("dialog").className.split(" ")
+  }
+
+  it("mide 440 px para rellenar y 560 para leer, y en el móvil ocupa toda la pantalla", () => {
+    const form = panel()
+    expect(width()).toBe("440px")
+    expect(form).toContain("data-[side=right]:w-full")
+    expect(form).not.toContain("data-[side=right]:w-3/4")
+    cleanup()
+    panel("lg")
+    expect(width()).toBe("560px")
+  })
+
+  it("se amplía con su botón y lo recuerda la próxima vez, sin mezclar los dos anchos", () => {
+    panel()
+    fireEvent.click(screen.getByRole("button", { name: "Ampliar" }))
+    expect(width()).toBe("960px")
+    cleanup()
+    panel("lg")
+    expect(width()).toBe("560px")
+    cleanup()
+    panel()
+    expect(width()).toBe("960px")
+    fireEvent.click(screen.getByRole("button", { name: "Reducir" }))
+    expect(width()).toBe("440px")
+  })
+
+  it("se amplía con las flechas, sin bajar de su ancho ni pasar del máximo", () => {
+    panel()
+    const edge = screen.getByRole("separator", { name: "Ancho del panel" })
+    fireEvent.keyDown(edge, { key: "ArrowRight" })
+    expect(width()).toBe("440px")
+    fireEvent.keyDown(edge, { key: "ArrowLeft" })
+    expect(width()).toBe("480px")
+    fireEvent.keyDown(edge, { key: "End" })
+    fireEvent.keyDown(edge, { key: "ArrowLeft" })
+    expect(edge.getAttribute("aria-valuenow")).toBe("960")
+    fireEvent.keyDown(edge, { key: "Home" })
+    expect(width()).toBe("440px")
+  })
+
+  it("no tapa la página", () => {
+    panel()
+    expect(document.querySelector("[data-slot=sheet-overlay]")).toBeNull()
   })
 })
