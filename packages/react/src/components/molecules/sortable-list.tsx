@@ -77,7 +77,7 @@ export function SortableRow({ id, handleLabel, children }: { id: string; handleL
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={cn("flex items-center gap-2 rounded-xl p-1 text-sm hover:bg-muted", isDragging && "opacity-50")}
+      className={cn("flex items-center gap-2 rounded-2xl p-1 text-sm hover:bg-muted", isDragging && "opacity-50")}
     >
       <Button
         variant="ghost"

@@ -42,6 +42,39 @@ describe("letra", () => {
   })
 })
 
+describe("esquinas", () => {
+  // Por debajo de 13 px (`rounded-2xl`) a un recuadro le quedan rectas al lado de los nuestros. Solo lo pequeño que se
+  // nombra aquí, y con la clase que se dice.
+  const small: Record<string, string> = {
+    "whats-app-preview.tsx": "rounded rounded-lg", // imita la burbuja de WhatsApp
+    "workspace-switcher.tsx": "rounded-md", // el botón, con las del logo que lleva dentro
+    "priority.tsx": "rounded-[5px] rounded-lg", // la casilla de `Checkbox`, y el botón a 2 px de ella
+    "skeletons.tsx": "rounded-[5px]", // la casilla de `Checkbox`
+    "responsive-list.tsx": "rounded-[5px]", // la casilla de `Checkbox`
+    "prose.ts": "rounded-md rounded-xl", // código dentro de un texto
+    "meeting-recording.tsx": "rounded-sm", // la palabra buscada, marcada dentro de una frase
+    "time-grid.tsx": "rounded-md rounded-xl", // la hora, y las citas: la más corta mide 22 px de alto
+    "tooltip.ts": "rounded-[2px]", // la muestra de color, como en `ChartTooltip`
+    "theme.ts": "rounded-xl", // el globo de una gráfica, como `Tooltip`
+    "ImageCropModal.stories.tsx": "rounded-lg", // una imagen pequeña
+    "tokens.tsx": "rounded-lg rounded-md", // la propia escala
+    "Espacio.mdx": "rounded-md rounded-lg rounded-xl",
+  }
+  const corner = /(?<![\w-])rounded(?:-(?!(?:[trbl]{1,2}-)?(?:2xl|3xl|4xl|full|none)\b)[\w[\]().%-]+|(?![\w-]))/g
+  it("ninguna por debajo de `rounded-2xl`, salvo en lo pequeño", () => {
+    const found = own.flatMap((f) =>
+      f.lines.flatMap((line, i) =>
+        /^\s*(\/?\*|\/\/)/.test(line)
+          ? []
+          : (line.match(corner) ?? [])
+              .filter((c) => !small[f.name.split("/").pop()!]?.split(" ").includes(c))
+              .map((c) => `${f.name}:${i + 1}: ${c}`),
+      ),
+    )
+    expect(found).toEqual([])
+  })
+})
+
 describe("montaje", () => {
   it("cada opción de una lista o de un menú, dentro de su grupo: suelta sale pegada al borde", () => {
     const list = "Select|DropdownMenu|ContextMenu|Menubar|Command"

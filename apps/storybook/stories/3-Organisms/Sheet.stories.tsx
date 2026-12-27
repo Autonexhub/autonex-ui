@@ -89,7 +89,7 @@ function PanelDeLista() {
   const row = ROWS.find((r) => r.id === selected);
   return (
     // `AppShell` ya marca su tarjeta con `data-shell-panel-host`: aquí se hace a mano para verlo suelto.
-    <div data-shell-panel-host className="relative h-[460px] overflow-hidden rounded-xl border p-6">
+    <div data-shell-panel-host className="relative h-[460px] overflow-hidden rounded-2xl border p-6">
       <ItemGroup>
         {ROWS.map((r) => (
           <Item key={r.id} asChild variant={selected === r.id ? 'muted' : 'default'} size="sm">

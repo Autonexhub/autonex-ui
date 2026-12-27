@@ -85,7 +85,7 @@ export function PrioritySelect({ value, onChange, trigger, align = "start", labe
         trigger ?? (
           <button
             type="button"
-            className="rounded-md p-0.5 transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+            className="rounded-lg p-0.5 transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
           >
             <PriorityIcon priority={current} size={18} labels={labels} />
           </button>

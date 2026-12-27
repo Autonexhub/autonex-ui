@@ -19,7 +19,7 @@ const SERVICIOS = [
 /** Necesita un alto fijo. */
 export const Vertical: Story = {
   render: () => (
-    <ScrollArea className="h-72 w-56 rounded-md border">
+    <ScrollArea className="h-72 w-56 rounded-2xl border">
       <div className="p-4">
         <h4 className="mb-4 text-sm leading-none font-medium">Servicios</h4>
         {SERVICIOS.map((servicio) => (
@@ -36,11 +36,11 @@ export const Vertical: Story = {
 /** De lado hay que poner también su barra, `ScrollBar`. */
 export const Horizontal: Story = {
   render: () => (
-    <ScrollArea className="w-96 rounded-md border whitespace-nowrap">
+    <ScrollArea className="w-96 rounded-2xl border whitespace-nowrap">
       <div className="flex w-max gap-4 p-4">
         {['Recepción', 'Sala de máquinas', 'Piscina', 'Vestuarios', 'Pistas de pádel'].map((foto) => (
           <figure key={foto} className="flex w-32 shrink-0 flex-col gap-2">
-            <div className="aspect-[3/4] rounded-md bg-muted" />
+            <div className="aspect-[3/4] rounded-2xl bg-muted" />
             <figcaption className="text-xs text-muted-foreground">{foto}</figcaption>
           </figure>
         ))}

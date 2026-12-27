@@ -1,9 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { Calendar } from "./ui/calendar"
 import { DatePicker } from "./molecules/date-picker"
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "./ui/dialog"
 import { PaginationNext, PaginationPrevious } from "./ui/pagination"
+import { Toaster, toast } from "./ui/sonner"
 import { Spinner } from "./ui/spinner"
 
 afterEach(cleanup)
@@ -34,6 +35,61 @@ describe("textos de serie en español", () => {
     expect(screen.getByText("diciembre 2026")).toBeTruthy()
     expect([...container.querySelectorAll("th")].map((th) => th.textContent)).toEqual(["lu", "ma", "mi", "ju", "vi", "sá", "do"])
     expect(screen.getByLabelText("Ir al mes siguiente")).toBeTruthy()
+  })
+})
+
+describe("esquinas del calendario", () => {
+  const day = (n: number) => new Date(2026, 11, n)
+  const cell = (n: number) => document.querySelector(`td[data-day="2026-12-${String(n).padStart(2, "0")}"]`)!
+  /** Lo que une el primer y el último día de un rango con los del medio. */
+  const joinHidden = (n: number, when: string) => cell(n).className.split(" ").includes(`${when}:after:hidden`)
+
+  it("hoy sigue redondo al elegirlo: cuadrado asomaría detrás del día, que es un círculo", () => {
+    render(<Calendar mode="single" today={day(16)} selected={day(16)} />)
+    expect(cell(16).className).toContain("bg-muted")
+    expect(cell(16).className).not.toContain("rounded-none")
+  })
+
+  it("en medio de un rango, hoy no pinta su fondo: taparía la curva con la que acaba la semana", () => {
+    render(<Calendar mode="range" today={day(13)} selected={{ from: day(9), to: day(18) }} />)
+    expect(cell(13).querySelector("button")!.dataset.rangeMiddle).toBe("true")
+    expect(cell(13).className.split(" ")).toContain("has-data-[range-middle=true]:bg-transparent")
+  })
+
+  it("un rango de un solo día no pinta la unión con el siguiente", () => {
+    render(<Calendar mode="range" today={day(1)} selected={{ from: day(16), to: day(16) }} />)
+    expect(cell(16).querySelector("button")!.dataset).toMatchObject({ rangeStart: "true", rangeEnd: "true" })
+    expect(joinHidden(16, "has-[[data-range-start=true][data-range-end=true]]")).toBe(true)
+  })
+
+  it.each([
+    ["sin semanas", false, "first"],
+    ["con el número de semana delante", true, "nth-2"],
+  ])("ni la pinta al acabar la semana, %s", (_, showWeekNumber, monday) => {
+    render(<Calendar mode="range" showWeekNumber={showWeekNumber} today={day(1)} selected={{ from: day(13), to: day(21) }} />)
+    expect(joinHidden(13, "last")).toBe(true)
+    expect(joinHidden(21, monday)).toBe(true)
+  })
+})
+
+describe("Toaster", () => {
+  it("es un `Alert` que flota: sus esquinas, entero de su color suave y sin borde", async () => {
+    render(<Toaster />)
+    act(() => void toast.success("Cambios guardados"))
+    const box = (await screen.findByText("Cambios guardados")).closest("li")!
+    expect(box.dataset.richColors).toBe("true")
+    const value = (name: string) => box.closest("ol")!.style.getPropertyValue(name)
+    expect(value("--border-radius")).toBe("var(--radius-2xl)")
+    expect(value("--success-bg")).toContain("var(--success-soft)")
+    expect(value("--success-border")).toBe("transparent")
+    // `--success-text` es también una variable de sonner: con ese nombre se leería la suya, no la del tema.
+    expect(value("--success-text")).toBe("var(--text-color-success)")
+  })
+
+  it("su botón lleva las esquinas de los botones", async () => {
+    render(<Toaster />)
+    act(() => void toast("Contacto borrado", { action: { label: "Deshacer", onClick: () => {} } }))
+    expect((await screen.findByRole("button", { name: "Deshacer" })).className).toContain("rounded-4xl!")
   })
 })
 

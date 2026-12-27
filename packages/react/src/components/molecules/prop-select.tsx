@@ -178,8 +178,8 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
               <Button
                 key={a.label}
                 variant="ghost"
-                size="sm"
-                className="w-full justify-start"
+                // Como las opciones de arriba.
+                className="w-full justify-start rounded-2xl"
                 onClick={() => {
                   setOpen(false);
                   a.onSelect();

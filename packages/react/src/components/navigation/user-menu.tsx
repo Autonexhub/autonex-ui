@@ -140,7 +140,7 @@ export function UserMenu({
             <SidebarMenuButton
               type="button"
               size="lg"
-              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground md:h-8 md:p-0"
+              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground md:h-8 md:rounded-full md:p-0"
             >
               {identity}
               <CaretUpDownIcon className="mr-2 ml-auto" />

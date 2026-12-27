@@ -32,6 +32,16 @@ describe("TimeGrid", () => {
     expect(block.style.height).toBe("64px"); // 60 * 1.1 - 2
   });
 
+  it("el color de un bloque es una barra dentro de él: como borde, la esquina redonda la torcería", () => {
+    render(<TimeGrid columns={cols} itemsOf={(k) => items[k] ?? []} span={span} startMin={480} endMin={720}
+      itemColor={(e) => (e.id === "a" ? "rgb(29, 105, 255)" : undefined)} renderItem={(e) => <span>{e.title}</span>} />);
+    const block = screen.getByText("Ta").parentElement as HTMLElement;
+    const bar = block.querySelector("[aria-hidden]") as HTMLElement;
+    expect(bar.style.background).toBe("rgb(29, 105, 255)");
+    expect(bar.className).toContain("rounded-full");
+    expect(block.style.borderLeft).toBe("");
+  });
+
   it("background areas are drawn per column with their class", () => {
     const { container } = render(<TimeGrid columns={cols} itemsOf={() => []} span={span} startMin={480} endMin={720}
       renderItem={() => null} areasOf={(k) => (k === "mon" ? [{ start: "09:00", end: "13:00", className: "bg-available" }] : [])} />);

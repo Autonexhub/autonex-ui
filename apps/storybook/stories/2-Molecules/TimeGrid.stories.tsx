@@ -36,7 +36,7 @@ export const Clases: StoryObj = {
         endMin={20 * 60}
         isDraggable={(s) => !s.cancelled}
         itemClassName={(s) => (s.cancelled ? 'opacity-50 line-through' : '')}
-        itemStyle={(s) => ({ borderLeft: `3px solid ${s.color}` })}
+        itemColor={(s) => s.color}
         onDropAt={(col, id, minutes) => setItems((all) => all.map((s) => {
           if (s.id !== id) return s;
           const len = (Number(s.end.slice(0, 2)) * 60 + Number(s.end.slice(3, 5))) - (Number(s.start.slice(0, 2)) * 60 + Number(s.start.slice(3, 5)));
@@ -81,7 +81,7 @@ export const Agenda: StoryObj = {
           setBlocked((all) => ({ ...all, [col]: [...(all[col] ?? []), { start: hm(from), end: hm(to), className: 'bg-muted', title: 'Bloqueado' }] }));
         }}
         itemClassName={(b) => (b.kind === 'busy' ? 'bg-muted text-muted-foreground' : '')}
-        itemStyle={(b) => (b.kind === 'interview' ? { borderLeft: '3px solid var(--primary)' } : {})}
+        itemColor={(b) => (b.kind === 'interview' ? 'var(--primary)' : undefined)}
         renderItem={(b) => (
           <>
             <div className="font-medium tabular-nums text-muted-foreground">{b.start}–{b.end}</div>

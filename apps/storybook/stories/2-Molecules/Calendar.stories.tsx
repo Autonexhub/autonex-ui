@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import * as React from 'react';
-import { Calendar } from '@autonexhub/react';
+import { Calendar, Card } from '@autonexhub/react';
 
 const meta: Meta<typeof Calendar> = {
   title: '2-Molecules/Calendar',
@@ -40,12 +40,9 @@ export const Single: Story = {
   render: function Render() {
     const [date, setDate] = React.useState<Date | undefined>(new Date());
     return (
-      <Calendar
-        mode="single"
-        selected={date}
-        onSelect={setDate}
-        className="rounded-lg border"
-      />
+      <Card className="w-fit p-0">
+        <Calendar mode="single" selected={date} onSelect={setDate} />
+      </Card>
     );
   },
 };
@@ -58,13 +55,9 @@ export const Range: Story = {
       to: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
     });
     return (
-      <Calendar
-        mode="range"
-        selected={range}
-        onSelect={setRange as any}
-        className="rounded-lg border"
-        numberOfMonths={2}
-      />
+      <Card className="w-fit p-0">
+        <Calendar mode="range" selected={range} onSelect={setRange as any} numberOfMonths={2} />
+      </Card>
     );
   },
 };
@@ -72,10 +65,8 @@ export const Range: Story = {
 export const Disabled: Story = {
   name: 'Desactivado',
   render: () => (
-    <Calendar
-      mode="single"
-      disabled
-      className="rounded-lg border"
-    />
+    <Card className="w-fit p-0">
+      <Calendar mode="single" disabled />
+    </Card>
   ),
 };

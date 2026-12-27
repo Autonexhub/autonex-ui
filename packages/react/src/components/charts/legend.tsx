@@ -35,7 +35,7 @@ export function SeriesLegend({ items, hidden, onHiddenChange, target }: SeriesLe
           type="button"
           aria-pressed={!hidden.includes(key)}
           onClick={() => toggle(key)}
-          className="flex items-center gap-1.5 rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/30 aria-[pressed=false]:opacity-50"
+          className="-mx-1.5 flex items-center gap-1.5 rounded-full px-1.5 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/30 aria-[pressed=false]:opacity-50"
         >
           <Swatch color={color} dashed={dashed} />
           {label}

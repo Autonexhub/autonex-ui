@@ -11,7 +11,7 @@ const meta: Meta = {
       story: { inline: false, height: '460px' },
       description: {
         component: `
-El aviso que confirma algo y se va solo. Sale abajo a la derecha. Lo que impide seguir no va aquí: va en la página, con \`Alert\`.
+El aviso que confirma algo y se va solo. Es un \`Alert\` que flota abajo a la derecha: los mismos colores, iconos y esquinas. Lo que impide seguir no va aquí: va en la página, con \`Alert\`.
 
 \`<Toaster />\` se monta una vez en la raíz de la aplicación y se llama desde cualquier sitio:
 

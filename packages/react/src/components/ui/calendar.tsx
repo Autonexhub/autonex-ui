@@ -111,17 +111,22 @@ function Calendar({
             : "[&:first-child[data-selected=true]_button]:rounded-l-(--cell-radius)",
           defaultClassNames.day
         ),
+        // Autonex: la unión del primer y del último día de un rango con los del medio no se pinta en el borde de la
+        // semana ni en un rango de un solo día: asomaba recta detrás del círculo
         range_start: cn(
-          "relative isolate z-0 rounded-l-(--cell-radius) bg-muted after:absolute after:inset-y-0 after:right-0 after:w-4 after:bg-muted",
+          "relative isolate z-0 rounded-l-(--cell-radius) bg-muted after:absolute after:inset-y-0 after:right-0 after:w-4 after:bg-muted last:after:hidden has-[[data-range-start=true][data-range-end=true]]:after:hidden",
           defaultClassNames.range_start
         ),
         range_middle: cn("rounded-none", defaultClassNames.range_middle),
         range_end: cn(
           "relative isolate z-0 rounded-r-(--cell-radius) bg-muted after:absolute after:inset-y-0 after:left-0 after:w-4 after:bg-muted",
+          props.showWeekNumber ? "nth-2:after:hidden" : "first:after:hidden",
           defaultClassNames.range_end
         ),
+        // Autonex: hoy sigue redondo al elegirlo y en medio de un rango no se pinta (el original lo deja cuadrado, y
+        // asoma detrás del círculo)
         today: cn(
-          "rounded-(--cell-radius) bg-muted text-foreground data-[selected=true]:rounded-none",
+          "rounded-(--cell-radius) bg-muted text-foreground has-data-[range-middle=true]:bg-transparent",
           defaultClassNames.today
         ),
         outside: cn(

@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { cn } from '../../lib/utils';
 
 /**
@@ -64,9 +64,10 @@ export interface TimeGridProps<T> {
   endMin: number;
   /** What a block shows. `hovered`: it is expanded; `height`: its collapsed height in px. */
   renderItem: (item: T, ctx: { hovered: boolean; height: number }) => ReactNode;
-  /** Extra classes / style for a block (status look, left colour bar…). */
+  /** Extra classes for a block (status look). */
   itemClassName?: (item: T) => string;
-  itemStyle?: (item: T) => CSSProperties;
+  /** Color of a block: a bar inside it, at the left. */
+  itemColor?: (item: T) => string | undefined;
   isDraggable?: (item: T) => boolean;
   onSelect?: (item: T, columnKey: string) => void;
   /** A block dropped on a column at `minutes` (not rounded). */
@@ -78,7 +79,7 @@ export interface TimeGridProps<T> {
 }
 
 export function TimeGrid<T>({
-  columns, itemsOf, span, startMin, endMin, renderItem, itemClassName, itemStyle, isDraggable, onSelect, onDropAt, areasOf,
+  columns, itemsOf, span, startMin, endMin, renderItem, itemClassName, itemColor, isDraggable, onSelect, onDropAt, areasOf,
   onSelectRange, className,
 }: TimeGridProps<T>) {
   const height = (endMin - startMin) * PX_PER_MIN;
@@ -183,12 +184,13 @@ export function TimeGrid<T>({
                     const h = Math.max(22, (timeToMin(s.end) - timeToMin(s.start)) * PX_PER_MIN - 2);
                     const hovered = hoveredId === s.id;
                     const draggable = isDraggable ? isDraggable(item) : !!onDropAt;
+                    const color = itemColor?.(item);
                     // On hover, grow down (auto height) and rightward to the column edge, raise above neighbours. The shadow
                     // stays shadow-xs: what Planning has always shown (its shadow-md lost to CSS order).
                     return (
                       <div
                         key={s.id}
-                        className={cn('absolute cursor-pointer rounded-md border border-border bg-card px-1.5 py-1 text-[11px] leading-tight shadow-xs',
+                        className={cn('absolute cursor-pointer rounded-xl border border-border bg-card px-1.5 py-1 text-[11px] leading-tight shadow-xs', color && 'pl-3',
                           itemClassName?.(item), hovered ? 'z-30 overflow-visible ring-1 ring-primary' : 'overflow-hidden')}
                         style={{
                           top,
@@ -196,7 +198,6 @@ export function TimeGrid<T>({
                           minHeight: hovered ? h : undefined,
                           left: `${(lane / lanes) * 100}%`,
                           width: hovered ? `calc(${((lanes - lane) / lanes) * 100}% - 2px)` : `calc(${100 / lanes}% - 2px)`,
-                          ...itemStyle?.(item),
                         }}
                         draggable={draggable}
                         onDragStart={(e) => { e.dataTransfer.setData('text/plain', s.id); e.dataTransfer.effectAllowed = 'move'; }}
@@ -204,19 +205,20 @@ export function TimeGrid<T>({
                         onMouseEnter={() => setHoveredId(s.id)}
                         onMouseLeave={() => setHoveredId(null)}
                       >
+                        {color && <span aria-hidden className="absolute inset-y-1 left-1 w-1 rounded-full" style={{ background: color }} />}
                         {renderItem(item, { hovered, height: h })}
                       </div>
                     );
                   })}
                   {selecting && (
-                    <div data-testid="time-grid-selection" className="pointer-events-none absolute left-0.5 right-0.5 z-20 rounded-md border border-primary bg-primary/10 px-1 text-[10px] font-medium tabular-nums text-primary"
+                    <div data-testid="time-grid-selection" className="pointer-events-none absolute left-0.5 right-0.5 z-20 rounded-xl border border-primary bg-primary/10 px-1 text-[10px] font-medium tabular-nums text-primary"
                       style={{ top: (selecting.from - startMin) * PX_PER_MIN, height: (selecting.to - selecting.from) * PX_PER_MIN }}>
                       {label(selecting.from)}–{label(selecting.to)}
                     </div>
                   )}
                   {indicator?.col === col.key && (
                     <div className="pointer-events-none absolute left-0 right-0 z-20 flex items-center" style={{ top: (indicator.min - startMin) * PX_PER_MIN }}>
-                      <span className="rounded bg-primary px-1 text-[10px] font-medium tabular-nums text-primary-foreground">{label(indicator.min)}</span>
+                      <span className="rounded-full bg-primary px-1 text-[10px] font-medium tabular-nums text-primary-foreground">{label(indicator.min)}</span>
                       <div className="h-0.5 flex-1 bg-primary" />
                     </div>
                   )}

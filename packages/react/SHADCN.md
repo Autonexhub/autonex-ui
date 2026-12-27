@@ -17,7 +17,7 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 | bubble | Con cambios | variante añadida `agent`, para el agente de IA |
 | button-group | Idéntico |  |
 | button | Idéntico |  |
-| calendar | Con cambios | meses y días en el idioma de `setLocale` |
+| calendar | Con cambios | meses y días en el idioma de `setLocale`; la unión del primer y del último día de un rango con los del medio no se pinta en el borde de la semana ni en un rango de un solo día: asomaba recta detrás del círculo; hoy sigue redondo al elegirlo y en medio de un rango no se pinta (el original lo deja cuadrado, y asoma detrás del círculo) |
 | card | Idéntico |  |
 | carousel | Idéntico |  |
 | chart | Idéntico |  |
@@ -56,7 +56,7 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 | sidebar | Con cambios | el hueco de carga va en `bg-sidebar-accent`, porque nuestra barra es del mismo gris que `Skeleton` |
 | skeleton | Idéntico |  |
 | slider | Con cambios | `aria-label` nombra lo que se arrastra, con «mínimo» y «máximo» si son dos (el original lo deja en la caja, donde no se lee) |
-| sonner | Con cambios | se reexporta `toast` para que la app y el Toaster usen la misma copia de sonner |
+| sonner | Con cambios | el recuadro es el de `Alert`: sus esquinas, entero de su color suave y sin borde, con el icono relleno y el título en el color y el texto en tinta (el original es una caja blanca con borde y las esquinas a 7 px); los botones, como `Button` en `xs`: `outline` el que hace algo y `ghost` el que lo deja; se reexporta `toast` para que la app y el Toaster usen la misma copia de sonner |
 | spinner | Idéntico |  |
 | switch | Idéntico |  |
 | table | Idéntico |  |

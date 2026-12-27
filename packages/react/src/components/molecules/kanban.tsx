@@ -58,7 +58,7 @@ export function KanbanColumn({ title, count, extra, footer, isDropTarget, bodyRe
   return (
     <section
       className={cn(
-        'group/col flex h-full w-[300px] shrink-0 flex-col overflow-hidden rounded-xl transition-colors',
+        'group/col flex h-full w-[300px] shrink-0 flex-col overflow-hidden rounded-4xl transition-colors',
         isDropTarget ? 'bg-muted' : 'bg-muted/60',
         className,
       )}

@@ -15,7 +15,7 @@ export const Abierto: Story = {
   render: () => (
     <Card className="w-96">
       <CardContent>
-        <Collapsible defaultOpen className="rounded-md data-[state=open]:bg-muted">
+        <Collapsible defaultOpen className="rounded-4xl data-[state=open]:bg-muted">
           <CollapsibleTrigger asChild>
             <Button variant="ghost" className="group w-full">
               Detalles de la llamada

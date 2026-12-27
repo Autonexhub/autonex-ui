@@ -72,6 +72,7 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 | `InvoiceBreakdown` | Fuera `compact` |
 | `PairedBarsChart` | Fuera `barSize` y `band` |
 | `LanguageDistributionChart` | Fuera `total` |
+| `TimeGrid` | `itemStyle` → `itemColor`: el color es una barra dentro del bloque, no su borde |
 | `ToolCallTimeline` | `detailLabel`, `inputLabel` y `outputLabel` van en `labels` |
 
 #### Cambia sin que TypeScript avise
@@ -87,6 +88,7 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 - `Avatar` mide 32 px. Antes, 40, que ahora es `size="lg"`.
 - `Label` va en tinta y a 14 px. Antes, gris y a 12.
 - `FilterBar` enseña un filtro y guarda el resto en «Más filtros» (`inlineLimit`). Orden, agrupar y columnas van en «Vista». Ya no trae margen debajo.
+- `Toaster` pinta los avisos como `Alert`: enteros de color suave, sin borde y con sus esquinas.
 - `Toaster` coge el tema de `next-themes`. Sin su `ThemeProvider` sigue al ordenador, no a la aplicación: pásale `theme`.
 - Los colores de las gráficas son otros y van en otro orden.
 - En `AssistantChat`, la pregunta nueva se coloca arriba en lugar de bajar siempre al final.

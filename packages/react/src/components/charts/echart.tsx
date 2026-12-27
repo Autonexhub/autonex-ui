@@ -132,7 +132,7 @@ function Canvas({ label, option, height = 288, className, count = 0, stride = 1,
       ref={box}
       role="img"
       aria-label={label}
-      className={cn("w-full rounded-md text-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/30", onSelect && "[&_*]:cursor-pointer!", className)}
+      className={cn("w-full rounded-2xl text-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/30", onSelect && "[&_*]:cursor-pointer!", className)}
       style={{ height }}
       {...(count > 0 && { tabIndex: 0, onKeyDown, onBlur: hide })}
       onClick={onSelect && onClick}

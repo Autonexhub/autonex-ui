@@ -119,27 +119,30 @@ export function TranscriptView({ lines, labels, className }: TranscriptViewProps
           <EmptyDescription>{l.noMatches}</EmptyDescription>
         </Empty>
       ) : (
-        <ol
-          tabIndex={0}
-          aria-label={l.list}
-          className="flex max-h-96 scroll-fade-y scroll-fade-6 flex-col gap-4 overflow-y-auto rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
-        >
-          {shown.map((turn, i) => (
-            <li key={i}>
-              <Message>
-                <MessageContent className="gap-1">
-                  <MessageHeader className="gap-2">
-                    <span><Highlight text={turn.speaker ?? l.unknownSpeaker} query={q} /></span>
-                    {turn.timestamp && <span className="font-normal tabular-nums">{turn.timestamp}</span>}
-                  </MessageHeader>
-                  <Bubble variant="ghost">
-                    <BubbleContent><Highlight text={turn.text} query={q} /></BubbleContent>
-                  </Bubble>
-                </MessageContent>
-              </Message>
-            </li>
-          ))}
-        </ol>
+        // El anillo del foco va en la caja de fuera: el desvanecido de la lista lo taparía.
+        <div className="-m-2 rounded-2xl p-2 has-[>ol:focus-visible]:ring-3 has-[>ol:focus-visible]:ring-ring/30">
+          <ol
+            tabIndex={0}
+            aria-label={l.list}
+            className="flex max-h-96 scroll-fade-y scroll-fade-6 flex-col gap-4 overflow-y-auto outline-none"
+          >
+            {shown.map((turn, i) => (
+              <li key={i}>
+                <Message>
+                  <MessageContent className="gap-1">
+                    <MessageHeader className="gap-2">
+                      <span><Highlight text={turn.speaker ?? l.unknownSpeaker} query={q} /></span>
+                      {turn.timestamp && <span className="font-normal tabular-nums">{turn.timestamp}</span>}
+                    </MessageHeader>
+                    <Bubble variant="ghost">
+                      <BubbleContent><Highlight text={turn.text} query={q} /></BubbleContent>
+                    </Bubble>
+                  </MessageContent>
+                </Message>
+              </li>
+            ))}
+          </ol>
+        </div>
       )}
     </div>
   );

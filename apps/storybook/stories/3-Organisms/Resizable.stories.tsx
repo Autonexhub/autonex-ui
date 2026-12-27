@@ -19,7 +19,7 @@ const Panel = ({ children }: { children: string }) => (
 export const EnLosDosSentidos: Story = {
   name: 'En los dos sentidos',
   render: () => (
-    <ResizablePanelGroup orientation="horizontal" className="min-h-72 max-w-2xl rounded-lg border">
+    <ResizablePanelGroup orientation="horizontal" className="min-h-72 max-w-2xl rounded-2xl border">
       <ResizablePanel defaultSize="30%" minSize="20%">
         <Panel>Lista</Panel>
       </ResizablePanel>

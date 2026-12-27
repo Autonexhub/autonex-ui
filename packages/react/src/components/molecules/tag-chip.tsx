@@ -57,7 +57,7 @@ export const TagChip = forwardRef<HTMLButtonElement, TagChipProps>(
             onClick={onClick}
             disabled={disabled}
             aria-label={rest["aria-label"]}
-            className="inline-flex min-w-0 items-center gap-1 rounded-sm outline-hidden hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="inline-flex min-w-0 items-center gap-1 rounded-full outline-hidden hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             {content}
           </button>
