@@ -26,6 +26,8 @@ verdad: cambia de sección, suelta la segunda barra o abre Rambo.
 - **La miga** dice dónde estás y, en Agentes, deja cambiar de agente.
 - **Las acciones** (\`actions\`), siempre a la derecha y en este orden: buscar, probar, publicar y Rambo.
 - **La página** es lo único que se desplaza. Las páginas a toda altura (bandeja, tablero) usan \`h-full\`, nunca \`100vh\`.
+- **Una pantalla de dentro** (una ficha, un editor) sube sobre su página al entrar y se va al volver. Con \`path\`, la
+  dirección de la pantalla, lo hace solo, y al cambiar de pantalla vuelve arriba.
 - **Rambo** (\`assistantPanel\`) hace sitio, no tapa. La app suelta la segunda barra al abrirlo y, al cerrarlo, la deja como estaba.
 
 En el móvil, el botón de la cabecera abre las dos barras en un panel, que se cierra al ir a una página.

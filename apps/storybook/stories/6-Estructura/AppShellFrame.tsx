@@ -56,6 +56,7 @@ import {
   Page,
   PropSelect,
   QuotaCard,
+  ResponsiveList,
   SidebarBookmarksItem,
   SidebarGroup,
   SidebarGroupLabel,
@@ -274,6 +275,8 @@ const hasPages = (id: SectionId) => pagesOf(id).length > 2;
 
 const COMMON: SectionId[] = ['rambo', 'conversations', 'incidents', 'clients', 'agents'];
 const SOLUTIONS: SectionId[] = ['technicians', 'campaigns'];
+/** Los espacios de trabajo del equipo: se entra desde el selector de organización. */
+const SPACES: SectionId[] = ['admin', 'finance', 'devops'];
 
 export const ORGANIZATIONS: WorkspaceOrganization[] = [
   { id: '1', name: 'Gimnasio Norte' },
@@ -289,7 +292,7 @@ export function DemoOrganization({ onSpace = noop }: { onSpace?: (id: SectionId)
       organizations={ORGANIZATIONS}
       current={current}
       onSelect={setCurrent}
-      actions={(['admin', 'finance', 'devops'] as const).map((id) => {
+      actions={SPACES.map((id) => {
         const { label, icon: Icon } = SECTIONS[id];
         return { label, icon: <Icon />, onSelect: () => onSpace(id) };
       })}
@@ -463,12 +466,18 @@ const HeaderAction = ({ label, children }: { label: string; children: ReactNode 
   </Tooltip>
 );
 
+const PEOPLE = [
+  { name: 'Lucía Ferrer', phone: '600 00 01 12', last: 'Hoy' },
+  { name: 'Marc Vidal', phone: '600 00 02 34', last: 'Ayer' },
+  { name: 'Nuria Costa', phone: '600 00 03 56', last: 'El lunes' },
+];
+
 export interface AppShellFrameProps {
   /** Lo que se ve en la página con la que se entra. */
   children?: ReactNode;
   /** La página abierta: de ella salen la sección, lo marcado en las barras y la miga. */
   page?: string;
-  /** El nombre de una ficha: el último tramo de la miga. */
+  /** La ficha con la que se entra. Se vuelve a su lista con la miga, y de la lista se entra en otra. */
   entity?: string;
   /** La segunda barra está fijada. */
   open?: boolean;
@@ -489,10 +498,12 @@ export function AppShellFrame({
   assistantPanel,
 }: AppShellFrameProps) {
   const [page, setPage] = useState(initialPage);
+  const [record, setRecord] = useState(entity);
   const [back, setBack] = useState('Conversaciones');
   const [open, setOpen] = useState(initialOpen);
   const [bookmarks, setBookmarks] = useState(['Contactos', 'Casos pendientes', 'Base de conocimientos']);
   const [rambo, setRambo] = useState(assistantOpen);
+  const [chosen, setChosen] = useState(new Set<string>());
   const section = sectionOf(page) ?? 'conversations';
   const { label } = SECTIONS[section];
   const first = page === initialPage;
@@ -500,6 +511,7 @@ export function AppShellFrame({
   const goTo = (next: string) => {
     if (sectionOf(next) === 'settings' && section !== 'settings') setBack(page);
     setPage(next);
+    setRecord(undefined);
   };
   // Entrar en una sección fija su lista, si tiene. Con Rambo abierto no: no cabrían los dos.
   const enter = (id: SectionId) => {
@@ -538,10 +550,21 @@ export function AppShellFrame({
       <AppShell
         open={open}
         onOpenChange={setOpen}
+        path={record ? `/${page}/${record}` : `/${page}`}
         sectionLabel={agents && section === 'agents' ? <DemoAgent /> : label}
         pageLabel={page}
-        pageHref="#"
-        entityLabel={first ? entity : undefined}
+        pageHref={`/${page}`}
+        entityLabel={record}
+        renderLink={({ onClick, ...props }) => (
+          <a
+            {...props}
+            onClick={(e) => {
+              e.preventDefault();
+              onClick?.(e);
+              setRecord(undefined);
+            }}
+          />
+        )}
         actions={
           <>
             <HeaderAction label="Buscar">
@@ -561,7 +584,7 @@ export function AppShellFrame({
         onAssistantClick={() => (assistantPanel ? toggleRambo(true) : enter('rambo'))}
         sidebar={
           <AppSidebar
-            sections={[COMMON.map(entry), SOLUTIONS.map(entry)]}
+            sections={[COMMON, SOLUTIONS, SPACES.filter((id) => id === section)].map((group) => group.map(entry))}
             footerSections={[entry('settings')]}
             account={<DemoUser />}
             workspace={<DemoOrganization onSpace={enter} />}
@@ -571,8 +594,35 @@ export function AppShellFrame({
       >
         {first && children ? (
           children
+        ) : record ? (
+          <Page key={record} title={record} description="Aquí va la ficha." />
         ) : (
-          <Page title={(first && entity) || page} description="Aquí va la página." />
+          <Page key={page} title={page} description={first && entity ? 'Pulsa en una persona para entrar en su ficha.' : 'Aquí va la página.'}>
+            {first && entity && (
+              <ResponsiveList
+                ariaLabel={page}
+                items={PEOPLE}
+                columns={[
+                  {
+                    key: 'name',
+                    header: 'Nombre',
+                    cell: (p) => (
+                      <>
+                        <p className="font-medium">{p.name}</p>
+                        <p className="text-muted-foreground tabular-nums">{p.phone}</p>
+                      </>
+                    ),
+                  },
+                  { key: 'last', header: 'Última conversación', align: 'right', cell: (p) => <span className="text-muted-foreground">{p.last}</span> },
+                ]}
+                getKey={(p) => p.name}
+                getRowLabel={(p) => p.name}
+                selection={{ selected: chosen, onChange: setChosen }}
+                onItemClick={(p) => setRecord(p.name)}
+                renderCard={(p) => <p className="font-medium">{p.name}</p>}
+              />
+            )}
+          </Page>
         )}
       </AppShell>
     </TooltipProvider>

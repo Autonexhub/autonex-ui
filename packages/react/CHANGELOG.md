@@ -21,6 +21,7 @@
 #### Opciones nuevas
 
 - `AppSidebar`: la segunda barra se fija y se suelta. Fijada, la página le hace sitio, como hasta ahora. Suelta, sale encima al pasar por una sección, con el ratón o con el teclado, y se va al salir. Cada sección trae sus páginas en `pages` y su nombre completo en `title`; `title` y `children` de la barra siguen valiendo para la abierta. Entre las dos barras hay una línea, y en escritorio ya no sale el botón junto a la miga.
+- `AppShell`: con `path`, la dirección de la pantalla, una ficha o un editor sube sobre su página al entrar y se va al volver. Al cambiar de pantalla se vuelve arriba. `pageHref`, la dirección de la página del menú, se pasa siempre: con ella sabe qué pantallas están dentro.
 - `DateRangeFilter`: `align`, como en `FilterPopover`, para que se abra hacia dentro cuando está a la derecha. `ColumnManager` ya se abre así, y en el móvil ningún menú de un filtro se pega al borde de la ventana.
 - `TranscriptEvidence`: con `duration`, la transcripción dice dónde empieza la llamada y dónde acaba, con su icono y lo que duró.
 - `formatDayHeading`: con `inline`, el día va en mitad de una frase («hoy», «martes»).
@@ -36,6 +37,8 @@
 - `Accordion`: el bloque que se abre ya no se queda en 16 px con el texto cortado. Era del original con la última versión de Radix.
 - `PropSelect` y `DatePicker` sin caja: dentro de algo que se ajusta a su contenido, como `ItemActions`, el texto ya no pierde las últimas letras. Lo que no cabe acaba en puntos suspensivos.
 - `ProfileSkeleton`: donde hay una casilla, dibuja una casilla.
+- `AppShell`: lo que una página pone por encima de lo suyo, como las casillas de una tabla o una columna fija, ya no tapa la segunda barra suelta.
+- `SidebarNavItem`: con chincheta, el nombre tiene más sitio. «Base de conocimientos» se lee entero.
 
 #### Textos que ya se pueden cambiar
 

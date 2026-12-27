@@ -13,6 +13,7 @@ import {
 import { Button } from "../ui/button"
 import { Separator } from "../ui/separator"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "../ui/sidebar"
+import { ShellScreen } from "./shell-screen"
 
 export interface AppShellLabels {
   /** El botón que abre las barras en el móvil. */
@@ -31,6 +32,11 @@ export const DEFAULT_APP_SHELL_LABELS: AppShellLabels = {
 export interface AppShellProps {
   /** La página. Se desplaza dentro de su tarjeta. */
   children: ReactNode
+  /**
+   * La dirección de la pantalla (`location.pathname`). Al cambiar de pantalla se vuelve arriba. Las que están dentro de
+   * una página del menú (`pageHref`), como una ficha o un editor, entran subiendo sobre ella y se van al volver.
+   */
+  path?: string
   /** Las dos barras (`AppSidebar`). */
   sidebar?: ReactNode
   /** Rambo (`AssistantSidePanel`), a la derecha. En el móvil no sale. */
@@ -52,7 +58,7 @@ export interface AppShellProps {
   /** La miga: la sección, la página y, en una ficha, su nombre. La sección puede ser un selector, como el de agente. */
   sectionLabel?: ReactNode
   pageLabel?: string
-  /** La lista a la que se vuelve desde una ficha. */
+  /** La dirección de la página del menú: a ella se vuelve desde una ficha. */
   pageHref?: string
   entityLabel?: string
   renderLink?: RenderLink
@@ -74,6 +80,7 @@ export interface AppShellProps {
  */
 export function AppShell({
   children,
+  path,
   sidebar,
   assistantPanel,
   cardOverlay,
@@ -107,7 +114,11 @@ export function AppShell({
       className={cn("h-svh overflow-hidden bg-sidebar", impersonating && "pt-10", className)}
     >
       {sidebar}
-      <SidebarInset data-shell-panel-host="" className="m-2 min-w-0 overflow-hidden rounded-2xl ring-1 ring-sidebar-border md:ml-0">
+      {/* `isolate`: lo que la página ponga por encima de lo suyo (casillas, columnas fijas) no tapa la barra suelta. */}
+      <SidebarInset
+        data-shell-panel-host=""
+        className="isolate m-2 min-w-0 overflow-hidden rounded-2xl ring-1 ring-sidebar-border md:ml-0"
+      >
         <header className="@container/header flex h-12 shrink-0 items-center gap-2 border-b px-4">
           <SidebarTrigger className="-ml-1 md:hidden" label={l.toggleSidebar} title={l.toggleSidebar} />
           <Breadcrumb aria-label={l.breadcrumb} className="min-w-0 flex-1">
@@ -147,7 +158,9 @@ export function AppShell({
             </Button>
           )}
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+        <ShellScreen path={path} page={pageHref}>
+          {children}
+        </ShellScreen>
         {cardOverlay}
       </SidebarInset>
       {showPanel && (

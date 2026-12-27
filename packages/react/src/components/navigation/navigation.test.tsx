@@ -70,6 +70,94 @@ describe("AppShell", () => {
   })
 })
 
+describe("AppShell, al cambiar de pantalla", () => {
+  // happy-dom no anima: se le dice que sí y se avisa a mano de que ha acabado.
+  beforeEach(() => {
+    HTMLElement.prototype.getAnimations = () => []
+  })
+  afterEach(() => {
+    delete (HTMLElement.prototype as Partial<HTMLElement>).getAnimations
+    vi.unstubAllGlobals()
+  })
+
+  const shell = (path: string, page: ReactNode, pageHref = "/contactos") => (
+    <AppShell path={path} pageHref={pageHref}>
+      {page}
+    </AppShell>
+  )
+  const list = <ul key="lista">Lista</ul>
+  const record = <p key="ficha">Ficha</p>
+  const live = () => document.querySelector<HTMLElement>("[data-slot=app-shell-screen]")!
+  const left = () => document.querySelector<HTMLElement>("[data-slot=app-shell-left-screen]")
+
+  it("la de dentro sube sobre la que había, que se queda quieta debajo hasta que acaba", () => {
+    const { rerender } = render(shell("/contactos", list))
+    live().scrollTop = 300
+    rerender(shell("/contactos/12", record))
+    expect(live().textContent).toBe("Ficha")
+    expect(live().className).toContain("animate-in")
+    expect(live().scrollTop).toBe(0)
+    expect(left()?.textContent).toBe("Lista")
+    expect(left()?.className).not.toContain("animate-out")
+    expect(left()?.hasAttribute("inert")).toBe(true)
+    // Lo que acabe de moverse dentro de la página no cuenta.
+    fireEvent.animationEnd(screen.getByText("Ficha"))
+    expect(left()).not.toBeNull()
+    fireEvent.animationEnd(live())
+    expect(left()).toBeNull()
+    expect(live().className).not.toContain("animate-in")
+  })
+
+  it("al volver, la que se deja baja y se va, y la lista ya está debajo", () => {
+    const { rerender } = render(shell("/contactos/12", record))
+    rerender(shell("/contactos", list))
+    expect(live().textContent).toBe("Lista")
+    expect(live().className).not.toContain("animate-in")
+    expect(left()?.textContent).toBe("Ficha")
+    expect(left()?.className).toContain("animate-out")
+    fireEvent.animationEnd(left()!)
+    expect(left()).toBeNull()
+  })
+
+  it("también si la de dentro cuelga de otra dirección, o si hay otra más adentro", () => {
+    const { rerender } = render(shell("/pruebas?estado=activas", list, "/pruebas"))
+    rerender(shell("/sesiones/8", record, "/pruebas"))
+    expect(live().className).toContain("animate-in")
+    fireEvent.animationEnd(live())
+    rerender(shell("/sesiones/8/informe", <i key="informe">Informe</i>, "/pruebas"))
+    expect(live().className).toContain("animate-in")
+    fireEvent.animationEnd(live())
+    // De una ficha a la siguiente, no.
+    rerender(shell("/sesiones/9/informe", <b key="otro">Otro</b>, "/pruebas"))
+    expect(left()).toBeNull()
+  })
+
+  it("ir a otra página no mueve nada, solo vuelve arriba", () => {
+    const { rerender } = render(shell("/contactos", list))
+    live().scrollTop = 300
+    rerender(shell("/contactos/listas", record, "/contactos/listas"))
+    expect(left()).toBeNull()
+    expect(live().className).not.toContain("animate-in")
+    expect(live().scrollTop).toBe(0)
+  })
+
+  it("abrir algo al lado, con la misma página detrás, ni mueve ni vuelve arriba", () => {
+    const { rerender } = render(shell("/contactos", list))
+    live().scrollTop = 300
+    rerender(shell("/contactos/12", <ul key="lista">Lista y panel</ul>))
+    expect(left()).toBeNull()
+    expect(live().scrollTop).toBe(300)
+  })
+
+  it("con menos movimiento cambia sin más", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce"), addEventListener() {}, removeEventListener() {} }))
+    const { rerender } = render(shell("/contactos", list))
+    rerender(shell("/contactos/12", record))
+    expect(left()).toBeNull()
+    expect(live().className).not.toContain("animate-in")
+  })
+})
+
 describe("AppSidebar, la segunda barra", () => {
   it("recuerda por dónde iba la lista al volver a montarse, y cada contexto lo suyo", () => {
     const list = (key: string) => (
