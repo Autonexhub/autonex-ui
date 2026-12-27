@@ -8,6 +8,9 @@ import { Checkbox } from "../ui/checkbox";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "../ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 
+/** El menú de un filtro no se pega al borde de la ventana: deja el mismo margen que una página en el móvil. */
+export const FILTER_MENU = { collisionPadding: 16 };
+
 export interface FilterOption<V extends string | number = string> {
   id: V;
   label: string;
@@ -221,7 +224,7 @@ export function FilterPopover<V extends string | number = string>({
           className={className}
         />
       </PopoverTrigger>
-      <PopoverContent className="p-0" align={align}>
+      <PopoverContent {...FILTER_MENU} className="p-0" align={align}>
         <FilterList {...list} label={label} onPicked={() => setOpen(false)} />
       </PopoverContent>
     </Popover>

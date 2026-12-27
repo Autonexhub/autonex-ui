@@ -1,9 +1,13 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
+import { MapPin } from '@phosphor-icons/react';
+import type { DateRange } from 'react-day-picker';
 import {
   BarChart,
   ChartCard,
+  DateRangeFilter,
   DonutChart,
+  FilterPopover,
   HourlyChart,
   formatDay,
   formatMoney,
@@ -25,7 +29,8 @@ const meta: Meta = {
     docs: {
       description: {
         component:
-          'La página de métricas: el título (`Page`), el canal, las cifras (`StatCardGrid`) y cada gráfica en su `ChartCard`. Mientras carga, `VoiceMetricsSkeleton` ocupa el mismo sitio.',
+          'La página de métricas: el título, el canal y, a su derecha, los filtros (todo en `Page`), las cifras (`StatCardGrid`) y cada gráfica en su `ChartCard`. ' +
+          'Mientras carga, `VoiceMetricsSkeleton` ocupa el sitio de las cifras y de las gráficas.',
       },
     },
   },
@@ -47,11 +52,15 @@ const days = [22, 31, 28, 35, 41, 12, 8, 26, 33, 30, 37, 44, 15, 9].map((calls, 
 
 function MetricsPage() {
   const [channel, setChannel] = useState('all');
+  const [dates, setDates] = useState<DateRange | undefined>({ from: new Date(2026, 10, 1), to: new Date(2026, 10, 30) });
+  const [locations, setLocations] = useState<string[]>([]);
   return (
     <TooltipProvider>
-      <Page title="Métricas" description="Cómo van tus conversaciones este mes">
-        <Tabs value={channel} onValueChange={setChannel}>
-          <div className="scroll-fade-x scrollbar-none overflow-x-auto">
+      <Page
+        title="Métricas"
+        description="Cómo van tus conversaciones este mes"
+        tabs={
+          <Tabs value={channel} onValueChange={setChannel}>
             <TabsList>
               <TabsTrigger value="all">Todas</TabsTrigger>
               <TabsTrigger value="voice">Teléfono</TabsTrigger>
@@ -59,9 +68,23 @@ function MetricsPage() {
               <TabsTrigger value="web">Web</TabsTrigger>
               <TabsTrigger value="instagram">Instagram</TabsTrigger>
             </TabsList>
-          </div>
-        </Tabs>
-
+          </Tabs>
+        }
+        filters={
+          <>
+            <DateRangeFilter align="end" date={dates} onDateChange={setDates} />
+            <FilterPopover
+              align="end"
+              label="Centro"
+              icon={<MapPin />}
+              showValue
+              options={['Centro Norte', 'Centro Sur'].map((name) => ({ id: name, label: name }))}
+              selected={locations}
+              onChange={setLocations}
+            />
+          </>
+        }
+      >
         <StatCardGrid>
           <StatCard label="Conversaciones" value="1.234" delta={{ text: '+12 %', good: true }} hint="frente al mes pasado" />
           <StatCard label="Resueltas sin ayuda" value="87 %" delta={{ text: '+5 puntos', good: true }} hint="frente al mes pasado" />

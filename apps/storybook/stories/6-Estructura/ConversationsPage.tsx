@@ -126,9 +126,11 @@ export function ConversationsPage({ initialSelected = [] }: { initialSelected?: 
   });
 
   return (
-    <Page title="Conversaciones" description="Lo que han hablado hoy tus clientes con el agente.">
-      <Tabs value={channel} onValueChange={setChannel}>
-        <div className="scroll-fade-x scrollbar-none overflow-x-auto">
+    <Page
+      title="Conversaciones"
+      description="Lo que han hablado hoy tus clientes con el agente."
+      tabs={
+        <Tabs value={channel} onValueChange={setChannel}>
           <TabsList>
             {CHANNEL_TABS.map(([value, label]) => (
               <TabsTrigger key={value} value={value}>
@@ -136,9 +138,9 @@ export function ConversationsPage({ initialSelected = [] }: { initialSelected?: 
               </TabsTrigger>
             ))}
           </TabsList>
-        </div>
-      </Tabs>
-
+        </Tabs>
+      }
+    >
       <div className="flex flex-col gap-4">
         {selected.size > 0 ? (
           <div role="toolbar" aria-label="Acciones con las elegidas" className="flex min-h-9 flex-wrap items-center gap-2">

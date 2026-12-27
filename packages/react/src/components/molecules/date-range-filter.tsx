@@ -5,6 +5,7 @@ import type { DateRange } from "react-day-picker";
 import { formatDateRange } from "../../lib/format";
 import { Button } from "../ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import { FILTER_MENU } from "./filter-popover";
 import {
   DATE_PRESETS,
   DateRangePanel,
@@ -60,6 +61,8 @@ export interface DateRangeFilterProps {
   minDate?: Date | string | null;
   /** Org-specific presets prepended to the list (e.g. "Ciclo de corte"). */
   extraPresets?: Preset[];
+  /** Hacia dónde se abre: con `end`, hacia dentro cuando está a la derecha de la página. */
+  align?: "start" | "center" | "end";
   /** Textos (por defecto, español). La app los inyecta traducidos. */
   labels?: DateRangeFilterLabels;
 }
@@ -69,6 +72,7 @@ export function DateRangeFilter({
   onDateChange,
   minDate,
   extraPresets,
+  align = "start",
   labels = defaultDateRangeFilterLabels,
 }: DateRangeFilterProps) {
   // Default for UNCONTROLLED usages (no `date`/`onDateChange`). Controlled
@@ -135,7 +139,7 @@ export function DateRangeFilter({
           <CaretDown className="text-muted-foreground" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className={dateRangePopoverClass} align="start">
+      <PopoverContent {...FILTER_MENU} className={dateRangePopoverClass} align={align}>
         <DateRangePanel
           label={labels.selectRange}
           presets={[...presets.map((p) => ({ id: p.label, label: p.label })), { id: CUSTOM, label: labels.custom }]}

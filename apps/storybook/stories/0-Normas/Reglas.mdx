@@ -68,14 +68,16 @@ Una etiqueta (`Badge`) dice en qué punto está algo. El motivo va al lado, en t
 
 ## Páginas
 
-- De arriba abajo: título con sus acciones, pestañas, filtros y contenido.
+- De arriba abajo: título con sus acciones, pestañas con sus filtros a la derecha, y contenido.
+- Los filtros sueltos, como las fechas o el centro, van en la misma línea que las pestañas (`tabs` y `filters` de `Page`), como en «Estructura/MetricsPage». Si no caben, bajan a la siguiente; las pestañas se desplazan dentro de su hueco. Sin pestañas, van en su línea, a la izquierda.
+- Un menú que está a la derecha de la página se abre hacia dentro (`align="end"`).
 - Las pestañas (`Tabs`) son iguales en todas partes: en una página, en una tarjeta y en un panel.
 - Los márgenes los pone `Page`: `px-4 py-6 md:px-10` por fuera y `gap-6` entre bloques. Ningún componente trae margen propio.
 - Lo que va junto va en una `Card`, y una gráfica, en `ChartCard`. No se mete una tarjeta dentro de otra.
 
 ## Listados
 
-- `FilterBar` y `ResponsiveList`, como en «Estructura/ListPage». Las columnas se eligen con `ColumnManager`, a la derecha de los filtros. En el móvil, cada fila pasa a ser una ficha.
+- `FilterBar` y `ResponsiveList`, como en «Estructura/ListPage». `FilterBar` lleva buscador, así que tiene su línea, encima de la lista. Las columnas se eligen con `ColumnManager`, a la derecha de los filtros. En el móvil, cada fila pasa a ser una ficha.
 - La primera columna es el nombre, con el detalle debajo en gris. Las cifras, a la derecha y con `tabular-nums`.
 - La fila elegida o abierta va en `bg-muted`.
 - Si llega por páginas, `ListPagination` debajo.

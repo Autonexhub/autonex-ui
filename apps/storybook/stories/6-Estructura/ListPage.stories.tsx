@@ -5,7 +5,7 @@ import { ConversationsPage } from './ConversationsPage';
  * La página de un listado, de arriba abajo:
  *
  * 1. `Page`: el título, una frase y, a la derecha, sus acciones. Pone los márgenes.
- * 2. `Tabs`, si la página tiene secciones.
+ * 2. `Tabs`, si la página tiene secciones, en `tabs` de `Page`.
  * 3. `FilterBar`: buscador y filtros, con `ColumnManager` al final de la fila.
  * 4. `ResponsiveList`: la tabla, o fichas en el móvil. Trae el orden, las casillas, la carga y el vacío. Un botón dentro
  *    de la fila, como la estrella, para el clic (`stopPropagation`): si no, la abriría.

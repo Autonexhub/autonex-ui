@@ -8,7 +8,7 @@
 
 - `FileUpload`: subir archivos, arrastrándolos o eligiéndolos. Una zona, una fila para un formulario (`size="sm"`) o encima de una página entera (`children`). Mira el tipo y lo que pesa, y enseña cómo va cada archivo.
 - `DateRangePicker`: de qué día a qué día, con días futuros y atajos (hoy, mañana, resto de la semana, próxima semana, próximo mes). Para filtrar lo que ya ha pasado sigue `DateRangeFilter`.
-- `Page`: el título, las acciones y los márgenes de una página. Con `fill`, ocupa el alto de la ventana.
+- `Page`: el título, las acciones y los márgenes de una página, y una línea con las pestañas (`tabs`) y los filtros sueltos a su derecha (`filters`). Con `fill`, ocupa el alto de la ventana.
 - `EmptyState`, `LoadError` y `ChartCard`: `Empty`, `Alert` y `Card` ya montados para cuando no hay nada, cuando algo no ha cargado y para una gráfica.
 - `SearchField`: `Combobox` ya montado para un formulario.
 - `ListPagination`: el pie de una lista que llega por páginas («101–125 de 1.240»).
@@ -20,6 +20,7 @@
 #### Opciones nuevas
 
 - `AppSidebar`: la segunda barra se fija y se suelta. Fijada, la página le hace sitio, como hasta ahora. Suelta, sale encima al pasar por una sección, con el ratón o con el teclado, y se va al salir. Cada sección trae sus páginas en `pages` y su nombre completo en `title`; `title` y `children` de la barra siguen valiendo para la abierta. Entre las dos barras hay una línea, y en escritorio ya no sale el botón junto a la miga.
+- `DateRangeFilter`: `align`, como en `FilterPopover`, para que se abra hacia dentro cuando está a la derecha. `ColumnManager` ya se abre así, y en el móvil ningún menú de un filtro se pega al borde de la ventana.
 - `Badge`: variante `critical`, el rojo lleno, por encima de `destructive`.
 - `PropSelect`: `disabled` en cada opción. Se apaga y su motivo (`hint`) se lee entero.
 - `Item`: también se nota al pasar por encima cuando es un botón.

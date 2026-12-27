@@ -20,7 +20,7 @@ import {
   type DateOperatorLabels,
   type DatePreset,
 } from "./date-range-panel";
-import { FilterList, FilterOptions, FilterTrigger, type FilterOption, type FilterOptionsProps } from "./filter-popover";
+import { FILTER_MENU, FilterList, FilterOptions, FilterTrigger, type FilterOption, type FilterOptionsProps } from "./filter-popover";
 
 /* ─────────────────────────────── Tipos ─────────────────────────────── */
 
@@ -369,7 +369,7 @@ export function FilterBar<S extends FilterBarState = FilterBarState>({
             <PopoverTrigger asChild>
               <FilterTrigger {...trigger} disabled={disabled} />
             </PopoverTrigger>
-            <PopoverContent className={panelClass} align="start">{panel}</PopoverContent>
+            <PopoverContent {...FILTER_MENU} className={panelClass} align="start">{panel}</PopoverContent>
           </Popover>
         ))}
 
@@ -444,7 +444,7 @@ function MoreFilters({ filters, openKey, onOpen, labels, disabled }: {
       <PopoverTrigger asChild>
         <FilterTrigger label={labels.moreFilters} count={filters.filter((f) => f.active).length} disabled={disabled} />
       </PopoverTrigger>
-      <PopoverContent ref={content} className={cn(current?.className ?? "p-0", "gap-0")} align="start">
+      <PopoverContent {...FILTER_MENU} ref={content} className={cn(current?.className ?? "p-0", "gap-0")} align="start">
         {current ? (
           <>
             <div className="flex items-center gap-1 px-2.5 pt-2.5">
@@ -500,7 +500,7 @@ function ViewMenu({ sections, labels, searchThreshold, disabled }: {
           disabled={disabled}
         />
       </PopoverTrigger>
-      <PopoverContent className="p-0" align="end">
+      <PopoverContent {...FILTER_MENU} className="p-0" align="end">
         <Command>
           {searchable && <CommandInput placeholder={labels.search} />}
           <CommandList

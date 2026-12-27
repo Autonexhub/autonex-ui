@@ -18,6 +18,24 @@ describe("Page", () => {
     expect(screen.getByText("La lista")).toBeTruthy();
   });
 
+  it("los filtros van a la derecha de las pestañas, en su misma línea y antes del contenido", () => {
+    render(
+      <Page title="Métricas" tabs={<div role="tablist">Canales</div>} filters={<button type="button">Centro</button>}>
+        <p>Las cifras</p>
+      </Page>,
+    );
+    const [tabs, filter, content] = [screen.getByRole("tablist"), screen.getByRole("button", { name: "Centro" }), screen.getByText("Las cifras")];
+    const row = tabs.closest("[data-slot=page-tabs]")!;
+    expect(row.contains(filter)).toBe(true);
+    expect(row.contains(content)).toBe(false);
+    expect(tabs.compareDocumentPosition(filter)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("sin pestañas ni filtros no queda una línea vacía", () => {
+    const { container } = render(<Page title="Centros" />);
+    expect(container.querySelector("[data-slot=page-tabs]")).toBeNull();
+  });
+
   it("lo que ya viene pintado bajo el título no se mete en un párrafo", () => {
     render(<Page title="Resumen" description={<div data-testid="frescura">Datos a 5 nov</div>} />);
     expect(screen.getByTestId("frescura").closest("p")).toBeNull();

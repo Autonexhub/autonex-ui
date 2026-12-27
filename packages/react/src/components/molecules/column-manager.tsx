@@ -11,7 +11,7 @@ import {
   PopoverTrigger,
 } from "../ui/popover";
 import { Separator } from "../ui/separator";
-import { FilterTrigger } from "./filter-popover";
+import { FILTER_MENU, FilterTrigger } from "./filter-popover";
 import { SortableList, SortableRow } from "./sortable-list";
 
 export interface ColumnDefinition {
@@ -61,7 +61,7 @@ export function ColumnManager({
       <PopoverTrigger asChild>
         <FilterTrigger icon={<ColumnsIcon />} label={label} />
       </PopoverTrigger>
-      <PopoverContent className="w-56 gap-2 p-2" align="start">
+      <PopoverContent {...FILTER_MENU} className="w-56 gap-2 p-2" align="end">
         <PopoverHeader className="px-2 pt-1">
           <PopoverDescription>{description}</PopoverDescription>
         </PopoverHeader>
