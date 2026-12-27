@@ -12,9 +12,8 @@ const meta: Meta<typeof UserMenu> = {
     docs: {
       description: {
         component: `
-El usuario al pie de la barra: es el \`NavUser\` de shadcn con lo nuestro dentro (configuración, tema, idioma y cerrar
-sesión). Va en \`RealmRail\` (\`account\`) y, en el móvil, en el pie de \`SidebarShell\`. Con la barra plegada se queda en
-el avatar, y en el móvil el tema y el idioma salen en el propio menú, porque al lado no cabe otro.
+El usuario al pie de la barra: es el \`NavUser\` de shadcn con lo nuestro dentro (su cuenta, tema, idioma,
+comentarios y cerrar sesión). Va al pie de \`AppSidebar\` (\`account\`) y se queda en su avatar. En el móvil el tema y el idioma salen en el propio menú, porque al lado no cabe otro.
 
 Solo pinta: el tema, el idioma y la sesión los lleva la app con \`onThemeChange\`, \`onLanguageChange\` y \`onLogout\`.
         `,
@@ -28,9 +27,9 @@ type Story = StoryObj<typeof UserMenu>;
 
 export const UserMenuAbierto: Story = {
   name: 'UserMenu',
-  ...opened('340px'),
+  ...opened('380px'),
   render: () => (
-    <SidebarProvider className="min-h-0 w-52 pt-56">
+    <SidebarProvider className="min-h-0 w-52 pt-64">
       <DemoUser />
     </SidebarProvider>
   ),

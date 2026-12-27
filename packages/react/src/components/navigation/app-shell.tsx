@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { BirdIcon, MegaphoneIcon } from "@phosphor-icons/react"
+import { BirdIcon } from "@phosphor-icons/react"
 import { defaultRenderLink, type RenderLink } from "../../lib/render-link"
 import { cn } from "../../lib/utils"
 import {
@@ -12,26 +12,22 @@ import {
 } from "../ui/breadcrumb"
 import { Button } from "../ui/button"
 import { Separator } from "../ui/separator"
-import { SidebarInset, SidebarProvider, SidebarTrigger } from "../ui/sidebar"
+import { SidebarInset, SidebarProvider, SidebarTrigger, useSidebar } from "../ui/sidebar"
 
 export interface AppShellLabels {
   toggleSidebar: string
-  feedback: string
   assistant: string
 }
 
 export const DEFAULT_APP_SHELL_LABELS: AppShellLabels = {
   toggleSidebar: "Mostrar u ocultar el menú",
-  feedback: "Comentarios",
   assistant: "Rambo IA",
 }
 
 export interface AppShellProps {
   /** La página. Se desplaza dentro de su tarjeta. */
   children: ReactNode
-  /** La barra de iconos (`RealmRail`). */
-  rail?: ReactNode
-  /** La lista de módulos (`SidebarShell`). */
+  /** Las dos barras (`AppSidebar`). */
   sidebar?: ReactNode
   /** Rambo (`AssistantSidePanel`), a la derecha. En el móvil no sale. */
   assistantPanel?: ReactNode
@@ -40,23 +36,23 @@ export interface AppShellProps {
   /** Fuera de la tarjeta: buscador, ventanas… */
   overlays?: ReactNode
 
-  /** La lista de módulos está abierta. Sin esto, lo lleva `AppShell`. */
+  /** La segunda barra está abierta. Sin esto, lo lleva `AppShell`. */
   open?: boolean
   onOpenChange?: (open: boolean) => void
   /** Hay una barra de aviso de 40 px arriba («Estás viendo como…»). */
   impersonating?: boolean
 
-  /** La miga: área, página y, en una ficha, su nombre. */
-  sectionLabel?: string
+  /** La miga: la sección, la página y, en una ficha, su nombre. La sección puede ser un selector, como el de agente. */
+  sectionLabel?: ReactNode
   pageLabel?: string
   /** La lista a la que se vuelve desde una ficha. */
   pageHref?: string
   entityLabel?: string
   renderLink?: RenderLink
 
-  /** Botón «Comentarios»; sin esto no sale. */
-  onFeedback?: () => void
-  /** Botón de Rambo. */
+  /** A la derecha de la cabecera, antes de Rambo: buscar, probar, publicar. */
+  actions?: ReactNode
+  /** Botón de Rambo. Con el panel abierto no sale: se cierra desde el propio panel. */
   showAssistantButton?: boolean
   assistantPanelOpen?: boolean
   onAssistantClick?: () => void
@@ -65,13 +61,25 @@ export interface AppShellProps {
   className?: string
 }
 
+/** Abre la segunda barra. En escritorio solo sale si está plegada, y si la sección tiene una. */
+function OpenPages({ label }: { label: string }) {
+  const { isMobile, open } = useSidebar()
+  if (open && !isMobile) return null
+  return (
+    <SidebarTrigger
+      className="-ml-1 md:hidden md:group-has-data-pages/sidebar-wrapper:inline-flex"
+      aria-label={label}
+      title={label}
+    />
+  )
+}
+
 /**
- * El armazón de la app, sobre el `Sidebar` original: a la izquierda la barra de iconos y la lista de módulos, la página
- * en su tarjeta con la miga arriba y, si se abre, Rambo a la derecha. No sabe de rutas ni de permisos.
+ * El armazón de la app, sobre el `Sidebar` original: las dos barras y Rambo se apoyan en el gris, y la página es la única
+ * tarjeta blanca, con la miga y sus acciones arriba. No sabe de rutas ni de permisos.
  */
 export function AppShell({
   children,
-  rail,
   sidebar,
   assistantPanel,
   cardOverlay,
@@ -84,7 +92,7 @@ export function AppShell({
   pageHref,
   entityLabel,
   renderLink = defaultRenderLink,
-  onFeedback,
+  actions,
   showAssistantButton = false,
   assistantPanelOpen = false,
   onAssistantClick,
@@ -93,6 +101,9 @@ export function AppShell({
 }: AppShellProps) {
   const l = { ...DEFAULT_APP_SHELL_LABELS, ...labels }
   const showPanel = assistantPanelOpen && !!assistantPanel
+  // En una pantalla estrecha solo cabe un tramo: el último o, si la sección es un selector (el agente), ese.
+  const wide = "hidden @xl/header:block"
+  const pickable = !!sectionLabel && typeof sectionLabel !== "string"
   const here = entityLabel ?? pageLabel ?? sectionLabel
 
   return (
@@ -101,18 +112,16 @@ export function AppShell({
       onOpenChange={onOpenChange}
       className={cn("h-svh overflow-hidden bg-sidebar", impersonating && "pt-10", className)}
     >
-      {rail}
       {sidebar}
-      <SidebarInset data-shell-panel-host="" className="m-2 min-w-0 overflow-hidden rounded-2xl shadow-sm md:ml-0">
+      <SidebarInset data-shell-panel-host="" className="m-2 min-w-0 overflow-hidden rounded-2xl ring-1 ring-sidebar-border md:ml-0">
         <header className="@container/header flex h-12 shrink-0 items-center gap-2 border-b px-4">
-          <SidebarTrigger className="-ml-1" aria-label={l.toggleSidebar} />
-          <Separator orientation="vertical" className="mr-2 data-vertical:h-4 data-vertical:self-auto" />
+          <OpenPages label={l.toggleSidebar} />
           <Breadcrumb className="min-w-0 flex-1">
             <BreadcrumbList className="flex-nowrap">
               {sectionLabel && here !== sectionLabel && (
                 <>
-                  <BreadcrumbItem className="hidden shrink-0 @xl/header:block">{sectionLabel}</BreadcrumbItem>
-                  <BreadcrumbSeparator className="hidden @xl/header:block" />
+                  <BreadcrumbItem className={cn("shrink-0", pickable ? "-mx-2" : wide)}>{sectionLabel}</BreadcrumbItem>
+                  <BreadcrumbSeparator className={wide} />
                 </>
               )}
               {pageLabel && entityLabel && (
@@ -130,20 +139,15 @@ export function AppShell({
                 </>
               )}
               {here && (
-                <BreadcrumbItem className="min-w-0">
+                <BreadcrumbItem className={cn("min-w-0", pickable && !entityLabel && wide)}>
                   <BreadcrumbPage className="truncate">{here}</BreadcrumbPage>
                 </BreadcrumbItem>
               )}
             </BreadcrumbList>
           </Breadcrumb>
-          {onFeedback && (
-            <Button variant="ghost" size="sm" onClick={onFeedback} aria-label={l.feedback}>
-              <MegaphoneIcon data-icon="inline-start" />
-              <span className="hidden @md/header:inline">{l.feedback}</span>
-            </Button>
-          )}
-          {showAssistantButton && (
-            <Button variant="outline" size="sm" onClick={onAssistantClick} aria-pressed={showPanel}>
+          {actions}
+          {showAssistantButton && !showPanel && (
+            <Button variant="outline" size="sm" onClick={onAssistantClick}>
               <BirdIcon data-icon="inline-start" className="text-ai" />
               {l.assistant}
             </Button>
@@ -153,7 +157,7 @@ export function AppShell({
         {cardOverlay}
       </SidebarInset>
       {showPanel && (
-        <div className="hidden w-102 shrink-0 animate-in p-2 pl-0 duration-200 fade-in slide-in-from-right-4 md:block">
+        <div className="hidden w-96 shrink-0 animate-in duration-200 fade-in slide-in-from-right-4 md:block">
           {assistantPanel}
         </div>
       )}

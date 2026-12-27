@@ -13,8 +13,8 @@ const meta: Meta<typeof SidebarBookmarksItem> = {
     docs: {
       description: {
         component: `
-Los atajos del usuario, en la primera fila de \`SidebarShell\`: abre a la derecha los módulos que ha marcado con la
-chincheta, sean del área que sean. Al pasar por uno se puede quitar; «Ordenar» abre una ventana para cambiarlos de sitio,
+Los atajos del usuario, en la primera fila de \`AppSidebar\`: abre a la derecha las páginas que ha marcado con la
+chincheta, sean de la sección que sean. Al pasar por una se puede quitar; «Ordenar» abre una ventana para cambiarlas de sitio,
 arrastrando o con el teclado. Sin marcadores la fila no sale.
 
 Se abre al pulsarla. Si lo último que se pulsó fue la propia barra, basta con pasar el ratón.

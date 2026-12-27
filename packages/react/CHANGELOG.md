@@ -34,6 +34,7 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 | `FileContextMenu` | Va dentro de `FileCard` |
 | `ThemeToggle` | Va dentro de `UserMenu` |
 | `ContextDropdown` | `DropdownMenu` |
+| `RealmRail`, `RailEntry`, `SidebarShell` | `AppSidebar`: las secciones en `sections` y `footerSections`, y las páginas de la abierta como `children` |
 | `SidebarSectionLabel` | `SidebarGroupLabel` |
 | `SidebarBookmarksDialog` | Va dentro de `SidebarBookmarksItem` |
 | `sidebarItemBase` y las demás clases sueltas, `RAIL_WIDTH`, `useSidebarArmed` | El `Sidebar` original |
@@ -70,10 +71,9 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 | `AreaChart`, `BarChart` | `series` (`key`, `label` y `color`) en lugar de `categories` y `colors`. `label` es obligatoria: la lee el lector de pantalla |
 | `Sparkline` | `stroke` → `color`. Fuera `strokeWidth`, `min` y `max` |
 | `StatCard` | `delta` es `{ text, good }`, y la unidad va en `value` |
-| `AppShell` | `open` y `onOpenChange` en lugar de `isMobile`, `collapsed`, `railPinned` y `onToggleSidebar` |
-| `SidebarShell` | Quedan `header`, `footer`, `account`, `scrollKey` y `ariaLabel` |
-| `RealmRail` | `brand` y `account` son nodos. Fuera `logo` y `forceExpanded` |
+| `AppShell` | `open` y `onOpenChange` en lugar de `isMobile`, `collapsed`, `railPinned` y `onToggleSidebar`. `rail` y `sidebar` son ahora `sidebar`, con `AppSidebar`. Los botones de la cabecera van en `actions`. `onFeedback` pasa a `UserMenu` |
 | `SidebarNavItem`, `SidebarBookmarksItem`, `QuotaCard`, `WorkspaceSwitcher`, `UserMenu` | Fuera `collapsed` y lo que dependía de él: lo sabe la barra |
+| `UserMenu`, `WorkspaceSwitcher` | `UserMenu` lleva `onFeedback`. `WorkspaceSwitcher` es el logo del cliente, va en `workspace` de `AppSidebar` y admite `actions` al pie de la lista |
 | `ChannelBadge`, `ScoreBadge`, `GateBadge`, `PersonAvatar` | Fuera `size` |
 | `BillingStatusBadge` | Seis estados. Fuera `variant`, y el motivo sale con `detail` |
 | `MandateStatus` | `layout` → `detail` |
@@ -100,6 +100,8 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 - `DropdownMenuContent` mide lo que su botón, y 192 px como poco. Con textos largos, `className="w-56"`.
 - `Tabs` sale con fondo gris, también en lo alto de una página.
 - Botones y buscador miden 36 px, como los campos. Antes, 40.
+- `AssistantSidePanel` ya no es una tarjeta: se apoya en el gris de la barra. Con él abierto, `AppShell` esconde el botón de Rambo.
+- `AppShell` pone la única tarjeta blanca, la de la página. La segunda barra plegada se abre con el botón de la cabecera.
 - `Avatar` mide 32 px. Antes, 40, que ahora es `size="lg"`.
 - `Label` va en tinta y a 14 px. Antes, gris y a 12.
 - `FilterBar` enseña un filtro y guarda el resto en «Más filtros» (`inlineLimit`). Orden y agrupar van en «Vista». Ya no trae margen debajo.
@@ -117,6 +119,7 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 |------------|-------|--------|
 | `AgendaExceptions` | | `kind`, `from`, `to` |
 | `AlertsTable` | | `severityHint` |
+| `AppShell` | `feedback` | |
 | `ArrTrajectoryChart` | `milestones` | `chart`, `milestone` |
 | `AssistantChat` | | `copy`, `copied`, `like`, `dislike`, `confirm`, `cancel`, `proposalStatus`, `sources`, `step`, `working`, `worked` |
 | `AssistantChatsPanel` | | `retry`, `options`, `nameAria` |
@@ -150,6 +153,7 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 | `TimeSelect` | `search` | |
 | `TopicsBubbleChart` | | `chart`, `count` |
 | `TranscriptView` | | `list` |
+| `UserMenu` | | `feedback`. `settings` dice «Mi cuenta» |
 | `WorkspaceSwitcher` | `loading` | |
 
 ### Minor Changes

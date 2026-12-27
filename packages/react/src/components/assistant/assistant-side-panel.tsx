@@ -36,7 +36,7 @@ export interface AssistantSidePanelProps extends Omit<AssistantChatProps, "compa
   labels?: Partial<AssistantSidePanelLabels>;
 }
 
-/** Rambo IA a la derecha de la página: su cabecera y, dentro, el chat o el saludo con la caja de escribir. */
+/** Rambo IA a la derecha de la página, sobre el gris: su cabecera y, dentro, el chat o el saludo con la caja de escribir. */
 export function AssistantSidePanel({ orgName, active, onClose, labels, className, ...chat }: AssistantSidePanelProps) {
   const l = { ...DEFAULT_ASSISTANT_SIDE_PANEL_LABELS, ...labels };
 
@@ -44,13 +44,13 @@ export function AssistantSidePanel({ orgName, active, onClose, labels, className
     <aside
       aria-label={l.assistantName}
       className={cn(
-        // El mismo marco que la tarjeta de la página (`SidebarInset` en `AppShell`).
-        "flex h-full min-h-0 flex-col overflow-hidden rounded-2xl bg-background shadow-sm",
+        // Sin tarjeta: se apoya en el gris de `AppShell`, como las barras.
+        "flex h-full min-h-0 flex-col overflow-hidden bg-sidebar",
         className,
       )}
     >
-      {/* La misma altura que la cabecera de la página. */}
-      <header className="flex h-12 shrink-0 items-center gap-2 border-b px-4">
+      {/* A la altura de la cabecera de la página, que baja los 8 px de su margen. */}
+      <header className="mt-2 flex h-12 shrink-0 items-center gap-2 px-4">
         <BirdIcon className="size-4 shrink-0 text-ai" />
         <span className="flex-1 truncate text-sm font-medium">{l.assistantName}</span>
         {orgName && (
@@ -81,7 +81,7 @@ export function AssistantSidePanel({ orgName, active, onClose, labels, className
             </EmptyHeader>
           </Empty>
           <div className="shrink-0 px-3 pb-3">
-            <AssistantComposer onSend={chat.onSend} disabled={!orgName} voice={chat.voice} labels={l} />
+            <AssistantComposer className="bg-background" onSend={chat.onSend} disabled={!orgName} voice={chat.voice} labels={l} />
             {chat.composerAddon && <div data-slot="assistant-composer-addon" className="mt-2">{chat.composerAddon}</div>}
             <p className="mt-2 text-center text-xs text-muted-foreground">{l.disclaimer}</p>
           </div>

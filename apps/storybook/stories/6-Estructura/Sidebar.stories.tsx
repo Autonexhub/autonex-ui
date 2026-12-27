@@ -40,10 +40,10 @@ const meta: Meta<typeof Sidebar> = {
       story: { inline: false, height: '560px' },
       description: {
         component: `
-La barra lateral de shadcn, tal cual. En la app no se monta a mano: \`AppShell\`, \`RealmRail\` y \`SidebarShell\` ya la
-llevan dentro. Sus piezas sí se usan para lo que va en la lista de módulos.
+La barra lateral de shadcn, tal cual. En la app no se monta a mano: \`AppSidebar\` ya la lleva dentro. Sus
+piezas sí se usan para las páginas de la segunda barra.
 
-- \`variant\`: \`sidebar\` (pegada al borde), \`floating\` (una tarjeta, la nuestra) o \`inset\` (la página es la tarjeta).
+- \`variant\`: \`sidebar\` (pegada al borde), \`floating\` (una tarjeta) o \`inset\` (la página es la tarjeta).
 - \`collapsible\`: plegada se esconde (\`offcanvas\`), se queda en iconos (\`icon\`) o no se pliega (\`none\`).
 - Se pliega con \`SidebarTrigger\`, desde el borde (\`SidebarRail\`) o con Ctrl+B (⌘B en Mac).
 - En el móvil es un panel que se abre por encima.

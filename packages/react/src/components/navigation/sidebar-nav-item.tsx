@@ -33,7 +33,8 @@ export const DEFAULT_SIDEBAR_NAV_ITEM_LABELS: SidebarNavItemLabels = {
 
 export interface SidebarNavItemProps {
   href: string
-  icon: SidebarIcon
+  /** Sin él, su texto se alinea con el del grupo, que ya lleva uno (`SidebarGroupLabel`). */
+  icon?: SidebarIcon
   /** Texto ya traducido. */
   label: string
   /** Sus apartados: otros `SidebarNavItem` con `size="sub"`. Se pliegan con una flecha. */
@@ -56,7 +57,7 @@ export interface SidebarNavItemProps {
 const PIN_ON_HOVER =
   "md:opacity-0 peer-hover/menu-button:opacity-100 group-hover/menu-sub-item:opacity-100 hover:opacity-100 focus-visible:opacity-100"
 
-/** Un módulo de la barra lateral. Va dentro de un `SidebarMenu`. */
+/** Una página de la segunda barra. Va dentro de un `SidebarMenu`. */
 export function SidebarNavItem({
   href,
   icon: Icon,
@@ -80,7 +81,7 @@ export function SidebarNavItem({
     className: "",
     children: (
       <>
-        <Icon />
+        {Icon && <Icon />}
         <span>{label}</span>
       </>
     ),
@@ -116,7 +117,7 @@ export function SidebarNavItem({
         isActive={active}
         aria-current={current}
         // El sitio de lo que lleva a la derecha.
-        className={cn(badge && "pr-12 max-md:pr-16!", bookmarkable && children && "pr-14!")}
+        className={cn(!Icon && "pl-9", badge && "pr-12 max-md:pr-16!", bookmarkable && children && "pr-14!")}
       >
         {link}
       </SidebarMenuButton>

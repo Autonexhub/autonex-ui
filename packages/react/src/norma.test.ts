@@ -47,7 +47,6 @@ describe("esquinas", () => {
   // nombra aquí, y con la clase que se dice.
   const small: Record<string, string> = {
     "whats-app-preview.tsx": "rounded rounded-lg", // imita la burbuja de WhatsApp
-    "workspace-switcher.tsx": "rounded-md", // el botón, con las del logo que lleva dentro
     "priority.tsx": "rounded-[5px] rounded-lg", // la casilla de `Checkbox`, y el botón a 2 px de ella
     "skeletons.tsx": "rounded-[5px]", // la casilla de `Checkbox`
     "responsive-list.tsx": "rounded-[5px]", // la casilla de `Checkbox`

@@ -13,7 +13,7 @@ const meta: Meta<typeof WorkspaceSwitcher> = {
     docs: {
       description: {
         component:
-          'La organización en la que estás, arriba de `RealmRail` (y en el móvil, arriba de la lista). Es un `PropSelect` con el botón de la barra. Quién puede cambiar (`canSwitch`) y adónde lleva (`onSelect`) lo decide la app.',
+          'El logo de la organización en la que estás, o sus iniciales, arriba de `AppSidebar`. Al pulsarlo se cambia a otra. Es un `PropSelect`. Al pie (`actions`), los espacios de trabajo del equipo. Quién puede cambiar (`canSwitch`) y adónde lleva (`onSelect`) lo decide la app.',
       },
     },
   },
@@ -31,7 +31,7 @@ type Story = StoryObj<typeof WorkspaceSwitcher>;
 
 export const WorkspaceSwitcherCambiar: Story = {
   name: 'WorkspaceSwitcher: se puede cambiar',
-  ...opened('280px'),
+  ...opened('400px'),
   render: () => <DemoOrganization />,
 };
 
