@@ -42,6 +42,14 @@ describe("TopicsBubbleChart", () => {
     for (let i = 0; i < 6; i++) fireEvent.click(screen.getByRole("button", { name: "Acercar" }))
     expect(names()).toEqual(["Citas", "Precios", "Reprogramación"])
   })
+  it("ningún nombre baja de 12 px", () => {
+    width(320)
+    const topics = [120, 95, 85, 70, 60, 50, 40, 35, 25, 20, 12].map((count, i) => ({ name: `Tema ${i}`, count }))
+    render(<TopicsBubbleChart data={topics} />)
+    const sizes = [...document.querySelectorAll<HTMLElement>("svg foreignObject > div")].map((el) => parseFloat(el.style.fontSize))
+    expect(sizes.length).toBeGreaterThan(3)
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(12)
+  })
   it("todos los temas están en una tabla, para quien no ve el dibujo", () => {
     width(400)
     render(<TopicsBubbleChart data={data} />)

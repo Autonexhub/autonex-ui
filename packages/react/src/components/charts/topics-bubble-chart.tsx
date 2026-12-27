@@ -50,6 +50,9 @@ export interface TopicsBubbleChartProps {
 
 type Datum = { topic?: string; value?: number; children?: { topic: string; value: number }[] }
 
+/** La letra más pequeña que se usa. */
+const MIN_FONT_PX = 12
+
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v))
 
 /** De qué se habla: cuanto más grande la burbuja, más conversaciones. */
@@ -156,8 +159,11 @@ export const TopicsBubbleChart = ({
           <g transform={`translate(${transform.x} ${transform.y}) scale(${transform.k})`}>
             {nodes.map((n, i) => {
               const longest = Math.max(...(n.data.topic ?? "").split(" ").map((word) => word.length))
-              // Lo que deja la palabra más larga. Por debajo de 9 px no se lee: el nombre espera a que se acerque.
-              const fontSize = Math.min(20, n.r / 2.8, (n.r * 1.75) / (longest * 0.56))
+              // Nunca menos de 12 px en pantalla: el nombre que no cabe a ese tamaño espera a que se acerque.
+              const smallest = MIN_FONT_PX / transform.k
+              const widest = (n.r * 1.75) / (longest * 0.56)
+              const fontSize = Math.min(20, Math.max(smallest, n.r / 2.8), widest)
+              const fits = n.r >= smallest * 2.3 && widest >= smallest
               return (
                 <g key={n.data.topic}>
                   <circle cx={n.x} cy={n.y} r={n.r} fill={CHART_COLORS[i % CHART_COLORS.length]} fillOpacity={0.2} />
@@ -170,7 +176,7 @@ export const TopicsBubbleChart = ({
                       <span className="tabular-nums opacity-70">{formatNumber(n.data.value ?? 0)}</span>
                     </TooltipContent>
                   </UiTooltip>
-                  {fontSize * transform.k >= 9 && (
+                  {fits && (
                     <foreignObject
                       x={n.x - n.r}
                       y={n.y - n.r}

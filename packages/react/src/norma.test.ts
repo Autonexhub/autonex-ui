@@ -31,7 +31,7 @@ describe("textos", () => {
 
 describe("letra", () => {
   // Imitan otra app (WhatsApp) o no caben a 12 px (rejilla de horas).
-  const small = /(whats-app-preview|time-grid)\.tsx$/i
+  const small = /whats-app-preview\.tsx$/i
   it("tamaños de la escala, y 12 px como poco", () => {
     expect(find(own.filter((f) => !small.test(f.name)), (l) => /\btext-\[[\d.]+(px|rem|em)\]/.test(l))).toEqual([])
   })
