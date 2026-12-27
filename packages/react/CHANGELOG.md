@@ -14,6 +14,7 @@
 - `ListPagination`: el pie de una lista que llega por páginas («101–125 de 1.240»).
 - `PeriodNav`: pasar de una semana o de un mes a otro, y volver a hoy.
 - `TimeGridSkeleton`: `TimeGrid` mientras carga.
+- `ReplyComposer`: la caja para responder a un cliente o dejar una nota al equipo. La nota va en ámbar y dice que solo la ve el equipo. En una llamada, solo nota (`mode="note"` sin `onModeChange`); si ahora no se puede responder, enseña por qué (`blocked`).
 - `BadgeWithDetail`: una etiqueta con su motivo en gris, debajo o al lado. Ya la usaban los estados de Cobros y de las integraciones por dentro.
 - `formatFileSize`: lo que ocupa un archivo («1,2 MB»).
 - `formatTime`, `formatShortDate`, `formatDateTime`, `formatWeekdayDate`, `formatDayHeading`, `formatWeek`, `formatMonth`, `formatWeekday` y `weekdayNames`: la hora, el día, la semana y el mes en el idioma de `setLocale`.
@@ -27,6 +28,7 @@
 - `formatDayHeading`: con `inline`, el día va en mitad de una frase («hoy», «martes»).
 - `Avatar` y `OrganizationAvatar`: tamaños `xl` (64 px) y `2xl` (96 px), con las iniciales a su escala.
 - `Badge`: variante `critical`, el rojo lleno, por encima de `destructive`.
+- `Bubble`: variante `note`, en ámbar, para una nota del equipo que el cliente no ve.
 - `PropSelect`: `disabled` en cada opción. Se apaga y su motivo (`hint`) se lee entero.
 - `Item`: también se nota al pasar por encima cuando es un botón.
 - `DatePicker`: `disabled`, `aria-label`, `aria-invalid` y `aria-describedby`. Si hoy no se puede elegir, se abre por el primer día que sí.

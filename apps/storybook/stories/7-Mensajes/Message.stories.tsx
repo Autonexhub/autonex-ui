@@ -20,7 +20,7 @@ const meta: Meta<typeof Message> = {
     docs: {
       description: {
         component:
-          'Un mensaje de una conversación: coloca el avatar, el nombre, la burbuja y el pie. El cliente va a la izquierda y nosotros a la derecha (`align="end"`). La burbuja es Bubble y la zona con desplazamiento es MessageScroller.',
+          'Un mensaje de una conversación: coloca el avatar, el nombre, la burbuja y el pie. El cliente va a la izquierda y nosotros a la derecha (`align="end"`). Una nota del equipo lleva siempre quién la dejó y a qué hora. La burbuja es Bubble y la zona con desplazamiento es MessageScroller.',
       },
     },
   },
@@ -51,6 +51,13 @@ export const Default: Story = {
         <MessageContent>
           <Bubble variant="tinted"><BubbleContent>Hola, Clara. También te puedo hacer un hueco mañana a las 9:00.</BubbleContent></Bubble>
           <MessageFooter>Marta, recepción, 10:44</MessageFooter>
+        </MessageContent>
+      </Message>
+      <Message align="end">
+        <MessageAvatar><Avatar><AvatarFallback>MR</AvatarFallback></Avatar></MessageAvatar>
+        <MessageContent>
+          <Bubble variant="note"><BubbleContent>Viene con su hija. Que la vea también Nora.</BubbleContent></Bubble>
+          <MessageFooter>Nota de Marta, 10:46</MessageFooter>
         </MessageContent>
       </Message>
     </div>

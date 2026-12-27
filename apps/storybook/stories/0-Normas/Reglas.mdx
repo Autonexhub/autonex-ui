@@ -109,6 +109,8 @@ Una etiqueta (`Badge`) dice en qué punto está algo. El motivo va al lado o deb
 ## Conversaciones
 
 - El cliente, a la izquierda en gris. El agente, a la derecha en azul claro. El equipo, a la derecha en gris más oscuro.
+- Una nota del equipo, que el cliente no ve, va a la derecha en ámbar claro. Lleva siempre quién la dejó y a qué hora: «Nota de Lucía, 10:50».
+- Se responde y se dejan notas en la misma caja, `ReplyComposer`, fija debajo de los mensajes y detrás de una línea. En una llamada, solo notas. Si ahora no se puede responder, dice por qué en el sitio de la caja, y la nota sigue a mano.
 - Quién habla se escribe solo cuando cambia.
 - Los canales, siempre en este orden: Teléfono, WhatsApp, Web, Instagram, Facebook y Manual.
 - Una conversación empieza con su día: «Hoy, 10:42». Una llamada, con `PhoneIcon` y «Inicio de la llamada, hoy a las 10:15», y acaba con `PhoneDisconnectIcon` y lo que duró: «Fin de la llamada, 1:30». Si acabó en una persona, `PhoneTransferIcon` y «Pasada a una persona, 1:30». Todo, en un `Marker` de separación.

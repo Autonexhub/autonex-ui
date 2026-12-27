@@ -37,9 +37,16 @@ import {
   Message,
   MessageContent,
   MessageFooter,
+  MessageScroller,
+  MessageScrollerButton,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerProvider,
+  MessageScrollerViewport,
   Page,
   PersonAvatar,
   PropSelect,
+  ReplyComposer,
   ResponsiveList,
   ScoreBadge,
   Select,
@@ -60,7 +67,9 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
+  formatTime,
   type ChannelType,
+  type ReplyMode,
 } from '@autonexhub/react';
 import { useUnsavedChanges } from '../unsaved-changes';
 
@@ -303,10 +312,12 @@ interface Conversation {
   length: string;
   /** Lo que ha hecho el agente. */
   step: string;
+  /** Lo que alguien del equipo dejó apuntado. */
+  note?: { text: string; at: string };
 }
 const CONVERSATIONS: Conversation[] = [
-  { id: 1, name: 'Anna Puig', topic: 'Quiere cambiar la clase del jueves', channel: 'whatsapp', done: false, score: 72, start: '10:42', length: '4:10', step: 'Ha mirado los huecos libres' },
-  { id: 2, name: 'Marc Vidal', topic: 'Pregunta el precio del bono', channel: 'voice', done: true, score: 90, start: '10:15', length: '1:30', step: 'Ha consultado los precios' },
+  { id: 1, name: 'Anna Puig', topic: 'Quiere cambiar la clase del jueves', channel: 'whatsapp', done: false, score: 72, start: '10:42', length: '4:10', step: 'Ha mirado los huecos libres', note: { text: 'Prefiere el turno de tarde.', at: '10:50' } },
+  { id: 2, name: 'Marc Vidal', topic: 'Pregunta el precio del bono', channel: 'voice', done: true, score: 90, start: '10:15', length: '1:30', step: 'Ha consultado los precios', note: { text: 'Le mando las tarifas por correo.', at: '11:20' } },
   { id: 3, name: 'Laia Serra', topic: 'Confirma la reserva de las 18:00', channel: 'instagram', done: true, score: 85, start: '9:58', length: '0:52', step: 'Ha consultado la reserva' },
 ];
 
@@ -350,8 +361,103 @@ const DEPARTMENTS = [
   { id: 'administracion', label: 'Administración' },
 ];
 
-function Detail({ conversation: c }: { conversation: Conversation }) {
+/** Lo dicho, con las notas del equipo entre medias, y la caja para seguir. En una llamada, solo se deja una nota. */
+function Messages({ conversation: c }: { conversation: Conversation }) {
   const call = c.channel === 'voice';
+  const [mode, setMode] = useState<ReplyMode>(call ? 'note' : 'reply');
+  const [text, setText] = useState('');
+  const [ours, setOurs] = useState(c.note ? [{ ...c.note, mode: 'note' as ReplyMode }] : []);
+  const talk = [
+    { us: true, text: 'Hola, soy el agente de Gimnasio Norte. ¿En qué te ayudo?' },
+    { us: false, text: `${c.topic}. ¿Me lo miras?` },
+    { us: true, text: 'Claro, lo miro ahora mismo.' },
+    { us: false, text: 'Gracias. Si hace falta, llamadme por la tarde.' },
+    { us: true, text: 'Apuntado. ¿Necesitas algo más?' },
+  ];
+  return (
+    <>
+      <MessageScrollerProvider autoScroll defaultScrollPosition={call ? 'start' : 'end'}>
+        <MessageScroller className="h-auto flex-1">
+          <MessageScrollerViewport>
+            <MessageScrollerContent className="gap-5 p-6">
+              <MessageScrollerItem messageId="inicio">
+                <Marker variant="separator">
+                  {call && (
+                    <MarkerIcon>
+                      <PhoneIcon />
+                    </MarkerIcon>
+                  )}
+                  <MarkerContent>{call ? `Inicio de la llamada, hoy a las ${c.start}` : `Hoy, ${c.start}`}</MarkerContent>
+                </Marker>
+              </MessageScrollerItem>
+              {talk.map(({ us, text }, i) => (
+                <Fragment key={text}>
+                  <MessageScrollerItem messageId={`dicho-${i}`}>
+                    <Message align={us ? 'end' : 'start'}>
+                      <MessageContent>
+                        <Bubble variant={us ? 'agent' : 'muted'}>
+                          <BubbleContent>{text}</BubbleContent>
+                        </Bubble>
+                        {(i === 0 || i === 1) && <MessageFooter>{us ? 'Agente IA' : c.name}</MessageFooter>}
+                      </MessageContent>
+                    </Message>
+                  </MessageScrollerItem>
+                  {i === 2 && (
+                    <MessageScrollerItem messageId="hecho">
+                      <Marker className="justify-end">
+                        <Badge variant="outline">
+                          <WrenchIcon data-icon="inline-start" /> {c.step}
+                        </Badge>
+                      </Marker>
+                    </MessageScrollerItem>
+                  )}
+                </Fragment>
+              ))}
+              <MessageScrollerItem messageId="fin">
+                <Marker variant="separator">
+                  {call && (
+                    <MarkerIcon>
+                      <PhoneDisconnectIcon />
+                    </MarkerIcon>
+                  )}
+                  <MarkerContent>{call ? `Fin de la llamada, ${c.length}` : c.done ? 'Conversación terminada' : 'Espera a una persona'}</MarkerContent>
+                </Marker>
+              </MessageScrollerItem>
+              {ours.map((m, i) => (
+                <MessageScrollerItem key={i} messageId={`equipo-${i}`}>
+                  <Message align="end">
+                    <MessageContent>
+                      <Bubble variant={m.mode === 'note' ? 'note' : 'tinted'}>
+                        <BubbleContent>{m.text}</BubbleContent>
+                      </Bubble>
+                      <MessageFooter>{m.mode === 'note' ? `Nota de Lucía, ${m.at}` : `Lucía, ${m.at}`}</MessageFooter>
+                    </MessageContent>
+                  </Message>
+                </MessageScrollerItem>
+              ))}
+            </MessageScrollerContent>
+          </MessageScrollerViewport>
+          <MessageScrollerButton />
+        </MessageScroller>
+      </MessageScrollerProvider>
+      <div className="border-t px-6 py-4">
+        <ReplyComposer
+          value={text}
+          onValueChange={setText}
+          mode={mode}
+          onModeChange={call ? undefined : setMode}
+          onSend={(sent) => {
+            setOurs((all) => [...all, { text: sent, mode, at: formatTime(new Date()) }]);
+            setText('');
+          }}
+          hint={`Le llega a ${c.name.split(' ')[0]} por ${c.channel === 'whatsapp' ? 'WhatsApp' : 'Instagram'}`}
+        />
+      </div>
+    </>
+  );
+}
+
+function Detail({ conversation: c }: { conversation: Conversation }) {
   const [department, setDepartment] = useState<(typeof DEPARTMENTS)[number] | null>(null);
   const [callback, setCallback] = useState<string | null>(null);
   const data: [string, ReactNode][] = [
@@ -362,13 +468,6 @@ function Detail({ conversation: c }: { conversation: Conversation }) {
     ['Centro', 'Centro Norte'],
     ['Departamento', <PropSelect value={department} options={DEPARTMENTS} emptyLabel="Sin departamento" ariaLabel="Cambiar departamento" onChange={(id) => setDepartment(DEPARTMENTS.find((d) => d.id === id) ?? null)} align="end" />],
     ['Volver a llamar', <DatePicker value={callback} onChange={setCallback} placeholder="Sin fecha" aria-label="Cambiar el día de volver a llamar" align="end" />],
-  ];
-  const talk = [
-    { us: true, text: 'Hola, soy el agente de Gimnasio Norte. ¿En qué te ayudo?' },
-    { us: false, text: `${c.topic}. ¿Me lo miras?` },
-    { us: true, text: 'Claro, lo miro ahora mismo.' },
-    { us: false, text: 'Gracias. Si hace falta, llamadme por la tarde.' },
-    { us: true, text: 'Apuntado. ¿Necesitas algo más?' },
   ];
   return (
     <Tabs defaultValue="mensajes" className="min-h-0 flex-1 gap-0">
@@ -405,42 +504,8 @@ function Detail({ conversation: c }: { conversation: Conversation }) {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <TabsContent value="mensajes" className="flex min-h-0 flex-col gap-5 overflow-y-auto p-6">
-        <Marker variant="separator">
-          {call && (
-            <MarkerIcon>
-              <PhoneIcon />
-            </MarkerIcon>
-          )}
-          <MarkerContent>{call ? `Inicio de la llamada, hoy a las ${c.start}` : `Hoy, ${c.start}`}</MarkerContent>
-        </Marker>
-        {talk.map(({ us, text }, i) => (
-          <Fragment key={text}>
-            <Message align={us ? 'end' : 'start'}>
-              <MessageContent>
-                <Bubble variant={us ? 'agent' : 'muted'}>
-                  <BubbleContent>{text}</BubbleContent>
-                </Bubble>
-                {(i === 0 || i === 1) && <MessageFooter>{us ? 'Agente IA' : c.name}</MessageFooter>}
-              </MessageContent>
-            </Message>
-            {i === 2 && (
-              <Marker className="justify-end">
-                <Badge variant="outline">
-                  <WrenchIcon data-icon="inline-start" /> {c.step}
-                </Badge>
-              </Marker>
-            )}
-          </Fragment>
-        ))}
-        <Marker variant="separator">
-          {call && (
-            <MarkerIcon>
-              <PhoneDisconnectIcon />
-            </MarkerIcon>
-          )}
-          <MarkerContent>{call ? `Fin de la llamada, ${c.length}` : c.done ? 'Conversación terminada' : 'Espera a una persona'}</MarkerContent>
-        </Marker>
+      <TabsContent value="mensajes" className="flex min-h-0 flex-col">
+        <Messages conversation={c} />
       </TabsContent>
       <TabsContent value="resumen" className="overflow-y-auto p-6">
         <p>{c.topic}. El agente lo ha mirado y le ha preguntado si necesita algo más.</p>
@@ -499,7 +564,7 @@ function ConversationDetail() {
                   </span>
                 </div>
                 <Button variant="outline">Ver el contacto</Button>
-                {!c.done && <Button>Responder</Button>}
+                {!c.done && <Button>Resolver</Button>}
               </SheetFooter>
             </>
           )}
@@ -509,7 +574,10 @@ function ConversationDetail() {
   );
 }
 
-/** La fila abierta queda marcada. Pulsar otra, o las flechas de abajo, cambia el panel sin cerrarlo. */
+/**
+ * La fila abierta queda marcada. Pulsar otra, o las flechas de abajo, cambia el panel sin cerrarlo. Debajo de los mensajes
+ * se responde o se deja una nota; en la llamada de Marc, solo una nota.
+ */
 export const Detalle: Story = { name: 'Detalle de una fila', render: () => <ConversationDetail /> };
 
 /** El panel se abre al momento con lo que ya sabe la fila; lo demás llega después, con su misma forma. */

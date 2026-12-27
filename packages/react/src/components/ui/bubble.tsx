@@ -35,6 +35,9 @@ const bubbleVariants = cva(
         // Autonex: variante añadida `agent`, para el agente de IA
         agent:
           "*:data-[slot=bubble-content]:bg-brand-soft *:data-[slot=bubble-content]:text-foreground",
+        // Autonex: variante añadida `note`, para una nota del equipo, que el cliente no ve
+        note:
+          "*:data-[slot=bubble-content]:bg-warning-soft *:data-[slot=bubble-content]:text-foreground",
       },
     },
     defaultVariants: {

@@ -129,6 +129,15 @@ describe.each(["claro", "oscuro"])("contraste del tema %s", (theme) => {
   // Una etiqueta también sale en la fila elegida, que es gris.
   const surfaces = ["background", "card", "muted"]
   const tint = theme === "claro" ? 10 : 20
+  const contrast = (text: string, background: string, on = surfaces) => {
+    const worst = Math.min(
+      ...on.map((surface) => {
+        const [hi, lo] = [luminance(color(text).rgb), luminance(painted(background, surface))].sort((x, y) => y - x)
+        return (hi + 0.05) / (lo + 0.05)
+      }),
+    )
+    return Math.round(worst * 10) / 10
+  }
   it.each(
     [
       ["foreground", ...surfaces, "brand-soft", "warning-soft"],
@@ -141,12 +150,11 @@ describe.each(["claro", "oscuro"])("contraste del tema %s", (theme) => {
       ["destructive-foreground", "destructive"],
     ].flatMap(([text, ...backgrounds]) => backgrounds.map((background) => [text, background])),
   )("%s sobre %s se lee (4,5 o más)", (text, background) => {
-    const worst = Math.min(
-      ...surfaces.map((surface) => {
-        const [hi, lo] = [luminance(color(text).rgb), luminance(painted(background, surface))].sort((x, y) => y - x)
-        return (hi + 0.05) / (lo + 0.05)
-      }),
-    )
-    expect(Math.round(worst * 10) / 10).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(text, background)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  // La caja de una nota va en la página, en una tarjeta o en un panel, nunca en una fila elegida.
+  it("lo gris de la caja de una nota se lee (4,5 o más)", () => {
+    expect(contrast("muted-foreground", "warning-soft", ["background", "card"])).toBeGreaterThanOrEqual(4.5)
   })
 })

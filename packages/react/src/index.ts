@@ -514,6 +514,8 @@ export {
 export type { IntegrationState, IntegrationStatusLabels, IntegrationCardProps } from "./components/molecules/integrations"
 export { ServiceIcon } from "./components/molecules/service-icon"
 export type { ServiceIconProps, ServiceName } from "./components/molecules/service-icon"
+export { ReplyComposer, DEFAULT_REPLY_COMPOSER_LABELS } from "./components/molecules/reply-composer"
+export type { ReplyComposerProps, ReplyComposerLabels, ReplyMode } from "./components/molecules/reply-composer"
 export { SafeMarkdown } from "./components/molecules/safe-markdown"
 export {
   MeetingRecordingCard, MeetingRecordingCardSkeleton, TranscriptView, groupTranscript,

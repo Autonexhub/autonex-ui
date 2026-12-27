@@ -13,7 +13,7 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 | avatar | Con cambios | `xl` (64 px) y `2xl` (96 px), para la foto y el logo en su propia ficha; cuadrado para organizaciones, círculo para personas |
 | badge | Con cambios | variantes añadidas `success`, `warning` e `info`, para los estados, y `critical`, el rojo lleno: lo que no puede esperar, por encima de `destructive` |
 | breadcrumb | Idéntico |  |
-| bubble | Con cambios | variante añadida `agent`, para el agente de IA |
+| bubble | Con cambios | variante añadida `agent`, para el agente de IA; variante añadida `note`, para una nota del equipo, que el cliente no ve |
 | button-group | Idéntico |  |
 | button | Idéntico |  |
 | calendar | Con cambios | meses y días en el idioma de `setLocale`; sin los días de al lado (`showOutsideDays={false}`), el rango también acaba redondo en el último día del mes y empieza redondo en el primero, igual que en el borde de la semana; la unión del primer y del último día de un rango con los del medio no se pinta en el borde de la semana ni en un rango de un solo día: asomaba recta detrás del círculo; hoy sigue redondo al elegirlo y en medio de un rango no se pinta (el original lo deja cuadrado, y asoma detrás del círculo) |
