@@ -27,8 +27,10 @@ export interface PropOption<Id extends PropOptionId = PropOptionId> {
   label: string;
   /** Agrupa en el menú (p. ej. el departamento de la persona). */
   group?: string;
-  /** Texto secundario a la derecha (p. ej. el rol). */
+  /** Texto secundario a la derecha (p. ej. el rol), o debajo si no cabe. */
   hint?: ReactNode;
+  /** No se puede elegir ahora. El motivo va en `hint`: «Le falta el NIF». */
+  disabled?: boolean;
   /** Icono delante del texto. */
   icon?: ReactNode;
   /** Punto de color delante del texto (categorías, fases). */
@@ -58,6 +60,8 @@ export interface PropSelectCreate<Id extends PropOptionId = PropOptionId> {
   /** Qué se escribe. Por defecto, «Nombre». */
   nameLabel?: string;
   cancelLabel?: string;
+  /** El de la equis. */
+  closeLabel?: string;
 }
 
 export interface PropSelectProps<Id extends PropOptionId = PropOptionId> {
@@ -184,15 +188,21 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
             <ComboboxGroup key={group.value} items={group.items}>
               {group.value && group.value !== "__empty__" && <ComboboxLabel>{group.value}</ComboboxLabel>}
               <ComboboxCollection>
-                {(row: Row<Id>) => (
-                  <ComboboxItem key={String(row.id)} value={row}>
-                    {row.person && <PersonAvatar person={row.person} className="-my-0.5" />}
-                    {row.color && <span className="size-2 shrink-0 rounded-full" style={{ background: row.color }} aria-hidden />}
-                    {row.icon}
-                    <span className={cn("flex-1 truncate", row.id === null && "text-muted-foreground")}>{row.label}</span>
-                    {row.hint && <span className="text-xs font-normal text-muted-foreground">{row.hint}</span>}
-                  </ComboboxItem>
-                )}
+                {(row: Row<Id>) => {
+                  const off = row.disabled && "opacity-50";
+                  return (
+                    // El original apaga la fila entera: aquí, todo menos el motivo, que hay que poder leerlo.
+                    <ComboboxItem key={String(row.id)} value={row} disabled={row.disabled} className="data-disabled:opacity-100">
+                      {row.person && <PersonAvatar person={row.person} className={cn("-my-0.5", off)} />}
+                      {row.color && <span className={cn("size-2 shrink-0 rounded-full", off)} style={{ background: row.color }} aria-hidden />}
+                      {row.icon && <span className={cn("contents", off && "*:opacity-50")}>{row.icon}</span>}
+                      <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2.5">
+                        <span className={cn("max-w-full truncate", row.id === null && "text-muted-foreground", off)}>{row.label}</span>
+                        {row.hint && <span className="text-xs font-normal text-muted-foreground">{row.hint}</span>}
+                      </span>
+                    </ComboboxItem>
+                  );
+                }}
               </ComboboxCollection>
             </ComboboxGroup>
           )}
@@ -230,7 +240,7 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
 }
 
 function CreateDialog<Id extends PropOptionId>({
-  title, submitLabel, onCreate, placeholder, nameLabel = "Nombre", cancelLabel = "Cancelar", open, onOpenChange, onCreated,
+  title, submitLabel, onCreate, placeholder, nameLabel = "Nombre", cancelLabel = "Cancelar", closeLabel, open, onOpenChange, onCreated,
 }: PropSelectCreate<Id> & { open: boolean; onOpenChange: (open: boolean) => void; onCreated: (id: Id) => void }) {
   const id = useId();
   const [name, setName] = useState("");
@@ -255,7 +265,7 @@ function CreateDialog<Id extends PropOptionId>({
   return (
     <Dialog open={open} onOpenChange={toggle}>
       {/* Un clic aquí dentro no pulsa la fila en la que está el campo. */}
-      <DialogContent aria-describedby={undefined} onClick={(e) => e.stopPropagation()}>
+      <DialogContent aria-describedby={undefined} closeLabel={closeLabel} onClick={(e) => e.stopPropagation()}>
         <form
           className="contents"
           onSubmit={(e) => {

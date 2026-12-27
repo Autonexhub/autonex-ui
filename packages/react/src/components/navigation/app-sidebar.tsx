@@ -162,7 +162,7 @@ export function AppSidebar({
         >
           <SidebarHeader className="h-14 shrink-0 flex-row items-center justify-between pl-5">
             <h2 className="truncate text-base font-medium text-foreground">{title}</h2>
-            {!isMobile && <SidebarTrigger aria-label={l.collapse} title={l.collapse} />}
+            {!isMobile && <SidebarTrigger label={l.collapse} title={l.collapse} />}
           </SidebarHeader>
           <SidebarContent
             ref={restoreScroll}

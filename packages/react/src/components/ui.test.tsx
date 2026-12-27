@@ -1,13 +1,19 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Alert, AlertAction, AlertTitle } from "./ui/alert"
+import { Badge } from "./ui/badge"
+import { Breadcrumb } from "./ui/breadcrumb"
 import { Calendar } from "./ui/calendar"
+import { ChannelBadge } from "./molecules/channel-badge"
 import { DatePicker } from "./molecules/date-picker"
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "./ui/dialog"
-import { PaginationNext, PaginationPrevious } from "./ui/pagination"
+import { Item } from "./ui/item"
+import { Pagination, PaginationNext, PaginationPrevious } from "./ui/pagination"
 import { Toaster, toast } from "./ui/sonner"
 import { Sheet, SheetContent, SheetTitle } from "./ui/sheet"
+import { Sidebar, SidebarProvider, SidebarRail, SidebarTrigger } from "./ui/sidebar"
 import { Spinner } from "./ui/spinner"
+import { Tabs, TabsList } from "./ui/tabs"
 
 afterEach(cleanup)
 
@@ -30,6 +36,56 @@ describe("textos de serie en español", () => {
     expect(screen.getByLabelText("Ir a la página anterior").textContent).toBe("Anterior")
     expect(screen.getByLabelText("Ir a la página siguiente").textContent).toBe("Siguiente")
     expect(screen.getByLabelText("Cargando")).toBeTruthy()
+  })
+
+  it("todos se cambian desde fuera, para los demás idiomas", () => {
+    render(
+      <>
+        <Dialog open>
+          <DialogContent aria-describedby={undefined} closeLabel="Tanca">
+            <DialogTitle>Títol</DialogTitle>
+            <DialogFooter showCloseButton closeLabel="Tanca" />
+          </DialogContent>
+        </Dialog>
+        <Breadcrumb aria-label="On ets" />
+        <Pagination aria-label="Paginació">
+          <PaginationPrevious aria-label="Ves a la pàgina anterior" text="Anterior (ca)" />
+          <PaginationNext aria-label="Ves a la pàgina següent" text="Següent" />
+        </Pagination>
+        <ChannelBadge channel="voice" labels={{ voice: "Telèfon" }} />
+        <ChannelBadge channel="voice" labels={{ voice: "Telèfon" }} showLabel={false} />
+        <ChannelBadge channel="web" labels={{ voice: "Telèfon" }} />
+      </>,
+    )
+    expect(screen.getAllByText("Tanca")).toHaveLength(2)
+    expect(screen.queryByText("Cerrar")).toBeNull()
+    for (const name of ["On ets", "Paginació", "Ves a la pàgina anterior", "Ves a la pàgina següent"]) expect(screen.getByLabelText(name)).toBeTruthy()
+    expect(screen.getByText("Següent")).toBeTruthy()
+    expect(screen.getByText("Telèfon")).toBeTruthy()
+    expect(screen.getByLabelText("Telèfon")).toBeTruthy()
+    expect(screen.getByText("Web")).toBeTruthy()
+  })
+
+  it("y los del menú, también en el móvil", () => {
+    const menu = (
+      <SidebarProvider>
+        <Sidebar mobileTitle="Menú de l'app" mobileDescription="Les seccions">
+          <SidebarRail label="Mostra o amaga el menú" />
+        </Sidebar>
+        <SidebarTrigger label="Obre el menú" />
+      </SidebarProvider>
+    )
+    window.innerWidth = 1280
+    render(menu)
+    expect(screen.getByRole("button", { name: "Obre el menú" }).textContent).toBe("Obre el menú")
+    expect(screen.getByTitle("Mostra o amaga el menú").getAttribute("aria-label")).toBe("Mostra o amaga el menú")
+    cleanup()
+    window.innerWidth = 390
+    render(menu)
+    fireEvent.click(screen.getByRole("button", { name: "Obre el menú" }))
+    expect(screen.getByRole("dialog", { name: "Menú de l'app" })).toBeTruthy()
+    expect(screen.getByText("Les seccions")).toBeTruthy()
+    window.innerWidth = 1280
   })
 
   it("calendario, con la semana de lunes a domingo", () => {
@@ -71,6 +127,48 @@ describe("esquinas del calendario", () => {
     render(<Calendar mode="range" showWeekNumber={showWeekNumber} today={day(1)} selected={{ from: day(13), to: day(21) }} />)
     expect(joinHidden(13, "last")).toBe(true)
     expect(joinHidden(21, monday)).toBe(true)
+  })
+})
+
+describe("la variante que se ve está escrita en el HTML, como en los originales", () => {
+  it("avisos, pestañas y paneles", () => {
+    render(
+      <>
+        <Alert>uno</Alert>
+        <Alert variant="warning">dos</Alert>
+        <Tabs>
+          <TabsList />
+        </Tabs>
+        <Sheet open>
+          <SheetContent size="lg" aria-describedby={undefined}>
+            <SheetTitle>Título</SheetTitle>
+          </SheetContent>
+        </Sheet>
+      </>,
+    )
+    expect([...document.querySelectorAll<HTMLElement>("[data-slot=alert]")].map((a) => a.dataset.variant)).toEqual(["default", "warning"])
+    expect(document.querySelector<HTMLElement>("[data-slot=tabs-list]")!.dataset.variant).toBe("default")
+    expect(document.querySelector<HTMLElement>("[data-slot=sheet-content]")!.dataset.size).toBe("lg")
+  })
+})
+
+describe("Badge", () => {
+  it("`critical` es el rojo lleno: no se confunde con `destructive`, que es el suave", () => {
+    render(<Badge variant="critical">Crítico</Badge>)
+    const badge = screen.getByText("Crítico")
+    expect(badge.dataset.variant).toBe("critical")
+    expect(badge.className.split(" ")).toEqual(expect.arrayContaining(["bg-destructive", "text-destructive-foreground"]))
+  })
+})
+
+describe("Item", () => {
+  it("se nota al pasar por encima también cuando es un botón, y su texto va a la izquierda", () => {
+    render(
+      <Item asChild>
+        <button type="button">Abrir</button>
+      </Item>,
+    )
+    expect(screen.getByRole("button").className.split(" ")).toEqual(expect.arrayContaining(["[a]:hover:bg-muted", "[button]:hover:bg-muted", "[button]:text-left"]))
   })
 })
 

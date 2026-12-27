@@ -10,12 +10,14 @@ export interface ImageViewerModalLabels {
   defaultAlt: string;
   download: string;
   loadError: string;
+  close: string;
 }
 
 const DEFAULT_LABELS: ImageViewerModalLabels = {
   defaultAlt: "Imagen",
   download: "Descargar imagen",
   loadError: "No se ha podido cargar la imagen",
+  close: "Cerrar",
 };
 
 export interface ImageViewerModalProps {
@@ -44,7 +46,7 @@ export const ImageViewerModal = ({ isOpen, onClose, imageUrl, imageAlt, labels }
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-4xl" aria-describedby={undefined}>
+      <DialogContent className="sm:max-w-4xl" aria-describedby={undefined} closeLabel={l.close}>
         <DialogHeader>
           <DialogTitle className="truncate pr-10 leading-normal">{alt}</DialogTitle>
         </DialogHeader>

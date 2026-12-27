@@ -45,3 +45,10 @@ export const formatDuration = (seconds: number): string => {
   const parts = h ? [`${h} h`, m > 0 && `${m} min`] : [m > 0 && `${m} min`, (s > 0 || m === 0) && `${s} s`]
   return parts.filter(Boolean).join(" ")
 }
+
+/** Lo que ocupa un archivo: 1.258.291 → «1,2 MB». */
+export const formatFileSize = (bytes: number): string => {
+  const units = ["B", "KB", "MB", "GB"]
+  const i = bytes > 0 ? Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1) : 0
+  return `${formatNumber(bytes / 1024 ** i)} ${units[i]}`
+}

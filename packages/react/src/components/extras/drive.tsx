@@ -1,19 +1,12 @@
 import { Fragment, type ComponentType, type ReactNode } from "react"
 import {
-  ArchiveIcon,
   DotsThreeVerticalIcon,
   DownloadSimpleIcon,
-  FileCodeIcon,
-  FileTextIcon,
   FolderIcon,
   FolderOpenIcon,
-  ImageIcon,
   LinkSimpleIcon,
-  MusicNoteIcon,
   PencilSimpleIcon,
   TrashIcon,
-  VideoCameraIcon,
-  type Icon,
 } from "@phosphor-icons/react"
 import {
   Attachment,
@@ -42,8 +35,9 @@ import {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu"
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty"
+import { fileIcon } from "../../lib/file-icon"
+import { formatFileSize } from "../../lib/format"
 import { getLocale } from "../../lib/locale"
-import { formatNumber } from "../../lib/format"
 
 /** Archivo del Drive. */
 export interface DriveFile {
@@ -104,20 +98,6 @@ export interface FileCardProps {
   labels?: Partial<FileCardLabels>
 }
 
-const MIME_ICONS: [RegExp, Icon][] = [
-  [/^image\//, ImageIcon],
-  [/^audio\//, MusicNoteIcon],
-  [/^video\//, VideoCameraIcon],
-  [/zip|rar|tar/, ArchiveIcon],
-  [/javascript|json|xml/, FileCodeIcon],
-]
-
-const formatFileSize = (bytes: number): string => {
-  const units = ["B", "KB", "MB", "GB"]
-  const i = bytes > 0 ? Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1) : 0
-  return `${formatNumber(bytes / 1024 ** i)} ${units[i]}`
-}
-
 const formatUpdated = (iso: string, l: FileCardLabels): string => {
   const date = new Date(iso)
   const now = new Date()
@@ -172,7 +152,7 @@ export function FileCard({ item, type, onOpen, onDownload, onShare, onDelete, on
   const file = type === "file" ? (item as DriveFile) : null
   const count = file ? undefined : (item as DriveFolder).file_count
   const name = file ? file.original_name : (item as DriveFolder).name
-  const MediaIcon = file ? (MIME_ICONS.find(([mime]) => mime.test(file.mime_type ?? ""))?.[1] ?? FileTextIcon) : FolderIcon
+  const MediaIcon = file ? fileIcon(file.mime_type) : FolderIcon
   const detail = file ? formatFileSize(file.file_size) : count === undefined ? null : l.filesCount(count)
 
   const open: FileAction[] = [{ label: l.open, icon: <FolderOpenIcon />, run: () => onOpen(item) }]

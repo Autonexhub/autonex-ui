@@ -1,5 +1,28 @@
 # @autonexhub/react
 
+## 12.1.0
+
+### Minor Changes
+
+#### Componentes nuevos
+
+- `FileUpload`: subir archivos, arrastrándolos o eligiéndolos. Una zona, una fila para un formulario (`size="sm"`) o encima de una página entera (`children`). Mira el tipo y lo que pesa, y enseña cómo va cada archivo.
+- `DateRangePicker`: de qué día a qué día, con días futuros y atajos (hoy, mañana, resto de la semana, próxima semana, próximo mes). Para filtrar lo que ya ha pasado sigue `DateRangeFilter`.
+- `formatFileSize`: lo que ocupa un archivo («1,2 MB»).
+
+#### Opciones nuevas
+
+- `Badge`: variante `critical`, el rojo lleno, por encima de `destructive`.
+- `PropSelect`: `disabled` en cada opción. Se apaga y su motivo (`hint`) se lee entero.
+- `Item`: también se nota al pasar por encima cuando es un botón.
+- `DatePicker`: `disabled`, `aria-label`, `aria-invalid` y `aria-describedby`. Si hoy no se puede elegir, se abre por el primer día que sí.
+- `Alert`, `TabsList` y `SheetContent` escriben su variante o su tamaño en el HTML (`data-variant`, `data-size`).
+
+#### Textos que ya se pueden cambiar
+
+- `closeLabel` en `DialogContent` y `DialogFooter`, `label` en `SidebarTrigger` y `SidebarRail`, `mobileTitle` y `mobileDescription` en `Sidebar`, y `labels` en `ChannelBadge`.
+- Textos nuevos en `labels`: `breadcrumb` en `AppShell`; `close` en `SidebarBookmarksItem`, `ImageViewerModal`, `ImageCropModal`, `EditableNameTable`, `RecurringCostDialog` y `MilestonesDialog`; `close`, `expand`, `collapse` y `resize` en `AssistantChatsPanel`; y `closeLabel` en el `create` de `PropSelect`.
+
 ## 12.0.1
 
 ### Patch Changes

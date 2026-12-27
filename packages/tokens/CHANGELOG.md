@@ -1,5 +1,11 @@
 # @autonexhub/tokens
 
+## 12.1.0
+
+### Minor Changes
+
+- Va con `@autonexhub/react` 12.1.0.
+
 ## 12.0.1
 
 ### Patch Changes

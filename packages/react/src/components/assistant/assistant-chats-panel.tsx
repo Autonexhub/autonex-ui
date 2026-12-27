@@ -46,6 +46,10 @@ export interface AssistantChatsPanelLabels {
   deleteTitle: string;
   deleteDescription: (title: string) => string;
   cancel: string;
+  close: string;
+  expand: string;
+  collapse: string;
+  resize: string;
 }
 
 export const DEFAULT_ASSISTANT_CHATS_PANEL_LABELS: AssistantChatsPanelLabels = {
@@ -65,6 +69,10 @@ export const DEFAULT_ASSISTANT_CHATS_PANEL_LABELS: AssistantChatsPanelLabels = {
   deleteTitle: "¿Borrar este chat?",
   deleteDescription: (title) => `Se borrará «${title}» para todo el equipo. No se puede deshacer.`,
   cancel: "Cancelar",
+  close: "Cerrar",
+  expand: "Ampliar",
+  collapse: "Reducir",
+  resize: "Ancho del panel",
 };
 
 type ChatId = string | number;
@@ -115,6 +123,10 @@ export function AssistantChatsPanel({
           side="right"
           inline
           container={container}
+          closeLabel={l.close}
+          expandLabel={l.expand}
+          collapseLabel={l.collapse}
+          resizeLabel={l.resize}
           // El foco, al panel: en el buscador abriría el teclado del móvil encima de la lista.
           onOpenAutoFocus={(e) => {
             e.preventDefault();

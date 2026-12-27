@@ -12,6 +12,7 @@ export interface ImageCropModalLabels {
   cancel: string;
   processing: string;
   save: string;
+  close: string;
 }
 
 export const DEFAULT_IMAGE_CROP_MODAL_LABELS: ImageCropModalLabels = {
@@ -21,6 +22,7 @@ export const DEFAULT_IMAGE_CROP_MODAL_LABELS: ImageCropModalLabels = {
   cancel: "Cancelar",
   processing: "Guardando…",
   save: "Guardar",
+  close: "Cerrar",
 };
 
 export interface ImageCropModalProps {
@@ -139,7 +141,7 @@ export const ImageCropModal = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg" closeLabel={labels.close}>
         <DialogHeader>
           <DialogTitle>{labels.title}</DialogTitle>
           <DialogDescription>{labels.description}</DialogDescription>

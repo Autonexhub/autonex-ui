@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState, type ComponentProps } from 'react';
-import { DatePicker, Field, FieldLabel } from '@autonexhub/react';
+import { DatePicker, DateRangePicker, Field, FieldLabel, type DateRangeValue } from '@autonexhub/react';
 import { opened } from '../open-story';
 
 const meta: Meta<typeof DatePicker> = {
@@ -12,7 +12,8 @@ const meta: Meta<typeof DatePicker> = {
       description: {
         component:
           'Elegir un día: `Popover` con `Calendar`. Siempre en lugar de un `<input type="date">`. El valor entra y sale como `YYYY-MM-DD`, en hora local. ' +
-          'En un formulario va con `size="field"`, igual que un `Select`; en una ficha o una fila, sin caja (`inline`, por defecto).',
+          'En un formulario va con `size="field"`, igual que un `Select`; en una ficha o una fila, sin caja (`inline`, por defecto). ' +
+          'De qué día a qué día, `DateRangePicker`: sus atajos miran hacia delante (vacaciones, la vigencia de una plantilla). Para filtrar lo que ya ha pasado, `DateRangeFilter`.',
       },
     },
   },
@@ -60,4 +61,39 @@ export const DatePickerConLimites: Story = {
       <Interactivo size="field" inicial="2026-11-12" min="2026-11-05" max="2026-11-20" />
     </div>
   ),
+};
+
+function Fechas({ inicial = null, ...props }: { inicial?: DateRangeValue | null } & Partial<ComponentProps<typeof DateRangePicker>>) {
+  const [value, setValue] = useState<DateRangeValue | null>(inicial);
+  return (
+    <div className="max-w-96">
+      <Field>
+        <FieldLabel htmlFor="vacaciones">Vacaciones</FieldLabel>
+        <DateRangePicker id="vacaciones" size="field" value={value} onChange={setValue} {...props} />
+      </Field>
+    </div>
+  );
+}
+
+/** Dos meses, y uno en el móvil. Un atajo lo elige y lo cierra. */
+export const DateRangePickerCampo: Story = {
+  ...opened('520px'),
+  name: 'DateRangePicker: en un formulario',
+  render: () => <Fechas clearable inicial={{ from: '2026-11-23', to: '2026-12-04' }} />,
+};
+
+/** El primer día ya vale solo: si se cierra aquí, no se pierde. */
+export const DateRangePickerFaltaElUltimo: Story = {
+  ...opened('520px'),
+  name: 'DateRangePicker: con el primer día elegido',
+  render: () => <Fechas inicial={{ from: '2026-11-23', to: '2026-12-04' }} />,
+  play: async ({ canvasElement }) => {
+    const page = canvasElement.ownerDocument;
+    let day: HTMLElement | null = null;
+    for (let i = 0; i < 50 && !day; i++) {
+      await new Promise((r) => setTimeout(r, 50));
+      day = page.querySelector('td:not([data-outside]) button[data-range-start=true]');
+    }
+    day?.click();
+  },
 };

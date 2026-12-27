@@ -16,11 +16,14 @@ import { SidebarInset, SidebarProvider, SidebarTrigger, useSidebar } from "../ui
 
 export interface AppShellLabels {
   toggleSidebar: string
+  /** La miga, para quien usa lector de pantalla. */
+  breadcrumb: string
   assistant: string
 }
 
 export const DEFAULT_APP_SHELL_LABELS: AppShellLabels = {
   toggleSidebar: "Mostrar u ocultar el menú",
+  breadcrumb: "Dónde estás",
   assistant: "Rambo IA",
 }
 
@@ -68,7 +71,7 @@ function OpenPages({ label }: { label: string }) {
   return (
     <SidebarTrigger
       className="-ml-1 md:hidden md:group-has-data-pages/sidebar-wrapper:inline-flex"
-      aria-label={label}
+      label={label}
       title={label}
     />
   )
@@ -116,7 +119,7 @@ export function AppShell({
       <SidebarInset data-shell-panel-host="" className="m-2 min-w-0 overflow-hidden rounded-2xl ring-1 ring-sidebar-border md:ml-0">
         <header className="@container/header flex h-12 shrink-0 items-center gap-2 border-b px-4">
           <OpenPages label={l.toggleSidebar} />
-          <Breadcrumb className="min-w-0 flex-1">
+          <Breadcrumb aria-label={l.breadcrumb} className="min-w-0 flex-1">
             <BreadcrumbList className="flex-nowrap">
               {sectionLabel && here !== sectionLabel && (
                 <>

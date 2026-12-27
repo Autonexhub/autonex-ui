@@ -61,6 +61,28 @@ export const EnFormulario: Story = {
   },
 };
 
+const clients: PropOption<number>[] = [
+  { id: 1, label: 'Clínica Azul', hint: 'Domiciliado, 4821' },
+  { id: 2, label: 'Gimnasio Norte', hint: 'Por transferencia' },
+  { id: 3, label: 'Box Sur', hint: 'Sin NIF', disabled: true },
+  { id: 4, label: 'Residencia Los Olivos', hint: 'Falta su contacto en Holded', disabled: true },
+];
+
+/** La que no se puede elegir se apaga y dice por qué en `hint`. Van al final de la lista. */
+export const ConOpcionesApagadas: Story = {
+  ...opened('300px'),
+  name: 'Con opciones que no se pueden elegir',
+  render: function Render() {
+    const [id, setId] = useState<number | null>(1);
+    return (
+      <Field className="w-64">
+        <FieldLabel>Cliente</FieldLabel>
+        <PropSelect size="field" value={clients.find((c) => c.id === id) ?? null} options={clients} onChange={setId} allowEmpty={false} emptyLabel="Elige un cliente" ariaLabel="Cliente" />
+      </Field>
+    );
+  },
+};
+
 const many: PropOption<number>[] = ['Serrano', 'Retiro', 'Chamberí', 'Salamanca', 'Tetuán', 'Arganzuela', 'Moncloa', 'Usera', 'Vallecas'].map(
   (name, i) => ({ id: i + 1, label: name, person: { name } }),
 );

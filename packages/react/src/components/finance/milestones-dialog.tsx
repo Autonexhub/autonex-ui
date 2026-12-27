@@ -23,6 +23,7 @@ export interface MilestonesDialogLabels {
   save: string;
   cancel: string;
   saving: string;
+  close: string;
   errors: {
     count: string;
     months: string;
@@ -45,6 +46,7 @@ export const DEFAULT_MILESTONES_DIALOG_LABELS: MilestonesDialogLabels = {
   save: "Guardar hitos",
   cancel: "Cancelar",
   saving: "Guardando…",
+  close: "Cerrar",
   errors: {
     count: "Hace falta entre 1 y 24 hitos.",
     months: "Hay dos hitos en el mismo mes.",
@@ -116,7 +118,7 @@ export function MilestonesDialog({
   const last = rows[rows.length - 1]?.month;
   return (
     <Dialog open={open} onOpenChange={(o) => !o && !pending && onOpenChange(false)}>
-      <DialogContent className="sm:max-w-lg" showCloseButton={!pending} data-testid="milestones-dialog">
+      <DialogContent className="sm:max-w-lg" showCloseButton={!pending} closeLabel={labels.close} data-testid="milestones-dialog">
         <DialogHeader>
           <DialogTitle>{labels.title}</DialogTitle>
           <DialogDescription>{labels.description}</DialogDescription>

@@ -34,6 +34,7 @@ export interface SidebarBookmarksLabels {
   manage: string
   unpin: string
   reorderHint: string
+  close: string
 }
 
 export const DEFAULT_SIDEBAR_BOOKMARKS_LABELS: SidebarBookmarksLabels = {
@@ -41,6 +42,7 @@ export const DEFAULT_SIDEBAR_BOOKMARKS_LABELS: SidebarBookmarksLabels = {
   manage: "Ordenar",
   unpin: "Quitar marcador",
   reorderHint: "Arrastra para reordenar",
+  close: "Cerrar",
 }
 
 export interface SidebarBookmarksItemProps {
@@ -157,7 +159,7 @@ export function SidebarBookmarksItem({
       <SidebarSeparator className="data-horizontal:w-auto" />
 
       <Dialog open={ordering} onOpenChange={setOrdering}>
-        <DialogContent className="sm:max-w-sm">
+        <DialogContent className="sm:max-w-sm" closeLabel={l.close}>
           <DialogHeader>
             <DialogTitle>{l.title}</DialogTitle>
             <DialogDescription>{l.reorderHint}</DialogDescription>
@@ -170,7 +172,7 @@ export function SidebarBookmarksItem({
               </SortableRow>
             ))}
           </SortableList>
-          <DialogFooter showCloseButton />
+          <DialogFooter showCloseButton closeLabel={l.close} />
         </DialogContent>
       </Dialog>
     </>

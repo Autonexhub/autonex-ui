@@ -58,6 +58,7 @@ export interface RecurringCostDialogLabels {
   cancel: string;
   save: string;
   saving: string;
+  close: string;
 }
 
 export const DEFAULT_RECURRING_COST_DIALOG_LABELS: RecurringCostDialogLabels = {
@@ -112,6 +113,7 @@ export const DEFAULT_RECURRING_COST_DIALOG_LABELS: RecurringCostDialogLabels = {
   cancel: "Cancelar",
   save: "Guardar",
   saving: "Guardando…",
+  close: "Cerrar",
 };
 
 const NO_END = "__none__";
@@ -228,7 +230,7 @@ export function RecurringCostDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && !pending && onOpenChange(false)}>
-      <DialogContent className="sm:max-w-2xl" showCloseButton={!pending} data-testid="recurring-cost-dialog">
+      <DialogContent className="sm:max-w-2xl" showCloseButton={!pending} closeLabel={labels.close} data-testid="recurring-cost-dialog">
         <DialogHeader>
           <DialogTitle>{cost ? labels.editTitle : labels.addTitle}</DialogTitle>
           <DialogDescription>{labels.description}</DialogDescription>

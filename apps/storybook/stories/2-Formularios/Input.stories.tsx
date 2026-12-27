@@ -3,7 +3,7 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, Input } fr
 
 /**
  * Un campo de una línea, siempre dentro de `Field` con su etiqueta. Con icono, prefijo o botón dentro, `InputGroup`; para
- * una fecha, `DatePicker`.
+ * una fecha, `DatePicker`; para un archivo, `FileUpload`.
  */
 const meta: Meta<typeof Input> = {
   title: 'Formularios/Input',
@@ -30,10 +30,6 @@ export const Estados: Story = {
       <Field data-disabled>
         <FieldLabel htmlFor="organizacion">Organización</FieldLabel>
         <Input id="organizacion" defaultValue="Gimnasio Norte" disabled />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor="logo">Logo</FieldLabel>
-        <Input id="logo" type="file" />
       </Field>
     </FieldGroup>
   ),

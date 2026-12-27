@@ -137,6 +137,7 @@ describe.each(["claro", "oscuro"])("contraste del tema %s", (theme) => {
       ["brand-text", ...surfaces, "brand-soft", `brand/${tint}`],
       ["warning-text", ...surfaces, "warning-soft"],
       ["ai", ...surfaces, "ai-soft"],
+      ["destructive-foreground", "destructive"],
     ].flatMap(([text, ...backgrounds]) => backgrounds.map((background) => [text, background])),
   )("%s sobre %s se lee (4,5 o más)", (text, background) => {
     const worst = Math.min(

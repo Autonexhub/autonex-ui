@@ -47,6 +47,7 @@ Una etiqueta (`Badge`) dice en qué punto está algo. El motivo va al lado, en t
 | Azul | En curso | `info` |
 | Ámbar | Falta algo | `warning` |
 | Rojo | Ha fallado | `destructive` |
+| Rojo lleno | Es crítico: no puede esperar | `critical` |
 | Gris | Ni bien ni mal: un borrador, un tipo | `secondary` |
 
 - Un estado se llama igual y tiene el mismo color en todas las pantallas.
@@ -85,7 +86,9 @@ Una etiqueta (`Badge`) dice en qué punto está algo. El motivo va al lado, en t
 - Ningún campo sin pista: un ejemplo («Ej.: Horarios de verano») o una línea de ayuda.
 - La unidad, dentro del campo con `InputGroup`: €, %, días.
 - El error sale debajo de su campo y dice cómo arreglarlo.
-- Con pocas opciones, `Select`. Si hay que buscar, `Combobox`. Las fechas, `DatePicker`.
+- Con pocas opciones, `Select`. Si hay que buscar, `Combobox`. Los archivos, `FileUpload`.
+- Una fecha, `DatePicker`. De un día a otro, `DateRangePicker`.
+- La opción que hoy no se puede elegir se queda en la lista, apagada y con su motivo (`disabled` y `hint` en `PropSelect`).
 - Un periodo se elige siempre de la misma lista: «Hoy», «Últimos 7 días», «Este mes»… (`DateRangeFilter` o la fecha de `FilterBar`).
 
 ## Cargando, vacío y error
@@ -120,6 +123,7 @@ Una etiqueta (`Badge`) dice en qué punto está algo. El motivo va al lado, en t
 - De tú, en frases cortas. Mayúscula solo al empezar.
 - Sin el punto a media altura para separar: una coma, un paréntesis o dos líneas.
 - Las cifras y las fechas, con `formatNumber`, `formatMoney` y `formatDate`: siguen el idioma de `setLocale`.
+- En otro idioma, cada componente recibe sus textos en `labels`. Los originales, en la prop de cada uno: `closeLabel` en `DialogContent` y `SheetContent`, `label` en `SidebarTrigger`, `aria-label` en `Pagination` y `Breadcrumb`.
 - Sin nombres técnicos: «Base de conocimientos», «Comportamiento».
 
 ## Que lo pueda usar cualquiera

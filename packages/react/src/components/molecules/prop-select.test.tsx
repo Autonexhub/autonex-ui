@@ -26,6 +26,25 @@ describe("PropSelect", () => {
     expect(onChange).toHaveBeenCalledWith(2);
   });
 
+  it("una opción apagada no se elige y su motivo se lee sin apagar", () => {
+    const onChange = vi.fn();
+    const clients = [
+      { id: 1, label: "Gimnasio Norte", disabled: true, hint: "Le falta el NIF" },
+      { id: 2, label: "Clínica Azul" },
+    ];
+    render(<PropSelect value={null} options={clients} onChange={onChange} emptyLabel="Sin cliente" ariaLabel="Cliente" />);
+    fireEvent.click(screen.getByLabelText("Cliente"));
+    const off = screen.getByRole("option", { name: /Gimnasio Norte/ });
+    expect(off.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(off);
+    expect(onChange).not.toHaveBeenCalled();
+    // El original apaga la fila entera, motivo incluido: aquí solo el nombre.
+    expect(off.className).not.toContain("data-disabled:opacity-50");
+    expect(screen.getByText("Gimnasio Norte").closest(".opacity-50")).toBeTruthy();
+    expect(screen.getByText("Le falta el NIF").closest(".opacity-50")).toBeNull();
+    expect(screen.getByText("Clínica Azul").closest(".opacity-50")).toBeNull();
+  });
+
   it("buscador con más de 7 opciones y acciones al pie", () => {
     const onManage = vi.fn();
     const many = Array.from({ length: 9 }, (_, i) => ({ id: `c${i}`, label: `Categoría ${i}`, color: "var(--chart-1)" }));

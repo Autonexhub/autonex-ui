@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest"
-import { formatDate, formatDateRange, formatDay, formatDuration, formatMoney, formatMoneyCents, formatNumber, formatPercent } from "./format"
+import { formatDate, formatDateRange, formatDay, formatDuration, formatFileSize, formatMoney, formatMoneyCents, formatNumber, formatPercent } from "./format"
 import { calendarLocale, getLocale, setLocale } from "./locale"
 
 const plain = (s: string) => s.replace(/\u00a0/g, " ")
@@ -84,5 +84,16 @@ describe("fechas", () => {
     expect(formatDateRange(uno, new Date(2026, 10, 1, 9))).toBe("01/11/2026")
     expect(formatDateRange(uno, undefined)).toBe("01/11/2026 – …")
     expect(formatDateRange(undefined, quince)).toBe("… – 15/11/2026")
+  })
+})
+
+describe("formatFileSize", () => {
+  it("lo que ocupa un archivo, en la unidad que toca y con el número en el idioma", () => {
+    expect(formatFileSize(0)).toBe("0 B")
+    expect(formatFileSize(2048)).toBe("2 KB")
+    expect(formatFileSize(1_258_291)).toBe("1,2 MB")
+    expect(formatFileSize(10 * 1024 ** 2)).toBe("10 MB")
+    setLocale("en-US")
+    expect(formatFileSize(1_258_291)).toBe("1.2 MB")
   })
 })

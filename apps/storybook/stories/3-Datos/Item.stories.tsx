@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { CaretRight, DotsThree, Globe, Phone, WhatsappLogo } from '@phosphor-icons/react';
+import { CaretRight, Copy, DotsThree, Globe, PencilSimple, Phone, WhatsappLogo } from '@phosphor-icons/react';
 import {
   Avatar,
   AvatarFallback,
@@ -34,7 +34,7 @@ const CONVERSACIONES = [
   { icon: Globe, title: 'Precio del bono de diez sesiones', text: 'Pide las tarifas y cuándo caduca el bono.', time: 'ayer' },
 ];
 
-/** Con `asChild` y un enlace dentro, la fila entera se pulsa. */
+/** Con `asChild` y un enlace dentro, la fila entera se pulsa. Si no lleva a otra página, un botón. */
 export const ParaAbrir: Story = {
   name: 'Lista para abrir',
   render: () => (
@@ -54,6 +54,33 @@ export const ParaAbrir: Story = {
               <CaretRight className="size-4" />
             </ItemActions>
           </a>
+        </Item>
+      ))}
+    </ItemGroup>
+  ),
+};
+
+const COMIENZOS = [
+  { icon: Copy, title: 'Desde una plantilla', text: 'Con los horarios y las tarifas de otro centro.' },
+  { icon: PencilSimple, title: 'Desde cero', text: 'Rellenas tú cada apartado.' },
+];
+
+/** Lo mismo con un `<button>` dentro. */
+export const ParaElegir: Story = {
+  name: 'Lista para elegir',
+  render: () => (
+    <ItemGroup className="w-96 gap-2">
+      {COMIENZOS.map(({ icon: Icon, title, text }) => (
+        <Item key={title} variant="outline" asChild>
+          <button type="button">
+            <ItemMedia variant="icon">
+              <Icon />
+            </ItemMedia>
+            <ItemContent>
+              <ItemTitle>{title}</ItemTitle>
+              <ItemDescription>{text}</ItemDescription>
+            </ItemContent>
+          </button>
         </Item>
       ))}
     </ItemGroup>

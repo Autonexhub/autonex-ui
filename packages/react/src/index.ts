@@ -2,7 +2,7 @@
 export { cn } from "./lib/utils"
 export type { BadgeProps, ButtonProps, CalendarProps, TextareaProps } from "./lib/props"
 export { getLocale, setLocale } from "./lib/locale"
-export { formatDate, formatDateRange, formatDay, formatDuration, formatMoney, formatMoneyCents, formatNumber, formatPercent } from "./lib/format"
+export { formatDate, formatDateRange, formatDay, formatDuration, formatFileSize, formatMoney, formatMoneyCents, formatNumber, formatPercent } from "./lib/format"
 export { defaultRenderLink } from "./lib/render-link"
 export type { RenderLink, RenderLinkProps } from "./lib/render-link"
 
@@ -320,8 +320,18 @@ export {
   CommandSeparator,
 } from "./components/ui/command"
 
-export { DatePicker, type DatePickerProps } from "./components/molecules/date-picker"
+export {
+  DatePicker,
+  DateRangePicker,
+  DEFAULT_DATE_RANGE_PICKER_LABELS,
+  type DatePickerProps,
+  type DateRangePickerLabels,
+  type DateRangePickerProps,
+  type DateRangeValue,
+} from "./components/molecules/date-picker"
 export { PickerTrigger, type PickerTriggerProps } from "./components/molecules/picker-trigger"
+export { FileUpload, DEFAULT_FILE_UPLOAD_LABELS } from "./components/molecules/file-upload"
+export type { FileUploadProps, FileUploadLabels, UploadFile } from "./components/molecules/file-upload"
 
 export {
   Field,

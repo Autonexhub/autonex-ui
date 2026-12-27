@@ -2,21 +2,21 @@
 
 Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 
-38 idénticos, 14 con cambios y 0 sin original.
+36 idénticos, 16 con cambios y 0 sin original.
 
 | Componente | Estado | Qué cambia |
 |---|---|---|
 | accordion | Idéntico |  |
 | alert-dialog | Idéntico |  |
-| alert | Con cambios | el botón va en su propia columna (en el original flota sobre 72 px reservados, y «Reintentar», que mide más, tapaba el final del texto); entero de color suave y sin borde, con el icono y el título en el color y el texto en tinta (el original es una caja blanca con borde). Añadidas `warning` y `success` |
+| alert | Con cambios | el botón va en su propia columna (en el original flota sobre 72 px reservados, y «Reintentar», que mide más, tapaba el final del texto); entero de color suave y sin borde, con el icono y el título en el color y el texto en tinta (el original es una caja blanca con borde). Añadidas `warning` y `success`; la variante, escrita en el HTML como en `Badge` o `Button` |
 | attachment | Idéntico |  |
 | avatar | Con cambios | cuadrado para organizaciones, círculo para personas |
-| badge | Con cambios | variantes añadidas `success`, `warning` e `info`, para los estados |
+| badge | Con cambios | variantes añadidas `success`, `warning` e `info`, para los estados, y `critical`, el rojo lleno: lo que no puede esperar, por encima de `destructive` |
 | breadcrumb | Idéntico |  |
 | bubble | Con cambios | variante añadida `agent`, para el agente de IA |
 | button-group | Idéntico |  |
 | button | Idéntico |  |
-| calendar | Con cambios | meses y días en el idioma de `setLocale`; la unión del primer y del último día de un rango con los del medio no se pinta en el borde de la semana ni en un rango de un solo día: asomaba recta detrás del círculo; hoy sigue redondo al elegirlo y en medio de un rango no se pinta (el original lo deja cuadrado, y asoma detrás del círculo) |
+| calendar | Con cambios | meses y días en el idioma de `setLocale`; sin los días de al lado (`showOutsideDays={false}`), el rango también acaba redondo en el último día del mes y empieza redondo en el primero, igual que en el borde de la semana; la unión del primer y del último día de un rango con los del medio no se pinta en el borde de la semana ni en un rango de un solo día: asomaba recta detrás del círculo; hoy sigue redondo al elegirlo y en medio de un rango no se pinta (el original lo deja cuadrado, y asoma detrás del círculo) |
 | card | Idéntico |  |
 | checkbox | Con cambios | sin marcar, con borde en lugar de fondo gris, para que se vea; a medias, con el fondo de marcada y un guion (el original pinta la misma marca, sin fondo) |
 | code-block | Idéntico |  |
@@ -24,13 +24,13 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 | combobox | Con cambios | dentro de un Dialog o un Sheet la lista se monta en él; fuera, Radix no la deja pulsar ni desplazar; con la lista abierta, Escape cierra la lista y no el diálogo |
 | command | Idéntico |  |
 | context-menu | Idéntico |  |
-| dialog | Idéntico |  |
+| dialog | Con cambios | `closeLabel`, el texto del botón de cerrar, el de la equis y el del pie |
 | dropdown-menu | Idéntico |  |
 | empty | Idéntico |  |
 | field | Idéntico |  |
 | input-group | Idéntico |  |
 | input | Idéntico |  |
-| item | Idéntico |  |
+| item | Con cambios | se nota al pasar por encima también cuando es un botón, y no solo un enlace. Su texto sigue a la izquierda |
 | kbd | Idéntico |  |
 | label | Idéntico |  |
 | marker | Idéntico |  |
@@ -45,14 +45,14 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 | select | Idéntico |  |
 | separator | Idéntico |  |
 | sheet | Con cambios | `closeLabel`, el texto accesible del botón de cerrar; `inline`, un panel que no tapa la página, para ver un elemento con su lista viva detrás. Va con `<Sheet modal={false}>` y se cierra con la equis, Esc o un clic fuera. Se monta en la tarjeta de `AppShell`, o en `container`. La cabecera y los botones quedan fijos, y en el móvil ocupa toda la pantalla; `size`, el ancho con `inline`: 440 px para rellenar y, con `lg`, 560 px para leer; `expandLabel`, `collapseLabel` y `resizeLabel`, los textos para ampliar un panel con `inline`: con el botón de al lado de la equis, arrastrando su borde o con las flechas, hasta 960 px. Se recuerda el último ancho |
-| sidebar | Con cambios | el hueco de carga va en `bg-sidebar-accent`, porque nuestra barra es del mismo gris que `Skeleton` |
+| sidebar | Con cambios | `mobileTitle` y `mobileDescription`, los textos accesibles del panel del móvil; `label`, el texto accesible del botón que pliega el menú y el de su borde (`SidebarRail`); el hueco de carga va en `bg-sidebar-accent`, porque nuestra barra es del mismo gris que `Skeleton` |
 | skeleton | Idéntico |  |
 | slider | Con cambios | `aria-label` nombra lo que se arrastra, con «mínimo» y «máximo» si son dos (el original lo deja en la caja, donde no se lee) |
 | sonner | Con cambios | el recuadro es el de `Alert`: sus esquinas, entero de su color suave y sin borde, con el icono relleno y el título en el color y el texto en tinta (el original es una caja blanca con borde y las esquinas a 7 px); los botones, como `Button` en `xs`: `outline` el que hace algo y `ghost` el que lo deja; se reexporta `toast` para que la app y el Toaster usen la misma copia de sonner |
 | spinner | Idéntico |  |
 | switch | Idéntico |  |
 | table | Idéntico |  |
-| tabs | Con cambios | una sola forma, la redondeada; fuera la variante `line` y `tabsListVariants` |
+| tabs | Con cambios | una sola forma, la redondeada (`default`); fuera la variante `line` y `tabsListVariants` |
 | textarea | Idéntico |  |
 | toggle-group | Idéntico |  |
 | toggle | Idéntico |  |

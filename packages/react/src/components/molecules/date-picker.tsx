@@ -1,20 +1,19 @@
-import { useState } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { X } from "@phosphor-icons/react";
+import { addDays, addMonths, addWeeks, endOfMonth, startOfDay, startOfMonth, startOfWeek } from "date-fns";
+import { useIsMobile } from "../../hooks/use-mobile";
 import { cn } from "../../lib/utils";
-import { formatDate } from "../../lib/format";
-import { getLocale } from "../../lib/locale";
+import { formatDate, formatDateRange } from "../../lib/format";
+import { calendarLocale, getLocale } from "../../lib/locale";
 import { PickerTrigger, inlinePickerClass } from "./picker-trigger";
+import { Button } from "../ui/button";
 import { Calendar } from "../ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 
-export interface DatePickerProps {
-  /** "YYYY-MM-DD" en hora local. */
-  value: string | null | undefined;
-  onChange: (v: string | null) => void;
+interface DateFieldProps {
   placeholder?: string;
   className?: string;
   clearable?: boolean;
-  clearLabel?: string;
   align?: "start" | "center" | "end";
   /** `inline` (por defecto): dentro de una ficha o una fila. `field`: campo de formulario, igual que un `Select`. */
   size?: "inline" | "field";
@@ -22,25 +21,30 @@ export interface DatePickerProps {
   min?: string;
   max?: string;
   id?: string;
+  disabled?: boolean;
+  "aria-label"?: string;
+  "aria-invalid"?: boolean;
+  "aria-describedby"?: string;
 }
 
 const toDate = (v?: string | null) => (v ? new Date(`${v}T00:00:00`) : undefined);
 const toIso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-/** Elegir un día: `Popover` con `Calendar`, siempre en lugar de un `<input type="date">`. */
-export function DatePicker({
-  value, onChange, placeholder = "Elegir fecha", className, clearable = false, clearLabel = "Quitar fecha", align = "start", size = "inline", min, max, id,
-}: DatePickerProps) {
-  const [open, setOpen] = useState(false);
-  const date = toDate(value);
-  const from = toDate(min);
-  const to = toDate(max);
-  const text = !date
-    ? placeholder
-    : size === "field"
-      ? formatDate(date)
-      : new Intl.DateTimeFormat(getLocale(), { day: "numeric", month: "short", year: "numeric" }).format(date);
-  const clear = clearable && date && (
+/** Los límites del calendario, que se abre por lo elegido o, si aún no se puede elegir hoy, por el primer día que sí. */
+const calendarProps = (chosen: Date | undefined, min?: string, max?: string) => {
+  const [first, last] = [toDate(min), toDate(max)];
+  return {
+    defaultMonth: chosen ?? (first && first > new Date() ? first : undefined),
+    disabled: [...(first ? [{ before: first }] : []), ...(last ? [{ after: last }] : [])],
+    autoFocus: true,
+  };
+};
+
+/** Lo que se pulsa: en un formulario, un campo; en una ficha, el texto. */
+function DateTrigger({
+  size, empty, onClear, clearLabel, className, children, ...props
+}: ComponentProps<"button"> & { size: "inline" | "field"; empty: boolean; onClear?: () => void; clearLabel: string; children: ReactNode }) {
+  const clear = onClear && !empty && (
     <span
       role="button"
       aria-label={clearLabel}
@@ -48,26 +52,48 @@ export function DatePicker({
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        onChange(null);
+        onClear();
       }}
     >
       <X className="size-3.5" />
     </span>
   );
+  return size === "field" ? (
+    <PickerTrigger placeholder={empty} end={clear || undefined} className={cn("w-full tabular-nums", className)} {...props}>
+      {children}
+    </PickerTrigger>
+  ) : (
+    <button type="button" className={cn(inlinePickerClass, empty && "text-muted-foreground", className)} {...props}>
+      <span className="truncate">{children}</span>
+      {clear}
+    </button>
+  );
+}
+
+export interface DatePickerProps extends DateFieldProps {
+  /** "YYYY-MM-DD" en hora local. */
+  value: string | null | undefined;
+  onChange: (v: string | null) => void;
+  clearLabel?: string;
+}
+
+/** Elegir un día: `Popover` con `Calendar`, siempre en lugar de un `<input type="date">`. */
+export function DatePicker({
+  value, onChange, placeholder = "Elegir fecha", clearable = false, clearLabel = "Quitar fecha", align = "start", size = "inline", min, max, ...trigger
+}: DatePickerProps) {
+  const [open, setOpen] = useState(false);
+  const date = toDate(value);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        {size === "field" ? (
-          <PickerTrigger id={id} placeholder={!date} end={clear || undefined} className={cn("w-full tabular-nums", className)}>
-            {text}
-          </PickerTrigger>
-        ) : (
-          <button id={id} type="button" className={cn(inlinePickerClass, !date && "text-muted-foreground", className)}>
-            <span className="truncate">{text}</span>
-            {clear}
-          </button>
-        )}
+        <DateTrigger size={size} empty={!date} onClear={clearable ? () => onChange(null) : undefined} clearLabel={clearLabel} {...trigger}>
+          {!date
+            ? placeholder
+            : size === "field"
+              ? formatDate(date)
+              : new Intl.DateTimeFormat(getLocale(), { day: "numeric", month: "short", year: "numeric" }).format(date)}
+        </DateTrigger>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align={align}>
         <Calendar
@@ -78,10 +104,146 @@ export function DatePicker({
             onChange(toIso(d));
             setOpen(false);
           }}
-          defaultMonth={date}
-          disabled={[...(from ? [{ before: from }] : []), ...(to ? [{ after: to }] : [])]}
-          autoFocus
+          {...calendarProps(date, min, max)}
         />
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/** Los dos días, incluidos, en "YYYY-MM-DD" y hora local. */
+export interface DateRangeValue {
+  from: string;
+  to: string;
+}
+
+export interface DateRangePickerLabels {
+  placeholder: string;
+  clear: string;
+  today: string;
+  tomorrow: string;
+  restOfWeek: string;
+  nextWeek: string;
+  nextMonth: string;
+  /** Con el primer día ya elegido. */
+  pickLast: string;
+  onlyThisDay: string;
+}
+
+export const DEFAULT_DATE_RANGE_PICKER_LABELS: DateRangePickerLabels = {
+  placeholder: "Elegir fechas",
+  clear: "Quitar fechas",
+  today: "Hoy",
+  tomorrow: "Mañana",
+  restOfWeek: "Resto de la semana",
+  nextWeek: "Próxima semana",
+  nextMonth: "Próximo mes",
+  pickLast: "Elige el último día",
+  onlyThisDay: "Solo este día",
+};
+
+/** Aquí se planea, así que miran hacia delante. La semana empieza el mismo día que en el calendario. */
+const shortcuts = () => {
+  const today = startOfDay(new Date());
+  const nextWeek = addWeeks(startOfWeek(today, { locale: calendarLocale() }), 1);
+  const nextMonth = addMonths(startOfMonth(today), 1);
+  return [
+    { name: "today", from: today, to: today },
+    { name: "tomorrow", from: addDays(today, 1), to: addDays(today, 1) },
+    { name: "restOfWeek", from: today, to: addDays(nextWeek, -1) },
+    { name: "nextWeek", from: nextWeek, to: addDays(nextWeek, 6) },
+    { name: "nextMonth", from: nextMonth, to: startOfDay(endOfMonth(nextMonth)) },
+  ] as const;
+};
+
+export interface DateRangePickerProps extends DateFieldProps {
+  value: DateRangeValue | null | undefined;
+  onChange: (v: DateRangeValue | null) => void;
+  labels?: Partial<DateRangePickerLabels>;
+}
+
+/**
+ * Elegir de qué día a qué día en un formulario: unas vacaciones, la vigencia de una plantilla. Para filtrar lo que ya ha
+ * pasado, `DateRangeFilter`.
+ */
+export function DateRangePicker({
+  value, onChange, labels, placeholder, clearable = false, align = "start", size = "inline", min, max, ...trigger
+}: DateRangePickerProps) {
+  const l = { ...DEFAULT_DATE_RANGE_PICKER_LABELS, ...labels };
+  const isMobile = useIsMobile();
+  const [open, setOpen] = useState(false);
+  /** El primer día pulsado, mientras falta el último. */
+  const [first, setFirst] = useState<Date | null>(null);
+  const from = toDate(value?.from);
+  const to = toDate(value?.to) ?? from;
+
+  const pick = (a: Date, b: Date) => onChange(a <= b ? { from: toIso(a), to: toIso(b) } : { from: toIso(b), to: toIso(a) });
+
+  return (
+    <Popover
+      open={open}
+      onOpenChange={(o) => {
+        if (o) setFirst(null);
+        setOpen(o);
+      }}
+    >
+      <PopoverTrigger asChild>
+        <DateTrigger size={size} empty={!from} onClear={clearable ? () => onChange(null) : undefined} clearLabel={l.clear} {...trigger}>
+          {from ? formatDateRange(from, to) : (placeholder ?? l.placeholder)}
+        </DateTrigger>
+      </PopoverTrigger>
+      <PopoverContent
+        className="max-h-(--radix-popover-content-available-height) w-auto min-w-(--radix-popover-trigger-width) gap-0 overflow-y-auto p-0"
+        align={align}
+      >
+        <Calendar
+          mode="range"
+          className="mx-auto"
+          numberOfMonths={isMobile ? 1 : 2}
+          // Con dos meses a la vista, los días del de al lado saldrían dos veces.
+          showOutsideDays={isMobile}
+          fixedWeeks
+          selected={from && { from, to }}
+          onSelect={(_, day) => {
+            pick(first ?? day, day);
+            if (first) setOpen(false);
+            else setFirst(day);
+          }}
+          {...calendarProps(from, min, max)}
+        />
+        {/* Los dos pies ocupan el mismo sitio: entre el primer día y el último, el calendario no se mueve. */}
+        <div className="grid w-0 min-w-full border-t p-3 *:col-start-1 *:row-start-1">
+          <div className={cn("flex flex-wrap gap-2", first && "invisible")}>
+            {shortcuts().map(({ name, ...days }) => {
+              const start = min && toIso(days.from) < min ? toDate(min)! : days.from;
+              const end = max && toIso(days.to) > max ? toDate(max)! : days.to;
+              return (
+                <Button
+                  key={name}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="flex-1 basis-1/5"
+                  disabled={start > end}
+                  onClick={() => {
+                    pick(start, end);
+                    setOpen(false);
+                  }}
+                >
+                  {l[name]}
+                </Button>
+              );
+            })}
+          </div>
+          <div className={cn("flex items-center justify-between gap-2", !first && "invisible")}>
+            <p role="status" className="text-muted-foreground">
+              {first && l.pickLast}
+            </p>
+            <Button type="button" variant="outline" size="sm" onClick={() => setOpen(false)}>
+              {l.onlyThisDay}
+            </Button>
+          </div>
+        </div>
       </PopoverContent>
     </Popover>
   );

@@ -31,7 +31,7 @@ const meta: Meta<typeof Badge> = {
   argTypes: {
     variant: {
       control: 'select',
-      options: ['default', 'secondary', 'destructive', 'outline', 'ghost', 'link', 'success', 'warning', 'info'],
+      options: ['default', 'secondary', 'destructive', 'outline', 'ghost', 'link', 'success', 'warning', 'info', 'critical'],
       description: 'Estilo visual del badge',
     },
   },
@@ -41,7 +41,7 @@ const meta: Meta<typeof Badge> = {
         component:
           'La única pieza para estados y etiquetas. ' +
           'Los estados de cada módulo (Cobros, integraciones, canales, calidad…) no tienen diseño propio: solo eligen la variante y el texto. ' +
-          'Verde = bien, azul = en curso, ámbar = pendiente, rojo = error, gris = neutro o cerrado.',
+          'Verde = bien, azul = en curso, ámbar = pendiente, rojo = error, rojo lleno = crítico, gris = neutro o cerrado.',
       },
     },
   },
@@ -75,6 +75,7 @@ export const Variantes: Story = {
         <Badge variant="success">Success</Badge>
         <Badge variant="warning">Warning</Badge>
         <Badge variant="info">Info</Badge>
+        <Badge variant="critical">Critical</Badge>
       </Grupo>
     </div>
   ),
@@ -200,7 +201,7 @@ const CANALES = ['voice', 'whatsapp', 'web', 'instagram', 'facebook', 'manual'] 
 
 export const Canales: Story = {
   parameters: {
-    docs: { description: { story: '`ChannelBadge`: punto del color del canal y su nombre. Sin texto se pinta el icono, con el nombre al pasar el ratón.' } },
+    docs: { description: { story: '`ChannelBadge`: punto del color del canal y su nombre, que se cambia con `labels`. Sin texto se pinta el icono, con el nombre al pasar el ratón.' } },
   },
   render: () => (
     <div className="flex flex-col gap-6">
