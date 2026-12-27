@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./ui/accordion"
 import { Alert, AlertAction, AlertTitle } from "./ui/alert"
 import { Badge } from "./ui/badge"
 import { Breadcrumb } from "./ui/breadcrumb"
@@ -160,6 +161,20 @@ describe("Badge", () => {
     expect(badge.className.split(" ")).toEqual(expect.arrayContaining(["bg-destructive", "text-destructive-foreground"]))
   })
 })
+
+describe("Accordion", () => {
+  it("el bloque que se abre no fija su alto con el que medía cerrado: se quedaría en el relleno, con el texto cortado", () => {
+    render(
+      <Accordion type="single" defaultValue="a">
+        <AccordionItem value="a">
+          <AccordionTrigger>¿Cómo se paga?</AccordionTrigger>
+          <AccordionContent>En recepción</AccordionContent>
+        </AccordionItem>
+      </Accordion>,
+    );
+    expect(screen.getByText("En recepción").className).not.toContain("accordion-content-height");
+  });
+});
 
 describe("Item", () => {
   it("se nota al pasar por encima también cuando es un botón, y su texto va a la izquierda", () => {

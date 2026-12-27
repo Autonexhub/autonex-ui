@@ -135,7 +135,7 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
     return allowEmpty ? [{ value: "__empty__", items: [{ id: null, label: emptyLabel }] }, ...byGroup] : byGroup;
   }, [options, allowEmpty, emptyLabel]);
 
-  const shown = renderValue ?? (value ? value.label : <span className="text-muted-foreground">{emptyLabel}</span>);
+  const shown = renderValue ?? <span className={cn("truncate", !value && "text-muted-foreground")}>{value ? value.label : emptyLabel}</span>;
   const field = size === "field" && (
     <PickerTrigger placeholder={!value} disabled={disabled || !onChange} aria-label={ariaLabel} className={cn("w-full", className)}>
       {shown}

@@ -8,7 +8,8 @@ function Avatar({
   shape = "circle",
   ...props
 }: React.ComponentProps<typeof AvatarPrimitive.Root> & {
-  size?: "default" | "sm" | "lg"
+  /** Autonex: `xl` (64 px) y `2xl` (96 px), para la foto y el logo en su propia ficha */
+  size?: "default" | "sm" | "lg" | "xl" | "2xl"
   /** Autonex: cuadrado para organizaciones, círculo para personas */
   shape?: "circle" | "square"
 }) {
@@ -18,7 +19,7 @@ function Avatar({
       data-size={size}
       data-shape={shape}
       className={cn(
-        "data-[shape=square]:rounded-md data-[shape=square]:after:rounded-md",
+        "data-[shape=square]:rounded-md data-[shape=square]:after:rounded-[inherit] data-[size=2xl]:size-24 data-[size=xl]:size-16 data-[shape=square]:data-[size=2xl]:rounded-2xl data-[shape=square]:data-[size=xl]:rounded-2xl",
         "group/avatar relative flex size-8 shrink-0 rounded-full select-none after:absolute after:inset-0 after:rounded-full after:border after:border-border after:mix-blend-darken data-[size=lg]:size-10 data-[size=sm]:size-6 dark:after:mix-blend-lighten",
         className
       )}
@@ -35,7 +36,7 @@ function AvatarImage({
     <AvatarPrimitive.Image
       data-slot="avatar-image"
       className={cn(
-        "aspect-square size-full rounded-full object-cover group-data-[shape=square]/avatar:rounded-md",
+        "aspect-square size-full rounded-full object-cover group-data-[shape=square]/avatar:rounded-[inherit]",
         className
       )}
       {...props}
@@ -51,7 +52,7 @@ function AvatarFallback({
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"
       className={cn(
-        "flex size-full items-center justify-center rounded-full bg-muted text-sm text-muted-foreground group-data-[shape=square]/avatar:rounded-md group-data-[size=sm]/avatar:text-xs",
+        "flex size-full items-center justify-center rounded-full bg-muted text-sm text-muted-foreground group-data-[shape=square]/avatar:rounded-[inherit] group-data-[size=2xl]/avatar:text-3xl group-data-[size=sm]/avatar:text-xs group-data-[size=xl]/avatar:text-xl",
         className
       )}
       {...props}

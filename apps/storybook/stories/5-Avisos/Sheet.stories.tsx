@@ -7,6 +7,7 @@ import {
   BubbleContent,
   Button,
   ChannelBadge,
+  DatePicker,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
@@ -38,6 +39,7 @@ import {
   MessageFooter,
   Page,
   PersonAvatar,
+  PropSelect,
   ResponsiveList,
   ScoreBadge,
   Select,
@@ -343,14 +345,23 @@ const keepOnList = (e: { target: EventTarget | null; preventDefault: () => void 
   if ((e.target as HTMLElement).closest('[data-list]')) e.preventDefault();
 };
 
+const DEPARTMENTS = [
+  { id: 'recepcion', label: 'Recepción' },
+  { id: 'administracion', label: 'Administración' },
+];
+
 function Detail({ conversation: c }: { conversation: Conversation }) {
   const call = c.channel === 'voice';
+  const [department, setDepartment] = useState<(typeof DEPARTMENTS)[number] | null>(null);
+  const [callback, setCallback] = useState<string | null>(null);
   const data: [string, ReactNode][] = [
     ['Canal', <ChannelBadge channel={c.channel} />],
     ['Empezó', c.start],
     ['Duró', c.length],
     ['RAP Score', <ScoreBadge score={c.score} />],
     ['Centro', 'Centro Norte'],
+    ['Departamento', <PropSelect value={department} options={DEPARTMENTS} emptyLabel="Sin departamento" ariaLabel="Cambiar departamento" onChange={(id) => setDepartment(DEPARTMENTS.find((d) => d.id === id) ?? null)} align="end" />],
+    ['Volver a llamar', <DatePicker value={callback} onChange={setCallback} placeholder="Sin fecha" aria-label="Cambiar el día de volver a llamar" align="end" />],
   ];
   const talk = [
     { us: true, text: 'Hola, soy el agente de Gimnasio Norte. ¿En qué te ayudo?' },

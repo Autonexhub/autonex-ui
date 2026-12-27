@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { Card, CardContent, CardFooter, CardHeader } from "../ui/card";
-import { FieldGroup } from "../ui/field";
-import { Item, ItemActions, ItemContent } from "../ui/item";
+import { Field, FieldContent, FieldGroup } from "../ui/field";
 import { Skeleton } from "../ui/skeleton";
 
 const Section = ({ children, button }: { children: ReactNode; button?: string }) => (
@@ -57,15 +56,13 @@ export const ProfileSkeleton = ({ className }: { className?: string }) => (
         <Skeleton className="h-9 w-40 rounded-4xl" />
       </div>
       <Line label="w-32" />
-      <Item variant="outline">
-        <ItemContent>
+      <Field orientation="horizontal">
+        <Skeleton className="size-4 rounded-[5px]" />
+        <FieldContent>
           <Skeleton className="h-4 w-32" />
           <Skeleton className="h-4 w-56" />
-        </ItemContent>
-        <ItemActions>
-          <Skeleton className="h-5 w-9 rounded-full" />
-        </ItemActions>
-      </Item>
+        </FieldContent>
+      </Field>
     </Section>
 
     <Section>

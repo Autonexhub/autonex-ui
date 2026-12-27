@@ -31,6 +31,6 @@ export function PickerTrigger({ size = "default", placeholder = false, end, clas
   );
 }
 
-/** Lo mismo dentro de una ficha o una fila: sin caja hasta pasar por encima. */
+/** Lo mismo dentro de una ficha o una fila: sin caja hasta pasar por encima. Su ancho cuenta lo que sale por los lados. */
 export const inlinePickerClass =
-  "-mx-2 inline-flex max-w-full items-center gap-2 truncate rounded-full px-2 py-0.5 text-left transition-colors hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
+  "-mx-2 inline-flex max-w-[calc(100%+1rem)] items-center gap-2 truncate rounded-full px-2 py-0.5 text-left transition-colors hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";

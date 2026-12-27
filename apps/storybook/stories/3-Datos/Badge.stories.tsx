@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import type { ReactNode } from 'react';
 import {
   Badge,
+  BadgeWithDetail,
   BillingStatusBadge,
   ChannelBadge,
   DEFAULT_BILLING_STATUS_BADGE_LABELS,
@@ -88,6 +89,21 @@ export const ConIcono: Story = {
       <Badge variant="success"><CheckCircle data-icon="inline-start" /> Activa</Badge>
       <Badge variant="warning"><WarningCircle data-icon="inline-start" /> Pendiente</Badge>
       <Badge variant="destructive"><XCircle data-icon="inline-start" /> Error</Badge>
+    </div>
+  ),
+};
+
+/** `BadgeWithDetail`: el motivo va en gris, debajo en una tabla y al lado en una ficha (`layout="inline"`). */
+export const ConMotivo: Story = {
+  name: 'Con su motivo',
+  render: () => (
+    <div className="flex flex-wrap items-start gap-10">
+      <BadgeWithDetail variant="destructive" detail="Hace 40 días">
+        Vencida
+      </BadgeWithDetail>
+      <BadgeWithDetail variant="warning" layout="inline" detail="Falta el visto bueno de Recepción">
+        Pendiente
+      </BadgeWithDetail>
     </div>
   ),
 };

@@ -57,6 +57,7 @@ describe("esquinas", () => {
     "priority.tsx": "rounded-[5px] rounded-lg", // la casilla de `Checkbox`, y el botón a 2 px de ella
     "skeletons.tsx": "rounded-[5px]", // la casilla de `Checkbox`
     "responsive-list.tsx": "rounded-[5px]", // la casilla de `Checkbox`
+    "profile-skeleton.tsx": "rounded-[5px]", // la casilla de `Checkbox`
     "prose.ts": "rounded-md rounded-xl", // código dentro de un texto
     "service-icon.tsx": "rounded-md rounded-xl", // el icono de un servicio, como la imagen de `Item`, y el de dentro de un botón
     "integrations.tsx": "rounded-xl", // el hueco de ese icono mientras carga

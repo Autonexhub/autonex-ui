@@ -14,6 +14,7 @@
 - `ListPagination`: el pie de una lista que llega por páginas («101–125 de 1.240»).
 - `PeriodNav`: pasar de una semana o de un mes a otro, y volver a hoy.
 - `TimeGridSkeleton`: `TimeGrid` mientras carga.
+- `BadgeWithDetail`: una etiqueta con su motivo en gris, debajo o al lado. Ya la usaban los estados de Cobros y de las integraciones por dentro.
 - `formatFileSize`: lo que ocupa un archivo («1,2 MB»).
 - `formatTime`, `formatShortDate`, `formatDateTime`, `formatWeekdayDate`, `formatDayHeading`, `formatWeek`, `formatMonth`, `formatWeekday` y `weekdayNames`: la hora, el día, la semana y el mes en el idioma de `setLocale`.
 
@@ -23,11 +24,18 @@
 - `DateRangeFilter`: `align`, como en `FilterPopover`, para que se abra hacia dentro cuando está a la derecha. `ColumnManager` ya se abre así, y en el móvil ningún menú de un filtro se pega al borde de la ventana.
 - `TranscriptEvidence`: con `duration`, la transcripción dice dónde empieza la llamada y dónde acaba, con su icono y lo que duró.
 - `formatDayHeading`: con `inline`, el día va en mitad de una frase («hoy», «martes»).
+- `Avatar` y `OrganizationAvatar`: tamaños `xl` (64 px) y `2xl` (96 px), con las iniciales a su escala.
 - `Badge`: variante `critical`, el rojo lleno, por encima de `destructive`.
 - `PropSelect`: `disabled` en cada opción. Se apaga y su motivo (`hint`) se lee entero.
 - `Item`: también se nota al pasar por encima cuando es un botón.
 - `DatePicker`: `disabled`, `aria-label`, `aria-invalid` y `aria-describedby`. Si hoy no se puede elegir, se abre por el primer día que sí.
 - `Alert`, `TabsList` y `SheetContent` escriben su variante o su tamaño en el HTML (`data-variant`, `data-size`).
+
+#### Arreglos
+
+- `Accordion`: el bloque que se abre ya no se queda en 16 px con el texto cortado. Era del original con la última versión de Radix.
+- `PropSelect` y `DatePicker` sin caja: dentro de algo que se ajusta a su contenido, como `ItemActions`, el texto ya no pierde las últimas letras. Lo que no cabe acaba en puntos suspensivos.
+- `ProfileSkeleton`: donde hay una casilla, dibuja una casilla.
 
 #### Textos que ya se pueden cambiar
 

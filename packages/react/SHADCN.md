@@ -2,15 +2,15 @@
 
 Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 
-36 idénticos, 16 con cambios y 0 sin original.
+35 idénticos, 17 con cambios y 0 sin original.
 
 | Componente | Estado | Qué cambia |
 |---|---|---|
-| accordion | Idéntico |  |
+| accordion | Con cambios | sin `h-(--radix-accordion-content-height)`. Radix mide el bloque cerrado, 0, y al abrirse con ese alto |
 | alert-dialog | Idéntico |  |
 | alert | Con cambios | el botón va en su propia columna (en el original flota sobre 72 px reservados, y «Reintentar», que mide más, tapaba el final del texto); entero de color suave y sin borde, con el icono y el título en el color y el texto en tinta (el original es una caja blanca con borde). Añadidas `warning` y `success`; la variante, escrita en el HTML como en `Badge` o `Button` |
 | attachment | Idéntico |  |
-| avatar | Con cambios | cuadrado para organizaciones, círculo para personas |
+| avatar | Con cambios | `xl` (64 px) y `2xl` (96 px), para la foto y el logo en su propia ficha; cuadrado para organizaciones, círculo para personas |
 | badge | Con cambios | variantes añadidas `success`, `warning` e `info`, para los estados, y `critical`, el rojo lleno: lo que no puede esperar, por encima de `destructive` |
 | breadcrumb | Idéntico |  |
 | bubble | Con cambios | variante añadida `agent`, para el agente de IA |

@@ -452,6 +452,8 @@ export { FilterBar, defaultFilterBarLabels, FILTER_NULL, resolveDateRange, apply
 export type { FilterBarProps, FilterBarState, FilterBarLabels, FilterBarOption, FilterBarExtraChip, FilterField, FilterValue, FilterDateRange, FilterDatePreset, SortOption, GroupByOption } from "./components/molecules/filter-bar"
 export { PropSelect } from "./components/molecules/prop-select"
 export type { PropSelectProps, PropOption, PropOptionId, PropSelectAction, PropSelectCreate } from "./components/molecules/prop-select"
+export { BadgeWithDetail } from "./components/molecules/badge-with-detail"
+export type { BadgeDetail, BadgeWithDetailProps } from "./components/molecules/badge-with-detail"
 export { TagChip } from "./components/molecules/tag-chip"
 export type { TagChipProps } from "./components/molecules/tag-chip"
 export { PersonAvatar } from "./components/molecules/person-avatar"
