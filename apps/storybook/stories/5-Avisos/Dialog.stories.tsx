@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import {
   Button,
@@ -10,6 +11,7 @@ import {
   DialogTitle,
   DialogTrigger,
   Field,
+  FieldDescription,
   FieldGroup,
   FieldLabel,
   Input,
@@ -19,6 +21,7 @@ import {
   ItemGroup,
   ItemTitle,
 } from '@autonexhub/react';
+import { useUnsavedChanges } from '../unsaved-changes';
 
 const meta: Meta<typeof Dialog> = {
   title: 'Avisos y ventanas/Dialog',
@@ -27,10 +30,10 @@ const meta: Meta<typeof Dialog> = {
   parameters: {
     layout: 'padded',
     docs: {
-      story: { inline: false, height: '460px' },
+      story: { inline: false, height: '520px' },
       description: {
         component:
-          'La ventana de los formularios cortos. Para preguntar antes de borrar está `AlertDialog`, y para el detalle de un elemento de una lista, `Sheet`. `DialogClose` convierte cualquier botón en el de cerrar; con `showCloseButton={false}` en `DialogContent` se quita la equis.',
+          'La ventana del centro, para un formulario de hasta 4 campos. Con más, o para el detalle de una fila, `Sheet`; para preguntar antes de borrar, `AlertDialog`. **¿Ventana o panel?** Está en [Ventanas y menús](?path=/docs/normas-ventanas-y-menús--docs). `DialogClose` convierte cualquier botón en el de cerrar; con `showCloseButton={false}` en `DialogContent` se quita la equis.',
       },
     },
   },
@@ -39,39 +42,55 @@ const meta: Meta<typeof Dialog> = {
 export default meta;
 type Story = StoryObj<typeof Dialog>;
 
-export const Formulario: Story = {
-  render: () => (
-    <Dialog defaultOpen>
-      <DialogTrigger asChild>
-        <Button variant="outline">Editar contacto</Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Editar contacto</DialogTitle>
-          <DialogDescription>El cambio se ve en todas sus conversaciones.</DialogDescription>
-        </DialogHeader>
-        <FieldGroup>
-          <Field>
-            <FieldLabel htmlFor="dialog-nombre">Nombre</FieldLabel>
-            <Input id="dialog-nombre" defaultValue="Lucía Martín" />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="dialog-correo">Correo electrónico</FieldLabel>
-            <Input id="dialog-correo" type="email" defaultValue="lucia@clinica-ejemplo.es" />
-          </Field>
-        </FieldGroup>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button variant="outline">Cancelar</Button>
-          </DialogClose>
-          <DialogClose asChild>
-            <Button>Guardar</Button>
-          </DialogClose>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  ),
-};
+function AddContact() {
+  const [open, setOpen] = useState(true);
+  const [name, setName] = useState('');
+  const close = () => {
+    setOpen(false);
+    setName('');
+  };
+  const { tryClose, question } = useUnsavedChanges(name !== '', close);
+  return (
+    <>
+      <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : tryClose())}>
+        <DialogTrigger asChild>
+          <Button variant="outline">Añadir un contacto</Button>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Añadir un contacto</DialogTitle>
+            <DialogDescription>Con el nombre y un teléfono o un correo basta.</DialogDescription>
+          </DialogHeader>
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor="contacto-nombre">Nombre</FieldLabel>
+              <Input id="contacto-nombre" placeholder="Ej.: Marta Vidal" value={name} onChange={(e) => setName(e.target.value)} />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="contacto-telefono">Teléfono</FieldLabel>
+              <Input id="contacto-telefono" type="tel" placeholder="Ej.: +34 600 555 012" />
+              <FieldDescription>Si ya os ha llamado, sus conversaciones salen en su ficha.</FieldDescription>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="contacto-correo">Correo electrónico</FieldLabel>
+              <Input id="contacto-correo" type="email" placeholder="Ej.: marta@correo.es" />
+            </Field>
+          </FieldGroup>
+          <DialogFooter>
+            <Button variant="outline" onClick={tryClose}>
+              Cancelar
+            </Button>
+            <Button onClick={close}>Añadir contacto</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      {question}
+    </>
+  );
+}
+
+/** Con el nombre escrito, la equis, Esc, Cancelar y el clic fuera preguntan antes de perderlo. */
+export const Formulario: Story = { render: () => <AddContact /> };
 
 const CHANGES = [
   ['Horario de verano', 'De 8:00 a 15:00 entre julio y septiembre'],
