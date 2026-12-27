@@ -131,7 +131,7 @@ describe("FilterBar", () => {
 
   const sorts = [{ value: "new", label: "Más recientes" }, { value: "old", label: "Más antiguas" }];
 
-  it("«Vista» junta agrupar, orden y columnas", () => {
+  it("«Vista» junta agrupar y orden", () => {
     const spy = vi.fn();
     render(
       <Harness
@@ -139,11 +139,10 @@ describe("FilterBar", () => {
         fields={[status]}
         groupBys={[{ value: "owner", label: "Responsable" }]}
         sorts={sorts}
-        columns={[{ key: "title", label: "Título" }, { key: "owner", label: "Responsable" }]}
         onChangeSpy={spy}
       />,
     );
-    expect(screen.queryByRole("button", { name: /Agrupar|Orden|Columnas/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Agrupar|Orden/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Vista" }));
     const pick = (section: string, option: string) => fireEvent.click(within(screen.getByRole("group", { name: section })).getByRole("option", { name: option }));
     pick("Agrupar", "Responsable");
@@ -153,8 +152,6 @@ describe("FilterBar", () => {
     pick("Orden", "Más antiguas");
     pick("Orden", "Más antiguas"); // el orden no se puede quitar
     expect(spy).toHaveBeenLastCalledWith(expect.objectContaining({ sort: "old" }));
-    pick("Columnas", "Responsable");
-    expect(spy).toHaveBeenLastCalledWith(expect.objectContaining({ sort: "old", visibleColumns: ["title"] }));
   });
 
   it("con una sola cosa que elegir, el botón lleva su nombre y no «Vista»", () => {
@@ -176,10 +173,12 @@ describe("resolveDateRange", () => {
   it("presets en fecha local", () => {
     expect(resolveDateRange({ preset: "today" }, now)).toEqual({ from: "2026-11-25", to: "2026-11-25" });
     expect(resolveDateRange({ preset: "yesterday" }, now)).toEqual({ from: "2026-11-24", to: "2026-11-24" });
-    expect(resolveDateRange({ preset: "this_week" }, now)).toEqual({ from: "2026-11-23", to: "2026-11-29" });
-    expect(resolveDateRange({ preset: "last_week" }, now)).toEqual({ from: "2026-11-16", to: "2026-11-22" });
+    expect(resolveDateRange({ preset: "last_7d" }, now)).toEqual({ from: "2026-11-19", to: "2026-11-25" });
+    expect(resolveDateRange({ preset: "last_30d" }, now)).toEqual({ from: "2026-10-27", to: "2026-11-25" });
     expect(resolveDateRange({ preset: "this_month" }, now)).toEqual({ from: "2026-11-01", to: "2026-11-30" });
     expect(resolveDateRange({ preset: "last_month" }, now)).toEqual({ from: "2026-10-01", to: "2026-10-31" });
+    expect(resolveDateRange({ preset: "last_12m" }, now)).toEqual({ from: "2025-11-25", to: "2026-11-25" });
+    expect(resolveDateRange({ preset: "this_year" }, now)).toEqual({ from: "2026-01-01", to: "2026-12-31" });
     expect(resolveDateRange({ preset: "custom", from: "2026-01-01" }, now)).toEqual({ from: "2026-01-01", to: undefined });
     expect(resolveDateRange({ preset: "all" }, now)).toEqual({});
   });

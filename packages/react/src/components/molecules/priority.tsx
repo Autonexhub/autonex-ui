@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { Prohibit, WarningCircle } from "@phosphor-icons/react";
 import { cn } from "../../lib/utils";
 import { PropSelect, type PropSelectProps } from "./prop-select";
@@ -29,36 +30,40 @@ export type PriorityLabels = Partial<Record<PriorityKey, string>>;
 
 const labelOf = (k: PriorityKey, labels?: PriorityLabels) => labels?.[k] ?? PRIORITY_META[k].label;
 
+/** El dibujo de un nivel, sin texto: lo comparten la prioridad y la gravedad. */
+export function LevelMark({ level, size, className, ...props }: { level: PriorityKey; size: number } & Omit<ComponentProps<"span">, "children" | "style">) {
+  const { color, bars } = PRIORITY_META[level];
+  const inner = Math.round(size * 0.62);
+
+  return (
+    <span
+      className={cn("inline-flex shrink-0 items-center justify-center rounded-[5px] border", className)}
+      style={{ borderColor: color, width: size, height: size }}
+      {...props}
+    >
+      {/* El color va en cada trazo: así no lo pierde al resaltar la opción en un menú. */}
+      {level === "urgent" && <WarningCircle size={inner} weight="bold" color={color} />}
+      {level === "none" && <Prohibit size={inner} weight="bold" color={color} />}
+      {bars > 0 && (
+        <svg width={inner} height={inner} viewBox="0 0 12 12" aria-hidden="true">
+          {[0, 1, 2].map((i) => (
+            <rect key={i} x={1.5 + i * 3.5} y={9 - (i + 1) * 2.5} width={2} height={(i + 1) * 2.5} rx={0.6}
+              fill={color} opacity={i < bars ? 1 : 0.25} />
+          ))}
+        </svg>
+      )}
+    </span>
+  );
+}
+
 export function PriorityIcon({ priority, size = 20, className, labels }: {
   priority: Priority | PriorityKey | null;
   size?: number;
   className?: string;
   labels?: PriorityLabels;
 }) {
-  const key: PriorityKey = priority === null ? "none" : (priority as PriorityKey);
-  const meta = PRIORITY_META[key];
-  const inner = Math.round(size * 0.62);
-
-  return (
-    <span
-      role="img"
-      aria-label={`Prioridad: ${labelOf(key, labels)}`}
-      className={cn("inline-flex shrink-0 items-center justify-center rounded-[5px] border", className)}
-      style={{ borderColor: meta.color, width: size, height: size }}
-    >
-      {/* El color va en cada trazo: así no lo pierde al resaltar la opción en un menú. */}
-      {key === "urgent" && <WarningCircle size={inner} weight="bold" color={meta.color} />}
-      {key === "none" && <Prohibit size={inner} weight="bold" color={meta.color} />}
-      {meta.bars > 0 && (
-        <svg width={inner} height={inner} viewBox="0 0 12 12" aria-hidden="true">
-          {[0, 1, 2].map((i) => (
-            <rect key={i} x={1.5 + i * 3.5} y={9 - (i + 1) * 2.5} width={2} height={(i + 1) * 2.5} rx={0.6}
-              fill={meta.color} opacity={i < meta.bars ? 1 : 0.25} />
-          ))}
-        </svg>
-      )}
-    </span>
-  );
+  const key: PriorityKey = priority ?? "none";
+  return <LevelMark level={key} size={size} className={className} role="img" aria-label={`Prioridad: ${labelOf(key, labels)}`} />;
 }
 
 /** Elegir la prioridad: `PropSelect` con el icono de cada una. Sin `trigger`, el botón es el propio icono. */

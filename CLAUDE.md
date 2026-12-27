@@ -1,6 +1,6 @@
 # Autonex UI
 
-Los componentes de las aplicaciones de Autonex. Qué es, cómo se trabaja y cómo se publica: [README.md](README.md). Con qué pieza se hace cada cosa: [Reglas.mdx](apps/storybook/stories/0-Foundations/Reglas.mdx).
+Los componentes de las aplicaciones de Autonex. Qué es, cómo se trabaja y cómo se publica: [README.md](README.md). Con qué pieza se hace cada cosa: [Reglas.mdx](apps/storybook/stories/0-Normas/Reglas.mdx).
 
 ## Antes de tocar un componente
 
@@ -15,7 +15,7 @@ Un cambio en un original lleva un comentario `Autonex:` que dice por qué, y lue
 - Desde fuera, `className` solo coloca: ni color, ni esquinas, ni alto, ni letra. Ningún componente trae margen propio.
 - Una etiqueta dice en qué punto está algo; el motivo va al lado, en gris. Nunca un estado por motivo.
 - Textos en español, que se cambian con `labels`. Cifras y fechas, con `lib/format.ts`.
-- En Storybook, cada estado sale una sola vez. Las ventanas y los menús salen abiertos (`stories/open-story.tsx`).
+- En Storybook, cada estado sale una sola vez, y lo que se parece comparte página: el mismo `title` en su fichero, y el nombre de la pieza delante en el de cada ejemplo. Las ventanas y los menús salen abiertos (`stories/open-story.tsx`).
 - `src/norma.test.ts` vigila la letra, el contraste y los signos que no usamos.
 
 ## Antes de darlo por hecho

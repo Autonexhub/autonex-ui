@@ -1,0 +1,18 @@
+import { Meta } from '@storybook/blocks';
+
+<Meta title="Normas/Movimiento" />
+
+# Movimiento
+
+Se mueve lo que responde a la persona. Una página, una tarjeta o una lista aparecen sin animación.
+
+| Qué se mueve | Cómo |
+|--------------|------|
+| Ventanas, menús y globos | Entran y salen en 0,1 o 0,2 segundos |
+| Acordeones y plegables | Se abren hasta su alto |
+| Lo que está cargando | `Skeleton` late y `Spinner` gira |
+| Rambo IA pensando | El texto del paso en marcha brilla (`shimmer`) |
+| Una gráfica | Se dibuja una vez, en 0,4 segundos |
+
+- Las animaciones son las de shadcn/ui, que vienen con el tema. No se inventan otras.
+- Quien pide menos movimiento en su sistema no ve ninguna. Lo hace el tema.

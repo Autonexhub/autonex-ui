@@ -1,0 +1,26 @@
+import { Meta } from '@storybook/blocks';
+import { TypeScale } from './tokens';
+
+<Meta title="Normas/Tipografía" />
+
+# Tipografía
+
+Todo en Inter. Tres pesos: 400 para leer, 500 para lo que da nombre y 600 solo para títulos y cifras grandes.
+
+<TypeScale
+  styles={[
+    ['Título de página', 'text-2xl font-semibold tracking-tight', '24 px, 600'],
+    ['1.240 €', 'text-2xl font-semibold tabular-nums', '24 px, 600'],
+    ['Título de tarjeta o ventana', 'text-base font-medium', '16 px, 500'],
+    ['Nombre, botón o etiqueta', 'text-sm font-medium', '14 px, 500'],
+    ['Texto', 'text-sm', '14 px, 400'],
+    ['Texto secundario', 'text-sm text-muted-foreground', '14 px, 400'],
+    ['Detalle, fecha u hora', 'text-xs text-muted-foreground', '12 px, 400'],
+    ['código', 'font-mono text-sm', '14 px, 400'],
+  ]}
+/>
+
+- Los componentes ya traen su letra: estas clases son para el texto de la página.
+- Nada por debajo de 12 px, ni en mayúsculas, ni con la letra más separada.
+- Las cifras que se comparan llevan `tabular-nums`, para que las columnas cuadren.
+- Los tamaños siguen a la letra base de la app. Con 15 px en lugar de 16, todo baja a la vez.

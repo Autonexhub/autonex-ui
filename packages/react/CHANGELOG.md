@@ -4,11 +4,11 @@
 
 ### Major Changes
 
-Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma) tal cual, con Tailwind 4 y React 19. [SHADCN.md](https://github.com/autonexhub/autonex-ui/blob/main/packages/react/SHADCN.md) dice cuáles son idénticos y qué cambia en los demás. Lo nuestro se ha rehecho con ellos, y donde dos piezas hacían lo mismo queda una.
+Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma) tal cual, con Tailwind 4 y React 19. [SHADCN.md](https://github.com/autonexhub/autonex-ui/blob/main/packages/react/SHADCN.md) dice cuáles son idénticos y qué cambia en los demás. Lo nuestro se ha rehecho con ellos, y donde dos piezas hacían lo mismo queda una. En Storybook, el menú va por uso y lo que se parece está en la misma página.
 
 #### Para actualizar una aplicación
 
-1. Subir a React 19 y Tailwind 4 y, si la aplicación los usa por su cuenta, a `sonner` 2, `react-day-picker` 10 y `recharts` 3.
+1. Subir a React 19 y Tailwind 4 y, si la aplicación los usa por su cuenta, a `sonner` 2 y `react-day-picker` 10. La librería ya no trae `recharts`.
 2. Cambiar `tailwind.preset` por `@import "@autonexhub/tokens/theme.css"`.
 3. Llamar a `setLocale("es-ES")` al arrancar. Las cifras, las fechas y los calendarios lo siguen: sobran los `locale` sueltos.
 4. Cambiar lo que sale, con las tablas de abajo. Lo que falte lo dice TypeScript.
@@ -41,6 +41,18 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 | `setFinanceLocale`, `getFinanceLocale`, `DEFAULT_EXTRAS_LOCALE` | `setLocale`, `getLocale` |
 | `formatCents`, `formatBp`, `formatMonthShort` y las demás de Finanzas | `formatMoney`, `formatMoneyCents`, `formatNumber`, `formatPercent`, `formatDate`, `formatDay` |
 | `AssistantMessage`, `AssistantThread`, `AssistantThinking`, `AssistantVoiceBar`, `useWordReveal`, `useReducedMotion` | Van dentro de `AssistantChat` |
+| `HoverCard` | `Popover`; para una aclaración corta, `Tooltip` |
+| `Menubar`, `NavigationMenu` | `DropdownMenu` en un botón, y la navegación en `Sidebar` |
+| `Drawer` | `Sheet` |
+| `Carousel`, `AspectRatio`, `InputOTP` | Nada: no se usaban. Para la proporción, `aspect-video` o `aspect-square` |
+| `ChartContainer`, `ChartTooltip`, `ChartLegend` y las demás de `chart` | `AreaChart`, `BarChart`, `DonutChart` o `EChart` |
+| `ConversationOutcomeChart`, `DailyStatsChart` | `AreaChart` o `BarChart` con `series`, dentro de una `Card` |
+| `EmailTimingChart` | `BarChart` |
+| `LanguageDistributionChart` | `DonutChart` |
+| `SectionHeader` | `CardHeader`, con `CardTitle`, `CardDescription` y `CardAction` |
+| `LocationFilter`, `LocationFilterSection`, `DEFAULT_LOCATION_FILTER_LABELS` | `FilterPopover`. `parseLocationFilter` y las demás funciones siguen |
+| `FamilySelect` | `PropSelect` con `size="field"` y `create` |
+| `tabsListVariants` | Nada: `Tabs` tiene una sola forma |
 | `MarginTable`, `MarginCharts` y las demás de márgenes, `VatAccountCard` | Nada: no se usaban |
 | `visiblePeriods`, `cashBridge`, `nextMilestone`, `effectiveCompare` y otras cuentas de Finanzas | Nada: eran de dentro de las gráficas y tablas de antes |
 
@@ -68,10 +80,12 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 | `RapVerdictBadge` | Tres estados. `labels` es `{ states, details }` |
 | `ServiceReviewBadges` | Un solo «Por revisar» con el motivo al lado. Fuera `max` |
 | `PropSelect`, `PrioritySelect` | `trigger` es un elemento, por ejemplo un `Button`. Fuera `searchPlaceholder` en `PrioritySelect` |
+| `Tabs` | `TabsList` ya no tiene `variant` |
+| `FilterBar` | Fuera `columns`, `visibleColumns` y `labels.columns`: las columnas van con `ColumnManager` en `rightSlot`. En las fechas, fuera `this_week` y `last_week` |
+| `DateRangeFilter` | `labels.presets` usa los periodos de `DATE_PRESETS`: `today`, `yesterday`, `last_7d`, `last_30d`, `this_month`, `last_month`, `last_12m` y `this_year` |
 | `KanbanBoard` | Fuera `fadeEdges` y `fadeWidth` |
 | `InvoiceBreakdown` | Fuera `compact` |
 | `PairedBarsChart` | Fuera `barSize` y `band` |
-| `LanguageDistributionChart` | Fuera `total` |
 | `TimeGrid` | `itemStyle` → `itemColor`: el color es una barra dentro del bloque, no su borde |
 | `ToolCallTimeline` | `detailLabel`, `inputLabel` y `outputLabel` van en `labels` |
 
@@ -84,13 +98,16 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 - `Dialog` mide 448 px, no tiene alto máximo ni se desplaza solo. Para uno largo, el ejemplo «Contenido largo» de Storybook.
 - `PopoverContent` separa sus hijos 16 px.
 - `DropdownMenuContent` mide lo que su botón, y 192 px como poco. Con textos largos, `className="w-56"`.
-- `Tabs` sale con fondo gris. Subrayadas, con `variant="line"`.
+- `Tabs` sale con fondo gris, también en lo alto de una página.
 - Botones y buscador miden 36 px, como los campos. Antes, 40.
 - `Avatar` mide 32 px. Antes, 40, que ahora es `size="lg"`.
 - `Label` va en tinta y a 14 px. Antes, gris y a 12.
-- `FilterBar` enseña un filtro y guarda el resto en «Más filtros» (`inlineLimit`). Orden, agrupar y columnas van en «Vista». Ya no trae margen debajo.
+- `FilterBar` enseña un filtro y guarda el resto en «Más filtros» (`inlineLimit`). Orden y agrupar van en «Vista». Ya no trae margen debajo.
 - `Toaster` pinta los avisos como `Alert`: enteros de color suave, sin borde y con sus esquinas.
 - `Toaster` coge el tema de `next-themes`. Sin su `ThemeProvider` sigue al ordenador, no a la aplicación: pásale `theme`.
+- En `DateRangeFilter` ningún periodo pasa de hoy: «Este año» llegaba a fin de año.
+- `FilterPopover` con `showValue` nombra dos opciones y «y N más», sin el número. Antes, todas.
+- `SeverityBadge` lleva el dibujo de `PriorityIcon`.
 - Los colores de las gráficas son otros y van en otro orden.
 - En `AssistantChat`, la pregunta nueva se coloca arriba en lugar de bajar siempre al final.
 
@@ -109,12 +126,8 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 | `CashFlowChart` | `lowAnnotation`, `breachWeek`, `breachMonth` | `chart`, `balanceForecast`, `low`, `breach` |
 | `CashOverviewChart` | `cashScenarios` | `chart` |
 | `CashPeriodDetail` | `estimatedShort` | `estimated` |
-| `ConversationOutcomeChart` | `title`, `calls`, `tooltipCount`, `infoAbout` | `chart`, `conversations` |
 | `ConversionFunnelChart` | `title`, `dropoffReason`, `conversionRate`, `dropoffLabel` | `chart`, `count`, `share`, `dropoff`, `reasons`, `total` |
-| `DailyStatsChart` | `seriesCalls`, `seriesCost`, `seriesBookings`, `costPerConv`, `avgCallsPerDay`, `avgDuration`, `selectMetric` | `calls`, `bookings`, `cost`, `callsTitle`, `callsAndBookingsTitle`, `costTitle`, `costPerConversation`, `callsPerDay`, `duration` |
 | `EditableNameTable` | | `editAria` |
-| `EmailTimingChart` | `tooltipSent`, `tooltipFailed` | `hours`, `days`, `sent`, `failed` |
-| `FamilySelect` | | `search` |
 | `FamilyServiceMatrix` | `expand`, `collapse` | |
 | `FileCard` | `preview` | `actions` |
 | `FilterBar` | `groupBy`, `none`, `from`, `to`, `pickDate` | `view`, `group`, `dateOperators` |
@@ -122,7 +135,6 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 | `ForecastDrivers` | `overridden`, `editFixed` | `hint`, `edit` |
 | `ForecastTable` | | `mrr`, `ebitda` |
 | `IntegrationStatusBadge` | `unconfigured` | |
-| `LanguageDistributionChart` | `title` | `chart`, `others` |
 | `LocationMultiSelect` | | `name`, `noResults` |
 | `MandateStatus` | `summary` | `revoked` |
 | `MeetingRecordingCard` | | `done`, `pending` |

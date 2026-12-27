@@ -32,6 +32,14 @@ describe("estados de una integración", () => {
     render(<IntegrationDetailHeader {...servicio} state="connected" />)
     expect(screen.getByText(servicio.description).className).not.toMatch(/\bline-clamp-\d/)
   })
+
+  it("en su página y en el aviso, el texto guarda un ancho y es el botón el que baja", () => {
+    const { rerender } = render(<IntegrationDetailHeader {...servicio} state="connected" actions={<button>Documentación</button>} />)
+    const texto = () => screen.getByText(servicio.description).closest("[data-slot=item-content]")!.className
+    expect(texto()).toMatch(/\bbasis-/)
+    rerender(<IntegrationPrompt title="Conecta Fathom" description={servicio.description} actionLabel="Conectar" onAction={() => {}} />)
+    expect(texto()).toMatch(/\bbasis-/)
+  })
 })
 
 describe("abrir una integración", () => {

@@ -1,0 +1,81 @@
+import { Meta } from '@storybook/blocks';
+import { Choice, Choices } from './ventanas';
+
+<Meta title="Normas/Ventanas y menús" />
+
+# Ventanas y menús
+
+### ¿Hay que parar? Ventana. ¿Se sigue con la página? Panel.
+
+<Choices>
+  <Choice
+    piece="window"
+    name="Ventana"
+    when="Se para, se contesta y se sigue. Una pregunta, o hasta 4 campos."
+    examples={['Borrar un contacto', 'Añadir un contacto', 'Crear una lista']}
+  />
+  <Choice
+    piece="panel"
+    name="Panel"
+    when="Se mira o se rellena con la lista delante. El detalle de una fila, o más de 4 campos."
+    examples={['Ver una conversación', 'Añadir a alguien al equipo', 'Registrar una ausencia']}
+  />
+  <Choice
+    piece="menu"
+    name="Menú"
+    when="Se elige y listo. Una acción o un ajuste pequeño, junto a su botón."
+    examples={['Editar', 'Ordenar', 'Filtrar por estado']}
+  />
+  <Choice
+    piece="page"
+    name="Página"
+    when="No cabe en un panel de 560 px, o se va a estar un buen rato."
+    examples={['Editor de correos', 'Herramienta de un agente']}
+  />
+</Choices>
+
+## Si dudas
+
+Se pregunta en este orden y vale el primer sí.
+
+1. ¿Es elegir una acción o cambiar un ajuste pequeño? **Menú.**
+2. ¿Hay que contestar antes de seguir, o son hasta 4 campos? **Ventana.**
+3. ¿Es el detalle de una fila, o un formulario más largo? **Panel.**
+4. ¿No cabe en 560 px, sin ampliar? **Página.**
+
+Rambo no es ninguno de los cuatro: es parte de la estructura y no tapa la página.
+
+## Cómo es cada uno
+
+| | Ventana | Panel |
+|---|---------|-------|
+| Componente | [`Dialog`](?path=/docs/avisos-y-ventanas-dialog--docs); si es una pregunta, [`AlertDialog`](?path=/docs/avisos-y-ventanas-dialog--docs) | [`Sheet`](?path=/docs/avisos-y-ventanas-sheet--docs) con `modal={false}` y `SheetContent` con `inline` |
+| Ancho | 448 px | 440 px para rellenar, 560 px (`size="lg"`) para leer. Quien lo use puede ampliarlo hasta 960 px |
+| Dónde | En el centro de la pantalla | A la derecha, dentro de la página y a 8 px de su borde |
+| Lo de detrás | Con velo: no se puede tocar | Sin velo: la lista sigue funcionando y la fila abierta queda marcada |
+| Botones | Abajo a la derecha: Cancelar y la acción | Igual, siempre a la vista |
+| Cómo se cierra | Equis, Esc, Cancelar o clic fuera. Una pregunta, solo contestando | Equis, Esc, Cancelar o clic fuera. Otra fila cambia lo que enseña |
+| En el móvil | En el centro | Toda la pantalla |
+
+## Que esté completo
+
+- Un título que nombra lo que se va a hacer y, si ayuda, una línea gris debajo. El botón repite el verbo: «¿Borrar el contacto?» y «Borrar», nunca «Aceptar».
+- Un formulario largo va por secciones, con `FieldSet` y `FieldLegend`. Lo que no se entiende solo lleva su línea de ayuda.
+- Se desplaza lo del medio. El título y los botones no se mueven.
+- Mientras carga, el panel ya enseña lo que sabe la fila y el resto en `Skeleton`.
+- Al salir con algo escrito, pregunta «¿Salir sin guardar?».
+
+## Y además
+
+- No se abre una ventana desde otra, ni un formulario encima de un panel. Encima solo puede salir una pregunta.
+- Lo que borra va en rojo (`variant="destructive"`) y siempre pregunta antes. Si se puede deshacer, no pregunta: lo hace y ofrece «Deshacer».
+- El espacio, el ancho y el tamaño del título son los del componente: no se cambian en cada página.
+
+## Los menús y los avisos
+
+| Pieza | Para qué | Cómo se cierra |
+|-------|----------|----------------|
+| [`DropdownMenu`](?path=/docs/acciones-dropdownmenu--docs) | Una lista de acciones o de opciones | Al elegir o al pulsar fuera |
+| [`Popover`](?path=/docs/avisos-y-ventanas-popover--docs) | Ajustar algo pequeño, con campos | Al pulsar fuera |
+| [`Tooltip`](?path=/docs/avisos-y-ventanas-tooltip--docs) | El nombre de un botón que solo tiene icono | Al apartar el ratón |
+| [`Sonner`](?path=/docs/avisos-y-ventanas-alert--docs) | Confirmar algo que ya ha pasado: «Cambios guardados» | Solo, a los pocos segundos |

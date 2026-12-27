@@ -176,6 +176,8 @@ export interface FilterPopoverProps<V extends string | number = string> extends 
   icon?: ReactNode;
   /** Enseñar en el botón lo elegido («Tarifa: Abonado») en lugar del número. Por defecto, solo con `required`. */
   showValue?: boolean;
+  /** Con más de dos elegidas, el botón nombra dos: «Serrano, Santander y 2 más». */
+  summaryMore?: (names: string, count: number) => string;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   align?: "start" | "center" | "end";
@@ -191,6 +193,7 @@ export function FilterPopover<V extends string | number = string>({
   label,
   icon,
   showValue,
+  summaryMore = (names, count) => `${names} y ${count} más`,
   open: openProp,
   onOpenChange,
   align = "start",
@@ -202,7 +205,8 @@ export function FilterPopover<V extends string | number = string>({
   const open = openProp ?? openState;
   const setOpen = onOpenChange ?? setOpenState;
   const { options, selected, required } = list;
-  const chosen = options.filter((o) => selected.includes(o.id));
+  const names = options.filter((o) => selected.includes(o.id)).map((o) => o.label);
+  const summary = names.length > 2 ? summaryMore(names.slice(0, 2).join(", "), names.length - 2) : names.join(", ");
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -210,8 +214,8 @@ export function FilterPopover<V extends string | number = string>({
         <FilterTrigger
           icon={icon}
           label={label}
-          count={selected.length}
-          value={(showValue ?? required) && chosen.length > 0 ? chosen.map((o) => o.label).join(", ") : undefined}
+          count={showValue ? undefined : selected.length}
+          value={((showValue ?? required) && summary) || undefined}
           active={!required && selected.length > 0}
           disabled={disabled}
           className={className}

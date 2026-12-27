@@ -44,18 +44,14 @@ export type {
 } from "./service-prices"
 
 export {
-  FamilySelect,
   ServicePriceEditor,
   ServicePriceIssues,
   ServiceReviewBadges,
-  DEFAULT_FAMILY_SELECT_LABELS,
   DEFAULT_SERVICE_PRICE_EDITOR_LABELS,
   DEFAULT_SERVICE_PRICE_ISSUES_LABELS,
   DEFAULT_SERVICE_REVIEW_LABELS,
 } from "./services"
 export type {
-  FamilySelectProps,
-  FamilySelectLabels,
   ServicePriceEditorProps,
   ServicePriceEditorLabels,
   PriceIssueRow,
