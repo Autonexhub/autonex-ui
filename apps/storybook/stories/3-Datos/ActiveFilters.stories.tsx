@@ -56,7 +56,7 @@ export const ActiveFiltersEditable: Story = {
           onSelect={setLast}
           isSelectable={(id) => id !== 'status:draft'}
         />
-        <p className="text-xs text-muted-foreground">Abierto: {last ?? '—'}</p>
+        {last && <p className="text-xs text-muted-foreground">Aquí se abre el filtro «{filters.find((f) => f.id === last)?.label}».</p>}
       </div>
     );
   },

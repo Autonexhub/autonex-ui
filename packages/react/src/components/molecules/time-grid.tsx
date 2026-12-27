@@ -14,7 +14,8 @@ import { cn } from '../../lib/utils';
  *  - Solo presentación: qué pinta cada bloque lo decide la página (`renderItem`).
  */
 
-const PX_PER_MIN = 1.1;
+/** Lo que mide un minuto: en media hora caben dos líneas de 12 px. */
+const PX_PER_MIN = 1.3;
 const DROP_STEP = 5;
 const SELECT_STEP = 15;
 
@@ -97,14 +98,14 @@ export function TimeGrid<T>({
   };
 
   return (
-    <div className={cn('overflow-x-auto', className)}>
+    <div className={cn('overflow-x-auto pb-2', className)}>
       <div className="flex min-w-max">
         {/* time axis */}
         <div className="sticky left-0 z-10 w-12 shrink-0 bg-background">
           <div className="h-10" />
           <div className="relative" style={{ height }}>
             {hours.map((m) => (
-              <div key={m} className="absolute -translate-y-1/2 pr-1 text-right text-[10px] tabular-nums text-muted-foreground"
+              <div key={m} className="absolute -translate-y-1/2 pr-1 text-right text-xs tabular-nums text-muted-foreground"
                 style={{ top: (m - startMin) * PX_PER_MIN, width: '100%' }}>
                 {String(Math.floor(m / 60)).padStart(2, '0')}:00
               </div>
@@ -121,7 +122,7 @@ export function TimeGrid<T>({
               <div key={col.key} className="min-w-34 flex-1 border-l border-border">
                 <div className={cn('flex h-10 flex-col items-center justify-center border-b border-border px-1', col.highlight && 'bg-accent/40')}>
                   <span className="truncate text-xs font-medium">{col.label}</span>
-                  {col.sub && <span className="truncate text-[10px] text-muted-foreground">{col.sub}</span>}
+                  {col.sub && <span className="truncate text-xs text-muted-foreground">{col.sub}</span>}
                 </div>
                 <div
                   data-column={col.key}
@@ -185,12 +186,11 @@ export function TimeGrid<T>({
                     const hovered = hoveredId === s.id;
                     const draggable = isDraggable ? isDraggable(item) : !!onDropAt;
                     const color = itemColor?.(item);
-                    // On hover, grow down (auto height) and rightward to the column edge, raise above neighbours. The shadow
-                    // stays shadow-xs: what Planning has always shown (its shadow-md lost to CSS order).
+                    // On hover, grow down (auto height) and rightward to the column edge, raise above neighbours.
                     return (
                       <div
                         key={s.id}
-                        className={cn('absolute cursor-pointer rounded-xl border border-border bg-card px-1.5 py-1 text-[11px] leading-tight shadow-xs', color && 'pl-3',
+                        className={cn('absolute cursor-pointer rounded-xl border border-border bg-card px-1.5 py-0.5 text-xs leading-tight', color && 'pl-3',
                           itemClassName?.(item), hovered ? 'z-30 overflow-visible ring-1 ring-primary' : 'overflow-hidden')}
                         style={{
                           top,
@@ -211,14 +211,14 @@ export function TimeGrid<T>({
                     );
                   })}
                   {selecting && (
-                    <div data-testid="time-grid-selection" className="pointer-events-none absolute left-0.5 right-0.5 z-20 rounded-xl border border-primary bg-primary/10 px-1 text-[10px] font-medium tabular-nums text-primary"
+                    <div data-testid="time-grid-selection" className="pointer-events-none absolute left-0.5 right-0.5 z-20 rounded-xl border border-primary bg-primary/10 px-1 text-xs font-medium tabular-nums text-primary"
                       style={{ top: (selecting.from - startMin) * PX_PER_MIN, height: (selecting.to - selecting.from) * PX_PER_MIN }}>
                       {label(selecting.from)}–{label(selecting.to)}
                     </div>
                   )}
                   {indicator?.col === col.key && (
                     <div className="pointer-events-none absolute left-0 right-0 z-20 flex items-center" style={{ top: (indicator.min - startMin) * PX_PER_MIN }}>
-                      <span className="rounded-full bg-primary px-1 text-[10px] font-medium tabular-nums text-primary-foreground">{label(indicator.min)}</span>
+                      <span className="rounded-full bg-primary px-1 text-xs font-medium tabular-nums text-primary-foreground">{label(indicator.min)}</span>
                       <div className="h-0.5 flex-1 bg-primary" />
                     </div>
                   )}

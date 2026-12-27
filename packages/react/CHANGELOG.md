@@ -110,6 +110,8 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 - En `DateRangeFilter` ningún periodo pasa de hoy: «Este año» llegaba a fin de año.
 - `FilterPopover` con `showValue` nombra dos opciones y «y N más», sin el número. Antes, todas.
 - `SeverityBadge` lleva el dibujo de `PriorityIcon`.
+- En `TimeGrid` la letra es de 12 px y cada minuto mide 1,3 px (antes, 1,1): la rejilla es más alta. Los bloques van sin sombra.
+- `TopicsBubbleChart` no escribe nombres por debajo de 12 px: los que no caben salen al acercar o al pasar por encima.
 - Los colores de las gráficas son otros y van en otro orden.
 - En `AssistantChat`, la pregunta nueva se coloca arriba en lugar de bajar siempre al final.
 
