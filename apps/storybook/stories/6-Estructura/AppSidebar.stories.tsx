@@ -17,24 +17,31 @@ Las dos barras de la app, como el bloque \`sidebar-09\` de shadcn. La primera el
 páginas, con las piezas de siempre (\`SidebarGroup\`, \`SidebarGroupLabel\`, \`SidebarMenu\`):
 
 \`\`\`tsx
-<AppSidebar workspace={<WorkspaceSwitcher … />} sections={[base, soluciones]} footerSections={[ajustes]} account={<UserMenu … />} title="Técnicos">
-  <SidebarGroup>
-    <SidebarGroupLabel className="gap-2"><CalendarCheckIcon />Día a día</SidebarGroupLabel>
-    <SidebarMenu>
-      <SidebarNavItem href="…" label="Planificación" active bookmarkable />
-    </SidebarMenu>
-  </SidebarGroup>
-</AppSidebar>
+const tecnicos = {
+  id: 'tecnicos', label: 'Técnicos', icon: IdentificationCardIcon, active: true, onSelect: …,
+  pages: (
+    <SidebarGroup>
+      <SidebarGroupLabel className="gap-2"><CalendarCheckIcon />Día a día</SidebarGroupLabel>
+      <SidebarMenu>
+        <SidebarNavItem href="…" label="Planificación" active bookmarkable />
+      </SidebarMenu>
+    </SidebarGroup>
+  ),
+};
+
+<AppSidebar workspace={<WorkspaceSwitcher … />} sections={[base, [tecnicos]]} footerSections={[ajustes]} account={<UserMenu … />} />
 \`\`\`
 
 - **La primera barra** empieza por el logo del cliente, que es el selector de organización. Cada sección lleva siempre su nombre, en
   una palabra corta. Primero, lo común a todos; bajo la línea, las soluciones de
   cada cliente; al pie, Ajustes y el usuario.
 - **La segunda** sale con tres páginas o más. Con menos no hay: la página lleva \`Tabs\` si las necesita.
+- **Fijada**, la página le hace sitio. **Suelta**, sale encima al pasar por la sección y se va al salir. Se fija al pulsar una
+  sección, con su botón o con Ctrl+B (⌘B en Mac). La app guarda cómo la deja cada uno (\`open\` de \`AppShell\`).
+- **Con el teclado**, la lista sale al llegar a su sección. La flecha derecha entra en ella y Escape vuelve a la sección.
 - **Los iconos** van en el grupo y sus páginas no llevan. Sin grupos, cada página lleva el suyo.
-- Se pliega con su botón o con Ctrl+B (⌘B en Mac). Plegada, se abre con el botón que sale junto a la miga.
 - En el móvil salen las dos en un panel.
-- Al volver a montarse, la lista sigue por donde iba (\`scrollKey\`). Los enlaces los pinta \`renderLink\`.
+- Al volver a montarse, la lista sigue por donde iba. Los enlaces los pinta \`renderLink\`.
         `,
       },
     },

@@ -82,6 +82,9 @@
   --shadow-lg: 0 0 0 1px var(--shadow-line), 0 4px 12px -2px rgb(0 0 0 / 0.08);
   --shadow-xl: 0 4px 12px -2px rgb(0 0 0 / 0.08);
   --shadow-elev: 0 1px 2px rgba(34, 34, 34, 0.04), 0 2px 8px rgba(34, 34, 34, 0.04);
+
+  /* Lo que entra encima de la página: arranca rápido y frena. */
+  --ease-enter: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 /* Texto escrito por alguien (`prose`): colores del tema en lugar de los grises azulados del plugin, en claro y oscuro. */

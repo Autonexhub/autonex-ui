@@ -19,6 +19,7 @@
 
 #### Opciones nuevas
 
+- `AppSidebar`: la segunda barra se fija y se suelta. Fijada, la página le hace sitio, como hasta ahora. Suelta, sale encima al pasar por una sección, con el ratón o con el teclado, y se va al salir. Cada sección trae sus páginas en `pages` y su nombre completo en `title`; `title` y `children` de la barra siguen valiendo para la abierta. Entre las dos barras hay una línea, y en escritorio ya no sale el botón junto a la miga.
 - `Badge`: variante `critical`, el rojo lleno, por encima de `destructive`.
 - `PropSelect`: `disabled` en cada opción. Se apaga y su motivo (`hint`) se lee entero.
 - `Item`: también se nota al pasar por encima cuando es un botón.
@@ -28,7 +29,7 @@
 #### Textos que ya se pueden cambiar
 
 - `clearLabel` en `ComboboxInput`, `closeLabel` en `DialogContent` y `DialogFooter`, `label` en `SidebarTrigger` y `SidebarRail`, `mobileTitle` y `mobileDescription` en `Sidebar`, y `labels` en `ChannelBadge`.
-- Textos nuevos en `labels`: `breadcrumb` en `AppShell`; `close` en `SidebarBookmarksItem`, `ImageViewerModal`, `ImageCropModal`, `EditableNameTable`, `RecurringCostDialog` y `MilestonesDialog`; `close`, `expand`, `collapse` y `resize` en `AssistantChatsPanel`; y `closeLabel` en el `create` de `PropSelect`.
+- Textos nuevos en `labels`: `pin` en `AppSidebar`, donde `collapse` es ahora «Dejar de fijar la lista»; `breadcrumb` en `AppShell`; `close` en `SidebarBookmarksItem`, `ImageViewerModal`, `ImageCropModal`, `EditableNameTable`, `RecurringCostDialog` y `MilestonesDialog`; `close`, `expand`, `collapse` y `resize` en `AssistantChatsPanel`; y `closeLabel` en el `create` de `PropSelect`.
 
 ## 12.0.1
 

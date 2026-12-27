@@ -12,9 +12,10 @@ import {
 } from "../ui/breadcrumb"
 import { Button } from "../ui/button"
 import { Separator } from "../ui/separator"
-import { SidebarInset, SidebarProvider, SidebarTrigger, useSidebar } from "../ui/sidebar"
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "../ui/sidebar"
 
 export interface AppShellLabels {
+  /** El botón que abre las barras en el móvil. */
   toggleSidebar: string
   /** La miga, para quien usa lector de pantalla. */
   breadcrumb: string
@@ -39,7 +40,10 @@ export interface AppShellProps {
   /** Fuera de la tarjeta: buscador, ventanas… */
   overlays?: ReactNode
 
-  /** La segunda barra está abierta. Sin esto, lo lleva `AppShell`. */
+  /**
+   * La segunda barra está fijada y la página le hace sitio. La app lo guarda: quien la suelta la encuentra suelta al
+   * volver. Sin esto, lo lleva `AppShell`.
+   */
   open?: boolean
   onOpenChange?: (open: boolean) => void
   /** Hay una barra de aviso de 40 px arriba («Estás viendo como…»). */
@@ -62,19 +66,6 @@ export interface AppShellProps {
 
   labels?: Partial<AppShellLabels>
   className?: string
-}
-
-/** Abre la segunda barra. En escritorio solo sale si está plegada, y si la sección tiene una. */
-function OpenPages({ label }: { label: string }) {
-  const { isMobile, open } = useSidebar()
-  if (open && !isMobile) return null
-  return (
-    <SidebarTrigger
-      className="-ml-1 md:hidden md:group-has-data-pages/sidebar-wrapper:inline-flex"
-      label={label}
-      title={label}
-    />
-  )
 }
 
 /**
@@ -118,7 +109,7 @@ export function AppShell({
       {sidebar}
       <SidebarInset data-shell-panel-host="" className="m-2 min-w-0 overflow-hidden rounded-2xl ring-1 ring-sidebar-border md:ml-0">
         <header className="@container/header flex h-12 shrink-0 items-center gap-2 border-b px-4">
-          <OpenPages label={l.toggleSidebar} />
+          <SidebarTrigger className="-ml-1 md:hidden" label={l.toggleSidebar} title={l.toggleSidebar} />
           <Breadcrumb aria-label={l.breadcrumb} className="min-w-0 flex-1">
             <BreadcrumbList className="flex-nowrap">
               {sectionLabel && here !== sectionLabel && (

@@ -1,4 +1,4 @@
-import { useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import {
   AddressBookIcon,
   ArrowLeftIcon,
@@ -470,7 +470,7 @@ export interface AppShellFrameProps {
   page?: string;
   /** El nombre de una ficha: el último tramo de la miga. */
   entity?: string;
-  /** La segunda barra está abierta. */
+  /** La segunda barra está fijada. */
   open?: boolean;
   /** Con varios agentes, el de ahora se cambia en la miga. */
   agents?: boolean;
@@ -478,7 +478,7 @@ export interface AppShellFrameProps {
   assistantPanel?: (close: () => void) => ReactNode;
 }
 
-/** `AppShell` montado como en la app, con datos de ejemplo: se puede navegar, plegar y abrir Rambo. */
+/** `AppShell` montado como en la app, con datos de ejemplo: se puede navegar, soltar la segunda barra y abrir Rambo. */
 export function AppShellFrame({
   children,
   page: initialPage = 'Conversaciones',
@@ -501,22 +501,36 @@ export function AppShellFrame({
     if (sectionOf(next) === 'settings' && section !== 'settings') setBack(page);
     setPage(next);
   };
+  // Entrar en una sección fija su lista, si tiene. Con Rambo abierto no: no cabrían los dos.
   const enter = (id: SectionId) => {
-    goTo(pagesOf(id)[0].label);
-    setOpen(!rambo);
+    if (id !== section) goTo(pagesOf(id)[0].label);
+    if (hasPages(id) && !rambo) setOpen(true);
   };
   const entry = (id: SectionId): AppSidebarSection => ({
     id,
     label: SECTIONS[id].short ?? SECTIONS[id].label,
+    title: SECTIONS[id].label,
     icon: SECTIONS[id].icon,
     badge: SECTIONS[id].badge,
     active: id === section,
-    onSelect: () => (id === section ? setOpen(true) : enter(id)),
+    onSelect: () => enter(id),
+    pages: hasPages(id) && (
+      <DemoPages
+        section={id}
+        active={page}
+        onPick={goTo}
+        back={section === 'settings' ? back : page}
+        bookmarks={bookmarks}
+        setBookmarks={setBookmarks}
+      />
+    ),
   });
-  // Rambo hace sitio plegando la segunda barra, y al cerrarse la devuelve.
+  // Rambo hace sitio soltando la segunda barra, y al cerrarse la deja como estaba.
+  const pinnedBefore = useRef(open);
   const toggleRambo = (next: boolean) => {
     setRambo(next);
-    setOpen(!next);
+    if (next) pinnedBefore.current = open;
+    setOpen(!next && (open || pinnedBefore.current));
   };
 
   return (
@@ -551,22 +565,8 @@ export function AppShellFrame({
             footerSections={[entry('settings')]}
             account={<DemoUser />}
             workspace={<DemoOrganization onSpace={enter} />}
-            title={label}
-            scrollKey={section}
             footer={section !== 'settings' && <QuotaCard view={QUOTA} today={TODAY} />}
-          >
-            {hasPages(section) && (
-              <DemoPages
-                key={section}
-                section={section}
-                active={page}
-                onPick={goTo}
-                back={back}
-                bookmarks={bookmarks}
-                setBookmarks={setBookmarks}
-              />
-            )}
-          </AppSidebar>
+          />
         }
       >
         {first && children ? (

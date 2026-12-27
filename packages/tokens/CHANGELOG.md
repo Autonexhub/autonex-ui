@@ -5,6 +5,7 @@
 ### Minor Changes
 
 - Va con `@autonexhub/react` 12.1.0.
+- `ease-enter`: el ritmo de lo que entra encima de la página.
 
 ## 12.0.1
 
