@@ -7,7 +7,7 @@ Se ven todos en [storybook.autonexhub.es](https://storybook.autonexhub.es). La p
 | Paquete | Qué trae |
 |---------|----------|
 | `@autonexhub/react` | Los componentes |
-| `@autonexhub/tokens` | El tema para Tailwind 4: colores, letra y esquinas, en claro y en oscuro |
+| `@autonexhub/tokens` | El tema para Tailwind 4: colores, letra, esquinas y sombras, en claro y en oscuro |
 
 ## Usarla en una aplicación
 
