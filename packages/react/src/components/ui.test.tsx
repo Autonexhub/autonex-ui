@@ -207,6 +207,11 @@ describe("Alert", () => {
 })
 
 describe("Toaster", () => {
+  it("su zona tiene el nombre en español", () => {
+    render(<Toaster />)
+    expect(screen.getByRole("region", { name: /^Avisos/ })).toBeTruthy()
+  })
+
   it("es un `Alert` que flota: sus esquinas, entero de su color suave y sin borde", async () => {
     render(<Toaster />)
     act(() => void toast.success("Cambios guardados"))

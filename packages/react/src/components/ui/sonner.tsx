@@ -9,6 +9,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
+      // Autonex: cómo se llama su zona para quien no ve la pantalla (el original dice «Notifications»)
+      containerAriaLabel="Avisos"
       // Autonex: el recuadro es el de `Alert`: sus esquinas, entero de su color suave y sin borde, con el icono relleno
       // y el título en el color y el texto en tinta (el original es una caja blanca con borde y las esquinas a 7 px)
       richColors

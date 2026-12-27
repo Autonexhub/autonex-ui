@@ -16,12 +16,12 @@ export const TextareaEstados: Story = {
     <FieldGroup className="w-80">
       <Field>
         <FieldLabel htmlFor="nota">Nota interna</FieldLabel>
-        <Textarea id="nota" placeholder="Prefiere que le llamen por la tarde" />
+        <Textarea id="nota" placeholder="Ej.: prefiere que le llamen por la tarde" />
         <FieldDescription>Solo la ve el equipo, nunca el cliente.</FieldDescription>
       </Field>
       <Field data-invalid>
         <FieldLabel htmlFor="motivo">Motivo de la baja</FieldLabel>
-        <Textarea id="motivo" aria-invalid />
+        <Textarea id="motivo" placeholder="Ej.: se cambia de ciudad" aria-invalid />
         <FieldError>Escribe el motivo.</FieldError>
       </Field>
       <Field data-disabled>

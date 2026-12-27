@@ -48,7 +48,7 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 | sidebar | Con cambios | `mobileTitle` y `mobileDescription`, los textos accesibles del panel del móvil; `label`, el texto accesible del botón que pliega el menú y el de su borde (`SidebarRail`); el hueco de carga va en `bg-sidebar-accent`, porque nuestra barra es del mismo gris que `Skeleton` |
 | skeleton | Idéntico |  |
 | slider | Con cambios | `aria-label` nombra lo que se arrastra, con «mínimo» y «máximo» si son dos (el original lo deja en la caja, donde no se lee) |
-| sonner | Con cambios | el recuadro es el de `Alert`: sus esquinas, entero de su color suave y sin borde, con el icono relleno y el título en el color y el texto en tinta (el original es una caja blanca con borde y las esquinas a 7 px); los botones, como `Button` en `xs`: `outline` el que hace algo y `ghost` el que lo deja; se reexporta `toast` para que la app y el Toaster usen la misma copia de sonner |
+| sonner | Con cambios | cómo se llama su zona para quien no ve la pantalla (el original dice «Notifications»); el recuadro es el de `Alert`: sus esquinas, entero de su color suave y sin borde, con el icono relleno y el título en el color y el texto en tinta (el original es una caja blanca con borde y las esquinas a 7 px); los botones, como `Button` en `xs`: `outline` el que hace algo y `ghost` el que lo deja; se reexporta `toast` para que la app y el Toaster usen la misma copia de sonner |
 | spinner | Idéntico |  |
 | switch | Idéntico |  |
 | table | Idéntico |  |

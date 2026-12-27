@@ -117,12 +117,12 @@ export const Formulario: Story = {
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="contacto-nombre">Nombre y apellidos</FieldLabel>
-          <Input id="contacto-nombre" autoComplete="off" />
+          <Input id="contacto-nombre" autoComplete="off" placeholder="Ej.: Marta Vidal" />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field>
             <FieldLabel htmlFor="contacto-telefono">Teléfono</FieldLabel>
-            <Input id="contacto-telefono" type="tel" placeholder="612 345 678" />
+            <Input id="contacto-telefono" type="tel" placeholder="Ej.: 612 345 678" />
           </Field>
           <Field>
             <FieldLabel htmlFor="contacto-centro">Centro</FieldLabel>
@@ -141,7 +141,7 @@ export const Formulario: Story = {
         </div>
         <Field>
           <FieldLabel htmlFor="contacto-notas">Notas</FieldLabel>
-          <Textarea id="contacto-notas" placeholder="Prefiere que le llamen por la tarde" />
+          <Textarea id="contacto-notas" placeholder="Ej.: prefiere que le llamen por la tarde" />
           <FieldDescription>Solo las ve el equipo.</FieldDescription>
         </Field>
         <Field orientation="horizontal" className="justify-end">

@@ -19,7 +19,7 @@ export const Estados: Story = {
     <FieldGroup className="w-80">
       <Field>
         <FieldLabel htmlFor="correo">Correo electrónico</FieldLabel>
-        <Input id="correo" type="email" placeholder="nombre@empresa.es" />
+        <Input id="correo" type="email" placeholder="Ej.: nora@tuempresa.es" />
         <FieldDescription>Aquí te llegarán las facturas.</FieldDescription>
       </Field>
       <Field data-invalid>

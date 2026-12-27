@@ -286,7 +286,8 @@ export function SortableItem({ id, disabled = false, children }: { id: Id; disab
           if (e.pointerType === "mouse" && !(e.target as Element).closest(WRITING)) grab?.onPointerDown?.(e)
         }}
         data-dragging={isDragging ? "" : undefined}
-        style={{ transform: CSS.Translate.toString(transform), transition }}
+        // Quieta, sin la transición de dnd-kit: anularía la que tenga lo de dentro para su color.
+        style={transform ? { transform: CSS.Translate.toString(transform), transition } : undefined}
         className={cn(
           whole && "select-none",
           copied

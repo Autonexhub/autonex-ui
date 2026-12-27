@@ -143,6 +143,12 @@ describe("SortableGroups", () => {
     expect(onMove.mock.calls).toEqual([[1, "curso", 3]])
   })
 
+  it("quieta, no lleva una transición que anule la de su color, tampoco al llegar otra vez la misma lista", () => {
+    const { rerender } = render(<Board />)
+    rerender(<Board start={{ pendiente: [1, 2], curso: [3, 4], hecha: [] }} />)
+    expect([1, 2, 3, 4].map((id) => card(id).style.transition)).toEqual(["", "", "", ""])
+  })
+
   it("a un grupo vacío, y al final de otro, sin nadie detrás", async () => {
     const onMove = vi.fn()
     render(<Board start={{ pendiente: [1], curso: [], hecha: [] }} onMove={onMove} />)

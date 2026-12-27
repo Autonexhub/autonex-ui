@@ -103,7 +103,7 @@ describe.each(["claro", "oscuro"])("contraste del tema %s", (theme) => {
   const toLinear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
   const fromLinear = (v: number) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055)
 
-  /** Un color del tema, de 0 a 1: «#B3392E», «rgba(179, 57, 46, 0.22)» o un gris, «oklch(0.205 0 0)». */
+  /** Un color del tema, de 0 a 1: «#B3392E», «rgba(179, 57, 46, 0.21)» o un gris, «oklch(0.205 0 0)». */
   const color = (name: string): { rgb: number[]; alpha: number } => {
     const value = new RegExp(`--${name}: ([^;]+);`).exec(rules)?.[1] ?? "no está"
     const hex = /^#(..)(..)(..)$/.exec(value)
@@ -130,13 +130,12 @@ describe.each(["claro", "oscuro"])("contraste del tema %s", (theme) => {
   const surfaces = ["background", "card", "muted"]
   const tint = theme === "claro" ? 10 : 20
   const contrast = (text: string, background: string, on = surfaces) => {
-    const worst = Math.min(
+    return Math.min(
       ...on.map((surface) => {
         const [hi, lo] = [luminance(color(text).rgb), luminance(painted(background, surface))].sort((x, y) => y - x)
         return (hi + 0.05) / (lo + 0.05)
       }),
     )
-    return Math.round(worst * 10) / 10
   }
   it.each(
     [

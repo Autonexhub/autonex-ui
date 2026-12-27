@@ -48,8 +48,8 @@ function Tarifas({ inicial }: { inicial: Tarifa[] }) {
       deleteDescription={(x) => `Se eliminará «${x.name}».`}
       emptyIcon={<TagIcon />}
       emptyTitle="Todavía no hay tarifas"
-      emptyDescription="Crea una para cobrar distinto según el tipo de cliente (ej: Abonado)."
-      namePlaceholder="Ej: Abonado"
+      emptyDescription="Crea una para cobrar distinto según el tipo de cliente (ej.: Abonado)."
+      namePlaceholder="Ej.: Abonado"
       onCreate={async (name) => setItems((p) => [...p, { id: Date.now(), name, is_default: p.length === 0 }])}
       onRename={async (x, name) => setItems((p) => p.map((i) => (i.id === x.id ? { ...i, name } : i)))}
       onDelete={async (x) => setItems((p) => p.filter((i) => i.id !== x.id))}

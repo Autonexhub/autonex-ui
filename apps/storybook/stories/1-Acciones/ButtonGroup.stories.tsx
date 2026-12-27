@@ -70,7 +70,7 @@ export const ButtonGroupConCampo: Story = {
   render: () => (
     <ButtonGroup className="w-80">
       <ButtonGroupText>+34</ButtonGroupText>
-      <Input type="tel" placeholder="612 345 678" aria-label="Teléfono" />
+      <Input type="tel" placeholder="Ej.: 612 345 678" aria-label="Teléfono" />
       <Button variant="outline">Llamar</Button>
     </ButtonGroup>
   ),
