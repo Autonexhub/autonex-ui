@@ -5,10 +5,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { SidebarProvider } from "../ui/sidebar"
 import { TooltipProvider } from "../ui/tooltip"
 import { AppShell } from "./app-shell"
-import { RealmRail } from "./realm-rail"
+import { AppSidebar } from "./app-sidebar"
 import { SidebarBookmarksItem } from "./sidebar-bookmarks"
 import { SidebarNavItem } from "./sidebar-nav-item"
-import { SidebarShell } from "./sidebar-shell"
 import { UserMenu } from "./user-menu"
 
 const inSidebar = (ui: ReactNode) =>
@@ -37,51 +36,48 @@ describe("AppShell", () => {
     expect(within(crumb()).getByText("Lucía Martín").getAttribute("aria-current")).toBe("page")
   })
 
-  it("el botón de la cabecera pliega la lista de módulos, también si la app guarda el estado", () => {
+  it("la segunda barra se pliega desde ella y se abre desde la cabecera, también si la app guarda el estado", () => {
     const onOpenChange = vi.fn()
-    const { container, rerender } = render(
-      <AppShell open onOpenChange={onOpenChange} sidebar={<SidebarShell>módulos</SidebarShell>}>
+    const shell = (open: boolean) => (
+      <AppShell open={open} onOpenChange={onOpenChange} sidebar={<AppSidebar sections={[]}>páginas</AppSidebar>}>
         x
-      </AppShell>,
+      </AppShell>
     )
-    const state = () => container.querySelector("[data-slot=sidebar][data-state]")?.getAttribute("data-state")
-    expect(state()).toBe("expanded")
-    fireEvent.click(screen.getByRole("button", { name: "Mostrar u ocultar el menú" }))
+    const { rerender } = render(shell(true))
+    expect(screen.queryByRole("button", { name: "Mostrar u ocultar el menú" })).toBeNull()
+    fireEvent.click(screen.getByRole("button", { name: "Plegar la lista" }))
     expect(onOpenChange).toHaveBeenCalledWith(false)
-    rerender(
-      <AppShell open={false} onOpenChange={onOpenChange} sidebar={<SidebarShell>módulos</SidebarShell>}>
-        x
-      </AppShell>,
-    )
-    expect(state()).toBe("collapsed")
+    rerender(shell(false))
+    fireEvent.click(screen.getByRole("button", { name: "Mostrar u ocultar el menú" }))
+    expect(onOpenChange).toHaveBeenLastCalledWith(true)
   })
 
-  it("Comentarios y Rambo solo salen si se piden", () => {
-    const onFeedback = vi.fn()
+  it("el botón de Rambo solo sale si se pide y se va con el panel abierto", () => {
     const onAssistantClick = vi.fn()
+    const button = () => screen.queryByRole("button", { name: "Rambo IA" })
     const { rerender } = render(<AppShell pageLabel="Inicio">x</AppShell>)
-    expect(screen.queryByRole("button", { name: "Comentarios" })).toBeNull()
-    expect(screen.queryByRole("button", { name: "Rambo IA" })).toBeNull()
-    rerender(
-      <AppShell pageLabel="Inicio" onFeedback={onFeedback} showAssistantButton onAssistantClick={onAssistantClick}>
+    expect(button()).toBeNull()
+    const shell = (open: boolean) => (
+      <AppShell showAssistantButton onAssistantClick={onAssistantClick} assistantPanelOpen={open} assistantPanel="panel">
         x
-      </AppShell>,
+      </AppShell>
     )
-    fireEvent.click(screen.getByRole("button", { name: "Comentarios" }))
-    fireEvent.click(screen.getByRole("button", { name: "Rambo IA" }))
-    expect(onFeedback).toHaveBeenCalledOnce()
+    rerender(shell(false))
+    fireEvent.click(button()!)
     expect(onAssistantClick).toHaveBeenCalledOnce()
+    rerender(shell(true))
+    expect(button()).toBeNull()
   })
 })
 
-describe("SidebarShell", () => {
+describe("AppSidebar, la segunda barra", () => {
   it("recuerda por dónde iba la lista al volver a montarse, y cada contexto lo suyo", () => {
     const list = (key: string) => (
       <SidebarProvider>
-        <SidebarShell scrollKey={key}>módulos</SidebarShell>
+        <AppSidebar sections={[]} scrollKey={key}>módulos</AppSidebar>
       </SidebarProvider>
     )
-    const content = (c: HTMLElement) => c.querySelector("[data-slot=sidebar-content]") as HTMLElement
+    const content = (c: HTMLElement) => c.querySelector("[data-slot=sidebar-content][role=navigation]") as HTMLElement
     const first = render(list("ops"))
     content(first.container).scrollTop = 120
     fireEvent.scroll(content(first.container))
@@ -141,49 +137,46 @@ describe("SidebarNavItem con apartados", () => {
   })
 })
 
-describe("RealmRail", () => {
-  const realms = [
-    { id: "agents", label: "Agentes IA", icon: House, active: true, onSelect: vi.fn() },
-    { id: "crm", label: "CRM", icon: Users, onSelect: vi.fn() },
+describe("AppSidebar, la primera barra", () => {
+  const sections = [
+    [
+      { id: "agents", label: "Agentes", icon: House, active: true, onSelect: vi.fn() },
+      { id: "clients", label: "Clientes", icon: Users, badge: "3", onSelect: vi.fn() },
+    ],
+    [{ id: "techs", label: "Técnicos", icon: Users, onSelect: vi.fn() }],
   ]
-  const isOpen = () => !screen.getByRole("navigation").querySelector("[data-collapsible=icon]")
 
-  it("se despliega al pasar el ratón, con un momento de espera, y con el teclado", () => {
-    // happy-dom no conoce `:focus-visible`: aquí, como en el navegador al usar el teclado, lo cumple quien tiene el foco.
-    const matches = Element.prototype.matches
-    vi.spyOn(Element.prototype, "matches").mockImplementation(function (this: Element, selector: string) {
-      return selector === ":focus-visible" ? this === document.activeElement : matches.call(this, selector)
-    })
-    vi.useFakeTimers()
-    inSidebar(<RealmRail realms={realms} ariaLabel="Áreas" />)
-    const nav = screen.getByRole("navigation", { name: "Áreas" })
-    expect(isOpen()).toBe(false)
-    fireEvent.mouseEnter(nav)
-    expect(isOpen()).toBe(false)
-    act(() => void vi.advanceTimersByTime(200))
-    expect(isOpen()).toBe(true)
-    fireEvent.mouseLeave(nav)
-    act(() => void vi.advanceTimersByTime(200))
-    expect(isOpen()).toBe(false)
-    act(() => screen.getByRole("button", { name: "CRM" }).focus())
-    expect(isOpen()).toBe(true)
-    vi.useRealTimers()
-    vi.restoreAllMocks()
+  it("enseña el nombre de cada sección, marca la actual y separa los grupos con una línea", () => {
+    const { container } = inSidebar(<AppSidebar sections={sections} />)
+    const nav = screen.getByRole("navigation", { name: "Secciones" })
+    expect(within(nav).getByRole("button", { name: "Agentes" }).getAttribute("aria-current")).toBe("true")
+    fireEvent.click(within(nav).getByRole("button", { name: "Clientes" }))
+    expect(sections[0][1].onSelect).toHaveBeenCalledOnce()
+    expect(within(nav).getByText("3")).toBeTruthy()
+    expect(container.querySelectorAll("[data-slot=sidebar-separator]")).toHaveLength(1)
   })
 
-  it("lleva a cada área y dice en cuál estás", () => {
-    inSidebar(<RealmRail realms={realms} ariaLabel="Áreas" />)
-    fireEvent.click(screen.getByRole("button", { name: "CRM" }))
-    expect(realms[1].onSelect).toHaveBeenCalledOnce()
-    expect(screen.getByRole("button", { name: "Agentes IA" }).getAttribute("aria-current")).toBe("page")
+  it("sin páginas no hay segunda barra ni botón para plegarla", () => {
+    const { rerender } = render(<AppShell sidebar={<AppSidebar sections={sections} title="Agentes" />}>x</AppShell>)
+    expect(screen.queryByRole("button", { name: "Plegar la lista" })).toBeNull()
+    rerender(<AppShell sidebar={<AppSidebar sections={sections} title="Agentes">páginas</AppSidebar>}>x</AppShell>)
+    expect(screen.getByRole("button", { name: "Plegar la lista" })).toBeTruthy()
+    expect(screen.getByRole("navigation", { name: "Agentes" })).toBeTruthy()
   })
 
-  it("la chincheta la deja abierta", () => {
-    const onTogglePin = vi.fn()
-    inSidebar(<RealmRail realms={realms} ariaLabel="Áreas" pinned onTogglePin={onTogglePin} pinLabel="Soltar" />)
-    expect(isOpen()).toBe(true)
-    fireEvent.click(screen.getByRole("button", { name: "Soltar" }))
-    expect(onTogglePin).toHaveBeenCalledOnce()
+  it("en el móvil, el panel se queda abierto si la sección tiene páginas y se cierra si no", () => {
+    window.innerWidth = 390
+    const shell = (pages?: string) => (
+      <AppShell sidebar={<AppSidebar sections={sections} title="Clientes">{pages}</AppSidebar>}>x</AppShell>
+    )
+    const { rerender } = render(shell("páginas"))
+    fireEvent.click(screen.getByRole("button", { name: "Mostrar u ocultar el menú" }))
+    fireEvent.click(screen.getByRole("button", { name: "Agentes" }))
+    rerender(shell("otras"))
+    expect(screen.getByRole("dialog")).toBeTruthy()
+    sections[0][1].onSelect.mockImplementationOnce(() => rerender(shell()))
+    fireEvent.click(screen.getByRole("button", { name: "Clientes" }))
+    expect(screen.queryByRole("dialog")).toBeNull()
   })
 })
 
@@ -204,9 +197,9 @@ describe("SidebarBookmarksItem", () => {
     render(
       <TooltipProvider>
         <SidebarProvider>
-          <SidebarShell>
+          <AppSidebar sections={[]}>
             <SidebarBookmarksItem {...props} />
-          </SidebarShell>
+          </AppSidebar>
         </SidebarProvider>
       </TooltipProvider>,
     )
@@ -251,7 +244,7 @@ describe("UserMenu", () => {
     )
     const open = () => fireEvent.keyDown(screen.getByRole("button", { name: /Lucía Martín/ }), { key: "Enter" })
     open()
-    expect(screen.getByRole("menuitem", { name: "Configuración" }).getAttribute("href")).toBe("/ajustes")
+    expect(screen.getByRole("menuitem", { name: "Mi cuenta" }).getAttribute("href")).toBe("/ajustes")
     fireEvent.keyDown(screen.getByRole("menuitem", { name: "Tema" }), { key: "ArrowRight" })
     expect(screen.getByRole("menuitemradio", { name: "Claro" }).getAttribute("aria-checked")).toBe("true")
     fireEvent.click(screen.getByRole("menuitemradio", { name: "Oscuro" }))

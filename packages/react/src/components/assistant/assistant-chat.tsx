@@ -144,7 +144,7 @@ export function AssistantChat({
 
       <div className={cn("shrink-0 pt-2", compact ? "px-3 pb-3" : "px-10 pb-6")}>
         <div className="mx-auto w-full max-w-3xl">
-          <AssistantComposer onSend={onSend} disabled={thread.pending} autoFocus voice={voice} labels={l} />
+          <AssistantComposer className={cn(compact && "bg-background")} onSend={onSend} disabled={thread.pending} autoFocus voice={voice} labels={l} />
           {composerAddon && <div data-slot="assistant-composer-addon" className="mt-2">{composerAddon}</div>}
           <p className="mt-2 text-center text-xs text-muted-foreground">{l.disclaimer}</p>
         </div>

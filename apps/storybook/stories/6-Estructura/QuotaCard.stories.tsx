@@ -12,7 +12,7 @@ const meta: Meta<typeof QuotaCard> = {
     docs: {
       description: {
         component:
-          'Los minutos que quedan del plan, al pie de `SidebarShell`. Al pulsar, lo consumido este mes. El anillo pasa a ámbar desde el 80 % y a rojo al pasarse.',
+          'Los minutos que quedan del plan, al pie de `AppSidebar`. Al pulsar, lo consumido este mes. El anillo pasa a ámbar desde el 80 % y a rojo al pasarse.',
       },
     },
   },

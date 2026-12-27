@@ -17,9 +17,9 @@ const meta: Meta<typeof AssistantSidePanel> = {
     docs: {
       description: {
         component: `
-**Rambo IA a la derecha de todas las páginas con organización.** Mide 400 px y estrecha la tarjeta de contenido.
+**Rambo IA a la derecha de todas las páginas con organización.** Mide 384 px, se apoya en el gris y estrecha la página.
 
-- Se abre con el botón lila **Rambo IA** de la cabecera o desde el rail y se cierra con la X. Cada navegador recuerda
+- Se abre con el botón **Rambo IA** de la cabecera, que se va mientras está abierto, y se cierra con la X. Cada navegador recuerda
   si estaba abierto.
 - Es el mismo asistente que la página de Rambo IA: al navegar recupera el chat abierto de la organización.
 - No sale en la propia página de Rambo IA, sin organización ni en móvil (allí el botón lleva a la página).
@@ -31,14 +31,14 @@ const meta: Meta<typeof AssistantSidePanel> = {
   decorators: [
     (Story) => (
       <TooltipProvider>
-        <div className="flex h-[720px] justify-end bg-sidebar p-2">
+        <div className="flex h-[720px] justify-end bg-sidebar">
           <Story />
         </div>
       </TooltipProvider>
     ),
   ],
   args: {
-    className: 'h-full w-[400px]',
+    className: 'h-full w-96',
     orgName: 'Gimnasio Norte',
     messages: [],
     active: false,

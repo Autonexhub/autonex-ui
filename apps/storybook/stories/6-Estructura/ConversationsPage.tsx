@@ -60,6 +60,7 @@ const CHANNEL_TABS = [
   ['whatsapp', 'WhatsApp'],
   ['web', 'Web'],
   ['instagram', 'Instagram'],
+  ['facebook', 'Facebook'],
 ];
 
 const StatusBadge = ({ status }: { status: Status }) => <Badge variant={STATUS[status].variant}>{STATUS[status].label}</Badge>;

@@ -1,7 +1,8 @@
 import { CaretUpDownIcon } from "@phosphor-icons/react"
 import { OrganizationAvatar } from "../molecules/organization-avatar"
-import { PropSelect } from "../molecules/prop-select"
-import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarMenuSkeleton } from "../ui/sidebar"
+import { PropSelect, type PropSelectAction } from "../molecules/prop-select"
+import { Button } from "../ui/button"
+import { Skeleton } from "../ui/skeleton"
 
 export interface WorkspaceOrganization {
   id: string
@@ -29,71 +30,57 @@ export interface WorkspaceSwitcherProps {
   /** `false`: se ve el nombre, pero no se puede cambiar. */
   canSwitch?: boolean
   loading?: boolean
+  /** Al pie del menú: los espacios de trabajo del equipo (Admin, Finanzas, DevOps). */
+  actions?: PropSelectAction[]
   labels?: Partial<WorkspaceSwitcherLabels>
 }
 
-/** En la barra, el botón mide lo que el logo y tiene sus esquinas: con las del botón, más redondas, se las recortaría. */
-const onRail = "md:h-8 md:rounded-md md:p-0"
-
-/** La organización en la que estás y, si se puede, cambiar a otra. Va arriba de la barra; plegada, solo el logo. */
+/** La organización en la que estás y, si se puede, cambiar a otra. Es el primer tramo de la miga. */
 export function WorkspaceSwitcher({
   organizations,
   current,
   onSelect,
   canSwitch = true,
   loading = false,
+  actions,
   labels,
 }: WorkspaceSwitcherProps) {
   const l = { ...DEFAULT_WORKSPACE_SWITCHER_LABELS, ...labels }
   const identity = (
     <>
-      <OrganizationAvatar name={current?.name} logoUrl={current?.logoUrl} />
-      <span className="flex-1 truncate font-medium text-foreground">{current?.name ?? l.selectOrg}</span>
+      <OrganizationAvatar name={current?.name} logoUrl={current?.logoUrl} size="sm" />
+      <span className="truncate">{current?.name ?? l.selectOrg}</span>
     </>
   )
 
-  let row
-  if (loading && !current) {
-    row = <SidebarMenuSkeleton showIcon />
-  } else if (!canSwitch) {
-    row = (
-      <SidebarMenuButton asChild size="lg" className={`pointer-events-none ${onRail}`}>
-        <div>{identity}</div>
-      </SidebarMenuButton>
-    )
-  } else {
-    row = (
-      <PropSelect
-        value={current ? { id: current.id, label: current.name } : null}
-        options={organizations.map((o) => ({
-          id: o.id,
-          label: o.name,
-          icon: <OrganizationAvatar name={o.name} logoUrl={o.logoUrl} size="sm" />,
-        }))}
-        onChange={(id) => {
-          const org = organizations.find((o) => o.id === id)
-          if (org) onSelect?.(org)
-        }}
-        allowEmpty={false}
-        emptyLabel={l.selectOrg}
-        ariaLabel={current ? `${l.selectOrg}: ${current.name}` : l.selectOrg}
-        searchThreshold={0}
-        searchPlaceholder={l.search}
-        noResultsLabel={l.noResults}
-        noOptionsLabel={l.noResults}
-        trigger={
-          <SidebarMenuButton type="button" size="lg" className={`data-open:bg-sidebar-accent ${onRail}`}>
-            {identity}
-            <CaretUpDownIcon className="mr-2 ml-auto" />
-          </SidebarMenuButton>
-        }
-      />
-    )
-  }
-
+  if (loading && !current) return <Skeleton className="h-5 w-32" />
+  if (!canSwitch) return <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-foreground">{identity}</span>
   return (
-    <SidebarMenu>
-      <SidebarMenuItem>{row}</SidebarMenuItem>
-    </SidebarMenu>
+    <PropSelect
+      value={current ? { id: current.id, label: current.name } : null}
+      options={organizations.map((o) => ({
+        id: o.id,
+        label: o.name,
+        icon: <OrganizationAvatar name={o.name} logoUrl={o.logoUrl} size="sm" />,
+      }))}
+      onChange={(id) => {
+        const org = organizations.find((o) => o.id === id)
+        if (org) onSelect?.(org)
+      }}
+      allowEmpty={false}
+      emptyLabel={l.selectOrg}
+      ariaLabel={current ? `${l.selectOrg}: ${current.name}` : l.selectOrg}
+      searchThreshold={0}
+      searchPlaceholder={l.search}
+      noResultsLabel={l.noResults}
+      noOptionsLabel={l.noResults}
+      actions={actions}
+      trigger={
+        <Button type="button" variant="ghost" size="sm" className="max-w-full">
+          {identity}
+          <CaretUpDownIcon data-icon="inline-end" />
+        </Button>
+      }
+    />
   )
 }
