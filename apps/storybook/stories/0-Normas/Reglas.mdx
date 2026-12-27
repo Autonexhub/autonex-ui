@@ -75,6 +75,7 @@ Una etiqueta (`Badge`) dice en qué punto está algo. El motivo va al lado o deb
 - Un menú que está a la derecha de la página se abre hacia dentro (`align="end"`).
 - Las pestañas (`Tabs`) son iguales en todas partes: en una página, en una tarjeta y en un panel.
 - Los márgenes los pone `Page`: `px-4 py-6 md:px-10` por fuera y `gap-6` entre bloques. Ningún componente trae margen propio.
+- Lo que se desplaza llega hasta la línea de lo que tiene encima, con su margen dentro (`p-6` en lo que se desplaza, no por fuera). Lo que se queda fijo, como las pestañas de un panel o el buscador de una lista, acaba en una línea (`border-b`). Donde no hay línea, como en una ventana, en un recuadro o sobre el gris, el borde se desvanece con `scroll-fade-y`.
 - Lo que va junto va en una `Card`, y una gráfica, en `ChartCard`. No se mete una tarjeta dentro de otra.
 
 ## Listados

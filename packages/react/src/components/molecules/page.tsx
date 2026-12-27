@@ -11,7 +11,7 @@ export interface PageProps {
   tabs?: ReactNode;
   /** Filtros sueltos (fechas, centro), a la derecha de las pestañas. Si no caben, bajan a la línea siguiente. */
   filters?: ReactNode;
-  /** Ocupa el alto de la ventana: un tablero o una ficha, que se desplazan por dentro. */
+  /** Ocupa el alto de la ventana: un tablero o un calendario, que se desplazan por dentro de su propio marco. */
   fill?: boolean;
   children?: ReactNode;
 }

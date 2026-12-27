@@ -39,6 +39,8 @@
 - `ProfileSkeleton`: donde hay una casilla, dibuja una casilla.
 - `AppShell`: lo que una página pone por encima de lo suyo, como las casillas de una tabla o una columna fija, ya no tapa la segunda barra suelta.
 - `SidebarNavItem`: con chincheta, el nombre tiene más sitio. «Base de conocimientos» se lee entero.
+- Lo que se desplaza ya no se corta a secas: llega a una línea debajo del título de una `KanbanColumn` y del buscador de `AssistantChatsPanel`, y se desvanece también arriba en `AssistantSidePanel`, `TranscriptEvidence` y `QuotaCard`.
+- `KanbanColumn`: con más tarjetas de las que caben, se desplazan en vez de aplastarse.
 
 #### Textos que ya se pueden cambiar
 

@@ -107,7 +107,8 @@ const Turns = React.forwardRef<TranscriptEvidenceHandle, Omit<TranscriptEvidence
 
   return (
     <MessageScroller className={cn("h-auto", className)} style={{ maxHeight }}>
-      <MessageScrollerViewport>
+      {/* Sin línea hasta la que llegar, se desvanece también arriba. El original solo lo hace abajo. */}
+      <MessageScrollerViewport className="scroll-fade-y! [--scroll-fade-mask:initial]!">
         <MessageScrollerContent className="gap-4 p-1">
           {duration != null && (
             <Marker variant="separator">

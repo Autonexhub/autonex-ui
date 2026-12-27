@@ -38,7 +38,14 @@ export function AssistantThread({ messages, pending = false, steps, thinkingWord
   return (
     <MessageScrollerProvider key={messages[0]?.id} autoScroll defaultScrollPosition="last-anchor">
       <MessageScroller>
-        <MessageScrollerViewport aria-label="Mensajes" className={cn("scrollbar-gutter-both", compact ? "px-4" : "px-10")}>
+        <MessageScrollerViewport
+          aria-label="Mensajes"
+          className={cn(
+            "scrollbar-gutter-both",
+            // En el panel la cabecera no tiene línea: también se desvanece arriba. El original solo lo hace abajo.
+            compact ? "scroll-fade-y! px-4 [--scroll-fade-mask:initial]!" : "px-10",
+          )}
+        >
           <MessageScrollerContent
             aria-busy={pending || undefined}
             className={cn("mx-auto w-full max-w-3xl gap-6", compact ? "py-4" : "py-6")}

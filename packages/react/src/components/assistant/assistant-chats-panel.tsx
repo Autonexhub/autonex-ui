@@ -140,7 +140,7 @@ export function AssistantChatsPanel({
             <SheetDescription>{l.privacy}</SheetDescription>
           </SheetHeader>
 
-          <div className="px-6 pt-4 pb-2">
+          <div className="border-b px-6 py-4">
             <InputGroup>
               <InputGroupAddon>
                 <MagnifyingGlassIcon />
@@ -154,7 +154,7 @@ export function AssistantChatsPanel({
             </InputGroup>
           </div>
 
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2.5">
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-2.5">
             {loading && chats.length === 0 ? (
               <ItemGroup aria-hidden="true">
                 {["w-3/4", "w-1/2", "w-2/3"].map((width) => (

@@ -64,12 +64,12 @@ export function KanbanColumn({ title, count, extra, footer, isDropTarget, bodyRe
       )}
       {...rest}
     >
-      <header className="flex h-12 shrink-0 items-center gap-2 px-3">
+      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border/60 px-3">
         {title}
         {count !== undefined && <span className="text-sm text-muted-foreground tabular-nums">{count}</span>}
         {extra && <span className="ml-auto flex shrink-0 items-center gap-1 text-xs text-muted-foreground tabular-nums">{extra}</span>}
       </header>
-      <div ref={bodyRef} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pt-px pb-2">
+      <div ref={bodyRef} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2 *:shrink-0">
         {children}
       </div>
       {footer && (

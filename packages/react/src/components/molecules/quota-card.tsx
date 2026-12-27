@@ -123,7 +123,7 @@ export function QuotaCard({ view: data, today, labels: l = defaultQuotaLabels }:
             {orgs && orgs.length > 0 && (
               <div className="flex min-h-0 flex-col gap-3">
                 <p className="text-muted-foreground">{l.perOrg(orgs.length)}</p>
-                <FieldGroup className="-mr-4 max-h-[40vh] gap-4 overflow-y-auto pr-4">
+                <FieldGroup className="-mr-4 max-h-[40vh] scroll-fade-y scroll-fade-6 gap-4 overflow-y-auto pr-4">
                   {orgs.map((o) => (
                     <QuotaBar
                       key={o.id}
