@@ -85,6 +85,8 @@ interface Page {
 }
 interface Section {
   label: string;
+  /** El nombre en la primera barra, si el de la página es largo. */
+  short?: string;
   icon: SidebarIcon;
   badge?: string;
   /** Con menos de tres páginas no hay segunda barra. */
@@ -110,10 +112,10 @@ export type SectionId =
 /** El menú completo: todo lo que hay hoy en la app, en su sitio nuevo. */
 const SECTIONS: Record<SectionId, Section> = {
   rambo: { label: 'Rambo', icon: RamboIcon, groups: [{ pages: pages('Rambo') }] },
-  conversations: { label: 'Conversaciones', icon: ChatsCircleIcon, groups: [{ pages: pages('Conversaciones') }] },
+  conversations: { label: 'Conversaciones', short: 'Bandeja', icon: ChatsCircleIcon, groups: [{ pages: pages('Conversaciones') }] },
   incidents: {
     label: 'Incidencias',
-    icon: TrayIcon,
+    icon: ListChecksIcon,
     badge: '3',
     groups: [
       {
@@ -504,7 +506,7 @@ export function AppShellFrame({
   };
   const entry = (id: SectionId): AppSidebarSection => ({
     id,
-    label: SECTIONS[id].label,
+    label: SECTIONS[id].short ?? SECTIONS[id].label,
     icon: SECTIONS[id].icon,
     badge: SECTIONS[id].badge,
     active: id === section,
@@ -521,7 +523,6 @@ export function AppShellFrame({
       <AppShell
         open={open}
         onOpenChange={setOpen}
-        workspace={<DemoOrganization onSpace={enter} />}
         sectionLabel={agents && section === 'agents' ? <DemoAgent /> : label}
         pageLabel={page}
         pageHref="#"
@@ -548,7 +549,7 @@ export function AppShellFrame({
             sections={[COMMON.map(entry), SOLUTIONS.map(entry)]}
             footerSections={[entry('settings')]}
             account={<DemoUser />}
-            header={<DemoOrganization onSpace={enter} />}
+            workspace={<DemoOrganization onSpace={enter} />}
             title={label}
             scrollKey={section}
             footer={section !== 'settings' && <QuotaCard view={QUOTA} today={TODAY} />}

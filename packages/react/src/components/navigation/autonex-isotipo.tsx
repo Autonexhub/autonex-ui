@@ -1,10 +1,6 @@
 import type { SVGProps } from "react"
 
-/**
- * Isotipo de Autonex en trazo plano (`currentColor`): las dos formas del
- * logotipo sin su degradado. Es el hueco por defecto del rail cuando no hay
- * selector de organización; la app puede pasar el isotipo oficial por `logo`.
- */
+/** Isotipo de Autonex, en plano: toma el color del texto. En la barra de la app va el logo del cliente, no este. */
 export function AutonexIsotipo(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="250 260 1295 1010" fill="currentColor" role="img" aria-label="Autonex" {...props}>

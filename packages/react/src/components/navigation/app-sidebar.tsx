@@ -15,7 +15,6 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "../ui/sidebar"
-import { AutonexIsotipo } from "./autonex-isotipo"
 import { SidebarArmedContext } from "./sidebar-armed"
 import type { SidebarIcon } from "./sidebar-nav-item"
 
@@ -46,6 +45,8 @@ export const DEFAULT_APP_SIDEBAR_LABELS: AppSidebarLabels = {
 }
 
 export interface AppSidebarProps {
+  /** Arriba del todo: `WorkspaceSwitcher`, con el logo de la organización. */
+  workspace?: ReactNode
   /** La primera barra, en grupos separados por una línea: lo común y, debajo, lo de este cliente. */
   sections: AppSidebarSection[][]
   /** Al pie de la primera barra: Ajustes. */
@@ -58,8 +59,6 @@ export interface AppSidebarProps {
   children?: ReactNode
   /** Al pie de la segunda barra: `QuotaCard`. */
   footer?: ReactNode
-  /** Solo en el móvil, encima de las dos barras: `WorkspaceSwitcher`, que en escritorio va en la cabecera. */
-  header?: ReactNode
   /** Clave con la que se recuerda por dónde iba la lista (p. ej. la sección). */
   scrollKey?: string
   labels?: Partial<AppSidebarLabels>
@@ -68,21 +67,21 @@ export interface AppSidebarProps {
 // La app vuelve a montar la barra en cada página: sin esto, la lista saltaría arriba al pulsar un enlace.
 const scrollPositions = new Map<string, number>()
 
-const RAIL_WIDTH = "6.25rem"
-const FULL_WIDTH = "21.25rem"
+const RAIL_WIDTH = "5rem"
+const FULL_WIDTH = "20rem"
 
 /**
  * Las dos barras de la izquierda, como el bloque `sidebar-09` de shadcn: las secciones, con su nombre siempre a la vista,
  * y las páginas de la sección abierta. Al plegarse queda la primera. En el móvil salen las dos en un panel.
  */
 export function AppSidebar({
+  workspace,
   sections,
   footerSections = [],
   account,
   title,
   children,
   footer,
-  header,
   scrollKey = "default",
   labels,
 }: AppSidebarProps) {
@@ -138,12 +137,8 @@ export function AppSidebar({
 
   const bars = (
     <div className="flex min-h-0 flex-1 overflow-hidden">
-      <nav aria-label={l.sections} className="flex w-25 shrink-0 flex-col">
-        {!isMobile && (
-          <SidebarHeader className="h-14 shrink-0 items-center justify-center">
-            <AutonexIsotipo className="size-5 text-foreground" />
-          </SidebarHeader>
-        )}
+      <nav aria-label={l.sections} className="flex w-20 shrink-0 flex-col">
+        {workspace && <SidebarHeader className="h-14 shrink-0 items-center justify-center">{workspace}</SidebarHeader>}
         <SidebarContent className="gap-0 group-data-[collapsible=icon]:overflow-auto">
           {sections.map((entries, i) => (
             <div key={i} className="contents">
@@ -198,7 +193,6 @@ export function AppSidebar({
         >
           <SheetTitle className="sr-only">{l.menu}</SheetTitle>
           <SheetDescription className="sr-only">{l.menuHint}</SheetDescription>
-          {header && <div className="shrink-0 border-b p-2">{header}</div>}
           {bars}
         </SheetContent>
       </Sheet>

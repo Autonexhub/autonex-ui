@@ -71,9 +71,9 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 | `AreaChart`, `BarChart` | `series` (`key`, `label` y `color`) en lugar de `categories` y `colors`. `label` es obligatoria: la lee el lector de pantalla |
 | `Sparkline` | `stroke` → `color`. Fuera `strokeWidth`, `min` y `max` |
 | `StatCard` | `delta` es `{ text, good }`, y la unidad va en `value` |
-| `AppShell` | `open` y `onOpenChange` en lugar de `isMobile`, `collapsed`, `railPinned` y `onToggleSidebar`. `rail` y `sidebar` son ahora `sidebar`, con `AppSidebar`. La organización va en `workspace` y los botones de la cabecera en `actions`. `onFeedback` pasa a `UserMenu` |
+| `AppShell` | `open` y `onOpenChange` en lugar de `isMobile`, `collapsed`, `railPinned` y `onToggleSidebar`. `rail` y `sidebar` son ahora `sidebar`, con `AppSidebar`. Los botones de la cabecera van en `actions`. `onFeedback` pasa a `UserMenu` |
 | `SidebarNavItem`, `SidebarBookmarksItem`, `QuotaCard`, `WorkspaceSwitcher`, `UserMenu` | Fuera `collapsed` y lo que dependía de él: lo sabe la barra |
-| `UserMenu`, `WorkspaceSwitcher` | `UserMenu` lleva `onFeedback`. `WorkspaceSwitcher` va en la cabecera y admite `actions` al pie de la lista |
+| `UserMenu`, `WorkspaceSwitcher` | `UserMenu` lleva `onFeedback`. `WorkspaceSwitcher` es el logo del cliente, va en `workspace` de `AppSidebar` y admite `actions` al pie de la lista |
 | `ChannelBadge`, `ScoreBadge`, `GateBadge`, `PersonAvatar` | Fuera `size` |
 | `BillingStatusBadge` | Seis estados. Fuera `variant`, y el motivo sale con `detail` |
 | `MandateStatus` | `layout` → `detail` |

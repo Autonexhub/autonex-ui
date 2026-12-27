@@ -21,7 +21,7 @@ El armazón de la app: las barras y Rambo se apoyan en el gris y la página es l
 verdad: cambia de sección, pliega la segunda barra o abre Rambo.
 
 - **\`AppSidebar\`**, las dos barras: las secciones y, si la sección tiene tres páginas o más, sus páginas.
-- **La miga** dice dónde estás y deja cambiar de organización y, en Agentes, de agente. Con la segunda barra plegada, a su
+- **La miga** dice dónde estás y, en Agentes, deja cambiar de agente. Con la segunda barra plegada, a su
   izquierda sale el botón que la abre.
 - **Las acciones** (\`actions\`), siempre a la derecha y en este orden: buscar, probar, publicar y Rambo.
 - **La página** es lo único que se desplaza. Las páginas a toda altura (bandeja, tablero) usan \`h-full\`, nunca \`100vh\`.

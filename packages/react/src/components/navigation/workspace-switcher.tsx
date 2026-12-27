@@ -27,7 +27,7 @@ export interface WorkspaceSwitcherProps {
   /** La organización en la que estás. */
   current?: WorkspaceOrganization | null
   onSelect?: (org: WorkspaceOrganization) => void
-  /** `false`: se ve el nombre, pero no se puede cambiar. */
+  /** `false`: se ve el logo, pero no se puede cambiar. */
   canSwitch?: boolean
   loading?: boolean
   /** Al pie del menú: los espacios de trabajo del equipo (Admin, Finanzas, DevOps). */
@@ -35,7 +35,7 @@ export interface WorkspaceSwitcherProps {
   labels?: Partial<WorkspaceSwitcherLabels>
 }
 
-/** La organización en la que estás y, si se puede, cambiar a otra. Es el primer tramo de la miga. */
+/** El logo de la organización en la que estás, o sus iniciales, y al pulsarlo la lista para cambiar. Va arriba de `AppSidebar`. */
 export function WorkspaceSwitcher({
   organizations,
   current,
@@ -46,15 +46,17 @@ export function WorkspaceSwitcher({
   labels,
 }: WorkspaceSwitcherProps) {
   const l = { ...DEFAULT_WORKSPACE_SWITCHER_LABELS, ...labels }
-  const identity = (
-    <>
-      <OrganizationAvatar name={current?.name} logoUrl={current?.logoUrl} size="sm" />
-      <span className="truncate">{current?.name ?? l.selectOrg}</span>
-    </>
-  )
+  const name = current?.name ?? l.selectOrg
+  const logo = <OrganizationAvatar name={current?.name} logoUrl={current?.logoUrl} />
 
-  if (loading && !current) return <Skeleton className="h-5 w-32" />
-  if (!canSwitch) return <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-foreground">{identity}</span>
+  if (loading && !current) return <Skeleton className="size-8" />
+  if (!canSwitch) {
+    return (
+      <span role="img" aria-label={name} title={name}>
+        {logo}
+      </span>
+    )
+  }
   return (
     <PropSelect
       value={current ? { id: current.id, label: current.name } : null}
@@ -76,9 +78,9 @@ export function WorkspaceSwitcher({
       noOptionsLabel={l.noResults}
       actions={actions}
       trigger={
-        <Button type="button" variant="ghost" size="sm" className="max-w-full">
-          {identity}
-          <CaretUpDownIcon data-icon="inline-end" />
+        <Button type="button" variant="ghost" title={name} className="gap-1 px-1.5">
+          {logo}
+          <CaretUpDownIcon />
         </Button>
       }
     />

@@ -42,9 +42,7 @@ export interface AppShellProps {
   /** Hay una barra de aviso de 40 px arriba («Estás viendo como…»). */
   impersonating?: boolean
 
-  /** El primer tramo de la miga: `WorkspaceSwitcher`. En una pantalla estrecha no sale. */
-  workspace?: ReactNode
-  /** Después, la sección, la página y, en una ficha, su nombre. La sección puede ser un selector, como el de agente. */
+  /** La miga: la sección, la página y, en una ficha, su nombre. La sección puede ser un selector, como el de agente. */
   sectionLabel?: ReactNode
   pageLabel?: string
   /** La lista a la que se vuelve desde una ficha. */
@@ -89,7 +87,6 @@ export function AppShell({
   open,
   onOpenChange,
   impersonating = false,
-  workspace,
   sectionLabel,
   pageLabel,
   pageHref,
@@ -121,12 +118,6 @@ export function AppShell({
           <OpenPages label={l.toggleSidebar} />
           <Breadcrumb className="min-w-0 flex-1">
             <BreadcrumbList className="flex-nowrap">
-              {workspace && (
-                <>
-                  <BreadcrumbItem className="-mr-2 -ml-2 hidden min-w-0 shrink-0 @xl/header:block">{workspace}</BreadcrumbItem>
-                  {here && <BreadcrumbSeparator className="hidden @xl/header:block" />}
-                </>
-              )}
               {sectionLabel && here !== sectionLabel && (
                 <>
                   <BreadcrumbItem className={cn("shrink-0", pickable ? "-mx-2" : wide)}>{sectionLabel}</BreadcrumbItem>

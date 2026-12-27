@@ -13,7 +13,7 @@ const meta: Meta<typeof WorkspaceSwitcher> = {
     docs: {
       description: {
         component:
-          'La organización en la que estás, en el primer tramo de la miga (y en el móvil, encima de las barras). Es un `PropSelect`. Al pie (`actions`), los espacios de trabajo del equipo. Quién puede cambiar (`canSwitch`) y adónde lleva (`onSelect`) lo decide la app.',
+          'El logo de la organización en la que estás, o sus iniciales, arriba de `AppSidebar`. Al pulsarlo se cambia a otra. Es un `PropSelect`. Al pie (`actions`), los espacios de trabajo del equipo. Quién puede cambiar (`canSwitch`) y adónde lleva (`onSelect`) lo decide la app.',
       },
     },
   },
