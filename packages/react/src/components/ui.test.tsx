@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Calendar } from "./ui/calendar"
 import { DatePicker } from "./molecules/date-picker"
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "./ui/dialog"
@@ -105,6 +105,8 @@ describe("DatePicker", () => {
 })
 
 describe("panel sin velo", () => {
+  beforeEach(() => localStorage.clear())
+  const width = () => screen.getByRole("dialog").style.getPropertyValue("--panel-width")
   const panel = (size?: "lg") => {
     render(
       <Sheet open modal={false}>
@@ -118,11 +120,40 @@ describe("panel sin velo", () => {
 
   it("mide 440 px para rellenar y 560 para leer, y en el móvil ocupa toda la pantalla", () => {
     const form = panel()
-    expect(form).toContain("md:data-[side=right]:w-110")
+    expect(width()).toBe("440px")
     expect(form).toContain("data-[side=right]:w-full")
     expect(form).not.toContain("data-[side=right]:w-3/4")
     cleanup()
-    expect(panel("lg")).toContain("md:data-[side=right]:w-140")
+    panel("lg")
+    expect(width()).toBe("560px")
+  })
+
+  it("se amplía con su botón y lo recuerda la próxima vez, sin mezclar los dos anchos", () => {
+    panel()
+    fireEvent.click(screen.getByRole("button", { name: "Ampliar" }))
+    expect(width()).toBe("960px")
+    cleanup()
+    panel("lg")
+    expect(width()).toBe("560px")
+    cleanup()
+    panel()
+    expect(width()).toBe("960px")
+    fireEvent.click(screen.getByRole("button", { name: "Reducir" }))
+    expect(width()).toBe("440px")
+  })
+
+  it("se amplía con las flechas, sin bajar de su ancho ni pasar del máximo", () => {
+    panel()
+    const edge = screen.getByRole("separator", { name: "Ancho del panel" })
+    fireEvent.keyDown(edge, { key: "ArrowRight" })
+    expect(width()).toBe("440px")
+    fireEvent.keyDown(edge, { key: "ArrowLeft" })
+    expect(width()).toBe("480px")
+    fireEvent.keyDown(edge, { key: "End" })
+    fireEvent.keyDown(edge, { key: "ArrowLeft" })
+    expect(edge.getAttribute("aria-valuenow")).toBe("960")
+    fireEvent.keyDown(edge, { key: "Home" })
+    expect(width()).toBe("440px")
   })
 
   it("no tapa la página", () => {

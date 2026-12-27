@@ -80,7 +80,7 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 - `Select`: las opciones van dentro de `SelectGroup`; sueltas, salen pegadas al borde de la lista. El campo mide lo que su texto (en un formulario, `className="w-full"`) y la lista se abre encima de él. Para abrirla debajo, `position="popper"`.
 - `Card` deja 24 px arriba, abajo y entre sus hijos. Lo que iba suelto dentro va en `CardContent`; una tabla, en `TableCard`.
 - `SheetContent` no trae relleno: lo llevan `SheetHeader` y `SheetFooter`, y el cuerpo lo pone con `px-6`.
-- `SheetContent` con `inline` mide 440 px, o 560 con `size="lg"`, y en el móvil ocupa toda la pantalla. Antes, el 58 % de la página. Quita los anchos puestos con `className`. Su cabecera y su pie llevan una línea, y los botones van a la derecha.
+- `SheetContent` con `inline` mide 440 px, o 560 con `size="lg"`, y en el móvil ocupa toda la pantalla. Se amplía hasta 960 px con un botón o arrastrando su borde, y recuerda el último ancho. Antes, el 58 % de la página. Quita los anchos puestos con `className`. Su cabecera y su pie llevan una línea, y los botones van a la derecha.
 - `Dialog` mide 448 px, no tiene alto máximo ni se desplaza solo. Para uno largo, el ejemplo «Contenido largo» de Storybook.
 - `PopoverContent` separa sus hijos 16 px.
 - `DropdownMenuContent` mide lo que su botón, y 192 px como poco. Con textos largos, `className="w-56"`.

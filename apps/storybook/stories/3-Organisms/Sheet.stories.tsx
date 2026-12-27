@@ -70,7 +70,7 @@ const meta: Meta<typeof Sheet> = {
       story: { inline: false, height: '760px' },
       description: {
         component:
-          'El panel de la derecha: `<Sheet modal={false}>` y `<SheetContent inline>`. Flota sobre la página sin taparla, para ver el detalle de una fila o rellenar algo de más de 4 campos con la lista a la vista. Mide 440 px para rellenar y 560 px (`size="lg"`) para leer; en el móvil ocupa toda la pantalla. La cabecera y los botones no se mueven: se desplaza lo del medio, con `min-h-0 flex-1 overflow-y-auto`. Cuándo toca un panel y cuándo una ventana está en «Ventanas y menús». Sin `inline` es el menú de la aplicación en el móvil.',
+          'El panel de la derecha: `<Sheet modal={false}>` y `<SheetContent inline>`. Flota sobre la página sin taparla, para ver el detalle de una fila o rellenar algo de más de 4 campos con la lista a la vista. Mide 440 px para rellenar y 560 px (`size="lg"`) para leer; en el móvil ocupa toda la pantalla. Se amplía hasta 960 px con el botón de al lado de la equis, arrastrando su borde o con las flechas, y recuerda el último ancho; un doble clic en el borde lo devuelve al suyo. La cabecera y los botones no se mueven: se desplaza lo del medio, con `min-h-0 flex-1 overflow-y-auto`. Cuándo toca un panel y cuándo una ventana está en «Ventanas y menús». Sin `inline` es el menú de la aplicación en el móvil.',
       },
     },
   },

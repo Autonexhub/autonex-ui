@@ -15,7 +15,7 @@ Cuatro preguntas, en este orden. Vale la primera que sea sí.
 | ¿Es elegir una acción o cambiar un ajuste pequeño? | **Menú**, pegado a su botón | Editar, ordenar, filtrar por estado |
 | ¿Hay que contestar antes de seguir, o son hasta 4 campos? | **Ventana** | Borrar un contacto, crear una lista |
 | ¿Es el detalle de una fila, o un formulario más largo? | **Panel** | Una conversación, añadir a alguien al equipo |
-| ¿No cabe en 560 px? | **Página** | El editor de correos |
+| ¿No cabe en 560 px, sin ampliar? | **Página** | El editor de correos |
 
 Rambo no es ninguno de los cuatro: es parte de la estructura y no tapa la página.
 
@@ -24,7 +24,7 @@ Rambo no es ninguno de los cuatro: es parte de la estructura y no tapa la págin
 | | Ventana | Panel |
 |---|---------|-------|
 | Componente | `Dialog`; si es una pregunta, `AlertDialog` | `Sheet` con `modal={false}` y `SheetContent` con `inline` |
-| Ancho | 448 px | 440 px para rellenar, 560 px (`size="lg"`) para leer |
+| Ancho | 448 px | 440 px para rellenar, 560 px (`size="lg"`) para leer. Quien lo use puede ampliarlo hasta 960 px |
 | Dónde | En el centro de la pantalla | A la derecha, dentro de la página y a 8 px de su borde |
 | Lo de detrás | Con velo: no se puede tocar | Sin velo: la lista sigue funcionando y la fila abierta queda marcada |
 | Botones | Abajo a la derecha: Cancelar y la acción | Igual, siempre a la vista |

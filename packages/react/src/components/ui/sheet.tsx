@@ -3,7 +3,8 @@ import { cn } from "cn"
 import { Dialog as SheetPrimitive } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
-import { XIcon } from "@phosphor-icons/react"
+import { ArrowsInSimpleIcon, ArrowsOutSimpleIcon, XIcon } from "@phosphor-icons/react"
+import { usePanelWidth } from "@/hooks/use-panel-width"
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />
@@ -51,7 +52,11 @@ function SheetContent({
   closeLabel = "Cerrar",
   inline = false,
   size = "default",
+  expandLabel = "Ampliar",
+  collapseLabel = "Reducir",
+  resizeLabel = "Ancho del panel",
   container,
+  style,
   onFocusOutside,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
@@ -68,8 +73,16 @@ function SheetContent({
   inline?: boolean
   /** Autonex: `size`, el ancho con `inline`: 440 px para rellenar y, con `lg`, 560 px para leer. */
   size?: "default" | "lg"
+  /**
+   * Autonex: `expandLabel`, `collapseLabel` y `resizeLabel`, los textos para ampliar un panel con `inline`: con el
+   * botón de al lado de la equis, arrastrando su borde o con las flechas, hasta 960 px. Se recuerda el último ancho.
+   */
+  expandLabel?: string
+  collapseLabel?: string
+  resizeLabel?: string
   container?: HTMLElement | null
 }) {
+  const panel = usePanelWidth(size, size === "lg" ? 560 : 440, side)
   const [host, setHost] = React.useState<HTMLElement | null>(null)
 
   React.useLayoutEffect(() => {
@@ -96,12 +109,15 @@ function SheetContent({
           inline && [
             "group/sheet-inline overflow-hidden shadow-lg outline-none data-[side=left]:w-full data-[side=left]:border-0 data-[side=left]:sm:max-w-none data-[side=right]:w-full data-[side=right]:border-0 data-[side=right]:sm:max-w-none",
             "md:absolute md:z-40 md:max-w-[calc(100%-1rem)]! md:rounded-xl md:data-[side=left]:inset-y-2 md:data-[side=left]:left-2 md:data-[side=left]:h-auto md:data-[side=left]:border md:data-[side=right]:inset-y-2 md:data-[side=right]:right-2 md:data-[side=right]:h-auto md:data-[side=right]:border",
-            size === "lg"
-              ? "md:data-[side=left]:w-140 md:data-[side=right]:w-140"
-              : "md:data-[side=left]:w-110 md:data-[side=right]:w-110",
+            "md:data-[side=left]:w-(--panel-width) md:data-[side=right]:w-(--panel-width)",
           ],
           className
         )}
+        style={
+          inline
+            ? ({ "--panel-width": `${panel.width}px`, ...style } as React.CSSProperties)
+            : style
+        }
         onFocusOutside={(event) => {
           onFocusOutside?.(event)
           if (inline) event.preventDefault()
@@ -109,6 +125,32 @@ function SheetContent({
         {...props}
       >
         {children}
+        {inline && (
+          <>
+            <Button
+              variant="ghost"
+              className={cn(
+                "absolute top-4 right-4 hidden md:inline-flex",
+                showCloseButton && "right-13"
+              )}
+              size="icon-sm"
+              onClick={panel.toggle}
+            >
+              {panel.expanded ? <ArrowsInSimpleIcon /> : <ArrowsOutSimpleIcon />}
+              <span className="sr-only">
+                {panel.expanded ? collapseLabel : expandLabel}
+              </span>
+            </Button>
+            <div
+              {...panel.handleProps}
+              aria-label={resizeLabel}
+              className={cn(
+                "absolute inset-y-0 z-10 hidden w-2 cursor-col-resize touch-none outline-none after:absolute after:inset-y-0 after:w-0.5 after:bg-ring after:opacity-0 after:transition-opacity hover:after:opacity-50 focus-visible:after:opacity-100 active:after:opacity-100 md:block",
+                side === "left" ? "right-0 after:right-0" : "left-0 after:left-0"
+              )}
+            />
+          </>
+        )}
         {showCloseButton && (
           <SheetPrimitive.Close data-slot="sheet-close" asChild>
             <Button
@@ -132,7 +174,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="sheet-header"
       className={cn(
-        "flex flex-col gap-1.5 p-6 group-data-inline/sheet-inline:border-b group-data-inline/sheet-inline:py-5 group-data-inline/sheet-inline:pr-14",
+        "flex flex-col gap-1.5 p-6 group-data-inline/sheet-inline:border-b group-data-inline/sheet-inline:py-5 group-data-inline/sheet-inline:pr-14 md:group-data-inline/sheet-inline:pr-24",
         className
       )}
       {...props}
