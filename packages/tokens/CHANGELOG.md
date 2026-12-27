@@ -9,6 +9,7 @@
 - `text-destructive`, `text-success`, `text-warning` y `text-brand` llevan su propio tono (`--destructive-text`, `--success-text`, `--warning-text` y `--brand-text`), para que se lean también sobre su fondo suave, en claro y en oscuro.
 - Las gráficas tienen otros colores, de `--chart-1` a `--chart-6`: terracota, turquesa, lavanda, magenta, azul y dorado. Verde, rojo y ámbar quedan para bien, error y aviso.
 - Nuevos `--chart-heat-1` a `--chart-heat-3` y `--chart-funnel-1` a `--chart-funnel-4`.
+- Sombras más ligeras: `shadow-md` (la de `Card`) es solo una línea fina, y `shadow-sm`, `shadow-lg` y `shadow-xl` son más suaves. Si una aplicación usa `shadow-md` por su cuenta, verá la línea y no la sombra.
 - Fuera `--brand-hover` y `--brand-active`.
 - Quien pide menos movimiento en su sistema no ve animaciones.
 

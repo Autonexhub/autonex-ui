@@ -60,6 +60,8 @@
   --border: #E6E6E8;
   --input: #E6E6E8;
   --ring: #2F75FF;
+  /* La línea de tarjetas y menús. Va debajo del borde que ya traen de shadcn/ui, y lo oscurece hasta el de `--border`. */
+  --shadow-line: rgb(0 0 0 / 0.05);
 
   /* Gráficas, en este orden. El lavanda y el dorado apenas contrastan con el blanco: su nombre o su cifra van siempre
      escritos. Verde, rojo y ámbar no son de aquí: quieren decir bien, error y aviso. */
@@ -128,6 +130,8 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: #4C87F0;
+  /* En oscuro ya se ve el borde que traen. */
+  --shadow-line: transparent;
   --chart-1: #CF8057;
   --chart-2: #2FA39A;
   --chart-3: #A58BDD;
