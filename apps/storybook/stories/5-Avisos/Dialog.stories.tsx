@@ -1,0 +1,125 @@
+import type { Meta, StoryObj } from '@storybook/react';
+import {
+  Button,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  Field,
+  FieldGroup,
+  FieldLabel,
+  Input,
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from '@autonexhub/react';
+
+const meta: Meta<typeof Dialog> = {
+  title: 'Avisos y ventanas/Dialog',
+  component: Dialog,
+  tags: ['autodocs'],
+  parameters: {
+    layout: 'padded',
+    docs: {
+      story: { inline: false, height: '460px' },
+      description: {
+        component:
+          'La ventana de los formularios cortos. Para preguntar antes de borrar está `AlertDialog`, y para el detalle de un elemento de una lista, `Sheet`. `DialogClose` convierte cualquier botón en el de cerrar; con `showCloseButton={false}` en `DialogContent` se quita la equis.',
+      },
+    },
+  },
+};
+
+export default meta;
+type Story = StoryObj<typeof Dialog>;
+
+export const Formulario: Story = {
+  render: () => (
+    <Dialog defaultOpen>
+      <DialogTrigger asChild>
+        <Button variant="outline">Editar contacto</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Editar contacto</DialogTitle>
+          <DialogDescription>El cambio se ve en todas sus conversaciones.</DialogDescription>
+        </DialogHeader>
+        <FieldGroup>
+          <Field>
+            <FieldLabel htmlFor="dialog-nombre">Nombre</FieldLabel>
+            <Input id="dialog-nombre" defaultValue="Lucía Martín" />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="dialog-correo">Correo electrónico</FieldLabel>
+            <Input id="dialog-correo" type="email" defaultValue="lucia@clinica-ejemplo.es" />
+          </Field>
+        </FieldGroup>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="outline">Cancelar</Button>
+          </DialogClose>
+          <DialogClose asChild>
+            <Button>Guardar</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+};
+
+const CHANGES = [
+  ['Horario de verano', 'De 8:00 a 15:00 entre julio y septiembre'],
+  ['Precio del bono de 5 horas', 'Pasa de 150 a 161,60 €'],
+  ['Centro de Chamberí', 'Nueva dirección en la calle Santa Engracia'],
+  ['Piscina exterior', 'Los invitados pagan entrada los fines de semana'],
+  ['Cancelaciones', 'Sin coste hasta 24 horas antes'],
+  ['Aparcamiento', 'Gratis la primera hora'],
+  ['Clases de prueba', 'Una por persona y actividad'],
+  ['Taquillas', 'Se vacían cada noche'],
+  ['Fisioterapia', 'Solo en Serrano y Retiro'],
+  ['Reservas por WhatsApp', 'Se confirman al momento'],
+];
+
+/** Si el contenido no cabe, se desplaza solo el centro: el título y los botones siguen a la vista. */
+export const ContenidoLargo: Story = {
+  name: 'Contenido largo',
+  render: () => (
+    <Dialog defaultOpen>
+      <DialogTrigger asChild>
+        <Button variant="outline">Ver cambios</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Cambios sin publicar</DialogTitle>
+          <DialogDescription>Los agentes los usarán en cuanto los publiques.</DialogDescription>
+        </DialogHeader>
+        <div className="-mx-6 no-scrollbar max-h-[50vh] overflow-y-auto px-6">
+          <ItemGroup>
+            {CHANGES.map(([title, description]) => (
+              <Item key={title} role="listitem" size="xs" className="px-0">
+                <ItemContent>
+                  <ItemTitle>{title}</ItemTitle>
+                  <ItemDescription>{description}</ItemDescription>
+                </ItemContent>
+              </Item>
+            ))}
+          </ItemGroup>
+        </div>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="outline">Cancelar</Button>
+          </DialogClose>
+          <DialogClose asChild>
+            <Button>Publicar</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+};

@@ -4,7 +4,7 @@ import { cn } from '../../lib/utils';
 /**
  * TimeGrid — columnas (días, espacios, personas) × un eje de horas, con bloques posicionados por hora de inicio/fin.
  * Nació en Marta › Planificación (clases) y Portal del monitor; ahora también la usa Agenda (entrevistas). Ver la
- * story 2-Molecules/TimeGrid.
+ * story «Pantallas de Marta/TimeGrid».
  *
  *  - Los bloques que se solapan se reparten en carriles dentro de la columna; al pasar el ratón, el bloque crece hacia
  *    abajo y hasta el borde de la columna para leerse entero.
