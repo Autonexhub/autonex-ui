@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from "vitest"
 import { DateRangeFilter } from "../components/molecules/date-range-filter"
 import { FilterBar } from "../components/molecules/filter-bar"
 import { FilterPopover } from "../components/molecules/filter-popover"
-import { LocationFilter } from "../components/molecules/location-filter"
 
 const list = (name: string) => screen.getByRole("listbox", { name })
 
@@ -38,14 +37,6 @@ describe("una lista sin buscador se usa con el teclado", () => {
     fireEvent.click(clear)
     expect(onChange).toHaveBeenLastCalledWith([])
     expect(document.activeElement).toBe(list("Tarifa"))
-  })
-
-  it("el de centros, con el nombre que les da la organización", () => {
-    const onChange = vi.fn()
-    render(<LocationFilter locations={[{ id: 1, name: "Serrano" }, { id: 2, name: "Retiro" }]} value="1" onChange={onChange} label="Sedes" />)
-    open(/Sedes/, "Sedes")
-    press("ArrowDown", "Enter")
-    expect(onChange).toHaveBeenLastCalledWith("1,2")
   })
 
   it("«Más filtros»: al entrar en uno y al volver, el foco pasa a la lista nueva", () => {

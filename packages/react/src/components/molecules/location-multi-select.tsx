@@ -11,7 +11,7 @@ import {
   ComboboxValue,
   useComboboxAnchor,
 } from "../ui/combobox";
-import type { LocationFilterOption } from "./location-filter";
+import type { LocationFilterOption } from "../../lib/location-filter";
 
 export interface LocationMultiSelectLabels {
   /** Cómo se llama el campo para el lector de pantalla si no lleva `id` con su etiqueta. */

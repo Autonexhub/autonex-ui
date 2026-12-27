@@ -1,6 +1,6 @@
 import { Badge } from "../../ui/badge";
-import { cn } from "../../../lib/utils";
 import { BadgeWithDetail, type BadgeDetail } from "../badge-with-detail";
+import { LevelMark, type PriorityKey } from "../priority";
 
 // ── Puertas ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -108,12 +108,7 @@ export const DEFAULT_SEVERITY_LABELS: Record<Severity, string> = {
   low: "Baja",
 };
 
-const SEVERITY_DOT: Record<Severity, string> = {
-  critical: "bg-destructive",
-  high: "bg-warning",
-  medium: "bg-muted-foreground",
-  low: "bg-muted-foreground/40",
-};
+const SEVERITY_LEVEL: Record<Severity, PriorityKey> = { critical: "urgent", high: "high", medium: "medium", low: "low" };
 
 export interface SeverityBadgeProps {
   severity: Severity | string | null;
@@ -121,13 +116,13 @@ export interface SeverityBadgeProps {
   className?: string;
 }
 
-/** Gravedad de un hallazgo: punto de color + texto. Solo la crítica y la alta llevan color. */
+/** Gravedad de un hallazgo: el dibujo de la prioridad y su texto. */
 export function SeverityBadge({ severity, labels, className }: SeverityBadgeProps) {
   const known = severity && severity in DEFAULT_SEVERITY_LABELS ? (severity as Severity) : null;
   const text = known ? { ...DEFAULT_SEVERITY_LABELS, ...labels }[known] : severity || "—";
   return (
     <Badge variant="outline" data-slot="severity-badge" data-severity={known ?? undefined} className={className}>
-      <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full", SEVERITY_DOT[known ?? "low"])} />
+      {known && <LevelMark level={SEVERITY_LEVEL[known]} size={14} aria-hidden />}
       {text}
     </Badge>
   );

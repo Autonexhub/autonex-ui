@@ -10,7 +10,16 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group"
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { ActiveFilters, type ActiveFilter } from "./active-filters";
-import { DateRangePanel, dateRangePopoverClass, defaultDateOperatorLabels, type DateOperatorLabels } from "./date-range-panel";
+import {
+  DATE_PRESETS,
+  DateRangePanel,
+  datePresetRange,
+  dateRangePopoverClass,
+  defaultDateOperatorLabels,
+  defaultDatePresetLabels,
+  type DateOperatorLabels,
+  type DatePreset,
+} from "./date-range-panel";
 import { FilterList, FilterOptions, FilterTrigger, type FilterOption, type FilterOptionsProps } from "./filter-popover";
 
 /* ─────────────────────────────── Tipos ─────────────────────────────── */
@@ -57,15 +66,7 @@ export interface GroupByOption {
   icon?: ReactNode;
 }
 
-export type FilterDatePreset =
-  | "all"
-  | "today"
-  | "yesterday"
-  | "this_week"
-  | "last_week"
-  | "this_month"
-  | "last_month"
-  | "custom";
+export type FilterDatePreset = "all" | DatePreset | "custom";
 
 /** Rango de fechas del filtro. `from`/`to` en "YYYY-MM-DD" (solo con `preset: 'custom'`). */
 export interface FilterDateRange {
@@ -82,7 +83,6 @@ export interface FilterBarState {
   groupBy?: string;
   dateField?: string;
   dateRange?: FilterDateRange;
-  visibleColumns?: string[];
 }
 
 /**
@@ -105,11 +105,10 @@ export interface FilterBarLabels {
   clearFilter: string;
   moreFilters: string;
   back: string;
-  /** El botón que junta agrupar, orden y columnas. */
+  /** El botón que junta agrupar y orden. */
   view: string;
   group: string;
   sort: string;
-  columns: string;
   date: string;
   field: string;
   clearAll: string;
@@ -133,7 +132,6 @@ export const defaultFilterBarLabels: FilterBarLabels = {
   view: "Vista",
   group: "Agrupar",
   sort: "Orden",
-  columns: "Columnas",
   date: "Fecha",
   field: "Campo",
   clearAll: "Limpiar todo",
@@ -141,12 +139,7 @@ export const defaultFilterBarLabels: FilterBarLabels = {
   edit: "Cambiar",
   datePresets: {
     all: "Todo el tiempo",
-    today: "Hoy",
-    yesterday: "Ayer",
-    this_week: "Esta semana",
-    last_week: "Semana pasada",
-    this_month: "Este mes",
-    last_month: "Mes pasado",
+    ...defaultDatePresetLabels,
     custom: "Personalizado",
   },
   dateOperators: defaultDateOperatorLabels,
@@ -157,12 +150,11 @@ export interface FilterBarProps<S extends FilterBarState = FilterBarState> {
   sorts?: SortOption[];
   groupBys?: GroupByOption[];
   dateFields?: Array<{ value: string; label: string }>;
-  columns?: Array<{ key: string; label: string }>;
   value: S;
   onChange: (value: S) => void;
   /** Controles pegados al buscador, antes de los filtros de datos. */
   leadingSlot?: ReactNode;
-  /** Al final de la fila, tras los controles de vista. */
+  /** Al final de la fila, tras «Vista»: el `ColumnManager` de la tabla, por ejemplo. */
   rightSlot?: ReactNode;
   /** Píldoras de filtros propios de la app (ver `FilterBarExtraChip`). */
   extraChips?: FilterBarExtraChip<S>[];
@@ -178,7 +170,6 @@ export interface FilterBarProps<S extends FilterBarState = FilterBarState> {
   className?: string;
 }
 
-const DATE_PRESETS: FilterDatePreset[] = ["all", "today", "yesterday", "this_week", "last_week", "this_month", "last_month", "custom"];
 const DATE_KEY = "__date__";
 const MORE_KEY = "__more__";
 const QUERY_CHIP = "query";
@@ -188,8 +179,8 @@ const EXTRA_PREFIX = "x:";
 /* ─────────────────────────────── FilterBar ─────────────────────────────── */
 
 /**
- * Barra de filtros de una lista: buscador, el filtro que más se usa, "Más filtros" con los demás y "Vista" (agrupar,
- * orden y columnas).
+ * Barra de filtros de una lista: buscador, el filtro que más se usa, "Más filtros" con los demás y "Vista" (agrupar
+ * y orden).
  *
  * - Lo filtrado sale debajo como píldoras (`ActiveFilters`) con su aspa y "Limpiar todo".
  * - Pulsar una píldora reabre ese filtro para cambiarlo (como Linear), aunque viva en "Más filtros".
@@ -204,7 +195,6 @@ export function FilterBar<S extends FilterBarState = FilterBarState>({
   sorts,
   groupBys,
   dateFields,
-  columns,
   value,
   onChange,
   leadingSlot,
@@ -350,9 +340,6 @@ export function FilterBar<S extends FilterBarState = FilterBarState>({
   if (sorts?.length) {
     view.push({ heading: labels.sort, options: sorts.map(toOption), selected: value.sort ? [value.sort] : [], onChange: ([sort]) => onChange({ ...value, sort }), multi: false, required: true });
   }
-  if (columns?.length) {
-    view.push({ heading: labels.columns, options: columns.map((c) => ({ id: c.key, label: c.label })), selected: value.visibleColumns ?? columns.map((c) => c.key), onChange: (visibleColumns) => onChange({ ...value, visibleColumns }), required: true });
-  }
 
   return (
     <div className={cn("flex flex-col gap-3", className)}>
@@ -493,7 +480,7 @@ function MoreFilters({ filters, openKey, onOpen, labels, disabled }: {
 
 type ViewSection = FilterOptionsProps & { heading: string };
 
-/** Agrupar, orden y columnas en un solo botón; si la pantalla solo tiene una de las tres, el botón es el suyo. */
+/** Agrupar y orden en un solo botón; si la pantalla solo tiene uno de los dos, el botón es el suyo. */
 function ViewMenu({ sections, labels, searchThreshold, disabled }: {
   sections: ViewSection[];
   labels: FilterBarLabels;
@@ -565,7 +552,7 @@ function DatePanel({ dateFields, field, range, active, onChange, onDone, labels 
       )}
       <DateRangePanel
         label={labels.date}
-        presets={DATE_PRESETS.map((id) => ({ id, label: labels.datePresets[id] }))}
+        presets={(["all", ...DATE_PRESETS, "custom"] as const).map((id) => ({ id, label: labels.datePresets[id] }))}
         selected={range.preset ?? "all"}
         onPreset={(id) => {
           if (id === "custom") return onChange(field, { preset: "custom", from: range.from, to: range.to });
@@ -596,24 +583,12 @@ const isoDay = (d: Date) =>
 
 const toDate = (iso?: string) => (iso ? new Date(`${iso}T00:00:00`) : undefined);
 
-/** Convierte un `FilterDateRange` en fechas absolutas `{ from, to }` ("YYYY-MM-DD", ambos incluidos). Semana = lunes a domingo. */
+/** Convierte un `FilterDateRange` en fechas absolutas `{ from, to }` ("YYYY-MM-DD", ambos incluidos). */
 export function resolveDateRange(r?: FilterDateRange, now: Date = new Date()): { from?: string; to?: string } {
   if (!r || !r.preset || r.preset === "all") return {};
-  const y = now.getFullYear();
-  const m = now.getMonth();
-  const d = now.getDate();
-  const day = (offset: number) => new Date(y, m, d + offset);
-  const weekday = (now.getDay() + 6) % 7; // 0 = lunes
-  switch (r.preset) {
-    case "today": return { from: isoDay(now), to: isoDay(now) };
-    case "yesterday": return { from: isoDay(day(-1)), to: isoDay(day(-1)) };
-    case "this_week": return { from: isoDay(day(-weekday)), to: isoDay(day(6 - weekday)) };
-    case "last_week": return { from: isoDay(day(-weekday - 7)), to: isoDay(day(-weekday - 1)) };
-    case "this_month": return { from: isoDay(new Date(y, m, 1)), to: isoDay(new Date(y, m + 1, 0)) };
-    case "last_month": return { from: isoDay(new Date(y, m - 1, 1)), to: isoDay(new Date(y, m, 0)) };
-    case "custom": return { from: r.from, to: r.to };
-    default: return {};
-  }
+  if (r.preset === "custom") return { from: r.from, to: r.to };
+  const { from, to } = datePresetRange(r.preset, now);
+  return { from: isoDay(from), to: isoDay(to) };
 }
 
 /**

@@ -1,138 +1,17 @@
 import { useState } from "react"
-import { Check, Plus, Warning } from "@phosphor-icons/react"
+import { Check, Warning } from "@phosphor-icons/react"
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert"
 import { Badge } from "../ui/badge"
 import { Button } from "../ui/button"
 import { Checkbox } from "../ui/checkbox"
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog"
 import { Input } from "../ui/input"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "../ui/item"
 import { Label } from "../ui/label"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table"
 import { formatMoney } from "../../lib/format"
 import { BadgeWithDetail } from "../molecules/badge-with-detail"
-import { PropSelect } from "../molecules/prop-select"
 import { TableCard, TableRowHead } from "../molecules/table-card"
 import { inheritedPrice, priceKey, type ReviewIssue } from "./service-prices"
-
-// ---------------------------------------------------------------- FamilySelect
-
-export interface FamilySelectLabels {
-  /** aria-label del desplegable. */
-  ariaLabel: string
-  noFamily: string
-  createFamily: string
-  dialogTitle: string
-  namePlaceholder: string
-  nameAriaLabel: string
-  cancel: string
-  createButton: string
-  search: string
-}
-
-export const DEFAULT_FAMILY_SELECT_LABELS: FamilySelectLabels = {
-  ariaLabel: "Familia",
-  noFamily: "Sin familia",
-  createFamily: "Crear familia…",
-  dialogTitle: "Nueva familia",
-  namePlaceholder: "Ej: Cursos de piscina",
-  nameAriaLabel: "Nombre de la familia",
-  cancel: "Cancelar",
-  createButton: "Crear familia",
-  search: "Buscar familia…",
-}
-
-export interface FamilySelectProps {
-  families: Array<{ id: number; name: string }>
-  /** Id de la familia en texto, o `'none'` para "Sin familia". */
-  value: string
-  onValueChange: (value: string) => void
-  /** Crea la familia y devuelve su id; el desplegable la deja elegida. */
-  onCreateFamily: (name: string) => Promise<{ id: number }>
-  /** Sustituye a `labels.ariaLabel`. */
-  ariaLabel?: string
-  labels?: Partial<FamilySelectLabels>
-}
-
-/**
- * Desplegable de familia con "Crear familia…" al final: abre el diálogo "Nueva familia" y, al crearla,
- * la deja elegida. Así crear una familia no obliga a salir del formulario o de la ficha.
- */
-export function FamilySelect({ families, value, onValueChange, onCreateFamily, ariaLabel, labels }: FamilySelectProps) {
-  const l = { ...DEFAULT_FAMILY_SELECT_LABELS, ...labels }
-  const elegida = families.find((f) => String(f.id) === value)
-  const [creando, setCreando] = useState(false)
-  const [nombre, setNombre] = useState("")
-  const [busy, setBusy] = useState(false)
-
-  const cerrar = () => {
-    setCreando(false)
-    setNombre("")
-  }
-
-  const crear = async () => {
-    const name = nombre.trim()
-    if (!name) return
-    setBusy(true)
-    try {
-      const { id } = await onCreateFamily(name)
-      onValueChange(String(id))
-      cerrar()
-    } catch {
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <>
-      <PropSelect<string>
-        value={elegida ? { id: String(elegida.id), label: elegida.name } : null}
-        options={families.map((f) => ({ id: String(f.id), label: f.name }))}
-        onChange={(id) => onValueChange(id ?? "none")}
-        emptyLabel={l.noFamily}
-        ariaLabel={ariaLabel ?? l.ariaLabel}
-        searchPlaceholder={l.search}
-        actions={[{ label: l.createFamily, icon: <Plus />, onSelect: () => setCreando(true) }]}
-        size="field"
-      />
-
-      <Dialog
-        open={creando}
-        onOpenChange={(o) => {
-          if (!o) cerrar()
-        }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{l.dialogTitle}</DialogTitle>
-          </DialogHeader>
-          <Input
-            autoFocus
-            placeholder={l.namePlaceholder}
-            aria-label={l.nameAriaLabel}
-            value={nombre}
-            onChange={(e) => setNombre(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault()
-                void crear()
-              }
-            }}
-          />
-          <DialogFooter>
-            <Button variant="outline" onClick={cerrar}>
-              {l.cancel}
-            </Button>
-            <Button onClick={() => void crear()} disabled={busy || !nombre.trim()}>
-              {l.createButton}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
-  )
-}
 
 // ---------------------------------------------------------- ServicePriceEditor
 

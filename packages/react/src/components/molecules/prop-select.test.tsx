@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { PropSelect } from "./prop-select";
 import { PersonAvatar } from "./person-avatar";
 import { TagChip } from "./tag-chip";
@@ -80,5 +80,43 @@ describe("PropSelect en un formulario (size=\"field\")", () => {
   it("desactivado sigue siendo un campo", () => {
     render(<PropSelect {...props} onChange={() => {}} disabled />)
     expect((screen.getByLabelText("Familia") as HTMLButtonElement).disabled).toBe(true)
+  })
+})
+
+describe("PropSelect que deja crear", () => {
+  const open = (onCreate: (name: string) => Promise<number>) => {
+    const onChange = vi.fn()
+    const outer = vi.fn((e: React.FormEvent) => e.preventDefault())
+    render(
+      <form onSubmit={outer}>
+        <PropSelect<number> value={null} options={[{ id: 1, label: "Piscina" }]} onChange={onChange} emptyLabel="Sin familia" ariaLabel="Familia" size="field"
+          create={{ label: "Crear familia…", title: "Nueva familia", submitLabel: "Crear familia", onCreate }} />
+      </form>,
+    )
+    fireEvent.click(screen.getByLabelText("Familia"))
+    fireEvent.click(screen.getByText("Crear familia…"))
+    const submit = screen.getByRole("button", { name: "Crear familia" }) as HTMLButtonElement
+    return { onChange, outer, submit, name: screen.getByLabelText("Nombre") as HTMLInputElement }
+  }
+
+  it("pide el nombre, la crea y la deja elegida, sin enviar el formulario de fuera", async () => {
+    const onCreate = vi.fn(async () => 7)
+    const { onChange, outer, submit, name } = open(onCreate)
+    expect(submit.disabled).toBe(true)
+    fireEvent.change(name, { target: { value: " Pádel " } })
+    fireEvent.submit(name.form!)
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith(7))
+    expect(onCreate).toHaveBeenCalledWith("Pádel")
+    expect(outer).not.toHaveBeenCalled()
+    await waitFor(() => expect(screen.queryByText("Nueva familia")).toBeNull())
+  })
+
+  it("si falla, la ventana sigue abierta con lo escrito", async () => {
+    const { onChange, submit, name } = open(async () => { throw new Error("no") })
+    fireEvent.change(name, { target: { value: "Pádel" } })
+    fireEvent.submit(name.form!)
+    await waitFor(() => expect(submit.disabled).toBe(false))
+    expect(onChange).not.toHaveBeenCalled()
+    expect(name.value).toBe("Pádel")
   })
 })

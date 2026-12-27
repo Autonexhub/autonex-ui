@@ -13,7 +13,7 @@ const checked = () => {
 describe("DateRangeFilter: lo elegido sale marcado al abrir", () => {
   it("el rango rápido que coincide con las fechas, lo haya puesto quien lo haya puesto", () => {
     render(<DateRangeFilter />)
-    expect(checked()).toEqual(["Mes actual"])
+    expect(checked()).toEqual(["Este mes"])
   })
   it("un rango controlado que coincide con uno rápido", () => {
     render(<DateRangeFilter date={{ from: subDays(new Date(), 29), to: new Date() }} />)

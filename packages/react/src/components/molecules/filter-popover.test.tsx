@@ -23,6 +23,19 @@ describe("un filtro con algo elegido se nota en el botón", () => {
     expect(isActive()).toBe(false)
   })
 
+  it("con `showValue` nombra lo elegido, dos como mucho", () => {
+    const centros = ["Serrano", "Santander", "Retiro", "Chamberí"].map((label) => ({ id: label, label }))
+    const button = (selected: string[]) => {
+      cleanup()
+      render(<FilterPopover label="Centro" options={centros} selected={selected} onChange={() => {}} showValue />)
+      return screen.getByRole("button").textContent
+    }
+    expect(button([])).toBe("Centro")
+    expect(button(["Serrano", "Santander"])).toBe("Centro: Serrano, Santander")
+    expect(isActive()).toBe(true)
+    expect(button(["Chamberí", "Serrano", "Santander", "Retiro"])).toBe("Centro: Serrano, Santander y 2 más")
+  })
+
   it("sin número no guarda su hueco", () => {
     render(<FilterTrigger label="Columnas" />)
     expect(screen.getByRole("button").textContent).toBe("Columnas")

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { startOfDay } from "date-fns";
+import { endOfMonth, endOfYear, startOfDay, startOfMonth, startOfYear, subDays, subMonths } from "date-fns";
 import type { DateRange } from "react-day-picker";
 import { keyboardList } from "../../lib/keyboard-list";
 import { Calendar } from "../ui/calendar";
@@ -15,6 +15,37 @@ export interface DateOperatorLabels {
 type Operator = keyof DateOperatorLabels;
 
 export const defaultDateOperatorLabels: DateOperatorLabels = { between: "Está entre", on: "Es", before: "Antes de", after: "Después de" };
+
+/** Los periodos rápidos de todos los filtros de fecha, en el orden en que salen. */
+export const DATE_PRESETS = ["today", "yesterday", "last_7d", "last_30d", "this_month", "last_month", "last_12m", "this_year"] as const;
+export type DatePreset = (typeof DATE_PRESETS)[number];
+
+export const defaultDatePresetLabels: Record<DatePreset, string> = {
+  today: "Hoy",
+  yesterday: "Ayer",
+  last_7d: "Últimos 7 días",
+  last_30d: "Últimos 30 días",
+  this_month: "Este mes",
+  last_month: "Mes pasado",
+  last_12m: "Últimos 12 meses",
+  this_year: "Este año",
+};
+
+/** Los días de un periodo, los dos incluidos. «Este mes» y «Este año» van enteros, con lo que queda por llegar. */
+export function datePresetRange(preset: DatePreset, now: Date): { from: Date; to: Date } {
+  const today = startOfDay(now);
+  const lastMonth = subMonths(today, 1);
+  return {
+    today: { from: today, to: today },
+    yesterday: { from: subDays(today, 1), to: subDays(today, 1) },
+    last_7d: { from: subDays(today, 6), to: today },
+    last_30d: { from: subDays(today, 29), to: today },
+    this_month: { from: startOfMonth(today), to: startOfDay(endOfMonth(today)) },
+    last_month: { from: startOfMonth(lastMonth), to: startOfDay(endOfMonth(lastMonth)) },
+    last_12m: { from: subMonths(today, 12), to: today },
+    this_year: { from: startOfYear(today), to: startOfDay(endOfYear(today)) },
+  }[preset];
+}
 
 /** Un rango abierto por un lado: «antes de» no trae `from` y «después de» no trae `to`. */
 export type OpenDateRange = { from?: Date; to?: Date };

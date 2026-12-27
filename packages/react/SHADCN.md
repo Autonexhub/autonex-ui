@@ -2,14 +2,13 @@
 
 Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 
-47 idénticos, 13 con cambios y 0 sin original.
+38 idénticos, 14 con cambios y 0 sin original.
 
 | Componente | Estado | Qué cambia |
 |---|---|---|
 | accordion | Idéntico |  |
 | alert-dialog | Idéntico |  |
 | alert | Con cambios | entero de color suave y sin borde, con el icono y el título en el color y el texto en tinta (el original es una caja blanca con borde). Añadidas `warning` y `success` |
-| aspect-ratio | Idéntico |  |
 | attachment | Idéntico |  |
 | avatar | Con cambios | cuadrado para organizaciones, círculo para personas |
 | badge | Con cambios | variantes añadidas `success`, `warning` e `info`, para los estados |
@@ -19,8 +18,6 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 | button | Idéntico |  |
 | calendar | Con cambios | meses y días en el idioma de `setLocale`; la unión del primer y del último día de un rango con los del medio no se pinta en el borde de la semana ni en un rango de un solo día: asomaba recta detrás del círculo; hoy sigue redondo al elegirlo y en medio de un rango no se pinta (el original lo deja cuadrado, y asoma detrás del círculo) |
 | card | Idéntico |  |
-| carousel | Idéntico |  |
-| chart | Idéntico |  |
 | checkbox | Con cambios | sin marcar, con borde en lugar de fondo gris, para que se vea; a medias, con el fondo de marcada y un guion (el original pinta la misma marca, sin fondo) |
 | code-block | Idéntico |  |
 | collapsible | Idéntico |  |
@@ -28,22 +25,17 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 | command | Idéntico |  |
 | context-menu | Idéntico |  |
 | dialog | Idéntico |  |
-| drawer | Idéntico |  |
 | dropdown-menu | Idéntico |  |
 | empty | Idéntico |  |
 | field | Idéntico |  |
-| hover-card | Idéntico |  |
 | input-group | Idéntico |  |
-| input-otp | Idéntico |  |
 | input | Idéntico |  |
 | item | Idéntico |  |
 | kbd | Idéntico |  |
 | label | Idéntico |  |
 | marker | Idéntico |  |
-| menubar | Idéntico |  |
 | message-scroller | Idéntico |  |
 | message | Idéntico |  |
-| navigation-menu | Idéntico |  |
 | pagination | Idéntico |  |
 | popover | Idéntico |  |
 | progress | Con cambios | pasa `value`, que el original se deja, para que un lector de pantalla diga por dónde va |
@@ -60,11 +52,11 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 | spinner | Idéntico |  |
 | switch | Idéntico |  |
 | table | Idéntico |  |
-| tabs | Idéntico |  |
+| tabs | Con cambios | una sola forma, la redondeada; fuera la variante `line` y `tabsListVariants` |
 | textarea | Idéntico |  |
 | toggle-group | Idéntico |  |
 | toggle | Idéntico |  |
 | tooltip | Idéntico |  |
 | trace | Idéntico |  |
 
-Están en shadcn/ui y no aquí: direction, native-select, questionnaire.
+Están en shadcn/ui y no aquí: aspect-ratio, carousel, chart, direction, drawer, hover-card, input-otp, menubar, native-select, navigation-menu, questionnaire.

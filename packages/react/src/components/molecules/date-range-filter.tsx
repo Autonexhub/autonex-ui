@@ -1,11 +1,21 @@
 import { useMemo, useState } from "react";
 import { CalendarBlank, CaretDown } from "@phosphor-icons/react";
-import { endOfYear, isBefore, startOfDay, startOfMonth, startOfYear, subDays, subMonths, subYears } from "date-fns";
+import { isBefore, startOfDay, startOfMonth, subYears } from "date-fns";
 import type { DateRange } from "react-day-picker";
 import { formatDateRange } from "../../lib/format";
 import { Button } from "../ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
-import { DateRangePanel, dateRangePopoverClass, defaultDateOperatorLabels, type DateOperatorLabels, type OpenDateRange } from "./date-range-panel";
+import {
+  DATE_PRESETS,
+  DateRangePanel,
+  datePresetRange,
+  dateRangePopoverClass,
+  defaultDateOperatorLabels,
+  defaultDatePresetLabels,
+  type DateOperatorLabels,
+  type DatePreset,
+  type OpenDateRange,
+} from "./date-range-panel";
 
 export type DateRangePreset = Preset;
 type Preset = {
@@ -13,52 +23,30 @@ type Preset = {
   getValue: () => DateRange;
 };
 
-// Core presets shared everywhere (kept short on purpose). Any org-specific
-// preset — e.g. "Ciclo de corte" — is injected via the `extraPresets` prop.
-// Labels are localized at render time (see getCorePresets) since this file
-// is module scope and has no access to the `t()` function here.
 export interface DateRangeFilterLabels {
-  presets: { currentMonth: string; last7Days: string; last30Days: string; last12Months: string; currentYear: string };
+  presets: Record<DatePreset, string>;
   operators: DateOperatorLabels;
   selectRange: string;
   custom: string;
 }
 
 export const defaultDateRangeFilterLabels: DateRangeFilterLabels = {
-  presets: {
-    currentMonth: "Mes actual",
-    last7Days: "Últimos 7 días",
-    last30Days: "Últimos 30 días",
-    last12Months: "Últimos 12 meses",
-    currentYear: "Año actual",
-  },
+  presets: defaultDatePresetLabels,
   operators: defaultDateOperatorLabels,
   selectRange: "Seleccionar rango de fechas",
   custom: "Personalizado",
 };
 
-const getCorePresets = (l: DateRangeFilterLabels): Preset[] => [
-  {
-    label: l.presets.currentMonth,
-    getValue: () => ({ from: startOfMonth(new Date()), to: new Date() }),
-  },
-  {
-    label: l.presets.last7Days,
-    getValue: () => ({ from: subDays(new Date(), 6), to: new Date() }),
-  },
-  {
-    label: l.presets.last30Days,
-    getValue: () => ({ from: subDays(new Date(), 29), to: new Date() }),
-  },
-  {
-    label: l.presets.last12Months,
-    getValue: () => ({ from: subMonths(new Date(), 12), to: new Date() }),
-  },
-  {
-    label: l.presets.currentYear,
-    getValue: () => ({ from: startOfYear(new Date()), to: endOfYear(new Date()) }),
-  },
-];
+/** Los periodos de todos los filtros de fecha. Aquí se miran cifras de lo que ya ha pasado: ninguno pasa de hoy. */
+const getCorePresets = (l: DateRangeFilterLabels): Preset[] =>
+  DATE_PRESETS.map((id) => ({
+    label: l.presets[id],
+    getValue: () => {
+      const now = new Date();
+      const { from, to } = datePresetRange(id, now);
+      return { from, to: isBefore(now, to) ? now : to };
+    },
+  }));
 
 const CUSTOM = "__custom__";
 

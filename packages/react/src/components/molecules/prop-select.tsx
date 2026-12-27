@@ -1,5 +1,6 @@
-import { useMemo, useState, type ReactElement, type ReactNode } from "react";
+import { useId, useMemo, useState, type ReactElement, type ReactNode } from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
+import { Plus } from "@phosphor-icons/react";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import {
@@ -13,6 +14,9 @@ import {
   ComboboxLabel,
   ComboboxList,
 } from "../ui/combobox";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
+import { Field, FieldLabel } from "../ui/field";
+import { Input } from "../ui/input";
 import { PersonAvatar, type PersonAvatarPerson } from "./person-avatar";
 import { PickerTrigger, inlinePickerClass } from "./picker-trigger";
 
@@ -40,6 +44,22 @@ export interface PropSelectAction {
   onSelect: () => void;
 }
 
+/** Crear una opción sin salir del menú: «Crear familia…» al pie, una ventana que pide el nombre, y queda elegida. */
+export interface PropSelectCreate<Id extends PropOptionId = PropOptionId> {
+  /** «Crear familia…» */
+  label: string;
+  /** Título de la ventana: «Nueva familia». */
+  title: string;
+  /** El botón que la crea: «Crear familia». */
+  submitLabel: string;
+  /** Crea la opción y devuelve su id. Si falla, la ventana sigue abierta: el aviso lo da la app. */
+  onCreate: (name: string) => Promise<Id>;
+  placeholder?: string;
+  /** Qué se escribe. Por defecto, «Nombre». */
+  nameLabel?: string;
+  cancelLabel?: string;
+}
+
 export interface PropSelectProps<Id extends PropOptionId = PropOptionId> {
   /** Valor actual (`null` = sin valor). */
   value: { id: Id; label: string } | null;
@@ -61,6 +81,8 @@ export interface PropSelectProps<Id extends PropOptionId = PropOptionId> {
   disabled?: boolean;
   /** Acciones al pie, tras una línea. */
   actions?: PropSelectAction[];
+  /** Deja crear una opción que no está, desde el pie del menú. */
+  create?: PropSelectCreate<Id>;
   align?: "start" | "center" | "end";
   /** Buscador solo con MÁS de este número de opciones (regla del sistema: 7). */
   searchThreshold?: number;
@@ -93,6 +115,7 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
   allowEmpty = true,
   disabled,
   actions,
+  create,
   align = "start",
   searchThreshold = 7,
   searchPlaceholder = "Buscar…",
@@ -101,6 +124,7 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
   className,
 }: PropSelectProps<Id>) {
   const [open, setOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
   const groups = useMemo<RowGroup<Id>[]>(() => {
     const names = [...new Set(options.map((o) => o.group ?? ""))];
     const byGroup: RowGroup<Id>[] = names.map((g) => ({ value: g, items: options.filter((o) => (o.group ?? "") === g) }));
@@ -118,7 +142,9 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
     return <span className={cn("inline-flex max-w-full items-center gap-2 truncate", disabled && "opacity-60", className)}>{shown}</span>;
   }
 
-  return (
+  const footer = [...(actions ?? []), ...(create ? [{ label: create.label, icon: <Plus />, onSelect: () => setCreating(true) }] : [])];
+
+  const menu = (
     <Combobox
       items={groups}
       open={open}
@@ -172,9 +198,9 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
           )}
         </ComboboxList>
         {options.length === 0 && <p className="px-4.5 pb-3 text-sm text-muted-foreground">{noOptionsLabel}</p>}
-        {actions && actions.length > 0 && (
+        {footer.length > 0 && (
           <div className="border-t p-1.5">
-            {actions.map((a) => (
+            {footer.map((a) => (
               <Button
                 key={a.label}
                 variant="ghost"
@@ -193,5 +219,69 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
         )}
       </ComboboxContent>
     </Combobox>
+  );
+  if (!create) return menu;
+  return (
+    <>
+      {menu}
+      <CreateDialog {...create} open={creating} onOpenChange={setCreating} onCreated={onChange} />
+    </>
+  );
+}
+
+function CreateDialog<Id extends PropOptionId>({
+  title, submitLabel, onCreate, placeholder, nameLabel = "Nombre", cancelLabel = "Cancelar", open, onOpenChange, onCreated,
+}: PropSelectCreate<Id> & { open: boolean; onOpenChange: (open: boolean) => void; onCreated: (id: Id) => void }) {
+  const id = useId();
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const toggle = (next: boolean) => {
+    onOpenChange(next);
+    if (!next) setName("");
+  };
+  const submit = async () => {
+    setBusy(true);
+    try {
+      onCreated(await onCreate(name.trim()));
+      toggle(false);
+    } catch {
+      // La app avisa; lo escrito se queda para volver a intentarlo.
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={toggle}>
+      {/* Un clic aquí dentro no pulsa la fila en la que está el campo. */}
+      <DialogContent aria-describedby={undefined} onClick={(e) => e.stopPropagation()}>
+        <form
+          className="contents"
+          onSubmit={(e) => {
+            e.preventDefault();
+            // Tampoco envía el formulario en el que está el campo.
+            e.stopPropagation();
+            if (name.trim() && !busy) void submit();
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>{title}</DialogTitle>
+          </DialogHeader>
+          <Field>
+            <FieldLabel htmlFor={id}>{nameLabel}</FieldLabel>
+            <Input id={id} autoFocus placeholder={placeholder} value={name} onChange={(e) => setName(e.target.value)} />
+          </Field>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => toggle(false)}>
+              {cancelLabel}
+            </Button>
+            <Button type="submit" disabled={busy || !name.trim()}>
+              {submitLabel}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

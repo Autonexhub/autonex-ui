@@ -3,12 +3,6 @@
     ["aria-label=\"breadcrumb\"", "aria-label=\"Dónde estás\""],
     [">More<", ">Más<"]
   ],
-  "carousel": [
-    ["aria-roledescription=\"carousel\"", "aria-roledescription=\"carrusel\""],
-    ["aria-roledescription=\"slide\"", "aria-roledescription=\"diapositiva\""],
-    [">Previous slide<", ">Anterior<"],
-    [">Next slide<", ">Siguiente<"]
-  ],
   "code-block": [
     ["\"Copied\" : \"Copy\"", "\"Copiado\" : \"Copiar\""],
     ["\"Copied\" : \"\"", "\"Copiado\" : \"\""]
