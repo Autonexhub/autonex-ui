@@ -49,6 +49,7 @@ const openTranscript: Story['play'] = ({ canvasElement }) => canvasElement.query
 export const Completa: Story = {
   name: 'Con la transcripción abierta',
   args: {
+    service: 'fathom',
     title: 'Entrevista con Zoe Ejemplo',
     meta: 'Lunes, 28 de diciembre de 2026, con Ana Ejemplo, 48 min',
     url: 'https://example.com/grabacion',

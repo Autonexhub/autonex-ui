@@ -56,3 +56,12 @@ describe("ResponsiveList: orden", () => {
     expect(order()).toEqual(["Zamora", "barcelona", "Ávila"]);
   });
 });
+
+describe("ResponsiveList: foco", () => {
+  it("el anillo de la última fila sigue las esquinas de la tarjeta", () => {
+    renderList({ onItemClick: () => {}, getRowLabel: (r) => r.name });
+    const rows = screen.getAllByRole("row").slice(1);
+    expect(rows.map((row) => row.matches("[data-list-item]:last-child"))).toEqual([false, false, true]);
+    expect(within(rows[2]!).getByRole("button").className).toContain("in-[[data-list-item]:last-child]:rounded-b-4xl");
+  });
+});

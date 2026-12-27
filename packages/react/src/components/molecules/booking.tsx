@@ -19,6 +19,7 @@ import { cover } from "../../lib/cover";
 import { capFirst } from "../../lib/format";
 import { initialsFromName } from "../../lib/initials";
 import { cn } from "../../lib/utils";
+import { ServiceIcon } from "./service-icon";
 
 /**
  * Piezas de una página de reserva (Marta /agendar/:ref): en qué paso va, con quién es y los pasos Fecha → Hora →
@@ -352,7 +353,7 @@ export function BookingConfirmation({ result, email, positionTitle, labels }: {
           </Button>
         )}
         <Button asChild variant="outline">
-          <a href={calendar} target="_blank" rel="noreferrer"><CalendarBlankIcon data-icon="inline-start" />{l.addGoogle}</a>
+          <a href={calendar} target="_blank" rel="noreferrer"><ServiceIcon service="google-calendar" size="sm" data-icon="inline-start" />{l.addGoogle}</a>
         </Button>
         {result.manage_url && <Button asChild variant="ghost"><a href={result.manage_url}>{l.manage}</a></Button>}
       </EmptyContent>

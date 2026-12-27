@@ -46,7 +46,7 @@ export const SeccionSuelta: Story = {
   render: () => {
     const [valor, setValor] = useState('1,3');
     return (
-      <div className="w-64 rounded-3xl ring-1 ring-foreground/10">
+      <div className="w-64 rounded-4xl ring-1 ring-foreground/10">
         <LocationFilterSection locations={CENTROS} value={valor} onChange={setValor} />
       </div>
     );

@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
-import { PlugsIcon } from '@phosphor-icons/react';
 import { cover } from '../../lib/cover';
 import { cn } from '../../lib/utils';
 import { Button } from '../ui/button';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemFooter, ItemMedia, ItemTitle } from '../ui/item';
 import { Skeleton } from '../ui/skeleton';
 import { BadgeWithDetail, type BadgeDetail } from './badge-with-detail';
+import { ServiceIcon, type ServiceName } from './service-icon';
 
 /**
  * Integraciones (Marta › Integraciones): una tarjeta por servicio externo, su estado, la cabecera de su página y el
@@ -66,24 +66,30 @@ export function IntegrationStatusBadge({ labels, detail = 'stack', className, ..
   );
 }
 
-function ServiceIcon({ icon }: { icon?: ReactNode }) {
-  return <ItemMedia variant="icon" aria-hidden="true">{icon ?? <PlugsIcon />}</ItemMedia>;
+interface IntegrationIconProps {
+  /** El servicio, si `ServiceIcon` tiene su logotipo. */
+  service?: ServiceName;
+  /** Su icono, si no lo tiene. */
+  icon?: ReactNode;
 }
 
-export interface IntegrationCardProps extends IntegrationStatusProps {
+function IntegrationIcon({ service, icon }: IntegrationIconProps) {
+  return <ItemMedia><ServiceIcon service={service}>{icon}</ServiceIcon></ItemMedia>;
+}
+
+export interface IntegrationCardProps extends IntegrationStatusProps, IntegrationIconProps {
   name: string;
   description: string;
-  icon?: ReactNode;
   onOpen?: () => void;
   statusLabels?: Partial<IntegrationStatusLabels>;
   className?: string;
 }
 
 /** Tarjeta de un servicio en el catálogo. Toda la tarjeta abre su página. */
-export function IntegrationCard({ name, description, icon, onOpen, statusLabels, className, ...status }: IntegrationCardProps) {
+export function IntegrationCard({ name, description, service, icon, onOpen, statusLabels, className, ...status }: IntegrationCardProps) {
   return (
     <Item variant="outline" className={cn('relative content-between hover:bg-muted', className)}>
-      <ServiceIcon icon={icon} />
+      <IntegrationIcon service={service} icon={icon} />
       <ItemContent>
         <ItemTitle>
           <button type="button" className={cn(cover, 'after:rounded-2xl')} onClick={onOpen}>{name}</button>
@@ -100,7 +106,7 @@ export function IntegrationCard({ name, description, icon, onOpen, statusLabels,
 export function IntegrationCardSkeleton() {
   return (
     <Item variant="outline">
-      <ItemMedia><Skeleton className="size-4" /></ItemMedia>
+      <ItemMedia className="translate-y-0.5 self-start"><Skeleton className="size-10 rounded-xl" /></ItemMedia>
       <ItemContent>
         <Skeleton className="h-5 w-1/2" />
         <Skeleton className="h-10 w-full" />
@@ -111,15 +117,15 @@ export function IntegrationCardSkeleton() {
 }
 
 /** Cabecera de la página de un servicio: icono, nombre, qué hace, estado y acciones. */
-export function IntegrationDetailHeader({ name, description, icon, actions, statusLabels, ...status }: IntegrationStatusProps & {
-  name: string; description: string; icon?: ReactNode; actions?: ReactNode; statusLabels?: Partial<IntegrationStatusLabels>;
+export function IntegrationDetailHeader({ name, description, service, icon, actions, statusLabels, ...status }: IntegrationStatusProps & IntegrationIconProps & {
+  name: string; description: string; actions?: ReactNode; statusLabels?: Partial<IntegrationStatusLabels>;
 }) {
   return (
     <Item className="p-0">
-      <ServiceIcon icon={icon} />
+      <IntegrationIcon service={service} icon={icon} />
       <ItemContent>
         <h1 className="text-lg leading-tight font-semibold">{name}</h1>
-        <ItemDescription>{description}</ItemDescription>
+        <ItemDescription className="line-clamp-none">{description}</ItemDescription>
         <IntegrationStatusBadge {...status} labels={statusLabels} detail="inline" className="mt-1" />
       </ItemContent>
       {actions && <ItemActions>{actions}</ItemActions>}
@@ -131,12 +137,12 @@ export function IntegrationDetailHeader({ name, description, icon, actions, stat
  * Aviso compacto en cualquier pantalla que necesita un servicio aún sin conectar: lleva a su página con el servicio
  * ya elegido. El enlace lo pone la app (`onAction`), con la ruta de vuelta.
  */
-export function IntegrationPrompt({ title, description, actionLabel, onAction, icon, className }: {
-  title: string; description?: string; actionLabel: string; onAction: () => void; icon?: ReactNode; className?: string;
+export function IntegrationPrompt({ title, description, actionLabel, onAction, service, icon, className }: IntegrationIconProps & {
+  title: string; description?: string; actionLabel: string; onAction: () => void; className?: string;
 }) {
   return (
     <Item variant="outline" className={className}>
-      <ServiceIcon icon={icon} />
+      <IntegrationIcon service={service} icon={icon} />
       {/* Si no caben 12 rem de texto, el botón baja en lugar de estrecharlo. */}
       <ItemContent className="basis-48">
         <ItemTitle>{title}</ItemTitle>

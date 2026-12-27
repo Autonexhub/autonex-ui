@@ -1,8 +1,8 @@
-import { ArrowsClockwise } from "@phosphor-icons/react";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { Skeleton } from "../ui/skeleton";
 import type { FinanceSyncRun } from "./types";
+import { ServiceIcon } from "../molecules/service-icon";
 import { Spinner } from "../ui/spinner";
 
 export interface SyncButtonLabels {
@@ -63,7 +63,7 @@ export function SyncButton({
   return (
     <div className={cn("flex flex-col items-end gap-1", className)}>
       <Button variant="outline" onClick={onSync} disabled={syncing} aria-busy={syncing || undefined}>
-        {syncing ? <Spinner aria-hidden data-icon="inline-start" /> : <ArrowsClockwise data-icon="inline-start" />}
+        {syncing ? <Spinner aria-hidden data-icon="inline-start" /> : <ServiceIcon service="holded" size="sm" data-icon="inline-start" />}
         {syncing ? labels.running : labels.button}
       </Button>
       {loading ? (

@@ -142,6 +142,7 @@ Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma)
 ### Minor Changes
 
 - Originales que faltaban: `Attachment`, `CodeBlock`, `Empty`, `Marker`, `Message`, `MessageScroller`, `Spinner` y `Trace`.
+- `ServiceIcon`: el icono de un servicio externo, un cuadrado blanco con su logotipo. Conoce quince. `IntegrationCard`, `IntegrationDetailHeader`, `IntegrationPrompt` y `MeetingRecordingCard` lo llevan con `service`. `GoogleCalendarCard`, `BookingConfirmation` y `SyncButton`, sin tocar nada.
 - `EChart` dibuja cualquier gráfica de ECharts con nuestro tema, en claro y en oscuro. Se descarga al pintar la primera.
 - Rambo IA enseña los pasos que da, pide confirmación antes de cambiar algo y admite opciones y valoraciones: `steps`, `onProposal`, `onOption` y `onFeedback`.
 - Los filtros se usan enteros con el teclado, también los que no llevan buscador: las flechas recorren la lista, e Intro o Espacio eligen.

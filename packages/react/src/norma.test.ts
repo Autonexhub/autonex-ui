@@ -52,7 +52,9 @@ describe("esquinas", () => {
     "skeletons.tsx": "rounded-[5px]", // la casilla de `Checkbox`
     "responsive-list.tsx": "rounded-[5px]", // la casilla de `Checkbox`
     "prose.ts": "rounded-md rounded-xl", // código dentro de un texto
-    "meeting-recording.tsx": "rounded-sm", // la palabra buscada, marcada dentro de una frase
+    "service-icon.tsx": "rounded-md rounded-xl", // el icono de un servicio, como la imagen de `Item`, y el de dentro de un botón
+    "integrations.tsx": "rounded-xl", // el hueco de ese icono mientras carga
+    "meeting-recording.tsx": "rounded-sm rounded-xl", // la palabra buscada, dentro de una frase, y el hueco del icono
     "time-grid.tsx": "rounded-md rounded-xl", // la hora, y las citas: la más corta mide 22 px de alto
     "tooltip.ts": "rounded-[2px]", // la muestra de color, como en `ChartTooltip`
     "theme.ts": "rounded-xl", // el globo de una gráfica, como `Tooltip`

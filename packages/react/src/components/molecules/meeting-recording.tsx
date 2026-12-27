@@ -18,6 +18,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group"
 import { Message, MessageContent, MessageHeader } from "../ui/message";
 import { Skeleton } from "../ui/skeleton";
 import { SafeMarkdown, TaskIcon } from "./safe-markdown";
+import { ServiceIcon, type ServiceName } from "./service-icon";
 
 /**
  * Una reunión grabada (Marta › Talento › ficha del candidato › Actividad): cuándo, con quién y cuánto duró, el resumen,
@@ -187,6 +188,8 @@ export const defaultMeetingRecordingLabels: MeetingRecordingLabels = {
 };
 
 export interface MeetingRecordingCardProps {
+  /** Con qué se grabó. Sin él, sale una cámara. */
+  service?: ServiceName;
   title: string;
   /** Texto ya formateado: «lunes, 28 de diciembre, con Marcos, 48 min». */
   meta?: string | null;
@@ -228,7 +231,7 @@ function TranscriptSkeleton() {
   );
 }
 
-export function MeetingRecordingCard({ title, meta, summary, actions, url, loadTranscript, labels, transcriptLabels, className }: MeetingRecordingCardProps) {
+export function MeetingRecordingCard({ service, title, meta, summary, actions, url, loadTranscript, labels, transcriptLabels, className }: MeetingRecordingCardProps) {
   const l = { ...defaultMeetingRecordingLabels, ...labels };
   const id = useId();
   const [expanded, setExpanded] = useState(false);
@@ -250,11 +253,17 @@ export function MeetingRecordingCard({ title, meta, summary, actions, url, loadT
   return (
     <Card className={className}>
       <CardHeader>
-        <CardTitle className="flex items-start gap-2">
-          <VideoCameraIcon className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
-          <h4 className="min-w-0 wrap-anywhere">{title}</h4>
-        </CardTitle>
-        {meta && <CardDescription className="col-start-1">{meta}</CardDescription>}
+        <div className="col-start-1 flex gap-3.5">
+          <ServiceIcon service={service} className="mt-0.5">
+            <VideoCameraIcon />
+          </ServiceIcon>
+          <div className="flex min-w-0 flex-col justify-center gap-1.5">
+            <CardTitle>
+              <h4 className="wrap-anywhere">{title}</h4>
+            </CardTitle>
+            {meta && <CardDescription>{meta}</CardDescription>}
+          </div>
+        </div>
         {url && (
           <CardAction className={actionBelow}>
             <Button asChild size="sm" variant="outline">
@@ -349,8 +358,13 @@ export function MeetingRecordingCardSkeleton() {
   return (
     <Card aria-busy="true">
       <CardHeader>
-        <Skeleton className="h-6 w-1/2" />
-        <Skeleton className="h-5 w-1/3" />
+        <div className="flex gap-3.5">
+          <Skeleton className="mt-0.5 size-10 rounded-xl" />
+          <div className="flex flex-1 flex-col gap-1.5">
+            <Skeleton className="h-6 w-1/2" />
+            <Skeleton className="h-5 w-1/3" />
+          </div>
+        </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
         <Skeleton className="h-4 w-20" />

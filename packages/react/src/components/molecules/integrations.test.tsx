@@ -27,6 +27,11 @@ describe("estados de una integración", () => {
     rerender(<IntegrationDetailHeader {...servicio} state="error" error="La sesión ha caducado" />)
     expect(screen.getByText("La sesión ha caducado")).toBeTruthy()
   })
+
+  it("en su página, la descripción sale entera", () => {
+    render(<IntegrationDetailHeader {...servicio} state="connected" />)
+    expect(screen.getByText(servicio.description).className).not.toMatch(/\bline-clamp-\d/)
+  })
 })
 
 describe("abrir una integración", () => {

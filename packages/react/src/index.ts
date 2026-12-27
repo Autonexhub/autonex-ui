@@ -568,6 +568,8 @@ export {
   defaultIntegrationStatusLabels,
 } from "./components/molecules/integrations"
 export type { IntegrationState, IntegrationStatusLabels, IntegrationCardProps } from "./components/molecules/integrations"
+export { ServiceIcon } from "./components/molecules/service-icon"
+export type { ServiceIconProps, ServiceName } from "./components/molecules/service-icon"
 export { SafeMarkdown } from "./components/molecules/safe-markdown"
 export {
   MeetingRecordingCard, MeetingRecordingCardSkeleton, TranscriptView, groupTranscript,

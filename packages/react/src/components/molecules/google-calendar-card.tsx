@@ -8,6 +8,7 @@ import { Checkbox } from '../ui/checkbox';
 import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '../ui/field';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Skeleton } from '../ui/skeleton';
+import { ServiceIcon } from './service-icon';
 
 /**
  * Conectar el Google Calendar de una persona: conectar / desconectar (con confirmación), el calendario donde se
@@ -78,8 +79,13 @@ export function GoogleCalendarCard({ google, calendars, loadingCalendars, busy, 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{l.title}</CardTitle>
-        <CardDescription>{google.connected ? l.connectedAs(google.account_email ?? google.calendar_id ?? '') : l.notConnected}</CardDescription>
+        <div className="flex gap-3.5">
+          <ServiceIcon service="google-calendar" className="mt-0.5" />
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <CardTitle>{l.title}</CardTitle>
+            <CardDescription>{google.connected ? l.connectedAs(google.account_email ?? google.calendar_id ?? '') : l.notConnected}</CardDescription>
+          </div>
+        </div>
         {google.connected && (
           <CardAction>
             <Button variant="outline" size="sm" onClick={() => setConfirm(true)} disabled={busy}>{l.disconnect}</Button>

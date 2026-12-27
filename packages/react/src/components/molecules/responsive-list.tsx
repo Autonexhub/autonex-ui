@@ -137,7 +137,8 @@ export function ResponsiveList<T, K extends string | number>({
    * eventos de ratón. El ratón usa el onClick de la fila, así los checkboxes y
    * enlaces de las celdas siguen siendo clicables; el teclado llega al botón con
    * Tab, que se anuncia como botón con nombre y pinta el anillo de foco en toda
-   * la fila (ring-inset, visible también sobre la fila resaltada en bg-muted).
+   * la fila (ring-inset, visible también sobre la fila resaltada en bg-muted). El de la
+   * primera y el de la última siguen las esquinas de la tarjeta, que si no los cortaría.
    * Se elige frente a role="button" en el <tr> porque eso borra la semántica de
    * fila de la tabla.
    */
@@ -147,7 +148,7 @@ export function ResponsiveList<T, K extends string | number>({
     return (
       <button
         type="button"
-        className="pointer-events-none absolute inset-0 rounded-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className="pointer-events-none absolute inset-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring in-[[data-list-item]:last-child]:rounded-b-4xl in-[ul:first-child>:first-child]:rounded-t-4xl"
         aria-label={label ? l.viewDetailsOf(label) : l.viewDetails}
         onClick={(e) => {
           e.stopPropagation();
