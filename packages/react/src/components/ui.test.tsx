@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { Alert, AlertAction, AlertTitle } from "./ui/alert"
 import { Calendar } from "./ui/calendar"
 import { DatePicker } from "./molecules/date-picker"
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "./ui/dialog"
@@ -69,6 +70,25 @@ describe("esquinas del calendario", () => {
     render(<Calendar mode="range" showWeekNumber={showWeekNumber} today={day(1)} selected={{ from: day(13), to: day(21) }} />)
     expect(joinHidden(13, "last")).toBe(true)
     expect(joinHidden(21, monday)).toBe(true)
+  })
+})
+
+describe("Alert", () => {
+  it.each([
+    ["sin icono", null, "has-data-[slot=alert-action]:grid-cols-[1fr_auto]", "col-start-2"],
+    ["con icono", <svg key="icono" />, "has-[>svg]:has-data-[slot=alert-action]:grid-cols-[auto_1fr_auto]", "group-has-[>svg]/alert:col-start-3"],
+  ])("su botón va en una columna propia, no encima del texto, %s", (_, icon, columns, column) => {
+    render(
+      <Alert>
+        {icon}
+        <AlertTitle>No se ha podido cargar</AlertTitle>
+        <AlertAction>Volver a intentarlo</AlertAction>
+      </Alert>,
+    )
+    const action = screen.getByText("Volver a intentarlo").className.split(" ")
+    expect(action).not.toContain("absolute")
+    expect(action).toContain(column)
+    expect(screen.getByRole("alert").className.split(" ")).toContain(columns)
   })
 })
 

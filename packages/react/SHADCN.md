@@ -8,7 +8,7 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 |---|---|---|
 | accordion | Idéntico |  |
 | alert-dialog | Idéntico |  |
-| alert | Con cambios | entero de color suave y sin borde, con el icono y el título en el color y el texto en tinta (el original es una caja blanca con borde). Añadidas `warning` y `success` |
+| alert | Con cambios | el botón va en su propia columna (en el original flota sobre 72 px reservados, y «Reintentar», que mide más, tapaba el final del texto); entero de color suave y sin borde, con el icono y el título en el color y el texto en tinta (el original es una caja blanca con borde). Añadidas `warning` y `success` |
 | attachment | Idéntico |  |
 | avatar | Con cambios | cuadrado para organizaciones, círculo para personas |
 | badge | Con cambios | variantes añadidas `success`, `warning` e `info`, para los estados |
