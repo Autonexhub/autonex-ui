@@ -156,6 +156,22 @@ describe("TranscriptEvidence", () => {
     expect(onSeek).toHaveBeenCalledWith(3, turns[1]);
   });
 
+  it("con lo que duró, dice dónde empieza y dónde acaba la llamada, cada uno con su icono", () => {
+    render(<TranscriptEvidence turns={turns} duration={90} />);
+    const [inicio, fin] = ["Inicio de la llamada", "Fin de la llamada, 1:30"].map((t) => screen.getByText(t).closest('[data-slot="marker"]')!);
+    for (const m of [inicio, fin]) {
+      expect(m.getAttribute("data-variant")).toBe("separator");
+      expect(m.querySelector('[data-slot="marker-icon"] svg')).toBeTruthy();
+    }
+    expect(inicio.compareDocumentPosition(turno(0))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(fin.compareDocumentPosition(turno(3))).toBe(Node.DOCUMENT_POSITION_PRECEDING);
+  });
+
+  it("sin saber lo que duró, no los pone", () => {
+    render(<TranscriptEvidence turns={turns} />);
+    expect(screen.queryByText(/de la llamada/)).toBeNull();
+  });
+
   it("vacía", () => {
     render(<TranscriptEvidence turns={[]} />);
     expect(screen.getByText("Sin transcripción")).toBeTruthy();

@@ -133,6 +133,12 @@ describe("horas, semanas, meses y días de la semana", () => {
     expect(formatDayHeading(new Date(2026, 10, 14))).toBe("14 nov")
     expect(formatDayHeading(new Date(2026, 10, 12), { today: "Avui", yesterday: "Ahir" })).toBe("Avui")
   })
+  it("en mitad de una frase no abre con mayúscula, salvo donde el idioma la lleva", () => {
+    const days = [new Date(2026, 10, 12), new Date(2026, 10, 11), new Date(2026, 10, 9), new Date(2026, 10, 5)]
+    expect(days.map((d) => formatDayHeading(d, { inline: true }))).toEqual(["hoy", "ayer", "lunes", "5 nov"])
+    setLocale("en-US")
+    expect(formatDayHeading(days[2], { inline: true, today: "today", yesterday: "yesterday" })).toBe("Monday")
+  })
 })
 
 describe("formatFileSize", () => {

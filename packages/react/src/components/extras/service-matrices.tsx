@@ -586,7 +586,7 @@ function PriceRow({ service, columnas, index, defaultTariffId, confirmed, labels
       <TableRowHead className={cn(stickyCell, "min-w-64")}>
         <div className="flex items-center gap-2 pl-5">
           {service.name}
-          {!service.is_active && <Badge variant="outline">{labels.draft}</Badge>}
+          {!service.is_active && <Badge variant="secondary">{labels.draft}</Badge>}
         </div>
       </TableRowHead>
       {columnas.map((c, i) => (

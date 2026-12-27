@@ -1,5 +1,5 @@
-import { useState, type ComponentProps, type FormEvent, type ReactNode } from 'react';
-import { ArrowDown, ArrowUp, DotsThree, DownloadSimple, Link, Plus, Star, Trash } from '@phosphor-icons/react';
+import { Fragment, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react';
+import { ArrowDown, ArrowUp, DotsThree, DownloadSimple, Link, PhoneDisconnectIcon, PhoneIcon, Plus, Star, Trash, WrenchIcon } from '@phosphor-icons/react';
 import type { Meta, StoryObj } from '@storybook/react';
 import {
   Badge,
@@ -32,6 +32,7 @@ import {
   LocationMultiSelect,
   Marker,
   MarkerContent,
+  MarkerIcon,
   Message,
   MessageContent,
   MessageFooter,
@@ -298,11 +299,13 @@ interface Conversation {
   score: number;
   start: string;
   length: string;
+  /** Lo que ha hecho el agente. */
+  step: string;
 }
 const CONVERSATIONS: Conversation[] = [
-  { id: 1, name: 'Anna Puig', topic: 'Quiere cambiar la clase del jueves', channel: 'whatsapp', done: false, score: 72, start: '10:42', length: '4 min' },
-  { id: 2, name: 'Marc Vidal', topic: 'Pregunta el precio del bono', channel: 'voice', done: true, score: 90, start: '10:15', length: '2 min' },
-  { id: 3, name: 'Laia Serra', topic: 'Confirma la reserva de las 18:00', channel: 'instagram', done: true, score: 85, start: '9:58', length: '1 min' },
+  { id: 1, name: 'Anna Puig', topic: 'Quiere cambiar la clase del jueves', channel: 'whatsapp', done: false, score: 72, start: '10:42', length: '4:10', step: 'Ha mirado los huecos libres' },
+  { id: 2, name: 'Marc Vidal', topic: 'Pregunta el precio del bono', channel: 'voice', done: true, score: 90, start: '10:15', length: '1:30', step: 'Ha consultado los precios' },
+  { id: 3, name: 'Laia Serra', topic: 'Confirma la reserva de las 18:00', channel: 'instagram', done: true, score: 85, start: '9:58', length: '0:52', step: 'Ha consultado la reserva' },
 ];
 
 const Status = ({ done }: { done: boolean }) => <Badge variant={done ? 'success' : 'warning'}>{done ? 'Resuelta' : 'Pendiente'}</Badge>;
@@ -341,6 +344,7 @@ const keepOnList = (e: { target: EventTarget | null; preventDefault: () => void 
 };
 
 function Detail({ conversation: c }: { conversation: Conversation }) {
+  const call = c.channel === 'voice';
   const data: [string, ReactNode][] = [
     ['Canal', <ChannelBadge channel={c.channel} />],
     ['Empezó', c.start],
@@ -392,20 +396,39 @@ function Detail({ conversation: c }: { conversation: Conversation }) {
       </div>
       <TabsContent value="mensajes" className="flex min-h-0 flex-col gap-5 overflow-y-auto px-6 pb-6">
         <Marker variant="separator">
-          <MarkerContent>Hoy, {c.start}</MarkerContent>
+          {call && (
+            <MarkerIcon>
+              <PhoneIcon />
+            </MarkerIcon>
+          )}
+          <MarkerContent>{call ? `Inicio de la llamada, hoy a las ${c.start}` : `Hoy, ${c.start}`}</MarkerContent>
         </Marker>
         {talk.map(({ us, text }, i) => (
-          <Message key={text} align={us ? 'end' : 'start'}>
-            <MessageContent>
-              <Bubble variant={us ? 'agent' : 'muted'}>
-                <BubbleContent>{text}</BubbleContent>
-              </Bubble>
-              {(i === 0 || i === 1) && <MessageFooter>{us ? 'Agente IA' : c.name}</MessageFooter>}
-            </MessageContent>
-          </Message>
+          <Fragment key={text}>
+            <Message align={us ? 'end' : 'start'}>
+              <MessageContent>
+                <Bubble variant={us ? 'agent' : 'muted'}>
+                  <BubbleContent>{text}</BubbleContent>
+                </Bubble>
+                {(i === 0 || i === 1) && <MessageFooter>{us ? 'Agente IA' : c.name}</MessageFooter>}
+              </MessageContent>
+            </Message>
+            {i === 2 && (
+              <Marker className="justify-end">
+                <Badge variant="outline">
+                  <WrenchIcon data-icon="inline-start" /> {c.step}
+                </Badge>
+              </Marker>
+            )}
+          </Fragment>
         ))}
         <Marker variant="separator">
-          <MarkerContent>{c.done ? 'Conversación terminada' : 'Espera a una persona'}</MarkerContent>
+          {call && (
+            <MarkerIcon>
+              <PhoneDisconnectIcon />
+            </MarkerIcon>
+          )}
+          <MarkerContent>{call ? `Fin de la llamada, ${c.length}` : c.done ? 'Conversación terminada' : 'Espera a una persona'}</MarkerContent>
         </Marker>
       </TabsContent>
       <TabsContent value="resumen" className="overflow-y-auto px-6 pb-6">

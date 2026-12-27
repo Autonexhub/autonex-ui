@@ -1,7 +1,8 @@
 import * as React from "react";
+import { PhoneDisconnectIcon, PhoneIcon } from "@phosphor-icons/react";
 import { Badge } from "../../ui/badge";
 import { Bubble, BubbleContent } from "../../ui/bubble";
-import { Marker, MarkerContent } from "../../ui/marker";
+import { Marker, MarkerContent, MarkerIcon } from "../../ui/marker";
 import { Message, MessageContent, MessageHeader } from "../../ui/message";
 import {
   MessageScroller,
@@ -30,6 +31,8 @@ export interface TranscriptEvidenceHandle {
 
 export interface TranscriptEvidenceProps {
   turns: TranscriptTurn[];
+  /** Segundos que duró la llamada: con ellos se ve dónde empieza y dónde acaba. */
+  duration?: number | null;
   /** El turno de la cita elegida: se marca y se lleva a la vista. */
   highlightIndex?: number | null;
   /** Turnos con un hallazgo: lo dicen junto al nombre. */
@@ -40,6 +43,8 @@ export interface TranscriptEvidenceProps {
   emptyLabel?: string;
   evidenceLabel?: string;
   goToLabel?: string;
+  startLabel?: string;
+  endLabel?: string;
   className?: string;
 }
 
@@ -74,7 +79,20 @@ export const TranscriptEvidence = React.forwardRef<TranscriptEvidenceHandle, Tra
 });
 
 const Turns = React.forwardRef<TranscriptEvidenceHandle, Omit<TranscriptEvidenceProps, "emptyLabel">>(function Turns(
-  { turns, highlightIndex, highlightIndexes, onSeek, roleLabels, maxHeight = 480, evidenceLabel = "Hallazgo", goToLabel, className },
+  {
+    turns,
+    duration,
+    highlightIndex,
+    highlightIndexes,
+    onSeek,
+    roleLabels,
+    maxHeight = 480,
+    evidenceLabel = "Hallazgo",
+    goToLabel,
+    startLabel = "Inicio de la llamada",
+    endLabel = "Fin de la llamada",
+    className,
+  },
   ref,
 ) {
   const { scrollToMessage } = useMessageScroller();
@@ -91,6 +109,14 @@ const Turns = React.forwardRef<TranscriptEvidenceHandle, Omit<TranscriptEvidence
     <MessageScroller className={cn("h-auto", className)} style={{ maxHeight }}>
       <MessageScrollerViewport>
         <MessageScrollerContent className="gap-4 p-1">
+          {duration != null && (
+            <Marker variant="separator">
+              <MarkerIcon>
+                <PhoneIcon />
+              </MarkerIcon>
+              <MarkerContent>{startLabel}</MarkerContent>
+            </Marker>
+          )}
           {turns.map((turn) => {
             const active = highlightIndex === turn.index;
             const speaker = SPEAKERS[turn.role];
@@ -128,6 +154,14 @@ const Turns = React.forwardRef<TranscriptEvidenceHandle, Omit<TranscriptEvidence
               </MessageScrollerItem>
             );
           })}
+          {duration != null && (
+            <Marker variant="separator">
+              <MarkerIcon>
+                <PhoneDisconnectIcon />
+              </MarkerIcon>
+              <MarkerContent>{`${endLabel}, ${formatOffset(duration)}`}</MarkerContent>
+            </Marker>
+          )}
         </MessageScrollerContent>
       </MessageScrollerViewport>
       <MessageScrollerButton />

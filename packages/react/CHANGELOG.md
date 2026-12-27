@@ -21,6 +21,8 @@
 
 - `AppSidebar`: la segunda barra se fija y se suelta. Fijada, la página le hace sitio, como hasta ahora. Suelta, sale encima al pasar por una sección, con el ratón o con el teclado, y se va al salir. Cada sección trae sus páginas en `pages` y su nombre completo en `title`; `title` y `children` de la barra siguen valiendo para la abierta. Entre las dos barras hay una línea, y en escritorio ya no sale el botón junto a la miga.
 - `DateRangeFilter`: `align`, como en `FilterPopover`, para que se abra hacia dentro cuando está a la derecha. `ColumnManager` ya se abre así, y en el móvil ningún menú de un filtro se pega al borde de la ventana.
+- `TranscriptEvidence`: con `duration`, la transcripción dice dónde empieza la llamada y dónde acaba, con su icono y lo que duró.
+- `formatDayHeading`: con `inline`, el día va en mitad de una frase («hoy», «martes»).
 - `Badge`: variante `critical`, el rojo lleno, por encima de `destructive`.
 - `PropSelect`: `disabled` en cada opción. Se apaga y su motivo (`hint`) se lee entero.
 - `Item`: también se nota al pasar por encima cuando es un botón.
@@ -30,6 +32,7 @@
 #### Textos que ya se pueden cambiar
 
 - `clearLabel` en `ComboboxInput`, `closeLabel` en `DialogContent` y `DialogFooter`, `label` en `SidebarTrigger` y `SidebarRail`, `mobileTitle` y `mobileDescription` en `Sidebar`, y `labels` en `ChannelBadge`.
+- `startLabel` y `endLabel` en `TranscriptEvidence`: «Inicio de la llamada» y «Fin de la llamada».
 - Textos nuevos en `labels`: `pin` en `AppSidebar`, donde `collapse` es ahora «Dejar de fijar la lista»; `breadcrumb` en `AppShell`; `close` en `SidebarBookmarksItem`, `ImageViewerModal`, `ImageCropModal`, `EditableNameTable`, `RecurringCostDialog` y `MilestonesDialog`; `close`, `expand`, `collapse` y `resize` en `AssistantChatsPanel`; y `closeLabel` en el `create` de `PropSelect`.
 
 ## 12.0.1

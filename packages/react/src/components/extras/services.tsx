@@ -262,7 +262,7 @@ export function ServiceReviewBadges({ issues, labels }: ServiceReviewBadgesProps
   if (issues.length === 0) return null
   return (
     <div className="mt-1 flex flex-wrap items-center gap-2">
-      {draft && <Badge variant="outline">{draft.label}</Badge>}
+      {draft && <Badge variant="secondary">{draft.label}</Badge>}
       {notices.length > 0 && (
         <BadgeWithDetail
           variant="warning"

@@ -11,7 +11,7 @@ const meta: Meta<typeof TranscriptEvidence> = {
     docs: {
       description: {
         component:
-          'La transcripción de una llamada como una conversación. Los turnos con un hallazgo lo dicen junto al nombre; el elegido (`highlightIndex`) se marca y se lleva a la vista, y la hora de cada turno salta a ese segundo del audio (`onSeek`). Sobre `MessageScroller`, `Message` y `Bubble`.',
+          'La transcripción de una llamada como una conversación. Los turnos con un hallazgo lo dicen junto al nombre; el elegido (`highlightIndex`) se marca y se lleva a la vista, y la hora de cada turno salta a ese segundo del audio (`onSeek`). Con lo que duró (`duration`), se ve dónde empieza y dónde acaba. Sobre `MessageScroller`, `Message` y `Bubble`.',
       },
     },
   },
@@ -54,7 +54,7 @@ export const TranscriptEvidenceConHallazgos: StoryObj<typeof TranscriptEvidence>
             />
           ))}
         </div>
-        <TranscriptEvidence turns={TURNS} highlightIndex={active} highlightIndexes={FINDINGS.map((f) => f.turn)} onSeek={() => {}} maxHeight={420} />
+        <TranscriptEvidence turns={TURNS} duration={74} highlightIndex={active} highlightIndexes={FINDINGS.map((f) => f.turn)} onSeek={() => {}} maxHeight={420} />
       </div>
     );
   },

@@ -60,13 +60,17 @@ export const formatWeek = (start: Date): string => {
   return text.replace(/\s*–\s*/, " – ")
 }
 
-/** El día en una cronología: «Hoy», «Ayer», «Martes» y, desde hace una semana, «5 nov». */
-export const formatDayHeading = (date: Date, words = { today: "Hoy", yesterday: "Ayer" }): string => {
+/** El día en una cronología: «Hoy», «Ayer», «Martes» y, desde hace una semana, «5 nov». Con `inline`, en mitad de una frase: «martes». */
+export const formatDayHeading = (
+  date: Date,
+  { inline = false, today = inline ? "hoy" : "Hoy", yesterday = inline ? "ayer" : "Ayer" }: { inline?: boolean; today?: string; yesterday?: string } = {},
+): string => {
   const midnight = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
   const days = Math.round((midnight(new Date()) - midnight(date)) / 86_400_000)
-  if (days === 0) return words.today
-  if (days === 1) return words.yesterday
-  return days > 1 && days < 7 ? formatWeekday(date) : formatShortDate(date)
+  if (days === 0) return today
+  if (days === 1) return yesterday
+  if (days < 1 || days > 6) return formatShortDate(date)
+  return inline ? write(date, { weekday: "long" }) : formatWeekday(date)
 }
 
 /** «01/11/2026 – 15/11/2026»; un solo día si coinciden y «…» en el lado sin fecha. */
