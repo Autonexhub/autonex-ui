@@ -114,7 +114,7 @@ export function RealmRail({
         className={cn(
           "group absolute inset-y-0 left-0 flex flex-col overflow-hidden bg-sidebar transition-[width,box-shadow,background-color] duration-200 ease-linear",
           expanded ? "w-52" : "w-(--sidebar-width-icon)",
-          floating && "rounded-r-2xl bg-background shadow-sm ring-1 ring-sidebar-border",
+          floating && "rounded-r-2xl bg-background shadow-lg ring-1 ring-sidebar-border",
         )}
       >
         <SidebarHeader className="flex-row items-center gap-1">
