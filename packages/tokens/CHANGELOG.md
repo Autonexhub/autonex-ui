@@ -1,5 +1,11 @@
 # @autonexhub/tokens
 
+## 12.0.1
+
+### Patch Changes
+
+- La letra va suavizada (`antialiased`), como en la web de shadcn/ui. Sin ello, un Mac la pinta más gruesa y un 500 parece negrita.
+
 ## 12.0.0
 
 ### Major Changes

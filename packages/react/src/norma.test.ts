@@ -42,6 +42,13 @@ describe("letra", () => {
   })
 })
 
+describe("tema", () => {
+  it("la letra va suavizada: sin `antialiased`, un Mac la pinta más gruesa", () => {
+    const theme = readFileSync(join(repo, "packages/tokens/src/theme.css"), "utf8")
+    expect(theme).toMatch(/body \{[^}]*@apply[^;]*\bantialiased\b/)
+  })
+})
+
 describe("esquinas", () => {
   // Por debajo de 13 px (`rounded-2xl`) a un recuadro le quedan rectas al lado de los nuestros. Solo lo pequeño que se
   // nombra aquí, y con la clase que se dice.

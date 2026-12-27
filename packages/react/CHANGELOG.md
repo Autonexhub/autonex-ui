@@ -1,5 +1,12 @@
 # @autonexhub/react
 
+## 12.0.1
+
+### Patch Changes
+
+- Va con `@autonexhub/tokens` 12.0.1, que suaviza la letra en Mac.
+- En un texto con formato, el código y la cabecera de una tabla ya no salen en negrita.
+
 ## 12.0.0
 
 ### Major Changes
