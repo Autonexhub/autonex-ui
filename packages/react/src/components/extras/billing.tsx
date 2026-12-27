@@ -1,6 +1,9 @@
-import { StatusDot, type StatusDotVariant } from "../molecules/status-dot"
+import type { ReactNode } from "react"
+import { formatMoneyCents, formatPercent } from "../../lib/format"
+import { getLocale } from "../../lib/locale"
 import { cn } from "../../lib/utils"
-import { DEFAULT_EXTRAS_LOCALE, formatMoneyCents } from "./format"
+import { BadgeWithDetail, type BadgeDetail } from "../molecules/badge-with-detail"
+import { Table, TableBody, TableCell, TableFooter, TableRow } from "../ui/table"
 
 // ---------------------------------------------------------------------- tipos
 
@@ -49,12 +52,10 @@ export interface MoneyCellProps {
   subtotalCents?: number | null
   className?: string
   labels?: Partial<MoneyCellLabels>
-  /** Etiqueta BCP-47 para formatear los importes. */
-  locale?: string
 }
 
 /** Importe de una fila: total y la base debajo, alineados a la derecha. Solo formatea. */
-export function MoneyCell({ totalCents, subtotalCents = null, className, labels, locale = DEFAULT_EXTRAS_LOCALE }: MoneyCellProps) {
+export function MoneyCell({ totalCents, subtotalCents = null, className, labels }: MoneyCellProps) {
   const l = { ...DEFAULT_MONEY_CELL_LABELS, ...labels }
 
   if (totalCents === null) {
@@ -63,9 +64,9 @@ export function MoneyCell({ totalCents, subtotalCents = null, className, labels,
 
   return (
     <div className={cn("whitespace-nowrap text-right tabular-nums", className)}>
-      <div className="font-medium text-foreground">{formatMoneyCents(totalCents, locale)}</div>
+      <div className="font-medium text-foreground">{formatMoneyCents(totalCents)}</div>
       {subtotalCents !== null && (
-        <div className="text-xs text-muted-foreground">{l.withoutTax(formatMoneyCents(subtotalCents, locale))}</div>
+        <div className="text-xs text-muted-foreground">{l.withoutTax(formatMoneyCents(subtotalCents))}</div>
       )}
     </div>
   )
@@ -74,70 +75,75 @@ export function MoneyCell({ totalCents, subtotalCents = null, className, labels,
 // --------------------------------------------------------- BillingStatusBadge
 
 /**
- * Mapeo canónico (estados): pendiente = warning, en curso = info, OK = success,
- * error = destructive, neutro = secondary. Debe coincidir con `InvoicePresentation::statusVariant` del backend.
+ * Lo que se enseña de una factura: seis estados que dicen dónde está. El porqué (qué bloqueo tiene, si se espera una
+ * transferencia, si la han disputado…) es el detalle, y va en texto. Los estados de la API no cambian.
  */
-const STATUS_VARIANT: Record<BillingInvoiceStatus, BillingStatusVariant> = {
-  draft: "warning",
-  issuing: "warning",
-  issued: "info",
-  payment_pending: "info",
-  awaiting_transfer: "info",
+export type BillingState = "review" | "pending" | "paid" | "problem" | "refunded" | "cancelled"
+
+const STATE_OF: Record<BillingInvoiceStatus, BillingState> = {
+  draft: "review",
+  issuing: "pending",
+  issued: "pending",
+  payment_pending: "pending",
+  awaiting_transfer: "pending",
+  paid: "paid",
+  failed: "problem",
+  disputed: "problem",
+  refunded: "refunded",
+  cancelled: "cancelled",
+}
+
+const STATE_VARIANT: Record<BillingState, BillingStatusVariant> = {
+  review: "warning",
+  pending: "info",
   paid: "success",
-  failed: "destructive",
-  disputed: "destructive",
+  problem: "destructive",
   refunded: "secondary",
   cancelled: "secondary",
 }
 
-/**
- * El cliente no ve los estados internos: lo emitido y aún sin cargo es "Pendiente de cobro" (warning).
- * «Devuelta» (disputada o devuelta) va en gris. Debe coincidir con `InvoicePresentation::clientStatusVariant`.
- */
-const CLIENT_VARIANT: Record<BillingInvoiceStatus, BillingStatusVariant> = {
-  ...STATUS_VARIANT,
-  draft: "warning",
-  issuing: "warning",
-  issued: "warning",
-  awaiting_transfer: "warning",
-  disputed: "secondary",
-}
-
 export interface BillingStatusBadgeLabels {
-  /** Estado tal como lo ve el equipo. */
-  statuses: Record<BillingInvoiceStatus, string>
-  /** Estado tal como lo ve el cliente. */
-  clientStatuses: Record<BillingInvoiceStatus, string>
-  blocked: string
+  states: Record<BillingState, string>
+  /** Detalle de cada estado de la API para el equipo; null = la etiqueta ya lo dice todo. */
+  details: Record<BillingInvoiceStatus, string | null>
+  /** El mismo detalle con las palabras del cliente. */
+  clientDetails: Record<BillingInvoiceStatus, string | null>
   blockedReasons: Record<BillingBlockedReason, string>
 }
 
 export const DEFAULT_BILLING_STATUS_BADGE_LABELS: BillingStatusBadgeLabels = {
-  statuses: {
-    draft: "Por revisar",
+  states: {
+    review: "Por revisar",
+    pending: "Pendiente de cobro",
+    paid: "Cobrada",
+    problem: "Con problema",
+    refunded: "Devuelta",
+    cancelled: "Anulada",
+  },
+  details: {
+    draft: null,
     issuing: "Emitiendo",
     issued: "Emitida",
     payment_pending: "Cobrándose",
     awaiting_transfer: "Esperando transferencia",
-    paid: "Cobrada",
+    paid: null,
     failed: "Cobro fallido",
     disputed: "En disputa",
-    refunded: "Devuelta",
-    cancelled: "Anulada",
+    refunded: null,
+    cancelled: null,
   },
-  clientStatuses: {
-    draft: "Pendiente de cobro",
-    issuing: "Pendiente de cobro",
-    issued: "Pendiente de cobro",
+  clientDetails: {
+    draft: null,
+    issuing: null,
+    issued: null,
     payment_pending: "Cobrándose",
-    awaiting_transfer: "Pendiente de pago",
-    paid: "Cobrada",
+    awaiting_transfer: "Esperando tu transferencia",
+    paid: null,
     failed: "No se pudo cobrar",
-    disputed: "Devuelta",
-    refunded: "Devuelta",
-    cancelled: "Anulada",
+    disputed: "Recibo devuelto",
+    refunded: null,
+    cancelled: null,
   },
-  blocked: "Con bloqueo",
   blockedReasons: {
     no_mandate: "El cliente no tiene la domiciliación activa",
     no_contact: "Falta enlazar el contacto de Holded",
@@ -149,103 +155,102 @@ export const DEFAULT_BILLING_STATUS_BADGE_LABELS: BillingStatusBadgeLabels = {
   },
 }
 
-export interface BillingStatusBadgeLabelsInput {
-  statuses?: Partial<BillingStatusBadgeLabels["statuses"]>
-  clientStatuses?: Partial<BillingStatusBadgeLabels["clientStatuses"]>
-  blocked?: string
-  blockedReasons?: Partial<BillingStatusBadgeLabels["blockedReasons"]>
+export type BillingStatusBadgeLabelsInput = { [K in keyof BillingStatusBadgeLabels]?: Partial<BillingStatusBadgeLabels[K]> }
+
+export interface BillingStatusInput {
+  status: BillingInvoiceStatus
+  /** Motivo del bloqueo, si lo hay. El cliente nunca lo ve. */
+  blocked?: BillingBlockedReason | null
+  /** `client` = lo que ve el cliente: sin «Por revisar» ni bloqueos internos. */
+  audience?: "admin" | "client"
 }
 
-export interface BillingStatusBadgeProps {
-  status: BillingInvoiceStatus
-  /** Motivo del bloqueo, si lo hay: gana "Con bloqueo" en rojo y el motivo va en el `title`. */
-  blocked?: BillingBlockedReason | null
-  /** `client` = las frases que ve el cliente: "Pendiente de cobro", "No se pudo cobrar"… */
-  audience?: "admin" | "client"
-  /** Variante que da la API (`status_variant`), si la hay: gana a la del mapa (p. ej. esperando transferencia vencida). */
-  variant?: BillingStatusVariant
+/** Estado que se enseña de una factura. Sirve también para ordenar y filtrar por él. */
+export function billingState({ status, blocked = null, audience = "admin" }: BillingStatusInput): BillingState {
+  if (audience === "client") return status === "draft" ? "pending" : STATE_OF[status]
+  // Por debajo del mínimo no hay nada que arreglar: se descarta o se factura a mano, y sigue donde estaba.
+  return blocked && blocked !== "below_minimum" ? "problem" : STATE_OF[status]
+}
+
+/** El detalle en una frase (motivo del bloqueo, transferencia pendiente, disputa…), o null si no hay nada que añadir. */
+export function billingStatusDetail(
+  { status, blocked = null, audience = "admin" }: BillingStatusInput,
+  labels?: BillingStatusBadgeLabelsInput,
+): string | null {
+  const d = DEFAULT_BILLING_STATUS_BADGE_LABELS
+  if (audience === "client") return { ...d.clientDetails, ...labels?.clientDetails }[status]
+  if (blocked) return { ...d.blockedReasons, ...labels?.blockedReasons }[blocked]
+  return { ...d.details, ...labels?.details }[status]
+}
+
+export interface BillingStatusBadgeProps extends BillingStatusInput {
+  /** Dónde va el detalle. */
+  detail?: BadgeDetail
   className?: string
   labels?: BillingStatusBadgeLabelsInput
 }
 
-export function BillingStatusBadge({
-  status,
-  blocked = null,
-  audience = "admin",
-  variant,
-  className,
-  labels,
-}: BillingStatusBadgeProps) {
-  const d = DEFAULT_BILLING_STATUS_BADGE_LABELS
-  const statuses = { ...d.statuses, ...labels?.statuses }
-  const clientStatuses = { ...d.clientStatuses, ...labels?.clientStatuses }
-  const blockedReasons = { ...d.blockedReasons, ...labels?.blockedReasons }
-
-  if (blocked && audience === "admin") {
-    const reason = blockedReasons[blocked]
-    return (
-      <StatusDot variant={blocked === "below_minimum" ? "warning" : "destructive"} className={className} title={reason}>
-        {labels?.blocked ?? d.blocked}
-        <span className="sr-only">. {reason}</span>
-      </StatusDot>
-    )
-  }
-
-  const client = audience === "client"
-  const label = client ? clientStatuses[status] : statuses[status]
+export function BillingStatusBadge({ detail = "stack", className, labels, ...input }: BillingStatusBadgeProps) {
+  const state = billingState(input)
   return (
-    <StatusDot variant={(!client && variant) || (client ? CLIENT_VARIANT : STATUS_VARIANT)[status]} className={className}>
-      {label}
-    </StatusDot>
+    <BadgeWithDetail
+      variant={STATE_VARIANT[state]}
+      detail={billingStatusDetail(input, labels)}
+      layout={detail}
+      className={className}
+    >
+      {{ ...DEFAULT_BILLING_STATUS_BADGE_LABELS.states, ...labels?.states }[state]}
+    </BadgeWithDetail>
   )
 }
 
 // -------------------------------------------------------------- MandateStatus
 
+/** Lo que se enseña: una domiciliación revocada (`inactive`) es que no la hay, y «Revocada» va en texto. */
+type MandateState = Exclude<BillingMandateStatus, "inactive">
+
 const MANDATE_VARIANT = {
   active: "success",
   pending: "warning",
-  none: "warning",
-  inactive: "secondary",
-} as const satisfies Record<BillingMandateStatus, StatusDotVariant>
+  none: "secondary",
+} as const satisfies Record<MandateState, BillingStatusVariant>
 
 export interface MandateStatusLabels {
-  statuses: Record<BillingMandateStatus, string>
+  statuses: Record<MandateState, string>
   /** "Acaba en 4821" */
   last4: (last4: string) => string
-  /** "Activa, acaba en 4821" */
-  summary: (status: string, last4: string) => string
+  /** Detalle de `inactive`. */
+  revoked: string
 }
 
 export const DEFAULT_MANDATE_STATUS_LABELS: MandateStatusLabels = {
-  statuses: { none: "Sin domiciliación", pending: "Pendiente", active: "Activa", inactive: "Inactiva" },
+  statuses: { none: "Sin domiciliación", pending: "Pendiente", active: "Activa" },
   last4: (last4) => `Acaba en ${last4}`,
-  summary: (status, last4) => `${status}, acaba en ${last4}`,
+  revoked: "Revocada",
 }
 
 export interface MandateStatusProps {
   status: BillingMandateStatus
   /** Últimos 4 dígitos de la cuenta; solo se enseñan con la domiciliación activa. */
   last4?: string | null
-  /** `stack`: badge y dígitos debajo (celda de tabla). `inline`: dígitos al lado (tarjetas, fichas). */
-  layout?: "stack" | "inline"
+  /** Dónde va el detalle: los dígitos de la cuenta o «Revocada». */
+  detail?: BadgeDetail
   className?: string
   labels?: Partial<Omit<MandateStatusLabels, "statuses">> & { statuses?: Partial<MandateStatusLabels["statuses"]> }
 }
 
-export function MandateStatus({ status, last4 = null, layout = "stack", className, labels }: MandateStatusProps) {
+export function MandateStatus({ status, last4 = null, detail = "stack", className, labels }: MandateStatusProps) {
   const l = { ...DEFAULT_MANDATE_STATUS_LABELS, ...labels }
-  const label = { ...DEFAULT_MANDATE_STATUS_LABELS.statuses, ...labels?.statuses }[status]
-  const digits = status === "active" && last4 ? last4 : null
-
+  const state: MandateState = status === "inactive" ? "none" : status
   return (
-    <div
-      className={cn(layout === "stack" ? "flex flex-col items-start gap-0.5" : "flex items-center gap-2", className)}
-      title={digits ? l.summary(label, digits) : undefined}
+    <BadgeWithDetail
+      variant={MANDATE_VARIANT[state]}
+      detail={status === "inactive" ? l.revoked : status === "active" && last4 ? l.last4(last4) : null}
+      layout={detail}
+      className={className}
     >
-      <StatusDot variant={MANDATE_VARIANT[status]}>{label}</StatusDot>
-      {digits && <span className="text-xs text-muted-foreground tabular-nums">{l.last4(digits)}</span>}
-    </div>
+      {{ ...DEFAULT_MANDATE_STATUS_LABELS.statuses, ...labels?.statuses }[state]}
+    </BadgeWithDetail>
   )
 }
 
@@ -261,14 +266,14 @@ export interface InvoiceBreakdownLine {
 
 export interface InvoiceBreakdownLabels {
   subtotal: string
-  /** "IVA 21 %" */
+  /** «IVA 21 %»; `rate` ya viene como «21 %». */
   taxRate: (rate: string) => string
   total: string
 }
 
 export const DEFAULT_INVOICE_BREAKDOWN_LABELS: InvoiceBreakdownLabels = {
   subtotal: "Base imponible",
-  taxRate: (rate) => `IVA ${rate} %`,
+  taxRate: (rate) => `IVA ${rate}`,
   total: "Total",
 }
 
@@ -279,67 +284,44 @@ export interface InvoiceBreakdownProps {
   totalCents: number
   /** Tipo de IVA en puntos básicos (2100 = 21 %), tal como llega en `tax_rate_bp`. */
   taxRateBp?: number
-  /** Próximo cargo del cliente: sin explicaciones y con el total sin destacar. */
-  compact?: boolean
   className?: string
   labels?: Partial<InvoiceBreakdownLabels>
-  locale?: string
 }
 
 /**
- * Factura explicada: cada línea con su porqué, base, IVA y total. Todo llega
- * calculado de la API en céntimos; aquí solo se presenta.
+ * Factura explicada: cada línea con su porqué y, al pie, la base, el IVA y el total. Todo llega calculado de la API en
+ * céntimos; aquí solo se escribe.
  */
-export function InvoiceBreakdown({
-  lines,
-  subtotalCents,
-  taxCents,
-  totalCents,
-  taxRateBp = 2100,
-  compact = false,
-  className,
-  labels,
-  locale = DEFAULT_EXTRAS_LOCALE,
-}: InvoiceBreakdownProps) {
+export function InvoiceBreakdown({ lines, subtotalCents, taxCents, totalCents, taxRateBp = 2100, className, labels }: InvoiceBreakdownProps) {
   const l = { ...DEFAULT_INVOICE_BREAKDOWN_LABELS, ...labels }
-  const rate = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(taxRateBp / 100)
-  const rowPadding = compact ? "py-2" : "py-2.5"
-  const fmt = (cents: number) => formatMoneyCents(cents, locale)
-
   return (
-    <div className={cn("text-sm", className)}>
-      <ul className="divide-y divide-border">
+    <Table className={cn("tabular-nums", className)}>
+      <TableBody>
         {lines.map((line, i) => (
-          <li key={line.id ?? i} className={cn("flex items-start justify-between gap-4", rowPadding)}>
-            <div className="min-w-0">
-              <div className="text-foreground">{line.description}</div>
-              {!compact && line.explanation && <div className="mt-0.5 text-xs text-muted-foreground">{line.explanation}</div>}
-            </div>
-            <div className="shrink-0 whitespace-nowrap tabular-nums">{fmt(line.amount_cents)}</div>
-          </li>
+          <TableRow key={line.id ?? i}>
+            <TableCell className="whitespace-normal">
+              {line.description}
+              {line.explanation && <p className="text-xs text-muted-foreground">{line.explanation}</p>}
+            </TableCell>
+            <TableCell className="text-right">{formatMoneyCents(line.amount_cents)}</TableCell>
+          </TableRow>
         ))}
-      </ul>
-
-      <dl className="border-t border-border">
-        <div className={cn("flex justify-between gap-4", rowPadding)}>
-          <dt className="text-muted-foreground">{l.subtotal}</dt>
-          <dd className="whitespace-nowrap tabular-nums">{fmt(subtotalCents)}</dd>
-        </div>
-        <div className={cn("flex justify-between gap-4 border-t border-border", rowPadding)}>
-          <dt className="text-muted-foreground">{l.taxRate(rate)}</dt>
-          <dd className="whitespace-nowrap tabular-nums">{fmt(taxCents)}</dd>
-        </div>
-        <div
-          className={cn(
-            "flex items-baseline justify-between gap-4",
-            compact ? "border-t border-border py-2 font-medium" : "mt-1.5 border-t-2 border-foreground pt-3",
-          )}
-        >
-          <dt>{l.total}</dt>
-          <dd className={cn("whitespace-nowrap tabular-nums", !compact && "text-2xl font-semibold")}>{fmt(totalCents)}</dd>
-        </div>
-      </dl>
-    </div>
+      </TableBody>
+      <TableFooter>
+        <TableRow className="border-0 font-normal">
+          <TableCell className="pb-0">{l.subtotal}</TableCell>
+          <TableCell className="pb-0 text-right">{formatMoneyCents(subtotalCents)}</TableCell>
+        </TableRow>
+        <TableRow className="border-0 font-normal">
+          <TableCell>{l.taxRate(formatPercent(taxRateBp, 10000, 2))}</TableCell>
+          <TableCell className="text-right">{formatMoneyCents(taxCents)}</TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell className="pt-0">{l.total}</TableCell>
+          <TableCell className="pt-0 text-right">{formatMoneyCents(totalCents)}</TableCell>
+        </TableRow>
+      </TableFooter>
+    </Table>
   )
 }
 
@@ -357,7 +339,7 @@ export interface InvoiceTimelineEvent {
 
 export interface InvoiceTimelineLabels {
   empty: string
-  /** "18 oct 2026, 11:12, por Jonnathan" */
+  /** "18 oct 2026, 11:12, por Javier" */
   eventBy: (date: string, actor: string) => string
   /** "18 oct 2026, 07:00, automático" */
   eventAuto: (date: string) => string
@@ -377,15 +359,14 @@ export interface InvoiceTimelineProps {
   events: InvoiceTimelineEvent[]
   className?: string
   labels?: Partial<InvoiceTimelineLabels>
-  /** Formatea la fecha ISO de un evento (por defecto, hora de Madrid en `locale`). */
+  /** Escribe la fecha ISO de un evento (por defecto, en hora de Madrid). */
   formatDate?: (iso: string) => string
-  locale?: string
 }
 
-const defaultTimelineDate = (iso: string, locale: string): string => {
+const timelineDate = (iso: string): string => {
   const date = new Date(iso)
   if (isNaN(date.getTime())) return "—"
-  return new Intl.DateTimeFormat(locale, {
+  return new Intl.DateTimeFormat(getLocale(), {
     timeZone: "Europe/Madrid",
     day: "numeric",
     month: "short",
@@ -400,7 +381,7 @@ const defaultTimelineDate = (iso: string, locale: string): string => {
  * Historial de una factura, del más reciente al más antiguo: la frase que da la API, la fecha y hora
  * en Madrid y quién lo hizo (sin actor = automático).
  */
-export function InvoiceTimeline({ events, className, labels, formatDate, locale = DEFAULT_EXTRAS_LOCALE }: InvoiceTimelineProps) {
+export function InvoiceTimeline({ events, className, labels, formatDate = timelineDate }: InvoiceTimelineProps) {
   const l = { ...DEFAULT_INVOICE_TIMELINE_LABELS, ...labels }
 
   if (events.length === 0) {
@@ -411,7 +392,7 @@ export function InvoiceTimeline({ events, className, labels, formatDate, locale 
   return (
     <ol className={cn("flex flex-col", className)} data-testid="invoice-timeline">
       {newestFirst.map((event, i) => {
-        const date = formatDate ? formatDate(event.at) : defaultTimelineDate(event.at, locale)
+        const date = formatDate(event.at)
         const actor = event.actor?.name?.trim()
         return (
           <li key={event.id} className="relative flex gap-3 pb-4 last:pb-0">

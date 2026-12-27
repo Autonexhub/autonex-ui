@@ -1,191 +1,142 @@
+import { cn } from "../../lib/utils";
+import { Card, CardContent, CardHeader } from "../ui/card";
+import { Item, ItemActions, ItemContent, ItemGroup, ItemMedia } from "../ui/item";
 import { Skeleton } from "../ui/skeleton";
-import { TableCell, TableRow } from "../ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 
-interface TableSkeletonProps {
-  /** Number of skeleton rows to render. Default 6. */
+type Align = "left" | "center" | "right";
+
+const alignText = { left: "", center: "text-center", right: "text-right" };
+const alignBar = { left: "", center: "mx-auto", right: "ml-auto" };
+
+/** Las barras de una fila: la primera llena su columna (el nombre), la última es corta (una cifra o un botón). */
+const barWidth = (i: number, count: number) => (i === 0 ? "w-full" : i === count - 1 ? "w-16 max-w-full" : "w-3/4");
+
+/** «minmax(0,1fr) 8rem» en columnas: las de medida fija llevan la suya y las demás se reparten lo que queda. */
+const trackWidths = (template: string) =>
+  (template.match(/[^\s(]+(\([^)]*\))?/g) ?? []).map((track) => (/fr|auto|minmax/.test(track) ? undefined : track));
+
+export interface TableSkeletonProps {
   rows?: number;
-  /** Number of columns per row. Default 5. */
+  /** Cuántas columnas, si no se conocen los títulos. */
   columns?: number;
-  /** Real header titles. When provided, the header renders as text (not
-   * skeleton bars) so the table structure stays legible while loading. */
+  /** Los títulos de verdad: se leen desde el principio y solo esperan las filas. */
   headers?: string[];
-  /** Reserve a leading checkbox column (w-12) so titles don't shift when
-   * the real table (with row checkboxes) replaces the skeleton. */
+  /** Deja sitio a la columna de casillas, para que los títulos no se muevan. */
   checkboxColumn?: boolean;
-  /** Explicit grid-template-columns matching the real table's column widths
-   * (e.g. "minmax(0,1fr) 8rem 6rem"), so nothing shifts on data arrival. */
+  /** Ancho de cada columna, como en `grid-template-columns`: «minmax(0,1fr) 8rem 6rem». */
   template?: string;
-  /** Per-column text alignment for the header titles (defaults to left). */
-  aligns?: ("left" | "center" | "right")[];
+  aligns?: Align[];
 }
 
-/**
- * Skeleton for table-based content (Tools, Users, Conversations list, etc.).
- * Renders a header row + N data rows. Pass `headers` to keep the real
- * column titles visible while only the rows shimmer.
- */
+/** Una tabla mientras carga: es el mismo `Table`, así que al llegar los datos nada cambia de sitio. */
 export const TableSkeleton = ({ rows = 6, columns = 5, headers, checkboxColumn = false, template, aligns }: TableSkeletonProps) => {
-  const cols = headers ? headers.length : columns;
-  // Sin gap: la tabla real espacia por padding de celda (px-4), el grid igual.
-  const gridTemplate = `${checkboxColumn ? "3rem " : ""}${template ?? `repeat(${cols}, minmax(0, 1fr))`}`;
-  const alignClass = (i: number) =>
-    aligns?.[i] === "right" ? "text-right justify-self-end" : aligns?.[i] === "center" ? "text-center justify-self-center" : "";
-  const checkboxCell = <div className="px-4"><Skeleton className="h-4 w-4 rounded-[5px]" /></div>;
+  const count = headers?.length ?? columns;
+  const cells = Array.from({ length: count }, (_, i) => aligns?.[i] ?? "left");
+  const widths = template ? trackWidths(template) : [];
+  const checkbox = <Skeleton className="size-4 rounded-[5px]" />;
   return (
-    <div className="space-y-3">
-      {/* Header row */}
-      {headers ? (
-        <div className="grid h-12 items-center border-b border-border bg-muted text-sm font-normal text-foreground" style={{ gridTemplateColumns: gridTemplate }}>
-          {checkboxColumn && checkboxCell}
-          {headers.map((h, i) => (
-            <span key={i} className={`truncate whitespace-nowrap px-4 ${alignClass(i)}`}>{h}</span>
-          ))}
-        </div>
-      ) : (
-      <div className="grid gap-4 px-4 py-3 border-b border-border" style={{ gridTemplateColumns: gridTemplate }}>
-        {checkboxColumn && checkboxCell}
-        {Array.from({ length: cols }).map((_, i) => (
-          <Skeleton key={i} className="h-4 w-24" />
+    <Table aria-busy="true" className="table-fixed">
+      <colgroup>
+        {checkboxColumn && <col style={{ width: "3rem" }} />}
+        {cells.map((_, i) => (
+          <col key={i} style={{ width: widths[i] }} />
         ))}
-      </div>
-      )}
-      {/* Data rows */}
-      {Array.from({ length: rows }).map((_, r) => (
-        <div key={r} className={`grid items-center py-3 ${headers ? "" : "gap-4 px-4"}`} style={{ gridTemplateColumns: gridTemplate }}>
-          {checkboxColumn && checkboxCell}
-          {Array.from({ length: cols }).map((_, c) => (
-            <div key={c} className={headers ? "px-4" : ""}>
-              <Skeleton className={`h-4 ${c === 0 ? 'w-full' : c === cols - 1 ? 'w-16' : 'w-3/4'}`} />
-            </div>
+      </colgroup>
+      <TableHeader>
+        <TableRow>
+          {checkboxColumn && <TableHead>{checkbox}</TableHead>}
+          {cells.map((align, i) => (
+            <TableHead key={i} className={cn("truncate", alignText[align])}>
+              {headers ? headers[i] : <Skeleton className="h-4 w-24 max-w-full" />}
+            </TableHead>
           ))}
-        </div>
-      ))}
-    </div>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {Array.from({ length: rows }, (_, r) => (
+          <TableRow key={r}>
+            {checkboxColumn && <TableCell>{checkbox}</TableCell>}
+            {cells.map((align, i) => (
+              <TableCell key={i}>
+                <Skeleton className={cn("h-5", barWidth(i, count), alignBar[align])} />
+              </TableCell>
+            ))}
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   );
 };
 
-/**
- * Skeleton del reproductor de audio: píldora de tiempo,
- * play redondo, barra de onda y dos controles redondos. Se superpone al
- * reproductor mientras WaveSurfer descarga y decodifica el audio.
- */
-export const AudioPlayerSkeleton = ({ className }: { className?: string }) => {
-  return (
-    <div className={`flex items-center gap-3 ${className ?? ""}`}>
-      {/* Calca la anatomía real del reproductor: -5s · play · +10s · tiempo ·
-          onda · duración · chip de velocidad · descargar */}
-      <Skeleton className="size-8 shrink-0 rounded-full" />
-      <Skeleton className="size-10 shrink-0 rounded-full" />
-      <Skeleton className="size-8 shrink-0 rounded-full" />
-      <Skeleton className="h-4 w-10 shrink-0 rounded-full" />
-      <Skeleton className="h-3 flex-1 rounded-full" />
-      <Skeleton className="h-4 w-10 shrink-0 rounded-full" />
-      <Skeleton className="h-6 w-10 shrink-0 rounded-full" />
-      <Skeleton className="size-8 shrink-0 rounded-full" />
-    </div>
-  );
-};
+/** Solo las filas, dentro de una tabla que ya tiene su cabecera. */
+export const TableRowSkeleton = ({ columns, rows = 6 }: { columns: number; rows?: number }) => (
+  <>
+    {Array.from({ length: rows }, (_, r) => (
+      <TableRow key={r}>
+        {Array.from({ length: columns }, (_, i) => (
+          <TableCell key={i}>
+            <Skeleton className={cn("h-5", barWidth(i, columns))} />
+          </TableCell>
+        ))}
+      </TableRow>
+    ))}
+  </>
+);
 
-interface CardGridSkeletonProps {
-  /** Number of card placeholders. Default 4. */
+/** El reproductor de audio mientras se descarga: atrás, play, adelante, tiempo, onda, duración, velocidad y descargar. */
+export const AudioPlayerSkeleton = ({ className }: { className?: string }) => (
+  <div className={cn("flex items-center gap-3", className)}>
+    <Skeleton className="size-8 shrink-0 rounded-full" />
+    <Skeleton className="size-10 shrink-0 rounded-full" />
+    <Skeleton className="size-8 shrink-0 rounded-full" />
+    <Skeleton className="h-4 w-10 shrink-0 rounded-full" />
+    <Skeleton className="h-3 flex-1 rounded-full" />
+    <Skeleton className="h-4 w-10 shrink-0 rounded-full" />
+    <Skeleton className="h-6 w-10 shrink-0 rounded-full" />
+    <Skeleton className="size-8 shrink-0 rounded-full" />
+  </div>
+);
+
+export interface CardGridSkeletonProps {
   count?: number;
-  /** Tailwind grid-cols class. Default md:grid-cols-2. */
+  /** Columnas de la rejilla a partir de `md`. */
   gridClass?: string;
 }
 
-/**
- * Skeleton for card-grid layouts (MetricsHub, list of options).
- */
-export const CardGridSkeleton = ({ count = 4, gridClass = "md:grid-cols-2" }: CardGridSkeletonProps) => {
-  return (
-    <div className={`grid grid-cols-1 ${gridClass} gap-6`}>
-      {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="rounded-xl border bg-card p-6 space-y-4 shadow-elev">
-          <div className="flex items-center gap-3">
-            <Skeleton className="h-5 w-5 rounded-sm" />
-            <Skeleton className="h-5 w-24" />
-          </div>
-          <Skeleton className="h-3 w-full" />
-          <Skeleton className="h-3 w-4/5" />
-          <Skeleton className="h-9 w-full mt-6" />
-        </div>
-      ))}
-    </div>
-  );
-};
+/** Una rejilla de tarjetas mientras carga: título, descripción y botón. */
+export const CardGridSkeleton = ({ count = 4, gridClass = "md:grid-cols-2" }: CardGridSkeletonProps) => (
+  <div className={cn("grid grid-cols-1 gap-6", gridClass)}>
+    {Array.from({ length: count }, (_, i) => (
+      <Card key={i}>
+        <CardHeader>
+          <Skeleton className="h-5 w-32" />
+          <Skeleton className="h-4 w-4/5" />
+        </CardHeader>
+        <CardContent>
+          <Skeleton className="h-9 w-full" />
+        </CardContent>
+      </Card>
+    ))}
+  </div>
+);
 
-/**
- * Skeleton for form-based pages (Profile settings, config forms).
- */
-export const FormSkeleton = () => {
-  return (
-    <div className="space-y-6 max-w-2xl">
-      {[1, 2].map((i) => (
-        <div key={i} className="rounded-xl border bg-card p-6 space-y-4 shadow-elev">
-          <div className="space-y-2">
-            <Skeleton className="h-5 w-40" />
-            <Skeleton className="h-3 w-64" />
-          </div>
-          <div className="space-y-3 pt-2">
-            <div className="space-y-2">
-              <Skeleton className="h-3 w-20" />
-              <Skeleton className="h-9 w-full" />
-            </div>
-            <div className="space-y-2">
-              <Skeleton className="h-3 w-24" />
-              <Skeleton className="h-9 w-full" />
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-};
-
-/**
- * Skeleton for a list of items (conversation list, message list).
- */
-export const ListSkeleton = ({ count = 5 }: { count?: number }) => {
-  return (
-    <div className="divide-y divide-border">
-      {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="flex items-center gap-3 px-2 py-3">
-          <Skeleton className="h-8 w-8 rounded-full flex-shrink-0" />
-          <div className="flex-1 space-y-2 min-w-0">
-            <Skeleton className="h-4 w-3/4" />
-            <Skeleton className="h-3 w-1/2" />
-          </div>
-          <Skeleton className="h-3 w-12" />
-        </div>
-      ))}
-    </div>
-  );
-};
-
-interface TableRowSkeletonProps {
-  /** Number of columns in the table. */
-  columns: number;
-  /** Number of skeleton rows to render. Default 6. */
-  rows?: number;
-}
-
-/**
- * Skeleton rows designed to go inside an existing <Table>'s <TableBody>.
- * Use when the table header is already rendered and you only want to
- * replace the data rows during loading.
- */
-export const TableRowSkeleton = ({ columns, rows = 6 }: TableRowSkeletonProps) => {
-  return (
-    <>
-      {Array.from({ length: rows }).map((_, r) => (
-        <TableRow key={r}>
-          {Array.from({ length: columns }).map((_, c) => (
-            <TableCell key={c} className="py-3">
-              <Skeleton className={`h-4 ${c === 0 ? 'w-full' : c === columns - 1 ? 'w-16' : 'w-3/4'}`} />
-            </TableCell>
-          ))}
-        </TableRow>
-      ))}
-    </>
-  );
-};
+/** Una lista de personas, conversaciones o mensajes mientras carga. */
+export const ListSkeleton = ({ count = 5 }: { count?: number }) => (
+  <ItemGroup aria-busy="true" className="gap-0">
+    {Array.from({ length: count }, (_, i) => (
+      <Item key={i} size="sm" role="listitem">
+        <ItemMedia>
+          <Skeleton className="size-8 rounded-full" />
+        </ItemMedia>
+        <ItemContent>
+          <Skeleton className="h-4 w-3/4" />
+          <Skeleton className="h-4 w-1/2" />
+        </ItemContent>
+        <ItemActions>
+          <Skeleton className="h-4 w-12" />
+        </ItemActions>
+      </Item>
+    ))}
+  </ItemGroup>
+);

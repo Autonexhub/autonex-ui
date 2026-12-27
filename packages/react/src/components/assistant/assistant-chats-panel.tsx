@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { InfoIcon, MagnifyingGlassIcon, PencilSimpleIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
+import { DotsThreeIcon, MagnifyingGlassIcon, PencilSimpleIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
+import { cover } from "../../lib/cover";
 import { cn } from "../../lib/utils";
 import {
   AlertDialog,
@@ -12,22 +13,34 @@ import {
   AlertDialogTitle,
 } from "../ui/alert-dialog";
 import { Button } from "../ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../ui/dropdown-menu";
+import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "../ui/empty";
 import { Input } from "../ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "../ui/sheet";
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "../ui/item";
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "../ui/sheet";
 import { Skeleton } from "../ui/skeleton";
-import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import type { AssistantChatListItem } from "./types";
 
 export interface AssistantChatsPanelLabels {
   title: string;
+  /** Quién los ve y cuánto duran. */
   privacy: string;
   searchPlaceholder: string;
   newChat: string;
   error: string;
+  retry: string;
   emptySearch: string;
   empty: string;
+  options: (title: string) => string;
   rename: string;
+  nameAria: string;
   delete: string;
   unknownAuthor: string;
   deleteTitle: string;
@@ -37,13 +50,16 @@ export interface AssistantChatsPanelLabels {
 
 export const DEFAULT_ASSISTANT_CHATS_PANEL_LABELS: AssistantChatsPanelLabels = {
   title: "Chats",
-  privacy: "Los chats se guardan 30 días y luego se borran automáticamente. Son visibles para todo tu equipo.",
+  privacy: "Los ve todo tu equipo y se borran a los 30 días.",
   searchPlaceholder: "Buscar en los chats…",
   newChat: "Nueva conversación",
-  error: "No se han podido cargar los chats.",
-  emptySearch: "Ningún chat coincide con la búsqueda.",
-  empty: "Todavía no hay chats guardados.",
-  rename: "Renombrar",
+  error: "No se han podido cargar los chats",
+  retry: "Reintentar",
+  emptySearch: "Ningún chat coincide con la búsqueda",
+  empty: "Todavía no hay chats",
+  options: (title) => `Opciones de ${title}`,
+  rename: "Cambiar el nombre",
+  nameAria: "Nombre del chat",
   delete: "Borrar",
   unknownAuthor: "Alguien del equipo",
   deleteTitle: "¿Borrar este chat?",
@@ -51,215 +67,191 @@ export const DEFAULT_ASSISTANT_CHATS_PANEL_LABELS: AssistantChatsPanelLabels = {
   cancel: "Cancelar",
 };
 
+type ChatId = string | number;
+
 export interface AssistantChatsPanelProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Chats a mostrar (ya filtrados por `query` por quien los provee). */
+  /** Los chats que se ven: quien los trae ya los ha filtrado con `query`. */
   chats: AssistantChatListItem[];
   loading?: boolean;
   error?: boolean;
+  /** Vuelve a pedir la lista. Sin él, el error no tiene botón. */
+  onRetry?: () => void;
   query: string;
   onQueryChange: (query: string) => void;
-  onRename: (id: string | number, title: string) => void | Promise<void>;
-  onDelete: (id: string | number) => void | Promise<void>;
-  /** Chat cargado ahora mismo en el hilo (fila marcada). */
-  activeChatId?: string | number | null;
-  onSelect: (id: string | number) => void;
-  /**
-   * Empieza un chat nuevo desde DENTRO del panel: con el panel abierto, el
-   * botón "+" de la cabecera queda tapado, así que la entrada vive también aquí.
-   */
+  onRename: (id: ChatId, title: string) => void | Promise<void>;
+  onDelete: (id: ChatId) => void | Promise<void>;
+  /** El que está abierto en el hilo. */
+  activeChatId?: ChatId | null;
+  onSelect: (id: ChatId) => void;
   onNewChat?: () => void;
-  /** Contenedor del portal (Storybook); por defecto, la tarjeta del chasis. */
+  /** Dónde se monta; por defecto, en la tarjeta de contenido de la app. */
   container?: HTMLElement | null;
   labels?: Partial<AssistantChatsPanelLabels>;
 }
 
-/**
- * Historial de chats del asistente: panel lateral DERECHO en la variante
- * flotante `inline` del `Sheet`, con buscador arriba y la lista de chats. Cada
- * fila muestra el título y, debajo, quién lo creó y cuándo; al hover aparecen
- * renombrar (edición en línea) y borrar (con `AlertDialog` que nombra el chat).
- * Cierra al clicar fuera y con Esc. Requiere un `TooltipProvider` ascendente.
- */
+/** Los chats guardados del asistente, en un panel a la derecha: buscar, abrir, cambiar el nombre y borrar. */
 export function AssistantChatsPanel({
-  open,
-  onOpenChange,
-  chats,
-  loading = false,
-  error = false,
-  query,
-  onQueryChange,
-  onRename,
-  onDelete,
-  activeChatId,
-  onSelect,
-  onNewChat,
-  container,
-  labels,
+  open, onOpenChange, chats, loading = false, error = false, onRetry, query, onQueryChange, onRename, onDelete, activeChatId,
+  onSelect, onNewChat, container, labels,
 }: AssistantChatsPanelProps) {
   const l = { ...DEFAULT_ASSISTANT_CHATS_PANEL_LABELS, ...labels };
-  const [deleteTarget, setDeleteTarget] = useState<AssistantChatListItem | null>(null);
-  const [renamingId, setRenamingId] = useState<string | number | null>(null);
-  const searchRef = useRef<HTMLInputElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-
-  // Con el diálogo de borrado abierto, el clic/Esc que lo cierra NO debe cerrar
-  // también el panel (el diálogo se porta al body y cuenta como "fuera").
-  const blockDismiss = deleteTarget !== null;
+  const [renaming, setRenaming] = useState<ChatId | null>(null);
+  // El chat se queda puesto mientras la pregunta se cierra: si no, su nombre desaparecería antes que ella.
+  const [deleting, setDeleting] = useState<AssistantChatListItem>();
+  const [asking, setAsking] = useState(false);
 
   useEffect(() => {
-    if (!open) {
-      setRenamingId(null);
-      setDeleteTarget(null);
-    }
+    if (!open) setRenaming(null);
   }, [open]);
+
+  const empty = error ? l.error : query ? l.emptySearch : l.empty;
 
   return (
     <>
       <Sheet open={open} onOpenChange={onOpenChange} modal={false}>
         <SheetContent
-          ref={panelRef}
-          tabIndex={-1}
           side="right"
           inline
           container={container}
-          className="w-[360px] min-w-0 max-w-[360px] gap-0 p-0 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0"
-          onPointerDownOutside={(e) => {
-            if (blockDismiss) e.preventDefault();
-          }}
-          onEscapeKeyDown={(e) => {
-            if (blockDismiss) e.preventDefault();
-          }}
+          // El foco, al panel: en el buscador abriría el teclado del móvil encima de la lista.
           onOpenAutoFocus={(e) => {
-            // Al abrir, el foco va al PANEL, no al buscador: un campo de texto
-            // enfocado siempre pinta su anillo y el panel parecía "a medio
-            // escribir". Enfocar el panel deja el Esc operativo sin marcar ningún
-            // campo. `preventScroll`: durante la animación el panel entra
-            // desplazado; sin esta opción el navegador salta ~13px.
             e.preventDefault();
-            panelRef.current?.focus({ preventScroll: true });
+            (e.currentTarget as HTMLElement).focus({ preventScroll: true });
           }}
+          // Escape mientras se cambia un nombre solo deja el nombre como estaba.
+          onEscapeKeyDown={(e) => renaming !== null && e.preventDefault()}
         >
-          <SheetHeader className="shrink-0 gap-0 px-4 pb-3 pt-4">
-            <div className="flex items-center gap-1.5">
-              <SheetTitle>{l.title}</SheetTitle>
-              {/* Aviso de privacidad: icono discreto con tooltip. */}
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    className="inline-flex items-center text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
-                    aria-label={l.privacy}
-                  >
-                    <InfoIcon className="h-3.5 w-3.5" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="bottom">{l.privacy}</TooltipContent>
-              </Tooltip>
-            </div>
+          <SheetHeader>
+            <SheetTitle>{l.title}</SheetTitle>
+            <SheetDescription>{l.privacy}</SheetDescription>
           </SheetHeader>
 
-          <div className="shrink-0 px-4 pb-3">
-            <InputGroup className="h-10">
+          <div className="px-6 pt-4 pb-2">
+            <InputGroup>
               <InputGroupAddon>
-                <MagnifyingGlassIcon className="h-4 w-4" />
+                <MagnifyingGlassIcon />
               </InputGroupAddon>
               <InputGroupInput
-                ref={searchRef}
                 value={query}
                 onChange={(e) => onQueryChange(e.target.value)}
                 placeholder={l.searchPlaceholder}
                 aria-label={l.searchPlaceholder}
-                data-testid="assistant-chats-search"
               />
             </InputGroup>
           </div>
 
-          {onNewChat && (
-            <div className="shrink-0 px-2 pb-2">
-              <button
-                type="button"
-                onClick={onNewChat}
-                data-testid="assistant-chats-new"
-                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
-              >
-                <PlusIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
-                {l.newChat}
-              </button>
-            </div>
-          )}
-
-          <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2.5">
             {loading && chats.length === 0 ? (
-              <div className="flex flex-col gap-1 px-1">
-                {[0, 1, 2, 3].map((i) => (
-                  <div key={i} className="flex flex-col gap-1.5 rounded-lg px-2 py-2">
-                    <Skeleton className="h-4 w-3/4 rounded-md" />
-                    <Skeleton className="h-3 w-1/2 rounded-md" />
-                  </div>
+              <ItemGroup aria-hidden="true">
+                {["w-3/4", "w-1/2", "w-2/3"].map((width) => (
+                  <Item key={width} size="sm">
+                    <ItemContent className="gap-2">
+                      <Skeleton className={`h-4 ${width}`} />
+                      <Skeleton className="h-3 w-1/3" />
+                    </ItemContent>
+                  </Item>
                 ))}
-              </div>
-            ) : error ? (
-              <p className="px-3 py-6 text-center text-sm text-muted-foreground">{l.error}</p>
-            ) : chats.length === 0 ? (
-              <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-                {query ? l.emptySearch : l.empty}
-              </p>
+              </ItemGroup>
+            ) : error || chats.length === 0 ? (
+              <Empty className="p-6">
+                <EmptyHeader>
+                  <EmptyTitle>{empty}</EmptyTitle>
+                </EmptyHeader>
+                {error && onRetry && (
+                  <EmptyContent>
+                    <Button variant="outline" size="sm" onClick={onRetry}>
+                      {l.retry}
+                    </Button>
+                  </EmptyContent>
+                )}
+              </Empty>
             ) : (
-              <ul className="flex flex-col gap-0.5">
-                {chats.map((chat) => (
-                  <li key={String(chat.id)}>
-                    {String(renamingId) === String(chat.id) ? (
-                      <RenameRow
-                        chat={chat}
-                        onCancel={() => setRenamingId(null)}
-                        onSave={(title) => {
-                          setRenamingId(null);
-                          if (title && title !== chat.title) void onRename(chat.id, title);
-                        }}
-                      />
-                    ) : (
-                      <ChatRow
-                        chat={chat}
-                        active={String(activeChatId ?? "") === String(chat.id)}
-                        onSelect={() => onSelect(chat.id)}
-                        onRename={() => setRenamingId(chat.id)}
-                        onDelete={() => setDeleteTarget(chat)}
-                        renameLabel={l.rename}
-                        deleteLabel={l.delete}
-                        unknownAuthor={l.unknownAuthor}
-                      />
-                    )}
-                  </li>
-                ))}
-              </ul>
+              <ItemGroup>
+                {chats.map((chat) =>
+                  renaming === chat.id ? (
+                    <RenameField
+                      key={chat.id}
+                      title={chat.title}
+                      label={l.nameAria}
+                      onDone={(title) => {
+                        setRenaming(null);
+                        if (title && title !== chat.title) void onRename(chat.id, title);
+                      }}
+                    />
+                  ) : (
+                    <Item key={chat.id} role="listitem" size="sm" className="relative hover:bg-muted has-aria-current:bg-muted">
+                      <ItemContent className="min-w-0">
+                        <ItemTitle className="flex w-full">
+                          {/* Se pulsa toda la fila; el menú queda encima. */}
+                          <button
+                            type="button"
+                            aria-current={String(activeChatId ?? "") === String(chat.id) || undefined}
+                            onClick={() => onSelect(chat.id)}
+                            className={cn(cover, "truncate after:rounded-2xl")}
+                          >
+                            {chat.title}
+                          </button>
+                        </ItemTitle>
+                        <ItemDescription className="line-clamp-1">
+                          {[chat.author || l.unknownAuthor, chat.date].filter(Boolean).join(", ")}
+                        </ItemDescription>
+                      </ItemContent>
+                      <ItemActions className="relative">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon-sm" aria-label={l.options(chat.title)}>
+                              <DotsThreeIcon weight="bold" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuGroup>
+                              <DropdownMenuItem onSelect={() => setRenaming(chat.id)}>
+                                <PencilSimpleIcon />
+                                {l.rename}
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                variant="destructive"
+                                onSelect={() => {
+                                  setDeleting(chat);
+                                  setAsking(true);
+                                }}
+                              >
+                                <TrashIcon />
+                                {l.delete}
+                              </DropdownMenuItem>
+                            </DropdownMenuGroup>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </ItemActions>
+                    </Item>
+                  ),
+                )}
+              </ItemGroup>
             )}
           </div>
+
+          {onNewChat && (
+            <SheetFooter>
+              <Button variant="outline" onClick={onNewChat}>
+                <PlusIcon data-icon="inline-start" />
+                {l.newChat}
+              </Button>
+            </SheetFooter>
+          )}
         </SheetContent>
       </Sheet>
 
-      {/* Destructivo ⇒ AlertDialog que NOMBRA el chat. */}
-      <AlertDialog
-        open={deleteTarget !== null}
-        onOpenChange={(o) => {
-          if (!o) setDeleteTarget(null);
-        }}
-      >
+      <AlertDialog open={asking} onOpenChange={setAsking}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{l.deleteTitle}</AlertDialogTitle>
-            <AlertDialogDescription>{l.deleteDescription(deleteTarget?.title ?? "")}</AlertDialogDescription>
+            <AlertDialogDescription>{l.deleteDescription(deleting?.title ?? "")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{l.cancel}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                if (deleteTarget) void onDelete(deleteTarget.id);
-                setDeleteTarget(null);
-              }}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
+            <AlertDialogAction variant="destructive" onClick={() => deleting && void onDelete(deleting.id)}>
               {l.delete}
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -269,81 +261,25 @@ export function AssistantChatsPanel({
   );
 }
 
-interface ChatRowProps {
-  chat: AssistantChatListItem;
-  active: boolean;
-  onSelect: () => void;
-  onRename: () => void;
-  onDelete: () => void;
-  renameLabel: string;
-  deleteLabel: string;
-  unknownAuthor: string;
-}
-
-function ChatRow({ chat, active, onSelect, onRename, onDelete, renameLabel, deleteLabel, unknownAuthor }: ChatRowProps) {
-  const meta = [chat.author || unknownAuthor, chat.date].filter(Boolean).join(" · ");
-
-  // Las acciones son botones HERMANOS del botón de la fila (nunca anidados):
-  // `pr-16` reserva su hueco y solo aparecen al hover o con el foco dentro.
+/** El nombre, para escribirlo en la misma fila: se guarda con Intro o al salir del campo, y Escape lo deja como estaba. */
+function RenameField({ title, label, onDone }: { title: string; label: string; onDone: (title?: string) => void }) {
+  const done = useRef(false);
+  const finish = (next?: string) => {
+    if (done.current) return;
+    done.current = true;
+    onDone(next?.trim());
+  };
   return (
-    <div className="group/chat relative" data-testid="assistant-chat-row">
-      <button
-        type="button"
-        onClick={onSelect}
-        className={cn(
-          "flex w-full flex-col items-start gap-0.5 rounded-lg px-3 py-2 pr-16 text-left transition-colors hover:bg-muted",
-          active && "bg-muted",
-        )}
-      >
-        <span className="w-full truncate text-sm text-foreground">{chat.title}</span>
-        <span className="w-full truncate text-xs text-muted-foreground">{meta}</span>
-      </button>
-      <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover/chat:opacity-100">
-        <Button variant="ghost" size="icon-xs" aria-label={renameLabel} title={renameLabel} onClick={onRename}>
-          <PencilSimpleIcon className="size-3.5" />
-        </Button>
-        <Button variant="ghost" size="icon-xs" aria-label={deleteLabel} title={deleteLabel} onClick={onDelete}>
-          <TrashIcon className="size-3.5" />
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-/** Edición en línea del título: Enter guarda, Esc cancela, blur guarda. */
-function RenameRow({
-  chat,
-  onSave,
-  onCancel,
-}: {
-  chat: AssistantChatListItem;
-  onSave: (title: string) => void;
-  onCancel: () => void;
-}) {
-  const [value, setValue] = useState(chat.title);
-  const cancelled = useRef(false);
-
-  return (
-    <div className="px-2 py-1">
+    <div role="listitem" className="px-1 py-2.5">
       <Input
         autoFocus
-        value={value}
-        aria-label={chat.title}
-        className="h-9"
-        onChange={(e) => setValue(e.target.value)}
+        defaultValue={title}
+        aria-label={label}
+        onFocus={(e) => e.currentTarget.select()}
+        onBlur={(e) => finish(e.currentTarget.value)}
         onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            onSave(value.trim());
-          } else if (e.key === "Escape") {
-            e.preventDefault();
-            e.stopPropagation();
-            cancelled.current = true;
-            onCancel();
-          }
-        }}
-        onBlur={() => {
-          if (!cancelled.current) onSave(value.trim());
+          if (e.key === "Enter") finish(e.currentTarget.value);
+          if (e.key === "Escape") finish();
         }}
       />
     </div>

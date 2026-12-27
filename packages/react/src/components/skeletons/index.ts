@@ -1,5 +1,4 @@
 export { CareersKanbanSkeleton } from "./careers-kanban-skeleton"
-export { CareersPositionsSkeleton } from "./careers-positions-skeleton"
 export { ChatMessagesSkeleton } from "./chat-messages-skeleton"
 export { ContactRecordSkeleton, ConversationInsightsBodySkeleton, ConversationInsightsCardSkeleton } from "./contact-record-skeleton"
 export { ConversationDetailSkeleton } from "./conversation-detail-skeleton"

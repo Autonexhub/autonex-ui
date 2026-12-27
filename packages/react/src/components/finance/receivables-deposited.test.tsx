@@ -12,10 +12,10 @@ const text = () => document.body.textContent?.replace(NBSP, " ") ?? "";
 
 const deposit: AgingDeposit = {
   arrival_date: "2026-11-24",
-  amount_cents: 142674,
-  fee_cents: 105,
+  amount_cents: 145000,
+  fee_cents: 200,
   movement_description: "Payment From Stripe",
-  lines: [{ document_number: "F-9", client_name: "Fitzgerald", label: null, gross_cents: 142779 }],
+  lines: [{ document_number: "F-9", client_name: "Burger Norte", label: null, gross_cents: 145200 }],
 };
 
 const doc = (p: Partial<AgingDocument> & { number: string; contact_name: string }): AgingDocument => ({
@@ -24,50 +24,50 @@ const doc = (p: Partial<AgingDocument> & { number: string; contact_name: string 
 });
 
 const aging: FinanceAging = {
-  total_cents: 152779,
+  total_cents: 155200,
   estimated_real_cents: 10000,
-  deposited_cents: 142779,
+  deposited_cents: 145200,
   dso_days: null,
   buckets: [],
   documents: [
-    doc({ number: "F-9", contact_name: "Fitzgerald", pending_cents: 142779, days_overdue: 10, flags: ["cobrado_en_banco"], deposit }),
+    doc({ number: "F-9", contact_name: "Burger Norte", pending_cents: 145200, days_overdue: 10, flags: ["cobrado_en_banco"], deposit }),
     doc({ number: "F-1", contact_name: "Valencia", days_overdue: 0, due_date: "2026-12-31" }),
   ],
   by_contact: [
-    { contact_id: "f", contact_name: "Fitzgerald", pending_cents: 142779, overdue_cents: 0, oldest_number: "F-9", oldest_date: "2026-11-01", max_days_overdue: 0, count: 1 },
+    { contact_id: "f", contact_name: "Burger Norte", pending_cents: 145200, overdue_cents: 0, oldest_number: "F-9", oldest_date: "2026-11-01", max_days_overdue: 0, count: 1 },
     { contact_id: "v", contact_name: "Valencia", pending_cents: 10000, overdue_cents: 0, oldest_number: "F-1", oldest_date: "2026-11-01", max_days_overdue: 0, count: 1 },
   ],
 };
 
-const contacts = () => screen.getAllByRole("rowheader").map((th) => within(th).getByText(/Fitzgerald|Valencia/).textContent);
+const contacts = () => screen.getAllByRole("rowheader").map((th) => within(th).getByText(/Burger Norte|Valencia/).textContent);
 
-describe("receivableRows · deposited", () => {
+describe("receivableRows: deposited", () => {
   it("un cliente con todo en el banco es `deposited` y va al final", () => {
     const rows = receivableRows(aging);
-    expect(rows.map((r) => [r.contact_name, r.status])).toEqual([["Valencia", "on_time"], ["Fitzgerald", "deposited"]]);
+    expect(rows.map((r) => [r.contact_name, r.status])).toEqual([["Valencia", "on_time"], ["Burger Norte", "deposited"]]);
   });
 
   it("si le queda algo sin cobrar, el estado sale de lo que queda", () => {
     const mixed: FinanceAging = {
       ...aging,
-      documents: [...aging.documents, doc({ number: "F-10", contact_name: "Fitzgerald", due_date: null })],
+      documents: [...aging.documents, doc({ number: "F-10", contact_name: "Burger Norte", due_date: null })],
     };
-    expect(receivableRows(mixed).find((r) => r.contact_name === "Fitzgerald")?.status).toBe("no_due");
+    expect(receivableRows(mixed).find((r) => r.contact_name === "Burger Norte")?.status).toBe("no_due");
   });
 });
 
-describe("ReceivablesPanel · cobradas en banco", () => {
+describe("ReceivablesPanel: cobradas en banco", () => {
   it("estado «en el banco», ordenado tras las vencidas, y la nota que pasa la app", () => {
     wrap(<ReceivablesPanel aging={aging} kind="receivable" formatDate={(d) => d ?? "—"} note={depositedNoteText(aging)} />);
-    expect(contacts()).toEqual(["Valencia", "Fitzgerald"]);
-    expect(text()).toContain("en el banco");
-    expect(text()).toContain("1.428 € ya están en el banco y solo falta conciliarlos en Holded");
+    expect(contacts()).toEqual(["Valencia", "Burger Norte"]);
+    expect(text()).toContain("En el banco");
+    expect(text()).toContain("1.452 € ya están en el banco y solo falta conciliarlos en Holded");
     // La cobrada en banco no cuenta como vencida.
-    expect(text()).toContain("nada vencido");
+    expect(text()).toContain("Nada vencido");
     fireEvent.click(screen.getByRole("button", { name: /^Estado$/ }));
-    expect(contacts()).toEqual(["Valencia", "Fitzgerald"]);
+    expect(contacts()).toEqual(["Valencia", "Burger Norte"]);
     fireEvent.click(screen.getByRole("button", { name: /^Estado$/ }));
-    expect(contacts()).toEqual(["Fitzgerald", "Valencia"]);
+    expect(contacts()).toEqual(["Burger Norte", "Valencia"]);
   });
 
   it("el documento desplegado lleva la etiqueta con la fecha del ingreso y el detalle del slot", () => {
@@ -79,8 +79,8 @@ describe("ReceivablesPanel · cobradas en banco", () => {
         renderDocumentDetail={(d) => (d.deposit ? <p>Detalle {d.deposit.movement_description}</p> : null)}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: /Fitzgerald/ }));
-    expect(text()).toContain("Cobrada · en el banco el 2026-11-24, falta conciliar en Holded");
+    fireEvent.click(screen.getByRole("button", { name: /Burger Norte/ }));
+    expect(text()).toContain("Ingresada el 2026-11-24, falta conciliar en Holded");
     expect(screen.getByText("Detalle Payment From Stripe")).toBeTruthy();
     // Cobrada: no se pinta como retraso.
     expect(text()).not.toContain("días de retraso");
@@ -96,18 +96,18 @@ describe("ReceivablesPanel · cobradas en banco", () => {
     wrap(<ReceivablesPanel aging={aging} kind="receivable" note={<span>Nota propia</span>} />);
     expect(screen.getByText("Nota propia")).toBeTruthy();
     expect(depositedNoteText({ deposited_cents: 0 })).toBeNull();
-    expect(depositedNoteText({ deposited_cents: 142779 }, (a) => `en banco ${a}`)?.replace(NBSP, " ")).toBe("en banco 1.428 €");
+    expect(depositedNoteText({ deposited_cents: 145200 }, (a) => `en banco ${a}`)?.replace(NBSP, " ")).toBe("en banco 1.452 €");
   });
 
   it("sin deposit la etiqueta va sin fecha", () => {
     const noDate: FinanceAging = { ...aging, documents: [{ ...aging.documents[0], deposit: null }, aging.documents[1]] };
     wrap(<ReceivablesPanel aging={noDate} kind="receivable" />);
-    fireEvent.click(screen.getByRole("button", { name: /Fitzgerald/ }));
-    expect(text()).toContain("Cobrada · en el banco, falta conciliar en Holded");
+    fireEvent.click(screen.getByRole("button", { name: /Burger Norte/ }));
+    expect(text()).toContain("Falta conciliar en Holded");
   });
 });
 
-describe("ReceivablesPanel · compatibilidad de labels", () => {
+describe("ReceivablesPanel: compatibilidad de labels", () => {
   it("acepta grupos de textos de 11.2 (sin `deposited`, `depositedNote` ni `depositedFlag`) y completa los nuevos", () => {
     wrap(
       <ReceivablesPanel
@@ -119,6 +119,6 @@ describe("ReceivablesPanel · compatibilidad de labels", () => {
         }}
       />,
     );
-    expect(text()).toContain("en el banco");
+    expect(text()).toContain("En el banco");
   });
 });

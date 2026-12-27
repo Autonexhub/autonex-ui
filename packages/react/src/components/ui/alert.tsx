@@ -1,75 +1,83 @@
-import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
-
-import { cn } from "../../lib/utils";
+import * as React from "react"
+import { cva, type VariantProps } from "class-variance-authority"
+import { cn } from "cn"
 
 const alertVariants = cva(
-  "group/alert relative grid w-full gap-0.5 rounded-2xl border px-4 py-3 text-left text-sm has-[[data-slot=alert-action]]:pr-16 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2.5 [&>svg]:row-span-2 [&>svg]:translate-y-0.5 [&>svg]:text-current [&>svg:not([class*='size-'])]:size-4",
+  // Autonex: el botón va en su propia columna (en el original flota sobre 72 px reservados, y «Reintentar», que mide más,
+  // tapaba el final del texto)
+  "group/alert relative grid w-full gap-0.5 rounded-2xl border px-4 py-3 text-left text-sm has-data-[slot=alert-action]:grid-cols-[1fr_auto] has-data-[slot=alert-action]:gap-x-2.5 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:has-data-[slot=alert-action]:grid-cols-[auto_1fr_auto] has-[>svg]:gap-x-2.5 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-card text-card-foreground",
-        destructive:
-          "border-transparent bg-destructive-soft text-destructive [&_[data-slot=alert-description]]:text-foreground/80",
-        warning:
-          "border-transparent bg-warning-soft text-warning [&_[data-slot=alert-description]]:text-foreground/80",
-        success:
-          "border-transparent bg-success-soft text-success [&_[data-slot=alert-description]]:text-foreground/80",
-        // Discretos: sin caja ni tinte — solo el icono en color, título en tinta y descripción atenuada.
-        "quiet-destructive": "rounded-none border-0 bg-transparent px-0 py-0 text-foreground [&>svg]:text-destructive",
-        "quiet-warning": "rounded-none border-0 bg-transparent px-0 py-0 text-foreground [&>svg]:text-warning",
-        "quiet-success": "rounded-none border-0 bg-transparent px-0 py-0 text-foreground [&>svg]:text-success",
+        // Autonex: entero de color suave y sin borde, con el icono y el título en el color y el texto en tinta (el original
+        // es una caja blanca con borde). Añadidas `warning` y `success`
+        default: "border-transparent bg-muted text-foreground",
+        destructive: "border-transparent bg-destructive-soft text-destructive",
+        warning: "border-transparent bg-warning-soft text-warning",
+        success: "border-transparent bg-success-soft text-success",
       },
     },
     defaultVariants: {
       variant: "default",
     },
-  },
-);
+  }
+)
 
-const Alert = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement> & VariantProps<typeof alertVariants>
->(({ className, variant, ...props }, ref) => (
-  <div ref={ref} data-slot="alert" role="alert" className={cn(alertVariants({ variant }), className)} {...props} />
-));
-Alert.displayName = "Alert";
+function Alert({
+  className,
+  variant,
+  ...props
+}: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
+  return (
+    <div
+      data-slot="alert"
+      role="alert"
+      className={cn(alertVariants({ variant }), className)}
+      {...props}
+    />
+  )
+}
 
-const AlertTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLHeadingElement>>(
-  ({ className, ...props }, ref) => (
-    <h5
-      ref={ref}
+function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
       data-slot="alert-title"
       className={cn(
-        "font-medium group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-[3px] [&_a:hover]:text-foreground",
-        className,
+        "font-medium group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground",
+        className
       )}
       {...props}
     />
-  ),
-);
-AlertTitle.displayName = "AlertTitle";
+  )
+}
 
-const AlertDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
-  ({ className, ...props }, ref) => (
+function AlertDescription({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  return (
     <div
-      ref={ref}
       data-slot="alert-description"
       className={cn(
-        "text-sm text-balance text-muted-foreground md:text-pretty [&_a]:underline [&_a]:underline-offset-[3px] [&_a:hover]:text-foreground [&_p]:leading-relaxed [&_p:not(:last-child)]:mb-4",
-        className,
+        "text-sm text-balance text-foreground md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
+        className
       )}
       {...props}
     />
-  ),
-);
-AlertDescription.displayName = "AlertDescription";
+  )
+}
 
-const AlertAction = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} data-slot="alert-action" className={cn("absolute right-3 top-2.5", className)} {...props} />
-  ),
-);
-AlertAction.displayName = "AlertAction";
+function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="alert-action"
+      className={cn(
+        "col-start-2 row-span-2 row-start-1 flex h-5 items-center self-start group-has-[>svg]/alert:col-start-3",
+        className
+      )}
+      {...props}
+    />
+  )
+}
 
-export { Alert, AlertTitle, AlertDescription, AlertAction, alertVariants };
+export { Alert, AlertTitle, AlertDescription, AlertAction, alertVariants }

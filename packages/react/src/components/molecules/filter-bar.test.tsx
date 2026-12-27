@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import {
   FILTER_NULL,
   FilterBar,
+  type FilterBarProps,
   applyLocalFilters,
   groupItems,
   resolveDateRange,
@@ -25,14 +26,15 @@ const city: FilterField = {
   options: ["Madrid", "Sevilla", "Valencia", "Bilbao", "Málaga", "Zaragoza", "Murcia", "Palma"].map((c) => ({ value: c, label: c })),
 };
 
-function Harness({ initial, fields = [status, city], onChangeSpy }: {
+function Harness({ initial, fields = [status, city], onChangeSpy, ...props }: {
   initial: FilterBarState;
   fields?: FilterField[];
   onChangeSpy?: (s: FilterBarState) => void;
-}) {
+} & Partial<FilterBarProps>) {
   const [state, setState] = useState(initial);
   return (
     <FilterBar
+      {...props}
       fields={fields}
       value={state}
       onChange={(s) => { onChangeSpy?.(s); setState(s); }}
@@ -93,12 +95,70 @@ describe("FilterBar", () => {
     expect(screen.getByPlaceholderText("Buscar ciudad…")).toBeTruthy();
   });
 
-  it("los campos más allá de inlineLimit van a Más filtros", () => {
-    const extra: FilterField = { key: "kind", label: "Tipo", options: [{ value: "a", label: "A" }] };
-    const four: FilterField = { key: "four", label: "Cuarto", options: [{ value: "b", label: "B" }] };
-    render(<Harness initial={{ values: {} }} fields={[status, city, extra, four]} />);
-    expect(screen.getByLabelText("Más filtros")).toBeTruthy();
-    expect(screen.queryByText("Cuarto")).toBeNull();
+  const kind: FilterField = { key: "kind", label: "Tipo", options: [{ value: "a", label: "Avería" }] };
+  const dateFields = [{ value: "at", label: "Creada" }];
+
+  it("en la fila va el primer filtro y el resto, con la fecha, en «Más filtros»", () => {
+    render(<Harness initial={{ values: {} }} fields={[status, city, kind]} dateFields={dateFields} />);
+    expect(screen.getAllByRole("button").map((b) => b.textContent?.replace(/\d+$/, ""))).toEqual(["Estado", "Más filtros"]);
+    fireEvent.click(screen.getByRole("button", { name: /Más filtros/ }));
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Ciudad", "Tipo", "Fecha"]);
+  });
+
+  it("si solo sobra un filtro, va en la fila; `inlineLimit` deja más a la vista", () => {
+    const { unmount } = render(<Harness initial={{ values: {} }} fields={[status]} dateFields={dateFields} />);
+    expect(screen.queryByRole("button", { name: /Más filtros/ })).toBeNull();
+    expect(screen.getByRole("button", { name: /Fecha/ })).toBeTruthy();
+    unmount();
+    render(<Harness initial={{ values: {} }} fields={[status, city, kind]} dateFields={dateFields} inlineLimit={2} />);
+    expect(screen.getByRole("button", { name: /Ciudad/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Tipo/ })).toBeNull();
+  });
+
+  it("dentro de «Más filtros» se elige la fecha, y su píldora la vuelve a abrir", () => {
+    const spy = vi.fn();
+    render(<Harness initial={{ values: {} }} fields={[status, city, kind]} dateFields={dateFields} onChangeSpy={spy} />);
+    fireEvent.click(screen.getByRole("button", { name: /Más filtros/ }));
+    fireEvent.click(screen.getByRole("option", { name: "Fecha" }));
+    fireEvent.click(screen.getByRole("option", { name: "Hoy" }));
+    expect(spy).toHaveBeenLastCalledWith(expect.objectContaining({ dateField: "at", dateRange: { preset: "today" } }));
+    expect(screen.queryByRole("option")).toBeNull();
+    fireEvent.click(screen.getByLabelText("Cambiar Creada: Hoy"));
+    expect(screen.getByRole("option", { name: "Hoy" }).getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Volver" }));
+    expect(screen.getByRole("option", { name: "Tipo" })).toBeTruthy();
+  });
+
+  const sorts = [{ value: "new", label: "Más recientes" }, { value: "old", label: "Más antiguas" }];
+
+  it("«Vista» junta agrupar y orden", () => {
+    const spy = vi.fn();
+    render(
+      <Harness
+        initial={{ values: {}, sort: "new" }}
+        fields={[status]}
+        groupBys={[{ value: "owner", label: "Responsable" }]}
+        sorts={sorts}
+        onChangeSpy={spy}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: /Agrupar|Orden/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Vista" }));
+    const pick = (section: string, option: string) => fireEvent.click(within(screen.getByRole("group", { name: section })).getByRole("option", { name: option }));
+    pick("Agrupar", "Responsable");
+    expect(spy).toHaveBeenLastCalledWith(expect.objectContaining({ groupBy: "owner" }));
+    pick("Agrupar", "Responsable");
+    expect(spy).toHaveBeenLastCalledWith(expect.objectContaining({ groupBy: undefined }));
+    pick("Orden", "Más antiguas");
+    pick("Orden", "Más antiguas"); // el orden no se puede quitar
+    expect(spy).toHaveBeenLastCalledWith(expect.objectContaining({ sort: "old" }));
+  });
+
+  it("con una sola cosa que elegir, el botón lleva su nombre y no «Vista»", () => {
+    render(<Harness initial={{ values: {}, sort: "new" }} fields={[status]} sorts={sorts} />);
+    expect(screen.queryByRole("button", { name: "Vista" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Orden: Más recientes" }));
+    expect(screen.getByRole("option", { name: "Más antiguas" })).toBeTruthy();
   });
 
   it("disabled deshabilita los controles", () => {
@@ -113,10 +173,12 @@ describe("resolveDateRange", () => {
   it("presets en fecha local", () => {
     expect(resolveDateRange({ preset: "today" }, now)).toEqual({ from: "2026-11-25", to: "2026-11-25" });
     expect(resolveDateRange({ preset: "yesterday" }, now)).toEqual({ from: "2026-11-24", to: "2026-11-24" });
-    expect(resolveDateRange({ preset: "this_week" }, now)).toEqual({ from: "2026-11-23", to: "2026-11-29" });
-    expect(resolveDateRange({ preset: "last_week" }, now)).toEqual({ from: "2026-11-16", to: "2026-11-22" });
+    expect(resolveDateRange({ preset: "last_7d" }, now)).toEqual({ from: "2026-11-19", to: "2026-11-25" });
+    expect(resolveDateRange({ preset: "last_30d" }, now)).toEqual({ from: "2026-10-27", to: "2026-11-25" });
     expect(resolveDateRange({ preset: "this_month" }, now)).toEqual({ from: "2026-11-01", to: "2026-11-30" });
     expect(resolveDateRange({ preset: "last_month" }, now)).toEqual({ from: "2026-10-01", to: "2026-10-31" });
+    expect(resolveDateRange({ preset: "last_12m" }, now)).toEqual({ from: "2025-11-25", to: "2026-11-25" });
+    expect(resolveDateRange({ preset: "this_year" }, now)).toEqual({ from: "2026-01-01", to: "2026-12-31" });
     expect(resolveDateRange({ preset: "custom", from: "2026-01-01" }, now)).toEqual({ from: "2026-01-01", to: undefined });
     expect(resolveDateRange({ preset: "all" }, now)).toEqual({});
   });

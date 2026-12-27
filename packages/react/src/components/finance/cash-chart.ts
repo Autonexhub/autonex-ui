@@ -1,4 +1,4 @@
-import type { CashPeriod, CashTableRow } from "./types";
+import type { CashPeriod } from "./types";
 import { formatAccounting, formatSignedPlain } from "./format";
 
 /** Clave del punto «Hoy» en el eje (no es un periodo: no se puede clicar ni tiene barras). */
@@ -77,36 +77,4 @@ const CASH_STOCK = new Set(['opening', 'closing']);
 export function cashCell(rowKey: string, cents: number): { text: string; tone: 'ink' | 'bad' } {
   if (rowKey === 'net') return { text: Math.round(cents / 100) === 0 ? '–' : formatSignedPlain(cents), tone: 'ink' };
   return { text: formatAccounting(cents), tone: cents < 0 && CASH_STOCK.has(rowKey) ? 'bad' : 'ink' };
-}
-
-/** Cuántos meses se enseñan por defecto en Tesorería (el resto, con «12 meses»). */
-export const DEFAULT_VISIBLE_MONTHS = 6;
-
-export type VisibleRange = 'default' | 'all';
-
-/** Periodos que se enseñan: los 6 primeros por defecto o todos (12). */
-export function visiblePeriods<T>(periods: T[], range: VisibleRange): T[] {
-  return range === 'all' ? periods : periods.slice(0, DEFAULT_VISIBLE_MONTHS);
-}
-
-/** La tabla de cash flow recortada a las `n` primeras columnas (cada fila y sus hijas llevan un valor por columna). */
-export function trimTable(table: { columns: { start: string; end: string; label: string }[]; rows: CashTableRow[] }, n: number): { columns: { start: string; end: string; label: string }[]; rows: CashTableRow[] } {
-  const cut = (r: CashTableRow): CashTableRow => ({ ...r, values: r.values.slice(0, n), ...(r.children ? { children: r.children.map(cut) } : {}) });
-  return { columns: table.columns.slice(0, n), rows: table.rows.map(cut) };
-}
-
-/**
- * La cuenta de un saldo (R1): saldo de partida + entradas − salidas − IVA = saldo al cierre del periodo `index`.
- * El IVA (mod. 303) sale de `by_type.vat` y se separa de las demás salidas; las `out_cents` de la API ya lo incluyen.
- */
-export function cashBridge(
-  periods: CashPeriod[],
-  openingCents: number,
-  index: number,
-): { opening: number; in: number; out: number; vat: number; closing: number } {
-  const upto = periods.slice(0, index + 1);
-  const inCents = upto.reduce((s, p) => s + p.in_cents, 0);
-  const outAll = upto.reduce((s, p) => s + Math.abs(p.out_cents), 0);
-  const vat = upto.reduce((s, p) => s + Math.abs(p.by_type?.vat ?? 0), 0);
-  return { opening: openingCents, in: inCents, out: outAll - vat, vat, closing: upto.length ? upto[upto.length - 1].closing_cents : openingCents };
 }

@@ -40,7 +40,7 @@ export function nextSort<K extends string>(prev: SortState<K> | null, key: K): S
 }
 
 /** Estado interno de orden de una tabla: `{ sort, onToggle }` para `SortableTableHead`. */
-export function useSort<K extends string = string>(initial: SortState<K> | null = null) {
+export function useSort<K extends string = string>(initial: SortState<NoInfer<K>> | null = null) {
   const [sort, setSort] = useState<SortState<K> | null>(initial);
   const onToggle = useCallback((key: K) => setSort((prev) => nextSort(prev, key)), []);
   return { sort, onToggle, setSort };

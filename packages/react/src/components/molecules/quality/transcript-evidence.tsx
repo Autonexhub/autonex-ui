@@ -1,5 +1,19 @@
 import * as React from "react";
+import { Badge } from "../../ui/badge";
+import { Bubble, BubbleContent } from "../../ui/bubble";
+import { Marker, MarkerContent } from "../../ui/marker";
+import { Message, MessageContent, MessageHeader } from "../../ui/message";
+import {
+  MessageScroller,
+  MessageScrollerButton,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerProvider,
+  MessageScrollerViewport,
+  useMessageScroller,
+} from "../../ui/message-scroller";
 import { cn } from "../../../lib/utils";
+import { MomentButton } from "./evidence";
 import { formatOffset } from "./format";
 
 export interface TranscriptTurn {
@@ -16,14 +30,16 @@ export interface TranscriptEvidenceHandle {
 
 export interface TranscriptEvidenceProps {
   turns: TranscriptTurn[];
-  /** Turno resaltado (el de la cita seleccionada): se lleva a la vista cada vez que cambia. */
+  /** El turno de la cita elegida: se marca y se lleva a la vista. */
   highlightIndex?: number | null;
-  /** Turnos con evidencia: marca sutil. */
+  /** Turnos con un hallazgo: lo dicen junto al nombre. */
   highlightIndexes?: number[];
   onSeek?: (seconds: number, turn: TranscriptTurn) => void;
   roleLabels?: Partial<Record<string, string>>;
   maxHeight?: number | string;
   emptyLabel?: string;
+  evidenceLabel?: string;
+  goToLabel?: string;
   className?: string;
 }
 
@@ -33,86 +49,88 @@ export const DEFAULT_TRANSCRIPT_ROLE_LABELS: Record<string, string> = {
   assistant: "Agente",
   bot: "Agente",
   agent: "Persona",
-  system: "Sistema",
 };
 
-function scrollIntoViewSafe(el: Element | null | undefined) {
-  if (el && typeof (el as HTMLElement).scrollIntoView === "function") {
-    try {
-      (el as HTMLElement).scrollIntoView({ block: "center", behavior: "smooth" });
-    } catch {
-      /* entornos sin layout (tests) */
-    }
-  }
-}
+/** Cada cual con su globo: el cliente a la izquierda; el agente y la persona del centro, a la derecha. */
+const SPEAKERS: Record<string, { align: "start" | "end"; variant: "muted" | "agent" | "tinted" }> = {
+  user: { align: "start", variant: "muted" },
+  contact: { align: "start", variant: "muted" },
+  assistant: { align: "end", variant: "agent" },
+  bot: { align: "end", variant: "agent" },
+  agent: { align: "end", variant: "tinted" },
+};
 
-/** Transcripción con el turno de la evidencia resaltado y marcas de tiempo que saltan en el audio. */
+/** La transcripción de una llamada como una conversación, con los turnos que tienen un hallazgo y el salto a cada segundo. */
 export const TranscriptEvidence = React.forwardRef<TranscriptEvidenceHandle, TranscriptEvidenceProps>(function TranscriptEvidence(
-  { turns, highlightIndex, highlightIndexes, onSeek, roleLabels, maxHeight = 480, emptyLabel = "Sin transcripción", className },
+  { emptyLabel = "Sin transcripción", className, ...props },
   ref,
 ) {
-  const listRef = React.useRef<HTMLOListElement>(null);
-  const labels = { ...DEFAULT_TRANSCRIPT_ROLE_LABELS, ...roleLabels };
-  const marked = React.useMemo(() => new Set(highlightIndexes ?? []), [highlightIndexes]);
+  if (!props.turns.length) return <p className={cn("text-sm text-muted-foreground", className)}>{emptyLabel}</p>;
+  return (
+    <MessageScrollerProvider defaultScrollPosition="start">
+      <Turns ref={ref} className={className} {...props} />
+    </MessageScrollerProvider>
+  );
+});
 
-  const scrollToTurn = React.useCallback((index: number) => {
-    scrollIntoViewSafe(listRef.current?.querySelector(`[data-turn-index="${index}"]`));
-  }, []);
+const Turns = React.forwardRef<TranscriptEvidenceHandle, Omit<TranscriptEvidenceProps, "emptyLabel">>(function Turns(
+  { turns, highlightIndex, highlightIndexes, onSeek, roleLabels, maxHeight = 480, evidenceLabel = "Hallazgo", goToLabel, className },
+  ref,
+) {
+  const { scrollToMessage } = useMessageScroller();
+  const scrollToTurn = React.useCallback(
+    (index: number) => void scrollToMessage(String(index), { align: "center", behavior: "smooth" }),
+    [scrollToMessage],
+  );
   React.useImperativeHandle(ref, () => ({ scrollToTurn }), [scrollToTurn]);
   React.useEffect(() => {
-    if (highlightIndex !== null && highlightIndex !== undefined) scrollToTurn(highlightIndex);
+    if (highlightIndex != null) scrollToTurn(highlightIndex);
   }, [highlightIndex, scrollToTurn]);
 
-  if (!turns.length) {
-    return <div className={cn("py-6 text-center text-sm text-muted-foreground", className)}>{emptyLabel}</div>;
-  }
   return (
-    <ol
-      ref={listRef}
-      data-slot="transcript-evidence"
-      className={cn("flex flex-col gap-1 overflow-y-auto pr-1", className)}
-      style={{ maxHeight }}
-    >
-      {turns.map((turn) => {
-        const isUser = turn.role === "user" || turn.role === "contact";
-        const active = highlightIndex === turn.index;
-        const hasT = turn.t !== null && turn.t !== undefined && Number.isFinite(Number(turn.t));
-        return (
-          <li
-            key={turn.index}
-            data-turn-index={turn.index}
-            data-active={active ? "true" : undefined}
-            aria-current={active ? "true" : undefined}
-            className={cn(
-              "relative rounded-md px-3 py-2 text-sm transition-colors",
-              active ? "bg-muted ring-2 ring-ring/50" : marked.has(turn.index) ? "bg-muted/50" : "",
-            )}
-          >
-            {marked.has(turn.index) && !active ? (
-              <span aria-hidden="true" className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-warning" />
-            ) : null}
-            <div className="mb-0.5 flex items-center gap-2 text-xs">
-              <span className={cn("font-medium", isUser ? "text-brand" : "text-muted-foreground")}>{labels[turn.role] ?? turn.role}</span>
-              <span className="text-muted-foreground">#{turn.index}</span>
-              {hasT ? (
-                onSeek ? (
-                  <button
-                    type="button"
-                    className="ml-auto rounded px-1 font-mono tabular-nums text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-                    onClick={() => onSeek(Number(turn.t), turn)}
-                    aria-label={`Ir a ${formatOffset(turn.t)}`}
-                  >
-                    {formatOffset(turn.t)}
-                  </button>
+    <MessageScroller className={cn("h-auto", className)} style={{ maxHeight }}>
+      <MessageScrollerViewport>
+        <MessageScrollerContent className="gap-4 p-1">
+          {turns.map((turn) => {
+            const active = highlightIndex === turn.index;
+            const speaker = SPEAKERS[turn.role];
+            const name = roleLabels?.[turn.role] ?? DEFAULT_TRANSCRIPT_ROLE_LABELS[turn.role] ?? turn.role;
+            return (
+              <MessageScrollerItem
+                key={turn.index}
+                messageId={String(turn.index)}
+                data-turn-index={turn.index}
+                aria-current={active || undefined}
+              >
+                {speaker ? (
+                  <Message align={speaker.align}>
+                    <MessageContent className="gap-1">
+                      <MessageHeader className="gap-2">
+                        {name}
+                        {highlightIndexes?.includes(turn.index) && <Badge variant="warning">{evidenceLabel}</Badge>}
+                        {turn.t != null &&
+                          (onSeek ? (
+                            <MomentButton tOffsetS={turn.t} goToLabel={goToLabel} onSeek={() => onSeek(Number(turn.t), turn)} />
+                          ) : (
+                            <span className="font-normal tabular-nums">{formatOffset(turn.t)}</span>
+                          ))}
+                      </MessageHeader>
+                      <Bubble variant={speaker.variant} align={speaker.align}>
+                        <BubbleContent className={cn("whitespace-pre-wrap", active && "border-ring")}>{turn.text}</BubbleContent>
+                      </Bubble>
+                    </MessageContent>
+                  </Message>
                 ) : (
-                  <span className="ml-auto font-mono tabular-nums text-muted-foreground">{formatOffset(turn.t)}</span>
-                )
-              ) : null}
-            </div>
-            <p className="whitespace-pre-wrap text-foreground">{turn.text}</p>
-          </li>
-        );
-      })}
-    </ol>
+                  <Marker variant="separator">
+                    <MarkerContent>{turn.text}</MarkerContent>
+                  </Marker>
+                )}
+              </MessageScrollerItem>
+            );
+          })}
+        </MessageScrollerContent>
+      </MessageScrollerViewport>
+      <MessageScrollerButton />
+    </MessageScroller>
   );
 });

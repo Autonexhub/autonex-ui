@@ -1,21 +1,26 @@
 import { useState } from "react";
-import { ArrowSquareOut, CaretDown, CheckCircle } from "@phosphor-icons/react";
+import { ArrowSquareOut, CaretDown } from "@phosphor-icons/react";
+import { defaultRenderLink, type RenderLink } from "../../lib/render-link";
 import { cn } from "../../lib/utils";
-import { SortButton } from "../molecules/sortable-table-head";
-import { ariaSortOf, sortRows, useSort } from "../molecules/sort-rows";
-import { Card } from "../ui/card";
+import { SortableTableHead } from "../molecules/sortable-table-head";
+import { sortRows, useSort } from "../molecules/sort-rows";
+import { TableCard } from "../molecules/table-card";
+import type { BadgeProps } from "../../lib/props";
+import { Badge } from "../ui/badge";
+import { Button, buttonVariants } from "../ui/button";
+import { CardContent, CardFooter, CardHeader, CardTitle } from "../ui/card";
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 import { formatAccounting } from "./format";
-import type { FinanceRenderLink } from "./kpi-tile";
 import type { FinanceAlert } from "./types";
 
 const VISIBLE = 5;
 
 const SEVERITY_RANK: Record<FinanceAlert["severity"], number> = { high: 0, medium: 1, low: 2 };
 
-const DOT: Record<FinanceAlert["severity"], string> = {
-  high: "bg-destructive",
-  medium: "bg-warning",
-  low: "bg-muted-foreground/60",
+const VARIANT: Record<FinanceAlert["severity"], BadgeProps["variant"]> = {
+  high: "destructive",
+  medium: "warning",
+  low: "secondary",
 };
 
 export interface AlertsTableLabels {
@@ -29,6 +34,8 @@ export interface AlertsTableLabels {
   showLess: string;
   showMore: (count: number) => string;
   severity: Record<FinanceAlert["severity"], string>;
+  /** Gravedad dicha tras el tipo, solo para lectores de pantalla (a la vista, es el color de la etiqueta). */
+  severityHint: (severity: string) => string;
 }
 
 export const DEFAULT_ALERTS_TABLE_LABELS: AlertsTableLabels = {
@@ -41,45 +48,38 @@ export const DEFAULT_ALERTS_TABLE_LABELS: AlertsTableLabels = {
   showLess: "Ver menos",
   showMore: (count) => `Ver ${count} más`,
   severity: { high: "Alta", medium: "Media", low: "Baja" },
+  severityHint: (severity) => `, gravedad ${severity.toLowerCase()}`,
 };
 
-const defaultLink: FinanceRenderLink = ({ href, className, children }) => (
-  <a href={href} className={className}>
-    {children}
-  </a>
-);
-
-function Action({ action, renderLink }: { action: NonNullable<FinanceAlert["action"]>; renderLink: FinanceRenderLink }) {
-  const cls = "inline-flex items-center gap-1 whitespace-nowrap text-sm font-medium text-primary underline-offset-4 hover:underline";
+function Action({ action, renderLink }: { action: NonNullable<FinanceAlert["action"]>; renderLink: RenderLink }) {
+  const className = cn(buttonVariants({ variant: "link", size: "sm" }), "px-0");
   return action.external || /^https?:\/\//.test(action.href) ? (
-    <a href={action.href} target="_blank" rel="noreferrer" className={cls}>
+    <a href={action.href} target="_blank" rel="noreferrer" className={className}>
       {action.label}
-      <ArrowSquareOut className="size-3.5" />
+      <ArrowSquareOut data-icon="inline-end" />
     </a>
   ) : (
-    <>{renderLink({ href: action.href, className: cls, children: action.label })}</>
+    renderLink({ href: action.href, className, children: action.label })
   );
 }
 
 /**
- * «Alertas» compacta (05-rediseno.md §0.4): tabla de máx. 5 filas · tipo · descripción · importe · acción,
- * ordenada por la API por importe en juego. El resto, plegado. Los enlaces internos los pinta `renderLink`
- * (la app pasa su router); los externos, un `<a>`. Las cabeceras ordenan (asc → desc → sin orden; sin orden, el de la
- * API) antes de plegar: se ven las 5 primeras del orden elegido.
+ * Alertas de Finanzas: tipo, descripción, importe y acción, en el orden de la API (por importe en juego). Se ven
+ * cinco y el resto se despliega; las cabeceras ordenan antes de plegar.
  */
 export function AlertsTable({
   alerts,
   total,
   className,
   title,
-  renderLink = defaultLink,
+  renderLink = defaultRenderLink,
   labels: labelsProp,
 }: {
   alerts: FinanceAlert[];
   total?: number;
   className?: string;
   title?: string;
-  renderLink?: FinanceRenderLink;
+  renderLink?: RenderLink;
   labels?: Partial<AlertsTableLabels>;
 }) {
   const labels: AlertsTableLabels = { ...DEFAULT_ALERTS_TABLE_LABELS, ...labelsProp, severity: { ...DEFAULT_ALERTS_TABLE_LABELS.severity, ...labelsProp?.severity } };
@@ -91,86 +91,75 @@ export function AlertsTable({
     title: (a) => a.title,
     amount: (a) => a.amount_cents,
   });
-  const count = Math.max(total ?? 0, alerts.length);
   const shown = open ? sorted : sorted.slice(0, VISIBLE);
-  const hidden = alerts.length - shown.length;
-  const ariaSort = (k: string) => ariaSortOf(sort, k);
+
+  const badge = (a: FinanceAlert) => (
+    <Badge variant={VARIANT[a.severity]}>
+      {a.type ?? labels.severity[a.severity]}
+      {a.type && <span className="sr-only">{labels.severityHint(labels.severity[a.severity])}</span>}
+    </Badge>
+  );
 
   return (
-    <Card className={cn("overflow-hidden p-0", className)}>
-      <div className="flex items-baseline justify-between gap-3 border-b px-4 py-3">
-        <h2 className="text-sm font-semibold text-foreground">
-          {title ?? labels.title}
-          <span className="ml-2 font-normal text-muted-foreground tabular-nums">{count}</span>
-        </h2>
-      </div>
+    <TableCard className={className}>
+      <CardHeader>
+        <CardTitle>
+          {title ?? labels.title} <span className="font-normal text-muted-foreground tabular-nums">{Math.max(total ?? 0, alerts.length)}</span>
+        </CardTitle>
+      </CardHeader>
       {alerts.length === 0 ? (
-        <p className="flex items-center gap-2 px-4 py-3 text-sm text-muted-foreground">
-          <CheckCircle className="size-4 text-success" weight="fill" />
-          {labels.empty}
-        </p>
+        <CardContent className="pb-(--card-spacing) text-muted-foreground">{labels.empty}</CardContent>
       ) : (
-        <table className="w-full text-sm">
-          <caption className="sr-only">{title ?? labels.title}</caption>
-          <thead>
-            <tr className="border-b text-xs text-muted-foreground">
-              <th scope="col" aria-sort={ariaSort("type")} className="hidden w-0 whitespace-nowrap py-2 pl-4 pr-3 text-left font-normal sm:table-cell">
-                <SortButton k="type" sort={sort} onToggle={onToggle}>{labels.typeHeader}</SortButton>
-              </th>
-              <th scope="col" aria-sort={ariaSort("title")} className="py-2 pl-4 pr-3 text-left font-normal sm:pl-0">
-                <SortButton k="title" sort={sort} onToggle={onToggle}>{labels.descriptionHeader}</SortButton>
-              </th>
-              <th scope="col" aria-sort={ariaSort("amount")} className="w-0 whitespace-nowrap py-2 pr-3 text-right font-normal">
-                <SortButton k="amount" sort={sort} onToggle={onToggle}>{labels.amountHeader}</SortButton>
-              </th>
-              <th scope="col" className="hidden w-0 py-2 pr-4 sm:table-cell">
+        <Table>
+          <TableCaption className="sr-only">{title ?? labels.title}</TableCaption>
+          <TableHeader>
+            <TableRow>
+              <SortableTableHead k="type" sort={sort} onToggle={onToggle} className="w-0 max-sm:hidden">
+                {labels.typeHeader}
+              </SortableTableHead>
+              <SortableTableHead k="title" sort={sort} onToggle={onToggle} className="max-sm:pl-(--card-spacing)">
+                {labels.descriptionHeader}
+              </SortableTableHead>
+              <SortableTableHead k="amount" sort={sort} onToggle={onToggle} className="w-0 text-right max-sm:pr-(--card-spacing)">
+                {labels.amountHeader}
+              </SortableTableHead>
+              <TableHead className="w-0 max-sm:hidden">
                 <span className="sr-only">{labels.actionHeader}</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {shown.map((a) => (
-              <tr key={a.id} className="align-top">
-                <td className="hidden w-0 whitespace-nowrap py-2.5 pl-4 pr-3 sm:table-cell">
-                  <span className="inline-flex items-center gap-2 text-xs text-muted-foreground">
-                    <span className={cn("size-2 rounded-full", DOT[a.severity])} aria-hidden />
-                    <span className="sr-only">{labels.severity[a.severity]}</span>
-                    {a.type ?? labels.severity[a.severity]}
-                  </span>
-                </td>
-                <td className="py-2.5 pl-4 pr-3 sm:pl-0">
-                  <p className="mb-0.5 inline-flex items-center gap-1.5 text-xs text-muted-foreground sm:hidden">
-                    <span className={cn("size-2 rounded-full", DOT[a.severity])} aria-hidden />
-                    {a.type ?? labels.severity[a.severity]}
-                  </p>
-                  <p className="text-foreground">{a.title}</p>
-                  {a.detail && <p className="text-xs text-muted-foreground">{a.detail}</p>}
+              <TableRow key={a.id}>
+                <TableCell className="max-sm:hidden">{badge(a)}</TableCell>
+                {/* En el móvil, el tipo y la acción van con la descripción. */}
+                <TableCell className="whitespace-normal max-sm:pl-(--card-spacing)">
+                  <div className="mb-1 sm:hidden">{badge(a)}</div>
+                  <p>{a.title}</p>
+                  {a.detail && <p className="text-muted-foreground">{a.detail}</p>}
                   {a.action && (
-                    <div className="mt-1 sm:hidden">
+                    <div className="sm:hidden">
                       <Action action={a.action} renderLink={renderLink} />
                     </div>
                   )}
-                </td>
-                <td className="w-0 whitespace-nowrap py-2.5 pr-3 text-right tabular-nums text-foreground">
+                </TableCell>
+                <TableCell className="text-right tabular-nums max-sm:pr-(--card-spacing)">
                   {a.amount_cents !== null ? formatAccounting(a.amount_cents) : ""}
-                </td>
-                <td className="hidden w-0 py-2.5 pr-4 text-right sm:table-cell">{a.action && <Action action={a.action} renderLink={renderLink} />}</td>
-              </tr>
+                </TableCell>
+                <TableCell className="py-0 text-right max-sm:hidden">{a.action && <Action action={a.action} renderLink={renderLink} />}</TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       )}
       {alerts.length > VISIBLE && (
-        <button
-          type="button"
-          onClick={() => setOpen((o) => !o)}
-          aria-expanded={open}
-          className="flex w-full items-center justify-center gap-1 border-t px-4 py-2 text-xs font-medium text-muted-foreground hover:bg-muted/40 hover:text-foreground"
-        >
-          {open ? labels.showLess : labels.showMore(hidden)}
-          <CaretDown className={cn("size-3.5 transition-transform", open && "rotate-180")} />
-        </button>
+        <CardFooter className="justify-center">
+          <Button variant="ghost" size="sm" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+            {open ? labels.showLess : labels.showMore(alerts.length - shown.length)}
+            <CaretDown data-icon="inline-end" className={cn("transition-transform", open && "rotate-180")} />
+          </Button>
+        </CardFooter>
       )}
-    </Card>
+    </TableCard>
   );
 }

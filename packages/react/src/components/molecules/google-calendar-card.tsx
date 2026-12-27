@@ -1,14 +1,14 @@
-import { useEffect, useState } from 'react';
-import { Calendar, CheckCircle } from '@phosphor-icons/react';
+import { useEffect, useId, useState } from 'react';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '../ui/alert-dialog';
 import { Button } from '../ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Checkbox } from '../ui/checkbox';
-import { Field, FieldLabel } from '../ui/field';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '../ui/field';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Skeleton } from '../ui/skeleton';
+import { ServiceIcon } from './service-icon';
 
 /**
  * Conectar el Google Calendar de una persona: conectar / desconectar (con confirmación), el calendario donde se
@@ -54,7 +54,7 @@ export const defaultGoogleCalendarCardLabels: GoogleCalendarCardLabels = {
 
 export function GoogleCalendarCard({ google, calendars, loadingCalendars, busy, onConnect, onDisconnect, onSaveCalendars, labels: labelsProp }: {
   google: GoogleCalendarStatus;
-  /** null = not loaded (or not connected). */
+  /** `null`: sin cargar o sin conectar. */
   calendars: GoogleCalendarEntry[] | null;
   loadingCalendars: boolean;
   busy: boolean;
@@ -64,6 +64,7 @@ export function GoogleCalendarCard({ google, calendars, loadingCalendars, busy, 
   labels?: Partial<GoogleCalendarCardLabels>;
 }) {
   const l = { ...defaultGoogleCalendarCardLabels, ...labelsProp };
+  const id = useId();
   const [confirm, setConfirm] = useState(false);
   const [eventId, setEventId] = useState(google.calendar_id ?? '');
   const [busyIds, setBusyIds] = useState<string[]>(google.busy_calendar_ids ?? (google.calendar_id ? [google.calendar_id] : []));
@@ -78,53 +79,54 @@ export function GoogleCalendarCard({ google, calendars, loadingCalendars, busy, 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base"><Calendar className="h-4 w-4" />{l.title}</CardTitle>
-        {!google.connected && <CardDescription>{l.notConnected}</CardDescription>}
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {!google.connected ? (
-          <Button onClick={onConnect} disabled={busy}>{l.connect}</Button>
-        ) : (
-          <>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="inline-flex items-center gap-1.5 text-sm">
-                <CheckCircle className="h-4 w-4 text-primary" weight="fill" />
-                {l.connectedAs(google.account_email ?? google.calendar_id ?? '')}
-              </p>
-              <Button variant="outline" size="sm" onClick={() => setConfirm(true)} disabled={busy}>{l.disconnect}</Button>
-            </div>
-
-            {loadingCalendars ? (
-              <div className="space-y-2"><Skeleton className="h-9 w-full" /><Skeleton className="h-20 w-full" /></div>
-            ) : calendars && (
-              <div className="space-y-4">
-                <Field>
-                  <FieldLabel>{l.eventCalendar}</FieldLabel>
-                  <Select value={eventId} onValueChange={setEventId}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {writable.map((c) => <SelectItem key={c.id} value={c.id}>{c.summary}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </Field>
-                <fieldset className="space-y-2">
-                  <legend className="text-sm font-medium">{l.busyCalendars}</legend>
-                  {calendars.map((c) => (
-                    <label key={c.id} className="flex items-center gap-2 text-sm">
-                      <Checkbox checked={busyIds.includes(c.id)} onCheckedChange={(v) => toggleBusy(c.id, v === true)} />
-                      {c.summary}
-                    </label>
-                  ))}
-                </fieldset>
-                <Button variant="secondary" size="sm" disabled={busy || !eventId || busyIds.length === 0}
-                  onClick={() => onSaveCalendars(eventId, busyIds)}>
-                  {l.saveCalendars}
-                </Button>
-              </div>
-            )}
-          </>
+        <div className="flex gap-3.5">
+          <ServiceIcon service="google-calendar" className="mt-0.5" />
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <CardTitle>{l.title}</CardTitle>
+            <CardDescription>{google.connected ? l.connectedAs(google.account_email ?? google.calendar_id ?? '') : l.notConnected}</CardDescription>
+          </div>
+        </div>
+        {google.connected && (
+          <CardAction>
+            <Button variant="outline" size="sm" onClick={() => setConfirm(true)} disabled={busy}>{l.disconnect}</Button>
+          </CardAction>
         )}
-      </CardContent>
+      </CardHeader>
+      {!google.connected ? (
+        <CardContent><Button onClick={onConnect} disabled={busy}>{l.connect}</Button></CardContent>
+      ) : loadingCalendars ? (
+        <CardContent className="flex flex-col gap-4"><Skeleton className="h-9" /><Skeleton className="h-20" /></CardContent>
+      ) : calendars && (
+        <CardContent>
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor={`${id}-event`}>{l.eventCalendar}</FieldLabel>
+              <Select value={eventId} onValueChange={setEventId}>
+                <SelectTrigger id={`${id}-event`}><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {writable.map((c) => <SelectItem key={c.id} value={c.id}>{c.summary}</SelectItem>)}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </Field>
+            <FieldSet>
+              <FieldLegend variant="label">{l.busyCalendars}</FieldLegend>
+              <FieldGroup data-slot="checkbox-group">
+                {calendars.map((c) => (
+                  <Field key={c.id} orientation="horizontal">
+                    <Checkbox id={`${id}-${c.id}`} checked={busyIds.includes(c.id)} onCheckedChange={(v) => toggleBusy(c.id, v === true)} />
+                    <FieldLabel htmlFor={`${id}-${c.id}`} className="font-normal">{c.summary}</FieldLabel>
+                  </Field>
+                ))}
+              </FieldGroup>
+            </FieldSet>
+            <Field orientation="horizontal">
+              <Button disabled={busy || !eventId || busyIds.length === 0} onClick={() => onSaveCalendars(eventId, busyIds)}>{l.saveCalendars}</Button>
+            </Field>
+          </FieldGroup>
+        </CardContent>
+      )}
 
       <AlertDialog open={confirm} onOpenChange={setConfirm}>
         <AlertDialogContent>
@@ -134,7 +136,7 @@ export function GoogleCalendarCard({ google, calendars, loadingCalendars, busy, 
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{l.cancel}</AlertDialogCancel>
-            <AlertDialogAction onClick={() => { setConfirm(false); onDisconnect(); }}>{l.disconnect}</AlertDialogAction>
+            <AlertDialogAction variant="destructive" onClick={() => { setConfirm(false); onDisconnect(); }}>{l.disconnect}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

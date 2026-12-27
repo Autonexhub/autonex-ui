@@ -1,9 +1,6 @@
 import type { AgingBucketKey, FinanceAging, MrrMovementMonth, PnlMonth } from "./types";
 
-/**
- * Datos de las gráficas de Finanzas v3, en puro (sin React ni Intl) para poder probarlos con vitest.
- * Las etiquetas salen en español por defecto; quien tenga `t()` las sustituye con el segundo argumento.
- */
+/** De lo que manda la API a las filas de las gráficas de Finanzas. */
 
 export interface ChartSegment<K extends string = string> {
   key: K;
@@ -11,7 +8,7 @@ export interface ChartSegment<K extends string = string> {
   cents: number;
 }
 
-/** Un mes de barras pareadas: entradas apiladas (verdes) junto a salidas apiladas (rojas) y el neto. */
+/** Un mes: lo que entra y lo que sale, por partes, y lo que queda. */
 export interface PairedBarRow {
   month: string;
   in: ChartSegment[];
@@ -55,53 +52,6 @@ export function pairedRowsFromSeries(
   }));
 }
 
-/**
- * PyG mensual → barras de la Cuenta de resultados: ingresos en dos tramos (recurrente y el resto: servicios,
- * consumo y otros) junto a una barra de gastos totales, y el resultado. Menos tramos que la tabla a propósito:
- * el gráfico enseña la tendencia; el detalle está en la tabla de debajo.
- */
-export function pnlRowsFromSeries(
-  series: PnlMonth[],
-  labels: Partial<Record<'recurring' | 'nonRecurring' | 'costs', string>> = {},
-): PairedBarRow[] {
-  const l = { recurring: 'Recurrente', nonRecurring: 'No recurrente', costs: 'Gastos', ...labels };
-  return series.map((m) => ({
-    month: m.month,
-    in: [
-      { key: 'recurring', label: l.recurring, cents: m.revenue.recurring ?? 0 },
-      { key: 'non_recurring', label: l.nonRecurring, cents: m.revenue_cents - (m.revenue.recurring ?? 0) },
-    ],
-    out: [{ key: 'costs', label: l.costs, cents: m.costs_cents }],
-    net_cents: m.result_cents,
-  }));
-}
-
-/**
- * PyG mensual → barras pareadas de totales (Resumen, spec §4.2): una barra de ingresos y una de gastos por mes.
- * Ingresos − gastos = resultado (la API lo garantiza; el neto se toma tal cual).
- */
-export function totalsRowsFromSeries(
-  series: PnlMonth[],
-  labels: Partial<Record<'revenue' | 'costs', string>> = {},
-): PairedBarRow[] {
-  const l = { revenue: 'Ingresos', costs: 'Gastos', ...labels };
-  return series.map((m) => ({
-    month: m.month,
-    in: [{ key: 'revenue', label: l.revenue, cents: m.revenue_cents }],
-    out: [{ key: 'costs', label: l.costs, cents: m.costs_cents }],
-    net_cents: m.result_cents,
-  }));
-}
-
-const MOVEMENT_LABELS = {
-  new: 'Nuevo',
-  expansion: 'Expansión',
-  reactivation: 'Reactivación',
-  contraction: 'Contracción',
-  churn: 'Churn',
-};
-export type MovementLabelKey = keyof typeof MOVEMENT_LABELS;
-
 /** `-Math.abs` sin dejar un -0 suelto. */
 const negative = (c: number): number => -Math.abs(c) || 0;
 
@@ -135,25 +85,7 @@ export function agingFiveBuckets(aging: FinanceAging, labels: Partial<Record<Agi
   });
 }
 
-/**
- * Tramo [primer, último] de meses del Holded antiguo (`source: 'legacy'`) dentro de la serie, para la banda
- * gris del gráfico; null si no hay ninguno. Los meses `mixed` (el del corte) ya no cuentan como histórico.
- */
-export function legacyRange(series: { month: string; source: string | null }[]): { from: string; to: string } | null {
-  const legacy = series.filter((m) => m.source === 'legacy');
-  return legacy.length ? { from: legacy[0].month, to: legacy[legacy.length - 1].month } : null;
-}
-
-/** Índice del último valor real (número finito) de `key` en `rows`; -1 si no hay ninguno. Para `lastDot`. */
-export function lastRealIndex(rows: readonly object[], key: string): number {
-  for (let i = rows.length - 1; i >= 0; i--) {
-    const v = (rows[i] as Record<string, unknown>)[key];
-    if (typeof v === 'number' && Number.isFinite(v)) return i;
-  }
-  return -1;
-}
-
-export type BridgeStepKey = 'start' | MovementLabelKey | 'paused' | 'timing' | 'end';
+export type BridgeStepKey = 'start' | 'new' | 'expansion' | 'reactivation' | 'contraction' | 'churn' | 'paused' | 'timing' | 'end';
 
 export interface BridgeStep {
   key: BridgeStepKey;
@@ -167,7 +99,7 @@ export interface BridgeStep {
   kind: 'total' | 'up' | 'down';
 }
 
-const BRIDGE_LABELS: Record<BridgeStepKey, string> = {
+export const DEFAULT_BRIDGE_STEP_LABELS: Record<BridgeStepKey, string> = {
   start: 'MRR inicial',
   new: 'Nuevo',
   expansion: 'Expansión',
@@ -186,7 +118,7 @@ const BRIDGE_LABELS: Record<BridgeStepKey, string> = {
  * el inicio es 0 y el fin sale de sumar, para que siempre cierre: end = start + Σ pasos.
  */
 export function bridgeSteps(row: MrrMovementMonth, labels: Partial<Record<BridgeStepKey, string>> = {}): BridgeStep[] {
-  const l = { ...BRIDGE_LABELS, ...labels };
+  const l = { ...DEFAULT_BRIDGE_STEP_LABELS, ...labels };
   const start = row.start_cents ?? 0;
   const moves: [BridgeStepKey, number][] = [
     ['new', row.new_cents],

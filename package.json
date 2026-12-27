@@ -11,7 +11,7 @@
     "release": "changeset publish",
     "version-packages": "changeset version",
     "changeset": "changeset",
-    "storybook": "pnpm --filter storybook dev",
+    "storybook": "pnpm --filter @autonexhub/tokens build && pnpm --filter storybook dev",
     "build:storybook": "pnpm --filter storybook build"
   },
   "devDependencies": {

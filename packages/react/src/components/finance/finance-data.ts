@@ -1,7 +1,7 @@
 import type { FinanceOverview, PlanLevers, PlanScenario, PlanScenarioKey, StatementRow } from "./types";
 import { parseEurosToCents } from "./format";
 
-/** Transformaciones de forma (no de cifras) de Finanzas: series de caja, árbol del PyG, palancas y etiquetas finales. */
+/** Transformaciones de forma (no de cifras) de Finanzas: series de caja, árbol del PyG y palancas. */
 
 /** «5.000» → céntimos; «0» vale (sin colchón). */
 export function parseCushion(text: string): number | null {
@@ -88,24 +88,4 @@ export function leversOf(s: PlanScenario): PlanLevers {
     centers_per_close: s.centers_per_close ?? null,
     cents_per_center_month: s.cents_per_center_month ?? null,
   };
-}
-
-
-/**
- * Desplazamiento vertical (px) de las etiquetas finales para que no se pisen: si dos extremos de línea quedan a menos de
- * `minGap` px, se separan hacia abajo siguiendo el orden de valor (el mayor arriba). `span` = rango del eje Y en
- * céntimos y `plotPx` = alto útil de la gráfica.
- */
-export function endLabelOffsets(items: { key: string; value: number }[], span: number, plotPx: number, minGap = 14): Record<string, number> {
-  const out: Record<string, number> = {};
-  if (!(span > 0)) return Object.fromEntries(items.map((i) => [i.key, 0]));
-  const sorted = [...items].sort((a, b) => b.value - a.value);
-  let prevY: number | null = null;
-  for (const i of sorted) {
-    const y = ((sorted[0].value - i.value) / span) * plotPx;
-    const placed: number = prevY === null ? y : Math.max(y, prevY + minGap);
-    out[i.key] = Math.round(placed - y);
-    prevY = placed;
-  }
-  return out;
 }

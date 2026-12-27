@@ -2,13 +2,13 @@
    Source of truth: Autonex Brand Design System */
 
 :root {
-  /* Base */
+  /* Base. El texto es #2C2E33, el mismo de la web; el negro #161617 queda para el botón principal. */
   --background: #ffffff;
-  --foreground: #161617;
+  --foreground: #2C2E33;
   --card: #ffffff;
-  --card-foreground: #161617;
+  --card-foreground: #2C2E33;
   --popover: #ffffff;
-  --popover-foreground: #161617;
+  --popover-foreground: #2C2E33;
 
   /* Primary */
   --primary: #161617;
@@ -16,7 +16,7 @@
 
   /* Secondary */
   --secondary: #F5F5F5;
-  --secondary-foreground: #161617;
+  --secondary-foreground: #2C2E33;
 
   /* Muted */
   --muted: #F5F5F5;
@@ -24,29 +24,33 @@
 
   /* Accent */
   --accent: #F5F5F5;
-  --accent-foreground: #161617;
+  --accent-foreground: #2C2E33;
+
+  /* Rojo, azul, ámbar y verde llevan un tono propio en letra (`-text`), para que se lea también sobre su fondo suave. */
 
   /* Destructive */
   --destructive: #B3392E;
   --destructive-foreground: #ffffff;
   --destructive-soft: #F7E5E2;
+  --destructive-text: #B3392E;
 
   /* Brand */
   --brand: #2F75FF;
-  --brand-hover: #4F88FF;
-  --brand-active: #3F7CF2;
   --brand-soft: #E4EEFF;
   --brand-foreground: #ffffff;
+  --brand-text: #2461DB;
 
   /* Warning */
   --warning: #B4741A;
   --warning-foreground: #ffffff;
-  --warning-soft: #F8EEDC;
+  --warning-soft: #FDEEDD;
+  --warning-text: #96500C;
 
   /* Success */
   --success: #1E7A5A;
   --success-foreground: #ffffff;
   --success-soft: #E2F0EA;
+  --success-text: #1B7254;
 
   /* AI */
   --ai: #7532DD;
@@ -56,14 +60,25 @@
   --border: #E6E6E8;
   --input: #E6E6E8;
   --ring: #2F75FF;
+  /* La línea de tarjetas y menús. Va debajo del borde que ya traen de shadcn/ui, y lo oscurece hasta el de `--border`. */
+  --shadow-line: rgb(0 0 0 / 0.05);
 
-  /* Charts */
-  --chart-1: oklch(0.635 0.170 261);
-  --chart-2: oklch(0.730 0.115 170);
-  --chart-3: oklch(0.680 0.165 318);
-  --chart-4: oklch(0.700 0.130 236);
-  --chart-5: oklch(0.720 0.150 42);
-  --chart-6: oklch(0.650 0.170 285);
+  /* Gráficas, en este orden. El lavanda y el dorado apenas contrastan con el blanco: su nombre o su cifra van siempre
+     escritos. Verde, rojo y ámbar no son de aquí: quieren decir bien, error y aviso. */
+  --chart-1: #CF8057; /* terracota */
+  --chart-2: #2FA39A; /* turquesa */
+  --chart-3: #A58BDD; /* lavanda */
+  --chart-4: #B34B84; /* magenta */
+  --chart-5: #4F79C0; /* azul */
+  --chart-6: #C79A2B; /* dorado */
+  /* Mapa de calor, de menos a más, y embudo, del primer paso al último. */
+  --chart-heat-1: #FBF1EB;
+  --chart-heat-2: #CF8057;
+  --chart-heat-3: #A65F3A;
+  --chart-funnel-1: #5F459C;
+  --chart-funnel-2: #7D60BD;
+  --chart-funnel-3: #9A7FD6;
+  --chart-funnel-4: #B7A2E4;
 
   /* Radius */
   --radius: 0.45rem;
@@ -74,7 +89,7 @@
   --sidebar-primary: #161617;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #E9E9EB;
-  --sidebar-accent-foreground: #161617;
+  --sidebar-accent-foreground: #2C2E33;
   --sidebar-border: #E6E6E8;
   --sidebar-ring: #2F75FF;
 }
@@ -97,26 +112,39 @@
   --destructive: #db2627;
   --destructive-foreground: oklch(0.985 0 0);
   --destructive-soft: rgba(179, 57, 46, 0.22);
+  --destructive-text: #FF6467;
   --brand: #4C87F0;
   --brand-soft: rgba(76, 135, 240, 0.18);
   --brand-foreground: #ffffff;
+  --brand-text: #7AA7F7;
   --warning: #f59e0b;
   --warning-foreground: oklch(0.205 0 0);
   --warning-soft: rgba(180, 116, 26, 0.22);
+  --warning-text: #f59e0b;
   --success: #069668;
   --success-foreground: oklch(0.985 0 0);
   --success-soft: rgba(30, 122, 90, 0.22);
+  --success-text: #34B587;
   --ai: #A98AF0;
   --ai-soft: rgba(117, 50, 221, 0.22);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: #4C87F0;
-  --chart-1: oklch(0.635 0.170 261);
-  --chart-2: oklch(0.730 0.115 170);
-  --chart-3: oklch(0.680 0.165 318);
-  --chart-4: oklch(0.700 0.130 236);
-  --chart-5: oklch(0.720 0.150 42);
-  --chart-6: oklch(0.650 0.170 285);
+  /* En oscuro ya se ve el borde que traen. */
+  --shadow-line: transparent;
+  --chart-1: #CF8057;
+  --chart-2: #2FA39A;
+  --chart-3: #A58BDD;
+  --chart-4: #B34B84;
+  --chart-5: #4F79C0;
+  --chart-6: #C2952A;
+  --chart-heat-1: #2C211C;
+  --chart-heat-2: #A65F3A;
+  --chart-heat-3: #E39C74;
+  --chart-funnel-1: #5F459C;
+  --chart-funnel-2: #7D60BD;
+  --chart-funnel-3: #9A7FD6;
+  --chart-funnel-4: #B7A2E4;
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.488 0.243 264.376);

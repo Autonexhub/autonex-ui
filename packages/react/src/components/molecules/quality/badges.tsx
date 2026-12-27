@@ -1,6 +1,6 @@
-import { Warning } from "@phosphor-icons/react";
 import { Badge } from "../../ui/badge";
-import { cn } from "../../../lib/utils";
+import { BadgeWithDetail, type BadgeDetail } from "../badge-with-detail";
+import { LevelMark, type PriorityKey } from "../priority";
 
 // ── Puertas ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -17,107 +17,98 @@ export interface GateBadgeProps {
   state: GateState;
   /** El dato no identifica bien el caso (p. ej. recontacto cuando el teléfono no es el de quien llama). */
   lowConfidence?: boolean;
-  /** Nombre de la puerta: pinta «label · estado». */
-  label?: string;
   labels?: GateBadgeLabels;
-  /** Texto del aviso de baja confianza. */
   lowConfidenceLabel?: string;
-  size?: "sm" | "md";
+  /** Dónde va el aviso de poca confianza. */
+  detail?: BadgeDetail;
   className?: string;
 }
 
 export const DEFAULT_GATE_LABELS: Required<GateBadgeLabels> = { open: "Abierta", closed: "Cerrada", unmeasured: "Sin medir" };
+export const DEFAULT_LOW_CONFIDENCE_LABEL = "Dato poco fiable";
 
 /** Estado de una puerta RAP: abierta (verde), cerrada (roja) o sin medir (gris). */
-export function GateBadge({ state, lowConfidence, label, labels, lowConfidenceLabel = "baja confianza", size = "sm", className }: GateBadgeProps) {
+export function GateBadge({
+  state, lowConfidence, labels, lowConfidenceLabel = DEFAULT_LOW_CONFIDENCE_LABEL, detail = "stack", className,
+}: GateBadgeProps) {
   const l = { ...DEFAULT_GATE_LABELS, ...labels };
-  const text = state === true ? l.open : state === false ? l.closed : l.unmeasured;
-  const variant = state === true ? "success" : state === false ? "destructive" : "secondary";
   return (
-    <Badge
-      variant={variant}
+    <BadgeWithDetail
+      variant={state === true ? "success" : state === false ? "destructive" : "secondary"}
+      detail={lowConfidence ? lowConfidenceLabel : null}
+      layout={detail}
       data-slot="gate-badge"
       data-state={state === true ? "open" : state === false ? "closed" : "unmeasured"}
-      title={lowConfidence ? `${text} (${lowConfidenceLabel})` : undefined}
-      className={cn(state === null && "text-muted-foreground", size === "md" && "h-6 px-2.5 text-sm", className)}
+      className={className}
     >
-      {label ? <span className="font-normal opacity-80">{label} ·</span> : null}
-      {text}
-      {lowConfidence ? (
-        <span className="inline-flex items-center gap-0.5 text-warning" aria-label={lowConfidenceLabel}>
-          <Warning weight="fill" aria-hidden="true" />
-        </span>
-      ) : null}
-    </Badge>
+      {state === true ? l.open : state === false ? l.closed : l.unmeasured}
+    </BadgeWithDetail>
   );
 }
 
 // ── Veredicto RAP ──────────────────────────────────────────────────────────────────────────────────────────────
 
+/** Veredicto que da la API. */
 export type RapVerdict = "pass" | "fail" | "indeterminate" | "no_basis";
 
-export const DEFAULT_RAP_VERDICT_LABELS: Record<RapVerdict, string> = {
-  pass: "Aprobada",
-  fail: "No aprobada",
-  indeterminate: "Indeterminada",
-  no_basis: "Sin base",
+/** Veredicto que se enseña: lo que no se pudo evaluar es un solo estado, y el motivo va en texto. */
+export type RapVerdictState = "pass" | "fail" | "unrated";
+
+export interface RapVerdictLabels {
+  states: Record<RapVerdictState, string>;
+  /** Por qué no se pudo evaluar. */
+  details: Record<Exclude<RapVerdict, "pass" | "fail">, string>;
+}
+
+export const DEFAULT_RAP_VERDICT_LABELS: RapVerdictLabels = {
+  states: { pass: "Aprobada", fail: "No aprobada", unrated: "Sin evaluar" },
+  details: { indeterminate: "Faltan datos por medir", no_basis: "Conversación demasiado corta" },
 };
 
-const VERDICT_VARIANT: Record<RapVerdict, "success" | "destructive" | "warning" | "secondary"> = {
-  pass: "success",
-  fail: "destructive",
-  indeterminate: "warning",
-  no_basis: "secondary",
-};
+const VERDICT_VARIANT = { pass: "success", fail: "destructive", unrated: "secondary" } as const satisfies Record<RapVerdictState, string>;
+
+/** Estado que se enseña de un veredicto. Sirve también para ordenar y filtrar por él. */
+export const rapVerdictState = (verdict: RapVerdict | string | null): RapVerdictState =>
+  verdict === "pass" || verdict === "fail" ? verdict : "unrated";
 
 export interface RapVerdictBadgeProps {
   verdict: RapVerdict | string | null;
-  labels?: Partial<Record<RapVerdict, string>>;
+  /** Dónde va el motivo de una sin evaluar. */
+  detail?: BadgeDetail;
+  labels?: { [K in keyof RapVerdictLabels]?: Partial<RapVerdictLabels[K]> };
   className?: string;
 }
 
-/** Veredicto RAP: aprobada (todas las puertas abiertas), no aprobada, indeterminada (alguna sin medir) o sin base. */
-export function RapVerdictBadge({ verdict, labels, className }: RapVerdictBadgeProps) {
-  const known = verdict && verdict in DEFAULT_RAP_VERDICT_LABELS ? (verdict as RapVerdict) : null;
-  if (!known) {
-    return (
-      <Badge variant="secondary" data-slot="rap-verdict" className={cn("text-muted-foreground", className)}>
-        —
-      </Badge>
-    );
-  }
-  const text = { ...DEFAULT_RAP_VERDICT_LABELS, ...labels }[known];
+/** Veredicto RAP: aprobada (todas las puertas abiertas), no aprobada (alguna cerrada) o sin evaluar, con el motivo. */
+export function RapVerdictBadge({ verdict, detail = "stack", labels, className }: RapVerdictBadgeProps) {
+  const state = rapVerdictState(verdict);
+  const details: Partial<Record<string, string>> = { ...DEFAULT_RAP_VERDICT_LABELS.details, ...labels?.details };
   return (
-    <Badge
-      variant={VERDICT_VARIANT[known]}
+    <BadgeWithDetail
+      variant={VERDICT_VARIANT[state]}
+      detail={state === "unrated" && verdict ? details[verdict] : null}
+      layout={detail}
       data-slot="rap-verdict"
-      data-verdict={known}
-      className={cn(known === "no_basis" && "text-muted-foreground", className)}
+      data-verdict={verdict ?? undefined}
+      className={className}
     >
-      {text}
-    </Badge>
+      {{ ...DEFAULT_RAP_VERDICT_LABELS.states, ...labels?.states }[state]}
+    </BadgeWithDetail>
   );
 }
 
 // ── Gravedad ───────────────────────────────────────────────────────────────────────────────────────────────────
 
-export type Severity = "critical" | "high" | "medium" | "low" | "clean";
+export type Severity = "critical" | "high" | "medium" | "low";
 
 export const DEFAULT_SEVERITY_LABELS: Record<Severity, string> = {
   critical: "Crítica",
   high: "Alta",
   medium: "Media",
   low: "Baja",
-  clean: "Limpia",
 };
 
-const SEVERITY_DOT: Record<Severity, string> = {
-  critical: "bg-destructive",
-  high: "bg-destructive/70",
-  medium: "bg-warning",
-  low: "bg-brand",
-  clean: "bg-success",
-};
+const SEVERITY_LEVEL: Record<Severity, PriorityKey> = { critical: "urgent", high: "high", medium: "medium", low: "low" };
 
 export interface SeverityBadgeProps {
   severity: Severity | string | null;
@@ -125,13 +116,13 @@ export interface SeverityBadgeProps {
   className?: string;
 }
 
-/** Gravedad de un hallazgo o una conversación: punto de color + texto. */
+/** Gravedad de un hallazgo: el dibujo de la prioridad y su texto. */
 export function SeverityBadge({ severity, labels, className }: SeverityBadgeProps) {
   const known = severity && severity in DEFAULT_SEVERITY_LABELS ? (severity as Severity) : null;
   const text = known ? { ...DEFAULT_SEVERITY_LABELS, ...labels }[known] : severity || "—";
   return (
-    <Badge variant="outline" data-slot="severity-badge" data-severity={known ?? undefined} className={cn("gap-1.5 font-normal", className)}>
-      <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full", known ? SEVERITY_DOT[known] : "bg-muted-foreground/60")} />
+    <Badge variant="outline" data-slot="severity-badge" data-severity={known ?? undefined} className={className}>
+      {known && <LevelMark level={SEVERITY_LEVEL[known]} size={14} aria-hidden />}
       {text}
     </Badge>
   );

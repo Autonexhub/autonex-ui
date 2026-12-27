@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-
-import { cn } from "../../lib/utils"
+import { cn } from "cn"
+import { Slot } from "radix-ui"
 
 function BubbleGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -14,31 +14,27 @@ function BubbleGroup({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 const bubbleVariants = cva(
-  "group/bubble relative flex w-fit max-w-[80%] min-w-0 flex-col gap-1 data-[align=end]:self-end data-[variant=ghost]:max-w-full",
+  "group/bubble relative flex w-fit max-w-[80%] min-w-0 flex-col gap-1 group-data-[align=end]/message:self-end data-[align=end]:self-end data-[variant=ghost]:max-w-full",
   {
     variants: {
       variant: {
         default:
-          "[&_[data-slot=bubble-content]]:bg-primary [&_[data-slot=bubble-content]]:text-primary-foreground",
+          "*:data-[slot=bubble-content]:bg-primary *:data-[slot=bubble-content]:text-primary-foreground [&>[data-slot=bubble-content]:is(button,a):hover]:bg-primary/80",
         secondary:
-          "[&_[data-slot=bubble-content]]:bg-secondary [&_[data-slot=bubble-content]]:text-secondary-foreground",
+          "*:data-[slot=bubble-content]:bg-secondary *:data-[slot=bubble-content]:text-secondary-foreground [&>[data-slot=bubble-content]:is(button,a):hover]:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]",
         muted:
-          "[&_[data-slot=bubble-content]]:bg-muted [&_[data-slot=bubble-content]]:text-foreground",
-        // Operador humano: blanco con borde, para distinguirlo del cliente (gris) y
-        // del agente (azul suave) sin el negro translúcido prohibido.
+          "*:data-[slot=bubble-content]:bg-muted [&>[data-slot=bubble-content]:is(button,a):hover]:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_5%)]",
         tinted:
-          "[&_[data-slot=bubble-content]]:border [&_[data-slot=bubble-content]]:border-border [&_[data-slot=bubble-content]]:bg-background [&_[data-slot=bubble-content]]:text-foreground",
+          "*:data-[slot=bubble-content]:bg-[oklch(from_var(--primary)_0.93_calc(c*0.4)_h)] *:data-[slot=bubble-content]:text-foreground dark:*:data-[slot=bubble-content]:bg-[oklch(from_var(--primary)_0.3_calc(c*0.4)_h)] [&>[data-slot=bubble-content]:is(button,a):hover]:bg-[oklch(from_var(--primary)_0.88_calc(c*0.5)_h)] dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-[oklch(from_var(--primary)_0.35_calc(c*0.5)_h)]",
         outline:
-          "[&_[data-slot=bubble-content]]:border-border [&_[data-slot=bubble-content]]:border [&_[data-slot=bubble-content]]:bg-background",
+          "*:data-[slot=bubble-content]:border-border *:data-[slot=bubble-content]:bg-background [&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted [&>[data-slot=bubble-content]:is(button,a):hover]:text-foreground dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-input/30",
         ghost:
-          "border-none [&_[data-slot=bubble-content]]:rounded-none [&_[data-slot=bubble-content]]:bg-transparent [&_[data-slot=bubble-content]]:p-0",
-        brand:
-          "[&_[data-slot=bubble-content]]:bg-brand [&_[data-slot=bubble-content]]:text-brand-foreground",
-        // Burbuja del agente: tinte azul de marca suave, texto en tinta (decisión 2026-08-31)
-        agent:
-          "[&_[data-slot=bubble-content]]:bg-brand-soft [&_[data-slot=bubble-content]]:text-foreground",
+          "border-none *:data-[slot=bubble-content]:rounded-none *:data-[slot=bubble-content]:bg-transparent *:data-[slot=bubble-content]:p-0 [&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted [&>[data-slot=bubble-content]:is(button,a):hover]:text-foreground dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted/50",
         destructive:
-          "[&_[data-slot=bubble-content]]:bg-destructive/10 [&_[data-slot=bubble-content]]:text-destructive",
+          "*:data-[slot=bubble-content]:bg-destructive/10 *:data-[slot=bubble-content]:text-destructive dark:*:data-[slot=bubble-content]:bg-destructive/20 [&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/20 dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/30",
+        // Autonex: variante añadida `agent`, para el agente de IA
+        agent:
+          "*:data-[slot=bubble-content]:bg-brand-soft *:data-[slot=bubble-content]:text-foreground",
       },
     },
     defaultVariants: {
@@ -47,16 +43,17 @@ const bubbleVariants = cva(
   }
 )
 
-const Bubble = React.forwardRef<
-  HTMLDivElement,
-  React.ComponentProps<"div"> &
-    VariantProps<typeof bubbleVariants> & {
-      align?: "start" | "end"
-    }
->(({ variant = "default", align = "start", className, ...props }, ref) => {
+function Bubble({
+  variant = "default",
+  align = "start",
+  className,
+  ...props
+}: React.ComponentProps<"div"> &
+  VariantProps<typeof bubbleVariants> & {
+    align?: "start" | "end"
+  }) {
   return (
     <div
-      ref={ref}
       data-slot="bubble"
       data-variant={variant}
       data-align={align}
@@ -64,26 +61,48 @@ const Bubble = React.forwardRef<
       {...props}
     />
   )
-})
-Bubble.displayName = "Bubble"
+}
 
 function BubbleContent({
+  asChild = false,
   className,
   ...props
-}: React.ComponentProps<"div">) {
+}: React.ComponentProps<"div"> & {
+  asChild?: boolean
+}) {
+  const Comp = asChild ? Slot.Root : "div"
+
   return (
-    <div
+    <Comp
       data-slot="bubble-content"
       className={cn(
-        // Decisión Bruno 01/09: burbuja muy redondeada con la
-        // esquina superior del lado de la etiqueta "recortada" (rabito).
-        "w-fit max-w-full min-w-0 overflow-hidden rounded-3xl border border-transparent px-3.5 py-2.5 text-sm leading-relaxed break-words group-data-[align=end]/bubble:self-end group-data-[align=start]/bubble:rounded-tl-md group-data-[align=end]/bubble:rounded-tr-md",
+        "w-fit max-w-full min-w-0 overflow-hidden rounded-3xl border border-transparent px-3.5 py-2.5 text-sm leading-relaxed wrap-break-word group-data-[align=end]/bubble:self-end [button]:text-left [button,a]:transition-colors [button,a]:outline-none [button,a]:focus-visible:border-ring [button,a]:focus-visible:ring-3 [button,a]:focus-visible:ring-ring/30",
         className
       )}
       {...props}
     />
   )
 }
+
+const bubbleReactionsVariants = cva(
+  "absolute z-10 flex w-fit shrink-0 items-center justify-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-sm ring-3 ring-card has-[button]:p-0",
+  {
+    variants: {
+      side: {
+        top: "top-0 -translate-y-3/4",
+        bottom: "bottom-0 translate-y-3/4",
+      },
+      align: {
+        start: "left-3",
+        end: "right-3",
+      },
+    },
+    defaultVariants: {
+      side: "bottom",
+      align: "end",
+    },
+  }
+)
 
 function BubbleReactions({
   side = "bottom",
@@ -99,15 +118,16 @@ function BubbleReactions({
       data-slot="bubble-reactions"
       data-align={align}
       data-side={side}
-      className={cn(
-        "absolute z-10 flex w-fit shrink-0 items-center justify-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-sm ring-2 ring-card",
-        side === "top" ? "top-0 -translate-y-3/4" : "bottom-0 translate-y-3/4",
-        align === "start" ? "left-3" : "right-3",
-        className
-      )}
+      className={cn(bubbleReactionsVariants({ side, align }), className)}
       {...props}
     />
   )
 }
 
-export { BubbleGroup, Bubble, BubbleContent, BubbleReactions, bubbleVariants }
+export {
+  BubbleGroup,
+  Bubble,
+  BubbleContent,
+  BubbleReactions,
+  bubbleVariants,
+}

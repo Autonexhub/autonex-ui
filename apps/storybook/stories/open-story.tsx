@@ -1,0 +1,35 @@
+import { useEffect, useRef, type ReactNode } from 'react';
+import type { StoryObj } from '@storybook/react';
+
+/** Al montarse pulsa lo primero que abre algo, o el botón que se llama `name`. */
+function Opened({ name, children }: { name?: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const triggers = [...(ref.current?.querySelectorAll<HTMLElement>('[aria-haspopup], [role=combobox]') ?? [])];
+    const trigger = name ? triggers.find((t) => t.textContent?.startsWith(name)) : triggers[0];
+    // Un campo con lista y un menú se abren al apretar el ratón. Sin darles el foco: en Docs movería la página.
+    if (trigger instanceof HTMLInputElement) trigger.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    else if (trigger?.ariaHasPopup === 'menu') trigger.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+    else trigger?.click();
+  }, [name]);
+  return (
+    <div ref={ref} className="contents">
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Una historia que sale con su lista o su menú ya abiertos. En Docs va en su propio marco, de `height` de alto: así no
+ * se cierran unas a otras.
+ */
+export const opened = (height: string, name?: string): Pick<StoryObj, 'decorators' | 'parameters'> => ({
+  decorators: [
+    (Story) => (
+      <Opened name={name}>
+        <Story />
+      </Opened>
+    ),
+  ],
+  parameters: { layout: 'padded', docs: { story: { inline: false, height } } },
+});

@@ -1,114 +1,197 @@
-import * as React from 'react';
-import { ArrowSquareOut, CaretDown, CheckCircle, Circle, MagnifyingGlass, VideoCamera } from '@phosphor-icons/react';
-import { cn } from '../../lib/utils';
-import { Button } from '../ui/button';
-import { Input } from '../ui/input';
-import { Skeleton } from '../ui/skeleton';
-import { SafeMarkdown } from './safe-markdown';
+import { useId, useMemo, useState, type ReactNode } from "react";
+import {
+  ArrowSquareOutIcon,
+  CaretDownIcon,
+  MagnifyingGlassIcon,
+  VideoCameraIcon,
+  XCircleIcon,
+} from "@phosphor-icons/react";
+import { actionBelow } from "../../lib/action-below";
+import { cn } from "../../lib/utils";
+import { Alert, AlertAction, AlertTitle } from "../ui/alert";
+import { Bubble, BubbleContent } from "../ui/bubble";
+import { Button } from "../ui/button";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../ui/collapsible";
+import { Empty, EmptyDescription } from "../ui/empty";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
+import { Message, MessageContent, MessageHeader } from "../ui/message";
+import { Skeleton } from "../ui/skeleton";
+import { SafeMarkdown, TaskIcon } from "./safe-markdown";
+import { ServiceIcon, type ServiceName } from "./service-icon";
 
 /**
  * Una reunión grabada (Marta › Talento › ficha del candidato › Actividad): cuándo, con quién y cuánto duró, el resumen,
  * las tareas y la transcripción, que se pide al abrirla. Textos en castellano por defecto, sustituibles por `labels`.
  */
 
-export interface TranscriptLine { speaker: string | null; text: string; timestamp?: string | null }
+export interface TranscriptLine {
+  speaker: string | null;
+  text: string;
+  timestamp?: string | null;
+}
 
-export interface TranscriptLabels { search: string; empty: string; noMatches: string; matches: (n: number) => string; unknownSpeaker: string }
+export interface TranscriptLabels {
+  /** La lista, para el lector de pantalla. */
+  list: string;
+  search: string;
+  empty: string;
+  noMatches: string;
+  matches: (n: number) => string;
+  unknownSpeaker: string;
+}
+
 export const defaultTranscriptLabels: TranscriptLabels = {
-  search: 'Buscar en la transcripción',
-  empty: 'Esta grabación no tiene transcripción.',
-  noMatches: 'Nada coincide con la búsqueda.',
-  matches: (n) => (n === 1 ? '1 intervención' : `${n} intervenciones`),
-  unknownSpeaker: 'Sin identificar',
+  list: "Transcripción",
+  search: "Buscar en la transcripción",
+  empty: "Esta grabación no tiene transcripción.",
+  noMatches: "Nada coincide con la búsqueda.",
+  matches: (n) => (n === 1 ? "1 intervención" : `${n} intervenciones`),
+  unknownSpeaker: "Sin identificar",
 };
 
 /** Une las líneas seguidas de la misma persona en una intervención (con la hora de la primera). */
 export function groupTranscript(lines: TranscriptLine[]): TranscriptLine[] {
   const out: TranscriptLine[] = [];
-  for (const l of lines) {
-    if (!l.text.trim()) continue;
+  for (const line of lines) {
+    if (!line.text.trim()) continue;
     const last = out[out.length - 1];
-    if (last && last.speaker === l.speaker) last.text = `${last.text} ${l.text.trim()}`;
-    else out.push({ ...l, text: l.text.trim() });
+    if (last && last.speaker === line.speaker) last.text = `${last.text} ${line.text.trim()}`;
+    else out.push({ ...line, text: line.text.trim() });
   }
   return out;
 }
 
 /** Sin tildes ni mayúsculas, carácter a carácter: las posiciones coinciden con el texto original. */
-const foldChar = (c: string) => c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().slice(0, 1) || c;
-const fold = (s: string) => Array.from(s, foldChar).join('');
+const foldChar = (c: string) => c.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().slice(0, 1) || c;
+const fold = (s: string) => Array.from(s, foldChar).join("");
 
 function Highlight({ text, query }: { text: string; query: string }) {
-  if (!query) return <>{text}</>;
-  const chars = Array.from(text), folded = Array.from(text, foldChar), q = Array.from(query);
-  const out: React.ReactNode[] = [];
+  if (!query) return text;
+  const chars = Array.from(text);
+  const folded = Array.from(text, foldChar);
+  const wanted = Array.from(query);
+  const out: ReactNode[] = [];
   let from = 0;
-  for (let i = 0; i <= folded.length - q.length;) {
-    if (q.every((c, k) => folded[i + k] === c)) {
-      out.push(chars.slice(from, i).join(''), <mark key={i} className="rounded-sm bg-warning-soft text-foreground">{chars.slice(i, i + q.length).join('')}</mark>);
-      i += q.length;
+  for (let i = 0; i <= folded.length - wanted.length; ) {
+    if (wanted.every((c, k) => folded[i + k] === c)) {
+      out.push(
+        chars.slice(from, i).join(""),
+        <mark key={i} className="rounded-sm bg-warning-soft text-foreground">
+          {chars.slice(i, i + wanted.length).join("")}
+        </mark>,
+      );
+      i += wanted.length;
       from = i;
     } else i++;
   }
-  out.push(chars.slice(from).join(''));
-  return <>{out}</>;
+  out.push(chars.slice(from).join(""));
+  return out;
 }
 
-export function TranscriptView({ lines, labels, className }: { lines: TranscriptLine[]; labels?: Partial<TranscriptLabels>; className?: string }) {
+export interface TranscriptViewProps {
+  lines: TranscriptLine[];
+  labels?: Partial<TranscriptLabels>;
+  className?: string;
+}
+
+/** Lo que ha dicho cada persona en una reunión, con buscador. La de una llamada, con sus hallazgos, es `TranscriptEvidence`. */
+export function TranscriptView({ lines, labels, className }: TranscriptViewProps) {
   const l = { ...defaultTranscriptLabels, ...labels };
-  const [query, setQuery] = React.useState('');
-  const turns = React.useMemo(() => groupTranscript(lines), [lines]);
+  const [query, setQuery] = useState("");
+  const turns = useMemo(() => groupTranscript(lines), [lines]);
   const q = fold(query.trim());
-  const shown = q ? turns.filter((t) => fold(`${t.speaker ?? ''} ${t.text}`).includes(q)) : turns;
-  if (!turns.length) return <p className={cn('text-sm text-muted-foreground', className)}>{l.empty}</p>;
+  const shown = q ? turns.filter((t) => fold(`${t.speaker ?? ""} ${t.text}`).includes(q)) : turns;
+
+  if (!turns.length) return <p className={cn("text-sm text-muted-foreground", className)}>{l.empty}</p>;
   return (
-    <div data-slot="transcript-view" className={cn('space-y-2', className)}>
-      <div className="flex items-center gap-2">
-        <div className="relative flex-1">
-          <MagnifyingGlass aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={l.search} aria-label={l.search} className="pl-8" />
+    <div className={cn("flex flex-col gap-4", className)}>
+      <InputGroup>
+        <InputGroupAddon>
+          <MagnifyingGlassIcon />
+        </InputGroupAddon>
+        <InputGroupInput type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={l.search} aria-label={l.search} />
+        <InputGroupAddon align="inline-end">
+          <span role="status" className="font-normal tabular-nums">{q && l.matches(shown.length)}</span>
+        </InputGroupAddon>
+      </InputGroup>
+      {shown.length === 0 ? (
+        <Empty className="p-6">
+          <EmptyDescription>{l.noMatches}</EmptyDescription>
+        </Empty>
+      ) : (
+        // El anillo del foco va en la caja de fuera: el desvanecido de la lista lo taparía.
+        <div className="-m-2 rounded-2xl p-2 has-[>ol:focus-visible]:ring-3 has-[>ol:focus-visible]:ring-ring/30">
+          <ol
+            tabIndex={0}
+            aria-label={l.list}
+            className="flex max-h-96 scroll-fade-y scroll-fade-6 flex-col gap-4 overflow-y-auto outline-none"
+          >
+            {shown.map((turn, i) => (
+              <li key={i}>
+                <Message>
+                  <MessageContent className="gap-1">
+                    <MessageHeader className="gap-2">
+                      <span><Highlight text={turn.speaker ?? l.unknownSpeaker} query={q} /></span>
+                      {turn.timestamp && <span className="font-normal tabular-nums">{turn.timestamp}</span>}
+                    </MessageHeader>
+                    <Bubble variant="ghost">
+                      <BubbleContent><Highlight text={turn.text} query={q} /></BubbleContent>
+                    </Bubble>
+                  </MessageContent>
+                </Message>
+              </li>
+            ))}
+          </ol>
         </div>
-        {q && <span role="status" className="shrink-0 text-xs text-muted-foreground">{l.matches(shown.length)}</span>}
-      </div>
-      {shown.length === 0 ? <p className="py-4 text-center text-sm text-muted-foreground">{l.noMatches}</p> : (
-        <ol tabIndex={0} aria-label={l.search} className="max-h-96 space-y-3 overflow-y-auto rounded-md border p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          {shown.map((t, i) => (
-            <li key={i} className="text-sm">
-              <div className="flex items-baseline gap-2">
-                <span className="font-medium text-foreground"><Highlight text={t.speaker ?? l.unknownSpeaker} query={q} /></span>
-                {t.timestamp && <span className="text-xs tabular-nums text-muted-foreground">{t.timestamp}</span>}
-              </div>
-              <p className="mt-0.5 break-words text-foreground"><Highlight text={t.text} query={q} /></p>
-            </li>
-          ))}
-        </ol>
       )}
     </div>
   );
 }
 
-export interface RecordingAction { description: string; completed?: boolean; assignee?: string | null; url?: string | null }
+export interface RecordingAction {
+  description: string;
+  completed?: boolean;
+  assignee?: string | null;
+  url?: string | null;
+}
 
 export interface MeetingRecordingLabels {
-  open: string; summary: string; noSummary: string; actions: string; showMore: string; showLess: string;
-  showTranscript: string; hideTranscript: string; transcriptError: string; retry: string;
+  open: string;
+  summary: string;
+  noSummary: string;
+  actions: string;
+  /** Cómo está cada tarea, para el lector de pantalla. */
+  done: string;
+  pending: string;
+  showMore: string;
+  showLess: string;
+  showTranscript: string;
+  hideTranscript: string;
+  transcriptError: string;
+  retry: string;
 }
+
 export const defaultMeetingRecordingLabels: MeetingRecordingLabels = {
-  open: 'Abrir grabación',
-  summary: 'Resumen',
-  noSummary: 'Sin resumen todavía.',
-  actions: 'Tareas',
-  showMore: 'Ver más',
-  showLess: 'Ver menos',
-  showTranscript: 'Ver transcripción',
-  hideTranscript: 'Ocultar transcripción',
-  transcriptError: 'No se pudo cargar la transcripción.',
-  retry: 'Reintentar',
+  open: "Abrir grabación",
+  summary: "Resumen",
+  noSummary: "Sin resumen todavía.",
+  actions: "Tareas",
+  done: "Hecha",
+  pending: "Pendiente",
+  showMore: "Ver más",
+  showLess: "Ver menos",
+  showTranscript: "Ver transcripción",
+  hideTranscript: "Ocultar transcripción",
+  transcriptError: "No se pudo cargar la transcripción.",
+  retry: "Reintentar",
 };
 
 export interface MeetingRecordingCardProps {
+  /** Con qué se grabó. Sin él, sale una cámara. */
+  service?: ServiceName;
   title: string;
-  /** Texto ya formateado: «lunes, 28 de diciembre · Marcos · 48 min». */
+  /** Texto ya formateado: «lunes, 28 de diciembre, con Marcos, 48 min». */
   meta?: string | null;
   /** Resumen en markdown. */
   summary?: string | null;
@@ -125,96 +208,169 @@ export interface MeetingRecordingCardProps {
 /** A partir de aquí el resumen se pliega con «Ver más». */
 const LONG_SUMMARY = 600;
 
-export function MeetingRecordingCard({ title, meta, summary, actions, url, loadTranscript, labels, transcriptLabels, className }: MeetingRecordingCardProps) {
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-2">
+      <h5 className="text-xs font-medium text-muted-foreground">{title}</h5>
+      {children}
+    </section>
+  );
+}
+
+function TranscriptSkeleton() {
+  return (
+    <div aria-busy="true" className="flex flex-col gap-4">
+      <Skeleton className="h-9 rounded-4xl" />
+      {["w-full", "w-2/3"].map((width) => (
+        <div key={width} className="flex flex-col gap-1.5">
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className={cn("h-5", width)} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function MeetingRecordingCard({ service, title, meta, summary, actions, url, loadTranscript, labels, transcriptLabels, className }: MeetingRecordingCardProps) {
   const l = { ...defaultMeetingRecordingLabels, ...labels };
-  const id = React.useId();
-  const [expanded, setExpanded] = React.useState(false);
-  const [open, setOpen] = React.useState(false);
-  const [transcript, setTranscript] = React.useState<TranscriptLine[] | null>(null);
-  const [failed, setFailed] = React.useState(false);
+  const id = useId();
+  const [expanded, setExpanded] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [transcript, setTranscript] = useState<TranscriptLine[] | null>(null);
+  const [failed, setFailed] = useState(false);
   const long = (summary?.length ?? 0) > LONG_SUMMARY;
 
   const load = async () => {
     if (!loadTranscript) return;
     setFailed(false);
-    try { setTranscript(await loadTranscript()); } catch { setFailed(true); }
-  };
-  const toggle = () => {
-    if (!open && !transcript) void load();
-    setOpen(!open);
+    try {
+      setTranscript(await loadTranscript());
+    } catch {
+      setFailed(true);
+    }
   };
 
   return (
-    <article data-slot="meeting-recording-card" className={cn('rounded-lg border bg-card', className)}>
-      <header className="flex flex-wrap items-start gap-3 border-b p-4">
-        <VideoCamera aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
-        <div className="min-w-0 flex-1 basis-48">
-          <h4 className="break-words text-sm font-medium text-foreground">{title}</h4>
-          {meta && <p className="mt-0.5 text-xs text-muted-foreground">{meta}</p>}
+    <Card className={className}>
+      <CardHeader>
+        <div className="col-start-1 flex gap-3.5">
+          <ServiceIcon service={service} className="mt-0.5">
+            <VideoCameraIcon />
+          </ServiceIcon>
+          <div className="flex min-w-0 flex-col justify-center gap-1.5">
+            <CardTitle>
+              <h4 className="wrap-anywhere">{title}</h4>
+            </CardTitle>
+            {meta && <CardDescription>{meta}</CardDescription>}
+          </div>
         </div>
         {url && (
-          <Button asChild size="sm" variant="outline">
-            <a href={url} target="_blank" rel="noopener noreferrer">{l.open}<ArrowSquareOut className="size-4" /></a>
-          </Button>
+          <CardAction className={actionBelow}>
+            <Button asChild size="sm" variant="outline">
+              <a href={url} target="_blank" rel="noopener noreferrer">
+                {l.open}
+                <ArrowSquareOutIcon data-icon="inline-end" />
+              </a>
+            </Button>
+          </CardAction>
         )}
-      </header>
-      <div className="space-y-4 p-4">
-        <section>
-          <h5 className="mb-1.5 text-xs font-medium text-muted-foreground">{l.summary}</h5>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-6">
+        <Section title={l.summary}>
           {summary ? (
             <>
-              <div id={`${id}-summary`} className={cn(long && !expanded && 'max-h-48 overflow-hidden [mask-image:linear-gradient(to_bottom,black_70%,transparent)]')}>
-                <SafeMarkdown text={summary} />
+              <div id={`${id}-summary`} className={cn(long && !expanded && "max-h-48 overflow-hidden mask-b-from-70%")}>
+                <SafeMarkdown text={summary} labels={{ done: l.done, pending: l.pending }} />
               </div>
               {long && (
-                <Button type="button" variant="link" size="sm" className="mt-1 h-auto px-0" aria-expanded={expanded} aria-controls={`${id}-summary`} onClick={() => setExpanded(!expanded)}>
+                <Button variant="ghost" size="sm" className="self-start" aria-expanded={expanded} aria-controls={`${id}-summary`} onClick={() => setExpanded(!expanded)}>
                   {expanded ? l.showLess : l.showMore}
+                  <CaretDownIcon data-icon="inline-end" className={cn("transition-transform", expanded && "rotate-180")} />
                 </Button>
               )}
             </>
-          ) : <p className="text-sm text-muted-foreground">{l.noSummary}</p>}
-        </section>
+          ) : (
+            <p className="text-muted-foreground">{l.noSummary}</p>
+          )}
+        </Section>
         {!!actions?.length && (
-          <section>
-            <h5 className="mb-1.5 text-xs font-medium text-muted-foreground">{l.actions}</h5>
-            <ul className="space-y-1.5">
-              {actions.map((a, i) => (
-                <li key={i} className="flex items-start gap-2 text-sm">
-                  {a.completed ? <CheckCircle aria-hidden="true" weight="fill" className="mt-0.5 size-4 shrink-0 text-success" />
-                    : <Circle aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />}
-                  <span className="min-w-0 break-words">
-                    {a.url && /^https?:\/\//i.test(a.url) ? <a href={a.url} target="_blank" rel="noopener noreferrer" className="hover:underline">{a.description}</a> : a.description}
-                    {a.assignee && <span className="text-muted-foreground"> · {a.assignee}</span>}
+          <Section title={l.actions}>
+            <ul className="flex flex-col gap-2">
+              {actions.map((action, i) => (
+                <li key={i} className="flex items-start gap-2">
+                  <TaskIcon done={!!action.completed} labels={l} className="mt-0.5" />
+                  <span className="flex min-w-0 flex-wrap gap-x-2 wrap-anywhere">
+                    {action.url && /^https?:\/\//i.test(action.url) ? (
+                      <a href={action.url} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">
+                        {action.description}
+                      </a>
+                    ) : (
+                      <span>{action.description}</span>
+                    )}
+                    {action.assignee && <span className="text-muted-foreground">{action.assignee}</span>}
                   </span>
                 </li>
               ))}
             </ul>
-          </section>
+          </Section>
         )}
         {loadTranscript && (
-          <section>
-            <Button type="button" variant="ghost" size="sm" className="-ml-2" aria-expanded={open} aria-controls={`${id}-transcript`} onClick={toggle}>
-              <CaretDown className={cn('size-4 transition-transform', open && 'rotate-180')} />{open ? l.hideTranscript : l.showTranscript}
-            </Button>
-            <div id={`${id}-transcript`} className="mt-2" hidden={!open}>
+          <Collapsible
+            open={open}
+            onOpenChange={(next) => {
+              if (next && !transcript) void load();
+              setOpen(next);
+            }}
+            className="flex flex-col gap-4"
+          >
+            <CollapsibleTrigger asChild>
+              <Button variant="outline" size="sm" className="self-start">
+                {open ? l.hideTranscript : l.showTranscript}
+                <CaretDownIcon data-icon="inline-end" className={cn("transition-transform", open && "rotate-180")} />
+              </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
               {failed ? (
-                <div className="flex items-center gap-3 text-sm text-destructive">
-                  {l.transcriptError}<Button type="button" size="sm" variant="outline" onClick={() => void load()}>{l.retry}</Button>
-                </div>
-              ) : transcript ? <TranscriptView lines={transcript} labels={transcriptLabels} />
-                : <div className="space-y-2"><Skeleton className="h-9 w-full" /><Skeleton className="h-4 w-1/3" /><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-2/3" /></div>}
-            </div>
-          </section>
+                <Alert variant="destructive">
+                  <XCircleIcon weight="fill" />
+                  <AlertTitle>{l.transcriptError}</AlertTitle>
+                  <AlertAction>
+                    <Button variant="outline" size="xs" onClick={() => void load()}>
+                      {l.retry}
+                    </Button>
+                  </AlertAction>
+                </Alert>
+              ) : transcript ? (
+                <TranscriptView lines={transcript} labels={transcriptLabels} />
+              ) : (
+                <TranscriptSkeleton />
+              )}
+            </CollapsibleContent>
+          </Collapsible>
         )}
-      </div>
-    </article>
+      </CardContent>
+    </Card>
   );
 }
 
+/** La misma tarjeta mientras carga. */
 export function MeetingRecordingCardSkeleton() {
   return (
-    <div data-slot="meeting-recording-card-skeleton" className="space-y-3 rounded-lg border bg-card p-4">
-      <Skeleton className="h-4 w-1/2" /><Skeleton className="h-3 w-1/3" /><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-5/6" />
-    </div>
+    <Card aria-busy="true">
+      <CardHeader>
+        <div className="flex gap-3.5">
+          <Skeleton className="mt-0.5 size-10 rounded-xl" />
+          <div className="flex flex-1 flex-col gap-1.5">
+            <Skeleton className="h-6 w-1/2" />
+            <Skeleton className="h-5 w-1/3" />
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-2">
+        <Skeleton className="h-4 w-20" />
+        <Skeleton className="h-5 w-full" />
+        <Skeleton className="h-5 w-5/6" />
+      </CardContent>
+    </Card>
   );
 }

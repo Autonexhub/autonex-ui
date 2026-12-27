@@ -1,6 +1,9 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { Button } from "../ui/button";
-import { Warning as AlertTriangle, ArrowsClockwise as RefreshCw, House as Home } from "@phosphor-icons/react";
+import { CodeBlock, CodeBlockContent } from "../ui/code-block";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../ui/collapsible";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty";
+import { ArrowsClockwise, House, Warning } from "@phosphor-icons/react";
 
 export interface ErrorBoundaryLabels {
   title: string;
@@ -11,8 +14,8 @@ export interface ErrorBoundaryLabels {
 }
 
 const DEFAULT_LABELS: ErrorBoundaryLabels = {
-  title: 'Algo se ha roto en esta página',
-  description: 'No te preocupes, tu sesión sigue activa. Esto NO te ha desconectado. Puedes volver al inicio o recargar la página.',
+  title: 'Algo ha fallado en esta página',
+  description: 'Tu sesión sigue abierta. Vuelve a cargar la página o ve al inicio.',
   technicalDetails: 'Detalles técnicos',
   reload: 'Recargar',
   home: 'Inicio',
@@ -26,10 +29,7 @@ export interface ErrorBoundaryProps {
 type Props = ErrorBoundaryProps;
 interface State { error: Error | null }
 
-/**
- * Catches render-time errors anywhere in the tree and renders a friendly
- * error UI instead of leaving the user staring at a blank page.
- */
+/** Si algo falla al pintar una página, enseña este aviso en lugar de dejarla en blanco. */
 export class ErrorBoundary extends Component<Props, State> {
   state: State = { error: null };
 
@@ -47,30 +47,42 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.error) {
       if (this.props.fallback) return this.props.fallback(this.state.error, this.reset);
+      const { message, stack } = this.state.error;
       const l = { ...DEFAULT_LABELS, ...this.props.labels };
       return (
-        <div className="flex flex-1 items-center justify-center px-10 py-6">
-          <div className="max-w-md w-full text-center">
-            <div className="mx-auto h-12 w-12 rounded-full bg-destructive-soft flex items-center justify-center mb-4">
-              <AlertTriangle className="h-6 w-6 text-destructive" />
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <Warning />
+            </EmptyMedia>
+            <EmptyTitle>{l.title}</EmptyTitle>
+            <EmptyDescription>{l.description}</EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent className="max-w-md">
+            <div className="flex items-center gap-2">
+              <Button variant="outline" onClick={() => { this.reset(); window.location.reload(); }}>
+                <ArrowsClockwise data-icon="inline-start" />
+                {l.reload}
+              </Button>
+              <Button onClick={() => { this.reset(); window.location.href = '/'; }}>
+                <House data-icon="inline-start" />
+                {l.home}
+              </Button>
             </div>
-            <h2 className="mb-1 text-lg font-semibold">{l.title}</h2>
-            <p className="mb-4 text-sm text-muted-foreground">
-              {l.description}
-            </p>
-            <details className="mb-4 rounded bg-muted/40 p-3 text-left font-mono text-xs text-muted-foreground">
-              <summary className="cursor-pointer hover:text-foreground select-none">{l.technicalDetails}</summary>
-              <div className="mt-2 break-all">{this.state.error.message}</div>
-              {this.state.error.stack && (
-                <pre className="mt-2 max-h-32 overflow-auto whitespace-pre-wrap text-xs">{this.state.error.stack.split('\n').slice(0, 8).join('\n')}</pre>
-              )}
-            </details>
-            <div className="flex items-center justify-center gap-2">
-              <Button variant="outline" onClick={() => { this.reset(); window.location.reload(); }} className="gap-1.5"><RefreshCw className="h-3.5 w-3.5" />{l.reload}</Button>
-              <Button onClick={() => { this.reset(); window.location.href = '/'; }} className="gap-1.5"><Home className="h-3.5 w-3.5" />{l.home}</Button>
-            </div>
-          </div>
-        </div>
+            <Collapsible className="flex w-full flex-col items-center gap-2">
+              <CollapsibleTrigger asChild>
+                <Button variant="ghost" size="sm">{l.technicalDetails}</Button>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="w-full">
+                <CodeBlock size="sm">
+                  <CodeBlockContent wrap className="max-h-40">
+                    {[message, ...(stack?.split('\n').slice(0, 8) ?? [])].join('\n')}
+                  </CodeBlockContent>
+                </CodeBlock>
+              </CollapsibleContent>
+            </Collapsible>
+          </EmptyContent>
+        </Empty>
       );
     }
     return this.props.children;

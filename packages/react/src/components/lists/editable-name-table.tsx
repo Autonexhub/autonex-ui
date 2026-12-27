@@ -1,15 +1,15 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
+import { TrashIcon } from '@phosphor-icons/react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '../ui/dialog';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '../ui/alert-dialog';
-import { EmptyState } from '../molecules/empty-state';
-import { TableRowSkeleton } from '../molecules/skeletons';
-import { Trash as Trash2 } from '@phosphor-icons/react';
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '../ui/empty';
+import { Field, FieldLabel } from '../ui/field';
+import { ResponsiveList } from '../molecules/responsive-list';
 
 export interface NamedItem {
   id: number;
@@ -27,6 +27,8 @@ export interface EditableNameTableLabels {
   nameAria: (noun: string) => string;
   /** Botón de crear del diálogo: "Crear tarifa". */
   createItem: (noun: string) => string;
+  /** Nombre de la fila como botón, para lectores de pantalla: "Editar X". */
+  editAria: (name: string) => string;
   /** aria-label del botón de papelera de una fila: "Eliminar X". */
   deleteAria: (name: string) => string;
   /** Título de la confirmación: "¿Eliminar esta tarifa?". */
@@ -42,6 +44,7 @@ export const DEFAULT_EDITABLE_NAME_TABLE_LABELS: EditableNameTableLabels = {
   editItem: (noun) => `Editar ${noun}`,
   nameAria: (noun) => `Nombre de la ${noun}`,
   createItem: (noun) => `Crear ${noun}`,
+  editAria: (name) => `Editar ${name}`,
   deleteAria: (name) => `Eliminar ${name}`,
   deleteTitle: (noun) => `¿Eliminar esta ${noun}?`,
   cancel: 'Cancelar',
@@ -76,10 +79,8 @@ export interface EditableNameTableProps<T extends NamedItem> {
 }
 
 /**
- * Lista de cosas que solo tienen nombre (tarifas, familias…) con el patrón de los
- * listados del panel (como Centros): tabla de solo lectura, la fila se pulsa para
- * editarla en un diálogo, "Nuevo" en la cabecera de la página abre el mismo diálogo
- * vacío, y la papelera pide confirmación. Mismo marco, esqueleto y vacío con icono.
+ * Cosas que solo tienen nombre (tarifas, familias…): al pulsar una se edita en una ventana, «Nueva» abre la misma
+ * ventana vacía y la papelera pide confirmación.
  */
 export function EditableNameTable<T extends NamedItem>({
   items, loading = false, noun, extraHeader, renderExtra, canDelete, deleteDisabledReason,
@@ -91,6 +92,7 @@ export function EditableNameTable<T extends NamedItem>({
   const [nombre, setNombre] = useState('');
   const [guardando, setGuardando] = useState(false);
   const [borrando, setBorrando] = useState<T | null>(null);
+  const inputId = useId();
 
   const abierto = createOpen || editando !== null;
 
@@ -126,76 +128,85 @@ export function EditableNameTable<T extends NamedItem>({
     }
   };
 
-  const columnas = 2 + (extraHeader ? 1 : 0);
+  // Lo que se puede pulsar dentro de una fila va por encima de ella y no abre la edición.
+  const actions = (item: T) => {
+    const borrable = canDelete ? canDelete(item) : true;
+    return (
+      <div className="relative z-10 -my-1.5 flex justify-end" onClick={(e) => e.stopPropagation()}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          disabled={!borrable}
+          onClick={() => setBorrando(item)}
+          aria-label={labels.deleteAria(item.name)}
+          title={!borrable ? deleteDisabledReason : undefined}
+        >
+          <TrashIcon />
+        </Button>
+      </div>
+    );
+  };
+  const extra = (item: T) => (
+    <div className="relative z-10 w-fit" onClick={(e) => e.stopPropagation()}>
+      {renderExtra?.(item)}
+    </div>
+  );
 
   return (
     <>
-      <div className="overflow-hidden rounded-xl border bg-card shadow-elev">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{labels.nameHeader}</TableHead>
-              {extraHeader && <TableHead className="w-48">{extraHeader}</TableHead>}
-              <TableHead className="w-16 text-right" />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {loading ? (
-              <TableRowSkeleton columns={columnas} rows={4} />
-            ) : items.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={columnas} className="p-0">
-                  <EmptyState
-                    icon={emptyIcon}
-                    title={emptyTitle}
-                    description={emptyDescription}
-                    action={<Button onClick={() => onCreateOpenChange(true)}>{labels.newItem(noun)}</Button>}
-                  />
-                </TableCell>
-              </TableRow>
-            ) : (
-              items.map((item) => {
-                const borrable = canDelete ? canDelete(item) : true;
-                return (
-                  <TableRow key={item.id} className="cursor-pointer" onClick={() => abrirEdicion(item)}>
-                    <TableCell className="font-medium">{item.name}</TableCell>
-                    {extraHeader && (
-                      <TableCell onClick={(e) => e.stopPropagation()}>{renderExtra?.(item)}</TableCell>
-                    )}
-                    <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        disabled={!borrable}
-                        onClick={() => setBorrando(item)}
-                        className="text-muted-foreground hover:text-destructive"
-                        aria-label={labels.deleteAria(item.name)}
-                        title={!borrable ? deleteDisabledReason : undefined}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                );
-              })
-            )}
-          </TableBody>
-        </Table>
-      </div>
+      <ResponsiveList
+        items={items}
+        getKey={(item) => item.id}
+        getRowLabel={(item) => item.name}
+        labels={{ viewDetailsOf: labels.editAria }}
+        onItemClick={abrirEdicion}
+        loading={loading}
+        skeletonRows={4}
+        columns={[
+          { key: 'name', header: labels.nameHeader, cell: (item) => <span className="font-medium">{item.name}</span> },
+          ...(extraHeader ? [{ key: 'extra', header: extraHeader, className: 'w-48', cell: extra }] : []),
+          { key: 'actions', header: <span className="sr-only">{labels.delete}</span>, className: 'w-16', cell: actions },
+        ]}
+        renderCard={(item) => (
+          <div className="flex items-center gap-3">
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="font-medium">{item.name}</span>
+              {extraHeader && extra(item)}
+            </div>
+            {actions(item)}
+          </div>
+        )}
+        empty={
+          <Empty>
+            <EmptyHeader>
+              {emptyIcon && <EmptyMedia variant="icon">{emptyIcon}</EmptyMedia>}
+              <EmptyTitle>{emptyTitle}</EmptyTitle>
+              {emptyDescription && <EmptyDescription>{emptyDescription}</EmptyDescription>}
+            </EmptyHeader>
+            <EmptyContent>
+              <Button onClick={() => onCreateOpenChange(true)}>{labels.newItem(noun)}</Button>
+            </EmptyContent>
+          </Empty>
+        }
+      />
 
       <Dialog open={abierto} onOpenChange={(o) => { if (!o) cerrar(); }}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{editando ? labels.editItem(noun) : labels.newItem(noun)}</DialogTitle>
           </DialogHeader>
-          <Input
-            value={nombre}
-            onChange={(e) => setNombre(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter') void guardar(); }}
-            placeholder={namePlaceholder}
-            aria-label={labels.nameAria(noun)}
-            autoFocus
-          />
+          <Field>
+            <FieldLabel htmlFor={inputId}>{labels.nameHeader}</FieldLabel>
+            <Input
+              id={inputId}
+              value={nombre}
+              onChange={(e) => setNombre(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') void guardar(); }}
+              placeholder={namePlaceholder}
+              aria-label={labels.nameAria(noun)}
+              autoFocus
+            />
+          </Field>
           <DialogFooter>
             <Button variant="outline" onClick={cerrar}>{labels.cancel}</Button>
             <Button onClick={() => void guardar()} disabled={guardando || !nombre.trim()}>
@@ -214,12 +225,12 @@ export function EditableNameTable<T extends NamedItem>({
           <AlertDialogFooter>
             <AlertDialogCancel>{labels.cancel}</AlertDialogCancel>
             <AlertDialogAction
+              variant="destructive"
               onClick={() => {
                 const item = borrando;
                 setBorrando(null);
                 if (item) void onDelete(item).catch(() => {});
               }}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {labels.delete}
             </AlertDialogAction>

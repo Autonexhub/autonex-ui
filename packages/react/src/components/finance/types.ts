@@ -157,7 +157,7 @@ export interface FinanceSyncRun {
   error?: string | null;
 }
 
-/** Origen de un mes: Holded antiguo (AJE GAMAN), Holded nuevo o los dos. */
+/** Origen de un mes: Holded antiguo, Holded nuevo o los dos. */
 export type MonthSource = 'legacy' | 'holded' | 'mixed';
 
 export interface RevenueByLine {
@@ -215,7 +215,7 @@ export interface FinanceKpi {
   detail?: string[] | null;
 }
 
-/** Fila de «Alertas»: tipo · descripción · importe · acción. */
+/** Fila de «Alertas»: tipo, descripción, importe y acción. */
 export interface FinanceAlert {
   id: string;
   type?: string | null;
@@ -266,7 +266,7 @@ export interface PlanVsActualRow {
 }
 
 /**
- * `overview.plan_vs_actual`: plan Cielo (escenario `upside`, 1 M€ de ARR en dic-27) frente al real. Solo puntúa el último mes cerrado (`scored`; desvíos null si
+ * `overview.plan_vs_actual`: plan (escenario `upside`) frente al real. Solo puntúa el último mes cerrado (`scored`; desvíos null si
  * no); `current` es el mes en curso, informativo: plan del mes y MRR facturado a fecha, sin desvío.
  */
 export interface PlanVsActual {
@@ -540,9 +540,6 @@ export interface PlanLevers {
   cents_per_center_month?: number | null;
 }
 
-/** Claves del embudo comercial (las que se editan en el grupo «Embudo comercial»). */
-export const PLAN_FUNNEL_FIELDS = ['discoveries_per_month', 'demo_rate', 'proposal_rate', 'close_rate', 'centers_per_close', 'cents_per_center_month'] as const;
-
 export type PlanScenario = PlanLevers & {
   key?: PlanScenarioKey;
   label?: string;
@@ -636,12 +633,6 @@ export interface FinancePlan {
   compare?: Partial<Record<PlanScenarioKey, PlanCompareRow>>;
 }
 
-export interface PlanSimulateInput {
-  scenario?: PlanScenarioKey;
-  overrides?: Partial<PlanLevers>;
-  months?: number;
-}
-
 export interface PlanMonth {
   month: string;
   mrr_cents: number;
@@ -676,10 +667,4 @@ export interface PlanSimulation {
   };
   costs_missing?: boolean;
   others: Partial<Record<PlanScenarioKey, { month: string; closing_cents: number; mrr_cents?: number; arr_cents?: number }[]>>;
-}
-
-export interface FinanceSettings {
-  cushion_cents?: number;
-  /** Ids de cuenta bancaria de Holded que guardan el IVA (hasta 10). */
-  vat_account_ids?: string[];
 }

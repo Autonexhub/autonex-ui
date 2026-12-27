@@ -1,31 +1,39 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { Plus, Trash } from "@phosphor-icons/react";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { PencilSimple, Plus, Trash } from "@phosphor-icons/react";
+import { formatNumber } from "../../lib/format";
 import { cn } from "../../lib/utils";
+import { InfoTip } from "../molecules/info-tip";
+import { TableRowHead, flushTable } from "../molecules/table-card";
 import { Button } from "../ui/button";
-import { Card } from "../ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../ui/card";
+import { Field, FieldError, FieldGroup, FieldLabel } from "../ui/field";
+import { Input } from "../ui/input";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 import { ToggleGroup, ToggleGroupItem } from "../ui/toggle-group";
 import { CushionEditor, type CushionEditorLabels } from "./cushion-editor";
 import { funnelFlow, funnelOrderError, histIsBlank, isOverride } from "./forecast-view";
-import { capFirst, formatAccounting, formatCentsRound, formatMonthAxis, formatMonthsNumber, parseEurosToCents } from "./format";
 import { centsToEurosText, currentMonth, monthChoices } from "./form-inputs";
-import { InfoTip } from "./info-tip";
+import { capFirst, formatCentsRound, formatMonthAxis, parseEurosToCents } from "./format";
 import { PLAN_SCENARIOS, type PlanHire, type PlanLevers, type PlanScenario, type PlanScenarioKey } from "./types";
 
 export interface ForecastDriversLabels {
   scenarios: Record<PlanScenarioKey, string>;
-  /** Etiqueta accesible del selector de escenario. */
+  /** Nombre del selector de escenario para lectores de pantalla. */
   scenario: string;
   title: string;
+  /** Bajo el título: qué quiere decir la negrita. */
+  hint: string;
+  /** Nombre de la «i» con el origen de cada valor (`historyNotes`). */
   methodology: string;
   driver: string;
   hist: string;
   histInfo: (months: number) => string;
-  overridden: string;
   funnelInfoLabel: string;
   funnelInfo: string;
   groups: { funnel: string; retention: string; costs: string };
-  /** Nombre de cada driver (y de las filas calculadas `closes_per_month`, `new_mrr_per_month`, `fixed_costs`). */
+  /** Nombre de cada hipótesis (y de las filas calculadas `closes_per_month`, `new_mrr_per_month`, `fixed_costs`). */
   drivers: {
     discoveries_per_month: string;
     demo_rate: string;
@@ -43,7 +51,7 @@ export interface ForecastDriversLabels {
     fixed_costs: string;
   };
   loadFixed: string;
-  editFixed: string;
+  edit: (name: string) => string;
   flowNote: (v: { demos: string; proposals: string }) => string;
   order: { proposal_gt_demo: string; close_gt_proposal: string };
   cushion: string;
@@ -70,59 +78,59 @@ export const DEFAULT_FORECAST_DRIVERS_LABELS: ForecastDriversLabels = {
   scenarios: { base: "Tierra", downside: "Infierno", upside: "Cielo" },
   scenario: "Escenario",
   title: "Hipótesis",
-  methodology: "Origen de los valores",
-  driver: "Driver",
-  hist: "hist.",
+  hint: "En negrita, lo que no coincide con el histórico o con lo guardado.",
+  methodology: "De dónde sale cada valor",
+  driver: "Concepto",
+  hist: "Histórico",
   histInfo: (months) => `Media de los últimos ${months} meses`,
-  overridden: "Distinto del histórico o del escenario guardado",
-  funnelInfoLabel: "Cómo se lee el embudo",
-  funnelInfo: "Las tasas son acumuladas sobre las discoveries, como en el deck: de cada 100 discoveries, 21 llegan a demo, 15 a propuesta y 10 firman. Cierres = discoveries × tasa de firma.",
-  groups: { funnel: "Embudo comercial", retention: "Retención y servicios", costs: "Costes" },
+  funnelInfoLabel: "Cómo se leen las ventas",
+  funnelInfo: "Los porcentajes son sobre las primeras reuniones: de cada 100, 21 llegan a demo, 15 a propuesta y 10 firman.",
+  groups: { funnel: "Ventas", retention: "Clientes y servicios", costs: "Costes" },
   drivers: {
-    discoveries_per_month: "Discoveries / mes",
-    demo_rate: "Discovery → demo",
-    proposal_rate: "→ propuesta",
-    close_rate: "→ firma",
-    centers_per_close: "Centros por cierre",
-    cents_per_center_month: "€ / centro / mes",
-    churn_pct: "Churn mensual",
-    services_cents_per_month: "Servicios / mes",
-    usage_cents_per_month: "Consumo / mes",
-    cost_to_serve_pct: "Coste de servir (% MRR+cons.)",
+    discoveries_per_month: "Primeras reuniones al mes",
+    demo_rate: "Llegan a demo",
+    proposal_rate: "Llegan a propuesta",
+    close_rate: "Firman",
+    centers_per_close: "Centros por firma",
+    cents_per_center_month: "Precio por centro al mes",
+    churn_pct: "Bajas al mes",
+    services_cents_per_month: "Servicios al mes",
+    usage_cents_per_month: "Consumo al mes",
+    cost_to_serve_pct: "Coste de servir, sobre ingresos",
     dso_days: "Días de cobro",
-    closes_per_month: "Cierres / mes",
-    new_mrr_per_month: "MRR nuevo / mes",
-    fixed_costs: "Costes fijos / mes",
+    closes_per_month: "Firmas al mes",
+    new_mrr_per_month: "Ingreso mensual nuevo",
+    fixed_costs: "Costes fijos al mes",
   },
-  loadFixed: "cargar ↓",
-  editFixed: "editar ↓",
-  flowNote: ({ demos, proposals }) => `${demos} demos · ${proposals} propuestas al mes`,
+  loadFixed: "Faltan por cargar",
+  edit: (name) => `Editar ${name.toLocaleLowerCase()}`,
+  flowNote: ({ demos, proposals }) => `Con ${demos} demos y ${proposals} propuestas`,
   order: {
-    proposal_gt_demo: "La tasa de propuesta no puede superar la de demo (son acumuladas sobre discoveries).",
-    close_gt_proposal: "La tasa de firma no puede superar la de propuesta (son acumuladas sobre discoveries).",
+    proposal_gt_demo: "Las propuestas no pueden ser más que las demos: las dos se cuentan sobre las primeras reuniones.",
+    close_gt_proposal: "Las firmas no pueden ser más que las propuestas: las dos se cuentan sobre las primeras reuniones.",
   },
   cushion: "Colchón mínimo",
   hires: {
-    title: "Equipo",
+    title: "Contrataciones",
     add: "Añadir",
     empty: "Sin contrataciones previstas.",
-    role: (n) => `Rol ${n}`,
-    rolePlaceholder: "Rol",
+    role: (n) => `Puesto ${n}`,
+    rolePlaceholder: "Puesto",
     cost: "Coste mensual",
     from: "Mes de alta",
     remove: "Quitar contratación",
-    roleHeader: "Rol",
-    costHeader: "€/mes",
-    fromHeader: "Alta",
+    roleHeader: "Puesto",
+    costHeader: "Coste al mes",
+    fromHeader: "Desde",
   },
-  save: (scenario) => `Guardar escenario ${scenario}`,
+  save: (scenario) => `Guardar ${scenario}`,
   saving: "Guardando…",
   reset: "Descartar cambios",
   cushionEditor: {},
 };
 
 type NumKey = Exclude<keyof PlanLevers, "hires">;
-/** int: entero · num: hasta 2 decimales · eur: céntimos · pct: % tal cual (churn) · rate: fracción 0–1 que se edita como % con un decimal. */
+/** int: entero; num: hasta 2 decimales; eur: céntimos; pct: % tal cual (churn); rate: fracción 0–1 que se edita como % con un decimal. */
 type Kind = "int" | "num" | "eur" | "pct" | "rate";
 type Driver = { key: NumKey; kind: Kind; max: number };
 
@@ -172,21 +180,20 @@ function parse(kind: Kind, text: string, max: number): number | null {
 function histText(kind: Kind, v: unknown): string {
   if (typeof v !== "number" || histIsBlank(kind, v)) return "–";
   if (kind === "eur") return formatCentsRound(v);
-  if (kind === "rate") return `${rateText(v)} %`;
-  if (kind === "pct") return `${comma(v)} %`;
-  return formatMonthsNumber(v);
+  if (kind === "rate") return formatNumber(v, { style: "percent" });
+  if (kind === "pct") return formatNumber(v / 100, { style: "percent", maximumFractionDigits: 2 });
+  return formatNumber(v);
 }
 
-/** Celda editable: número alineado a la derecha, unidad pegada; tintada si difiere del histórico o del guardado. */
-function NumCell({
+/** Campo numérico que solo avisa con valores válidos; en negrita si se aparta del histórico o de lo guardado. */
+function NumberInput({
   id,
   label,
   kind,
   max,
   value,
   onChange,
-  tinted,
-  tintTitle,
+  changed,
 }: {
   id: string;
   label: string;
@@ -194,8 +201,7 @@ function NumCell({
   max: number;
   value: number | null | undefined;
   onChange: (v: number) => void;
-  tinted?: boolean;
-  tintTitle?: string;
+  changed?: boolean;
 }) {
   const [text, setText] = useState(toText(kind, value));
   const [bad, setBad] = useState(false);
@@ -205,21 +211,14 @@ function NumCell({
   }, [value, kind, max]);
   const unit = kind === "eur" ? "€" : kind === "pct" || kind === "rate" ? "%" : "";
   return (
-    <span
-      title={tinted ? tintTitle : undefined}
-      data-override={tinted || undefined}
-      className={cn(
-        "flex h-7 items-center justify-end gap-1 rounded-md border px-2 focus-within:border-ring focus-within:bg-background hover:border-ring/60",
-        tinted ? "border-border bg-muted font-medium" : "border-transparent bg-muted/40",
-        bad && "border-destructive bg-destructive/5",
-      )}
-    >
-      <input
+    <InputGroup>
+      <InputGroupInput
         id={id}
         aria-label={label}
         aria-invalid={bad || undefined}
         inputMode="decimal"
-        className="w-full min-w-0 bg-transparent text-right text-sm tabular-nums text-foreground outline-none"
+        data-override={changed || undefined}
+        className={cn("text-right tabular-nums", changed && "font-medium")}
         value={text}
         onChange={(e) => {
           setText(e.target.value);
@@ -228,82 +227,74 @@ function NumCell({
           if (v !== null) onChange(v);
         }}
       />
-      {unit && <span className="text-xs font-normal text-muted-foreground">{unit}</span>}
-    </span>
+      {unit && <InputGroupAddon align="inline-end">{unit}</InputGroupAddon>}
+    </InputGroup>
   );
 }
 
-function HireRow({ hire, index, onChange, onRemove, labels }: { hire: PlanHire; index: number; onChange: (h: PlanHire) => void; onRemove: () => void; labels: ForecastDriversLabels }) {
+function HireRow({ hire, index, onChange, onRemove, labels }: { hire: PlanHire; index: number; onChange: (h: PlanHire) => void; onRemove: () => void; labels: ForecastDriversLabels["hires"] }) {
+  const id = useId();
   const months = monthChoices([hire.start_month]).filter((m) => m >= currentMonth() || m === hire.start_month);
+  const first = index === 0;
   return (
-    <tr className="border-b last:border-b-0">
-      <td className="py-1 pr-2">
-        <input
-          aria-label={labels.hires.role(index + 1)}
-          placeholder={labels.hires.rolePlaceholder}
-          className="h-7 w-full min-w-0 rounded-md border border-transparent bg-muted/40 px-2 text-sm outline-none hover:border-border focus:border-ring focus:bg-background"
-          value={hire.role}
-          onChange={(e) => onChange({ ...hire, role: e.target.value })}
-        />
-      </td>
-      <td className="w-[6.5rem] py-1 pr-2">
-        <NumCell id={`hire-${index}`} label={labels.hires.cost} kind="eur" max={100_000_000} value={hire.monthly_cents} onChange={(v) => onChange({ ...hire, monthly_cents: v })} />
-      </td>
-      <td className="w-[6.5rem] py-1 pr-1">
+    // Si no cabe todo en una línea, el coste y el mes bajan a la suya.
+    <div className={cn("grid grid-cols-[1fr_auto_auto] items-end gap-x-2 @md/field-group:grid-cols-[3fr_2fr_auto_auto]", first ? "gap-y-4" : "gap-y-2")}>
+      <Field className="@max-md/field-group:col-span-2">
+        {first && <FieldLabel htmlFor={`${id}-role`}>{labels.roleHeader}</FieldLabel>}
+        <Input id={`${id}-role`} aria-label={labels.role(index + 1)} placeholder={labels.rolePlaceholder} value={hire.role} onChange={(e) => onChange({ ...hire, role: e.target.value })} />
+      </Field>
+      <Field className="@max-md/field-group:row-start-2">
+        {first && <FieldLabel htmlFor={`${id}-cost`}>{labels.costHeader}</FieldLabel>}
+        <NumberInput id={`${id}-cost`} label={labels.cost} kind="eur" max={100_000_000} value={hire.monthly_cents} onChange={(v) => onChange({ ...hire, monthly_cents: v })} />
+      </Field>
+      <Field className="@max-md/field-group:col-span-2 @max-md/field-group:row-start-2">
+        {first && <FieldLabel htmlFor={`${id}-from`}>{labels.fromHeader}</FieldLabel>}
         <Select value={hire.start_month} onValueChange={(v) => onChange({ ...hire, start_month: v })}>
-          <SelectTrigger className="h-7 px-2 text-sm" aria-label={labels.hires.from}>
+          <SelectTrigger id={`${id}-from`} aria-label={labels.from}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {months.map((m) => (
-              <SelectItem key={m} value={m}>
-                {capFirst(formatMonthAxis(m))}
-              </SelectItem>
-            ))}
+            <SelectGroup>
+              {months.map((m) => (
+                <SelectItem key={m} value={m}>
+                  {capFirst(formatMonthAxis(m))}
+                </SelectItem>
+              ))}
+            </SelectGroup>
           </SelectContent>
         </Select>
-      </td>
-      <td className="w-8 py-1">
-        <Button variant="ghost" size="icon" className="size-7" onClick={onRemove} aria-label={labels.hires.remove}>
-          <Trash className="size-3.5" />
-        </Button>
-      </td>
-    </tr>
+      </Field>
+      <Button variant="ghost" size="icon" onClick={onRemove} aria-label={labels.remove}>
+        <Trash />
+      </Button>
+    </div>
   );
 }
 
-function GroupHead({ children, aside, first }: { children: ReactNode; aside?: ReactNode; first?: boolean }) {
-  return (
-    <tr>
-      <th colSpan={3} scope="colgroup" className={cn("pb-1 text-left", first ? "pt-2" : "pt-4")}>
-        <span className="flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
-          {children}
-          {aside}
-        </span>
-      </th>
-    </tr>
-  );
-}
+/** Nombre de un grupo de hipótesis, a lo ancho de la tabla. */
+const GroupRow = ({ children }: { children: ReactNode }) => (
+  <TableRow className="hover:bg-transparent">
+    <TableHead scope="colgroup" colSpan={3}>
+      <span className="flex items-center gap-1">{children}</span>
+    </TableHead>
+  </TableRow>
+);
 
-/** Fila calculada («= Cierres / mes»): sin caja de edición, en gris, con su histórico al lado. */
-function CalcRow({ label, value, hist, note }: { label: string; value: string; hist: string; note?: string }) {
-  return (
-    <tr className="border-b last:border-b-0">
-      <th scope="row" className="py-1 pr-2 text-left font-normal text-muted-foreground">
-        = {label}
-        {note && <span className="block text-xs">{note}</span>}
-      </th>
-      <td className="px-2 py-1 text-right text-sm font-medium tabular-nums text-foreground">{value}</td>
-      <td className="py-1 pl-2 text-right text-xs tabular-nums text-muted-foreground">{hist}</td>
-    </tr>
-  );
-}
+/** Una hipótesis: su nombre, el valor (que se edita o se calcula) y el histórico al lado. */
+const DriverRow = ({ name, note, value, hist }: { name: ReactNode; note?: string; value: ReactNode; hist?: ReactNode }) => (
+  <TableRow>
+    <TableRowHead className="px-2 py-1.5 whitespace-normal">
+      {name}
+      {note && <p className="text-xs text-muted-foreground">{note}</p>}
+    </TableRowHead>
+    <TableCell className="w-32 min-w-30 px-2 py-1.5 text-right">{value}</TableCell>
+    <TableCell className="px-2 py-1.5 text-right text-muted-foreground">{hist}</TableCell>
+  </TableRow>
+);
 
 /**
- * Hipótesis de «Plan y forecast» (spec v3 §4.5): escenario Infierno / Tierra / Cielo y los drivers en tres
- * grupos (embudo comercial, retención y servicios, costes y equipo), cada uno con su valor de los últimos
- * meses en la columna «hist.» y tintado cuando difiere del histórico o del escenario guardado. Presentacional:
- * la página guarda el estado, simula (debounce 300 ms) y persiste con «Guardar escenario».
+ * Hipótesis de cada escenario del plan en tres grupos (ventas, clientes y costes), cada una con su media de los
+ * últimos meses al lado, y las contrataciones previstas. La página guarda el estado, simula y persiste.
  */
 export function ForecastDrivers({
   scenario,
@@ -328,7 +319,7 @@ export function ForecastDrivers({
   scenario: PlanScenarioKey;
   onScenario: (s: PlanScenarioKey) => void;
   levers: PlanLevers;
-  /** Escenario tal como está guardado (para tintar lo que se ha cambiado). */
+  /** Escenario tal como está guardado, para marcar lo que se ha cambiado. */
   saved?: PlanLevers;
   onChange: (l: PlanLevers) => void;
   history?: Partial<PlanScenario> | null;
@@ -341,9 +332,9 @@ export function ForecastDrivers({
   cushionCents: number;
   onCushionSave: (cents: number) => Promise<unknown> | void;
   fixedCostsMonthlyCents: number;
-  /** Sin costes fijos cargados (el forecast tira del OpEx medio del histórico). */
+  /** Sin costes fijos cargados: la previsión usa el gasto medio del histórico. */
   fixedCostsMissing?: boolean;
-  /** Lleva al editor de costes fijos (debajo). */
+  /** Lleva al editor de costes fijos. */
   onFixedCosts?: () => void;
   labels?: Partial<ForecastDriversLabels>;
 }) {
@@ -358,7 +349,6 @@ export function ForecastDrivers({
   };
   const hires = levers.hires ?? [];
   const set = (k: NumKey, v: number) => onChange({ ...levers, [k]: v });
-  const months = monthsUsed ?? 6;
   const flow = funnelFlow(levers);
   const order = funnelOrderError(levers);
   const scenarioName = labels.scenarios[scenario];
@@ -368,24 +358,22 @@ export function ForecastDrivers({
     const value = levers[d.key] as number | null | undefined;
     const hist = history?.[d.key] as number | null | undefined;
     return (
-      <tr key={d.key} className="border-b last:border-b-0">
-        <th scope="row" className="py-1 pr-2 text-left font-normal text-foreground">
-          <label htmlFor={`driver-${d.key}`}>{label}</label>
-        </th>
-        <td className="py-1">
-          <NumCell
+      <DriverRow
+        key={d.key}
+        name={<label htmlFor={`driver-${d.key}`}>{label}</label>}
+        value={
+          <NumberInput
             id={`driver-${d.key}`}
             label={label}
             kind={d.kind}
             max={d.max}
             value={value}
             onChange={(v) => set(d.key, v)}
-            tinted={isOverride(value, hist, saved?.[d.key] as number | null | undefined)}
-            tintTitle={labels.overridden}
+            changed={isOverride(value, hist, saved?.[d.key] as number | null | undefined)}
           />
-        </td>
-        <td className="py-1 pl-2 text-right text-xs tabular-nums text-muted-foreground">{histText(d.kind, hist)}</td>
-      </tr>
+        }
+        hist={histText(d.kind, hist)}
+      />
     );
   };
 
@@ -393,137 +381,110 @@ export function ForecastDrivers({
   const newMrr = flow ? flow.newMrrCents : Math.round(levers.new_customers_per_month * levers.arpa_new_cents);
 
   return (
-    <Card className="flex flex-col gap-4 p-4">
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-foreground">{labels.title}</h2>
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-1">
+          {labels.title}
           {historyNotes && historyNotes.length > 0 && (
             <InfoTip label={labels.methodology}>
-              <ul className="list-disc space-y-0.5 pl-4">
+              <ul className="flex list-disc flex-col gap-0.5 pl-4">
                 {historyNotes.map((n) => (
                   <li key={n}>{n}</li>
                 ))}
               </ul>
             </InfoTip>
           )}
-        </div>
+        </CardTitle>
+        <CardDescription>{labels.hint}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-6">
         <ToggleGroup type="single" variant="outline" value={scenario} onValueChange={(v) => v && onScenario(v as PlanScenarioKey)} className="w-full" aria-label={labels.scenario}>
           {PLAN_SCENARIOS.map((s) => (
-            <ToggleGroupItem key={s} value={s} className="h-8 flex-1 text-xs">
+            <ToggleGroupItem key={s} value={s} className="flex-1">
               {labels.scenarios[s]}
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
-      </div>
 
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b text-xs text-muted-foreground">
-            <th scope="col" className="pb-1.5 text-left font-medium">
-              {labels.driver}
-            </th>
-            <th scope="col" className="w-[6.5rem] pb-1.5 text-right font-medium">
-              {scenarioName}
-            </th>
-            <th scope="col" className="w-[4.5rem] pb-1.5 pl-2 text-right font-medium">
-              <span title={labels.histInfo(months)}>{labels.hist}</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <GroupHead first aside={<InfoTip label={labels.funnelInfoLabel}>{labels.funnelInfo}</InfoTip>}>{labels.groups.funnel}</GroupHead>
-          {FUNNEL_TOP.map(row)}
-          <CalcRow
-            label={labels.drivers.closes_per_month}
-            value={formatMonthsNumber(closes)}
-            hist={histText("num", history?.closes_per_month)}
-            note={flow ? labels.flowNote({ demos: formatMonthsNumber(flow.demos), proposals: formatMonthsNumber(flow.proposals) }) : undefined}
-          />
-          {FUNNEL_VALUE.map(row)}
-          <CalcRow label={labels.drivers.new_mrr_per_month} value={formatCentsRound(newMrr)} hist={histText("eur", history?.new_mrr_cents_per_month)} />
-          {order && (
-            <tr>
-              <td colSpan={3} role="alert" className="pt-1 text-xs text-destructive">
-                {labels.order[order]}
-              </td>
-            </tr>
-          )}
+        <Table className={cn("tabular-nums", flushTable)}>
+          <TableCaption className="sr-only">{labels.title}</TableCaption>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{labels.driver}</TableHead>
+              <TableHead className="text-right">{scenarioName}</TableHead>
+              <TableHead className="text-right" title={labels.histInfo(monthsUsed ?? 6)}>
+                {labels.hist}
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <GroupRow>
+              {labels.groups.funnel}
+              <InfoTip label={labels.funnelInfoLabel}>{labels.funnelInfo}</InfoTip>
+            </GroupRow>
+            {FUNNEL_TOP.map(row)}
+            <DriverRow
+              name={labels.drivers.closes_per_month}
+              note={flow ? labels.flowNote({ demos: formatNumber(flow.demos), proposals: formatNumber(flow.proposals) }) : undefined}
+              value={formatNumber(closes)}
+              hist={histText("num", history?.closes_per_month)}
+            />
+            {FUNNEL_VALUE.map(row)}
+            <DriverRow name={labels.drivers.new_mrr_per_month} value={formatCentsRound(newMrr)} hist={histText("eur", history?.new_mrr_cents_per_month)} />
+            {order && (
+              <TableRow>
+                <TableCell colSpan={3} className="whitespace-normal">
+                  <FieldError>{labels.order[order]}</FieldError>
+                </TableCell>
+              </TableRow>
+            )}
 
-          <GroupHead>{labels.groups.retention}</GroupHead>
-          {RETENTION.map(row)}
+            <GroupRow>{labels.groups.retention}</GroupRow>
+            {RETENTION.map(row)}
 
-          <GroupHead>{labels.groups.costs}</GroupHead>
-          {row(COST_TO_SERVE)}
-          <tr className="border-b">
-            <th scope="row" className="py-1 pr-2 text-left font-normal text-foreground">
-              {labels.drivers.fixed_costs}
-            </th>
-            <td className="py-1">
-              <button
-                type="button"
-                onClick={onFixedCosts}
-                className="flex h-7 w-full items-center justify-end gap-1 rounded-md border border-transparent bg-muted/40 px-2 text-sm tabular-nums hover:border-border"
-              >
-                {fixedCostsMonthlyCents === 0 ? "0" : formatAccounting(fixedCostsMonthlyCents)}
-                <span className="text-xs text-muted-foreground">€</span>
-              </button>
-            </td>
-            <td className="py-1 pl-2 text-right text-xs">
-              <button type="button" onClick={onFixedCosts} className={cn("underline-offset-2 hover:underline", fixedCostsMissing ? "text-warning" : "text-muted-foreground")}>
-                {fixedCostsMissing ? labels.loadFixed : labels.editFixed}
-              </button>
-            </td>
-          </tr>
-          {row(DSO)}
-          <tr>
-            <th scope="row" className="py-1 pr-2 text-left font-normal text-foreground">
-              {labels.cushion}
-            </th>
-            <td className="py-1 text-right">
-              <CushionEditor cushionCents={cushionCents} onSave={onCushionSave} labels={labels.cushionEditor}>
-                <button type="button" className="flex h-7 w-full items-center justify-end gap-1 rounded-md border border-transparent bg-muted/40 px-2 text-sm tabular-nums hover:border-border">
-                  {formatAccounting(cushionCents)}
-                  <span className="text-xs text-muted-foreground">€</span>
-                </button>
-              </CushionEditor>
-            </td>
-            <td />
-          </tr>
-        </tbody>
-      </table>
+            <GroupRow>{labels.groups.costs}</GroupRow>
+            {row(COST_TO_SERVE)}
+            <DriverRow
+              name={labels.drivers.fixed_costs}
+              note={fixedCostsMissing ? labels.loadFixed : undefined}
+              value={formatCentsRound(fixedCostsMonthlyCents)}
+              hist={
+                <Button variant="ghost" size="icon-sm" onClick={onFixedCosts} aria-label={labels.edit(labels.drivers.fixed_costs)}>
+                  <PencilSimple />
+                </Button>
+              }
+            />
+            {row(DSO)}
+            <DriverRow
+              name={labels.cushion}
+              value={formatCentsRound(cushionCents)}
+              hist={
+                <CushionEditor cushionCents={cushionCents} onSave={onCushionSave} labels={labels.cushionEditor}>
+                  <Button variant="ghost" size="icon-sm" aria-label={labels.edit(labels.cushion)}>
+                    <PencilSimple />
+                  </Button>
+                </CushionEditor>
+              }
+            />
+          </TableBody>
+        </Table>
 
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between">
-          <h3 className="text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">{labels.hires.title}</h3>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-7 px-2 text-xs"
-            onClick={() => onChange({ ...levers, hires: [...hires, { role: "", monthly_cents: 250000, start_month: currentMonth() }] })}
-          >
-            <Plus className="size-3.5" />
-            {labels.hires.add}
-          </Button>
-        </div>
-        {hires.length === 0 ? (
-          <p className="text-xs text-muted-foreground">{labels.hires.empty}</p>
-        ) : (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b text-xs text-muted-foreground">
-                <th scope="col" className="pb-1 text-left font-medium">
-                  {labels.hires.roleHeader}
-                </th>
-                <th scope="col" className="pb-1 pr-2 text-right font-medium">
-                  {labels.hires.costHeader}
-                </th>
-                <th scope="col" className="pb-1 text-left font-medium">
-                  {labels.hires.fromHeader}
-                </th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
+        <section className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <h3 className="font-medium">{labels.hires.title}</h3>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onChange({ ...levers, hires: [...hires, { role: "", monthly_cents: 250000, start_month: currentMonth() }] })}
+            >
+              <Plus data-icon="inline-start" />
+              {labels.hires.add}
+            </Button>
+          </div>
+          {hires.length === 0 ? (
+            <p className="text-muted-foreground">{labels.hires.empty}</p>
+          ) : (
+            <FieldGroup className="gap-4">
               {hires.map((h, i) => (
                 <HireRow
                   key={i}
@@ -531,24 +492,23 @@ export function ForecastDrivers({
                   hire={h}
                   onChange={(nh) => onChange({ ...levers, hires: hires.map((x, j) => (j === i ? nh : x)) })}
                   onRemove={() => onChange({ ...levers, hires: hires.filter((_, j) => j !== i) })}
-                  labels={labels}
+                  labels={labels.hires}
                 />
               ))}
-            </tbody>
-          </table>
-        )}
-      </div>
-
-      <div className="flex flex-wrap gap-2 border-t pt-3">
-        <Button size="sm" onClick={onSave} disabled={!dirty || saving || Boolean(order)}>
+            </FieldGroup>
+          )}
+        </section>
+      </CardContent>
+      <CardFooter className="flex-wrap gap-2">
+        <Button onClick={onSave} disabled={!dirty || saving || Boolean(order)}>
           {saving ? labels.saving : labels.save(scenarioName)}
         </Button>
         {dirty && (
-          <Button size="sm" variant="ghost" onClick={onReset}>
+          <Button variant="outline" onClick={onReset}>
             {labels.reset}
           </Button>
         )}
-      </div>
+      </CardFooter>
     </Card>
   );
 }

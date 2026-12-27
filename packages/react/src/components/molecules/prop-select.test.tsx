@@ -1,9 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { PropSelect } from "./prop-select";
 import { PersonAvatar } from "./person-avatar";
 import { TagChip } from "./tag-chip";
-import { KanbanBoard } from "./kanban";
 
 const people = [
   { id: 1, label: "Ana López", group: "Recepción", person: { name: "Ana López" } },
@@ -43,7 +42,7 @@ describe("PropSelect", () => {
 
 describe("PersonAvatar", () => {
   it("iniciales de respaldo y hueco sin asignar", () => {
-    render(<><PersonAvatar person={{ name: "Ana López" }} /><PersonAvatar person={null} size="xs" /></>);
+    render(<><PersonAvatar person={{ name: "Ana López" }} /><PersonAvatar person={null} /></>);
     expect(screen.getByText("AL")).toBeTruthy();
     expect(screen.getByLabelText("Sin asignar")).toBeTruthy();
   });
@@ -67,9 +66,57 @@ describe("TagChip", () => {
   });
 });
 
-describe("KanbanBoard", () => {
-  it("sin desvanecido no hay máscara", () => {
-    const { container } = render(<KanbanBoard fadeEdges={false}><div /></KanbanBoard>);
-    expect((container.firstChild as HTMLElement).style.maskImage).toBeFalsy();
-  });
-});
+describe("PropSelect en un formulario (size=\"field\")", () => {
+  const props = { options: [{ id: 1, label: "Piscina" }], value: null, emptyLabel: "Sin familia", ariaLabel: "Familia", size: "field" } as const
+
+  it("es un campo igual que un Select, con el texto en gris si no hay nada elegido", () => {
+    render(<PropSelect {...props} onChange={() => {}} />)
+    const field = screen.getByLabelText("Familia")
+    expect(field.dataset.slot).toBe("combobox-trigger")
+    expect(field.hasAttribute("data-placeholder")).toBe(true)
+    expect(field.className).toContain("bg-input/50")
+  })
+
+  it("desactivado sigue siendo un campo", () => {
+    render(<PropSelect {...props} onChange={() => {}} disabled />)
+    expect((screen.getByLabelText("Familia") as HTMLButtonElement).disabled).toBe(true)
+  })
+})
+
+describe("PropSelect que deja crear", () => {
+  const open = (onCreate: (name: string) => Promise<number>) => {
+    const onChange = vi.fn()
+    const outer = vi.fn((e: React.FormEvent) => e.preventDefault())
+    render(
+      <form onSubmit={outer}>
+        <PropSelect<number> value={null} options={[{ id: 1, label: "Piscina" }]} onChange={onChange} emptyLabel="Sin familia" ariaLabel="Familia" size="field"
+          create={{ label: "Crear familia…", title: "Nueva familia", submitLabel: "Crear familia", onCreate }} />
+      </form>,
+    )
+    fireEvent.click(screen.getByLabelText("Familia"))
+    fireEvent.click(screen.getByText("Crear familia…"))
+    const submit = screen.getByRole("button", { name: "Crear familia" }) as HTMLButtonElement
+    return { onChange, outer, submit, name: screen.getByLabelText("Nombre") as HTMLInputElement }
+  }
+
+  it("pide el nombre, la crea y la deja elegida, sin enviar el formulario de fuera", async () => {
+    const onCreate = vi.fn(async () => 7)
+    const { onChange, outer, submit, name } = open(onCreate)
+    expect(submit.disabled).toBe(true)
+    fireEvent.change(name, { target: { value: " Pádel " } })
+    fireEvent.submit(name.form!)
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith(7))
+    expect(onCreate).toHaveBeenCalledWith("Pádel")
+    expect(outer).not.toHaveBeenCalled()
+    await waitFor(() => expect(screen.queryByText("Nueva familia")).toBeNull())
+  })
+
+  it("si falla, la ventana sigue abierta con lo escrito", async () => {
+    const { onChange, submit, name } = open(async () => { throw new Error("no") })
+    fireEvent.change(name, { target: { value: "Pádel" } })
+    fireEvent.submit(name.form!)
+    await waitFor(() => expect(submit.disabled).toBe(false))
+    expect(onChange).not.toHaveBeenCalled()
+    expect(name.value).toBe("Pádel")
+  })
+})

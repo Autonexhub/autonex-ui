@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { groupTranscript, MeetingRecordingCard, TranscriptView } from './meeting-recording';
 import { SafeMarkdown } from './safe-markdown';
 
@@ -12,6 +12,21 @@ describe('SafeMarkdown', () => {
     expect([...container.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(['https://fathom.video/x']);
     expect(container.querySelector('script, img')).toBeNull();
     expect(container.textContent).toContain('malo');
+  });
+  it('quita las barras de escape, también delante de un signo de HTML', () => {
+    const { container } = render(<SafeMarkdown text={'precio 5 \\* 3, versión 2\\.0 y \\<b\\>'} />);
+    expect(container.textContent).toBe('precio 5 * 3, versión 2.0 y <b>');
+  });
+  it('escribe las entidades de HTML como el signo que son, y deja como están las que no conoce', () => {
+    const { container } = render(<SafeMarkdown text={'5 &euro;&nbsp;al mes &#8364; &#x20ac; &hellip; &rara; &constructor; &#9999999; `&euro;`'} />);
+    expect(container.textContent).toBe('5 €\u00a0al mes € € … &rara; &constructor; &#9999999; &euro;');
+  });
+  it('en una lista de tareas dice cuál está hecha', () => {
+    render(<SafeMarkdown text={'- [x] Enviar la prueba\n- [ ] Confirmar el horario\n- Sin casilla'} />);
+    const [done, pending, normal] = screen.getAllByRole('listitem');
+    expect(within(done!).getByRole('img', { name: 'Hecha' })).toBeTruthy();
+    expect(within(pending!).getByRole('img', { name: 'Pendiente' })).toBeTruthy();
+    expect(within(normal!).queryByRole('img')).toBeNull();
   });
 });
 
@@ -34,6 +49,10 @@ describe('TranscriptView', () => {
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'zzz' } });
     expect(screen.getByText('Nada coincide con la búsqueda.')).toBeTruthy();
   });
+  it('la lista se recorre con el teclado y tiene su propio nombre', () => {
+    render(<TranscriptView lines={lines} />);
+    expect(screen.getByRole('list', { name: 'Transcripción' }).tabIndex).toBe(0);
+  });
 });
 
 describe('MeetingRecordingCard', () => {
@@ -53,5 +72,23 @@ describe('MeetingRecordingCard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Ver más' }));
     expect(screen.getByRole('button', { name: 'Ver menos' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Ver transcripción' })).toBeNull();
+  });
+  it('cada tarea dice si está hecha sin depender del color, y el fallo avisa', async () => {
+    render(
+      <MeetingRecordingCard
+        title="Entrevista"
+        actions={[{ description: 'Confirmar el rango salarial', completed: true }, { description: 'Enviar la prueba técnica', assignee: 'Ana' }]}
+        loadTranscript={() => Promise.reject(new Error('sin red'))}
+      />,
+    );
+    const [first, second] = screen.getAllByRole('listitem');
+    expect(within(first!).getByRole('img', { name: 'Hecha' })).toBeTruthy();
+    expect(within(second!).getByRole('img', { name: 'Pendiente' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Ver transcripción' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('No se pudo cargar la transcripción.');
+  });
+  it('las tareas del resumen usan los mismos textos', () => {
+    render(<MeetingRecordingCard title="Interview" summary="- [x] Send the test" labels={{ done: 'Done' }} />);
+    expect(screen.getByRole('img', { name: 'Done' })).toBeTruthy();
   });
 });

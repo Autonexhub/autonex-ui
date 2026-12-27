@@ -18,7 +18,7 @@ const order = () => screen.getAllByRole("row").slice(1).map((r) => within(r).get
 const renderList = (props: Partial<React.ComponentProps<typeof ResponsiveList<Row, number>>> = {}) =>
   render(<ResponsiveList<Row, number> items={items} columns={columns} getKey={(r) => r.id} renderCard={(r) => r.name} {...props} />);
 
-describe("ResponsiveList · orden", () => {
+describe("ResponsiveList: orden", () => {
   it("sin orden respeta el orden de entrada; solo las columnas con sortValue son ordenables", () => {
     renderList();
     expect(order()).toEqual(["Zamora", "Ávila", "barcelona"]);
@@ -54,5 +54,14 @@ describe("ResponsiveList · orden", () => {
     fireEvent.click(screen.getByRole("button", { name: /Cliente/ }));
     expect(onSortChange).toHaveBeenCalledWith(null);
     expect(order()).toEqual(["Zamora", "barcelona", "Ávila"]);
+  });
+});
+
+describe("ResponsiveList: foco", () => {
+  it("el anillo de la última fila sigue las esquinas de la tarjeta", () => {
+    renderList({ onItemClick: () => {}, getRowLabel: (r) => r.name });
+    const rows = screen.getAllByRole("row").slice(1);
+    expect(rows.map((row) => row.matches("[data-list-item]:last-child"))).toEqual([false, false, true]);
+    expect(within(rows[2]!).getByRole("button").className).toContain("in-[[data-list-item]:last-child]:rounded-b-4xl");
   });
 });

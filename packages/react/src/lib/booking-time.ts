@@ -4,6 +4,8 @@
  * Funciones puras sobre Intl: sin librería de fechas, sin depender de la zona del navegador salvo `viewerTimeZone()`.
  */
 
+import { getLocale } from './locale';
+
 /** Offset (ms) of `tz` at `instant`: wall time read as UTC minus the instant. */
 export function tzOffsetMs(instant: number, tz: string): number {
   const parts = new Intl.DateTimeFormat('en-US', {
@@ -51,10 +53,10 @@ export function guestTime(date: string, time: string, hostTz: string, guestTz: s
   return { time: theirs, dayShift };
 }
 
-/** 'jueves, 24 de diciembre' (the date as written, no zone shift). */
+/** 'jueves, 24 de diciembre' in the app's language (the date as written, no zone shift). */
 export function dateLong(date: string, withYear = false): string {
   const [y, m, d] = date.split('-').map(Number);
-  return new Intl.DateTimeFormat('es-ES', {
+  return new Intl.DateTimeFormat(getLocale(), {
     timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', ...(withYear ? { year: 'numeric' } : {}),
   }).format(Date.UTC(y, m - 1, d, 12));
 }

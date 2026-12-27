@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { Card } from "../ui/card";
 import { Checkbox } from "../ui/checkbox";
 import { Skeleton } from "../ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
@@ -6,6 +7,7 @@ import { useIsMobile } from "../../hooks/use-mobile";
 import { cn } from "../../lib/utils";
 import { SortableTableHead, type SortState } from "./sortable-table-head";
 import { nextSort, sortRows, type SortValue } from "./sort-rows";
+import { TableCard } from "./table-card";
 
 export interface ResponsiveListLabels {
   viewDetailsOf: (label: string) => string;
@@ -50,7 +52,7 @@ export interface ResponsiveListProps<T, K extends string | number> {
   /** Contenido de la tarjeta en móvil (< 768 px). El marco, el checkbox y el clic los pone la lista. */
   renderCard: (item: T) => ReactNode;
   getKey: (item: T) => K;
-  /** Nombre de la fila para lectores de pantalla ("Rdifusion"): "Seleccionar Rdifusion", "Ver detalles de Rdifusion". */
+  /** Nombre de la fila para lectores de pantalla ("Clínica Centro"): "Seleccionar Clínica Centro", "Ver detalles de Clínica Centro". */
   getRowLabel?: (item: T) => string;
   selection?: ResponsiveListSelection<T, K>;
   /** Fila con el detalle abierto (Sheet): se marca con `bg-muted`. */
@@ -73,12 +75,9 @@ export interface ResponsiveListProps<T, K extends string | number> {
   onSortChange?: (sort: SortState | null) => void;
 }
 
-const FRAME = 'overflow-hidden rounded-xl border bg-card shadow-elev';
-
 /**
- * Tabla con el marco de la casa desde `md`; lista de tarjetas por debajo, sin
- * scroll horizontal de página. Cargando, vacío y con datos comparten marco y
- * cabecera para que nada salte.
+ * Un listado: tabla en una tarjeta desde `md` y, por debajo, una lista de fichas sin desplazamiento horizontal.
+ * Cargando, vacío y con datos comparten marco y cabecera, para que nada cambie de sitio.
  */
 export function ResponsiveList<T, K extends string | number>({
   items,
@@ -138,7 +137,8 @@ export function ResponsiveList<T, K extends string | number>({
    * eventos de ratón. El ratón usa el onClick de la fila, así los checkboxes y
    * enlaces de las celdas siguen siendo clicables; el teclado llega al botón con
    * Tab, que se anuncia como botón con nombre y pinta el anillo de foco en toda
-   * la fila (ring-inset, visible también sobre la fila resaltada en bg-muted).
+   * la fila (ring-inset, visible también sobre la fila resaltada en bg-muted). El de la
+   * primera y el de la última siguen las esquinas de la tarjeta, que si no los cortaría.
    * Se elige frente a role="button" en el <tr> porque eso borra la semántica de
    * fila de la tabla.
    */
@@ -148,7 +148,7 @@ export function ResponsiveList<T, K extends string | number>({
     return (
       <button
         type="button"
-        className="pointer-events-none absolute inset-0 rounded-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className="pointer-events-none absolute inset-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring in-[[data-list-item]:last-child]:rounded-b-4xl in-[ul:first-child>:first-child]:rounded-t-4xl"
         aria-label={label ? l.viewDetailsOf(label) : l.viewDetails}
         onClick={(e) => {
           e.stopPropagation();
@@ -178,15 +178,10 @@ export function ResponsiveList<T, K extends string | number>({
 
   if (isMobile) {
     return (
-      <div className={cn(FRAME, className)} aria-busy={loading || undefined}>
+      <Card className={cn("gap-0 py-0", className)} aria-busy={loading || undefined}>
         {selection && !isEmpty && (
-          <label className="flex h-12 items-center gap-3 border-b bg-muted px-4 text-sm">
-            <Checkbox
-              checked={headerChecked}
-              onCheckedChange={toggleAll}
-              disabled={loading || selectableKeys.length === 0}
-              className="border-border bg-background"
-            />
+          <label className="flex h-12 items-center gap-3 border-b px-4 font-medium">
+            <Checkbox checked={headerChecked} onCheckedChange={toggleAll} disabled={loading || selectableKeys.length === 0} />
             {l.selectAll}
           </label>
         )}
@@ -198,8 +193,8 @@ export function ResponsiveList<T, K extends string | number>({
                   <Skeleton className="h-4 w-2/5" />
                   <Skeleton className="h-4 w-16" />
                 </div>
-                <Skeleton className="h-3 w-3/5" />
-                <Skeleton className="h-5 w-20 rounded-3xl" />
+                <Skeleton className="h-4 w-3/5" />
+                <Skeleton className="h-5 w-20" />
               </li>
             ))}
           </ul>
@@ -229,7 +224,7 @@ export function ResponsiveList<T, K extends string | number>({
             })}
           </ul>
         )}
-      </div>
+      </Card>
     );
   }
 
@@ -237,7 +232,7 @@ export function ResponsiveList<T, K extends string | number>({
   const alignClass = (c: ResponsiveListColumn<T>) => (c.align === 'right' ? 'text-right' : undefined);
 
   return (
-    <div className={cn(FRAME, className)}>
+    <TableCard className={className}>
       <Table aria-label={ariaLabel} aria-busy={loading || undefined}>
         <TableHeader>
           <TableRow>
@@ -248,7 +243,6 @@ export function ResponsiveList<T, K extends string | number>({
                   onCheckedChange={toggleAll}
                   disabled={loading || selectableKeys.length === 0}
                   aria-label={l.selectAll}
-                  className="border-border bg-background"
                 />
               </TableHead>
             )}
@@ -271,12 +265,12 @@ export function ResponsiveList<T, K extends string | number>({
               <TableRow key={r} className="hover:bg-transparent">
                 {selection && (
                   <TableCell>
-                    <Skeleton className="h-4 w-4 rounded-[5px]" />
+                    <Skeleton className="size-4 rounded-[5px]" />
                   </TableCell>
                 )}
                 {columns.map((c, i) => (
                   <TableCell key={c.key} className={c.className}>
-                    <Skeleton className={cn('h-4', i === 0 ? 'w-32' : 'w-20', c.align === 'right' && 'ml-auto')} />
+                    <Skeleton className={cn('h-5', i === 0 ? 'w-32' : 'w-20', c.align === 'right' && 'ml-auto')} />
                   </TableCell>
                 ))}
               </TableRow>
@@ -299,9 +293,9 @@ export function ResponsiveList<T, K extends string | number>({
                   className={cn('relative', onItemClick && 'cursor-pointer')}
                   onClick={onItemClick ? () => onItemClick(item) : undefined}
                 >
-                  {selection && <TableCell className="align-top">{itemCheckbox(item)}</TableCell>}
+                  {selection && <TableCell>{itemCheckbox(item)}</TableCell>}
                   {columns.map((c, i) => (
-                    <TableCell key={c.key} className={cn('align-top', alignClass(c), c.className)}>
+                    <TableCell key={c.key} className={cn(alignClass(c), c.className)}>
                       {/* El botón de abrir va en la primera celda (tras el checkbox) y cubre toda la fila. */}
                       {i === 0 && openButton(item)}
                       {c.cell(item)}
@@ -313,6 +307,6 @@ export function ResponsiveList<T, K extends string | number>({
           )}
         </TableBody>
       </Table>
-    </div>
+    </TableCard>
   );
 }

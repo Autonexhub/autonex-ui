@@ -1,12 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Plus, Trash } from "@phosphor-icons/react";
+import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
+import { Field, FieldError, FieldGroup, FieldLabel } from "../ui/field";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { milestonesError, milestonesServerError } from "./forecast-view";
 import { centsToEurosText, monthChoices } from "./form-inputs";
-import { capFirst, formatMonthLong, parseEurosToCents } from "./format";
+import { capFirst, formatMonthAxis, formatMonthLong, parseEurosToCents } from "./format";
 import type { PlanMilestone } from "./types";
 
 export interface MilestonesDialogLabels {
@@ -33,11 +35,11 @@ export interface MilestonesDialogLabels {
 
 export const DEFAULT_MILESTONES_DIALOG_LABELS: MilestonesDialogLabels = {
   title: "Hitos del plan",
-  description: "ARR objetivo a final de mes. Se guardan ordenados por mes y el ARR tiene que subir de un hito al siguiente.",
+  description: "Lo que se quiere ingresar al año a final de cada mes. Se guardan por orden de mes y cada uno tiene que ser mayor que el anterior.",
   month: "Mes",
-  arr: "ARR objetivo",
+  arr: "Ingreso anual",
   monthN: (n) => `Mes del hito ${n}`,
-  arrN: (n) => `ARR del hito ${n}`,
+  arrN: (n) => `Ingreso anual del hito ${n}`,
   remove: (n) => `Quitar el hito ${n}`,
   add: "Añadir hito",
   save: "Guardar hitos",
@@ -46,7 +48,7 @@ export const DEFAULT_MILESTONES_DIALOG_LABELS: MilestonesDialogLabels = {
   errors: {
     count: "Hace falta entre 1 y 24 hitos.",
     months: "Hay dos hitos en el mismo mes.",
-    arr: "El ARR tiene que ser mayor que 0 y subir de un hito al siguiente.",
+    arr: "El ingreso tiene que ser mayor que 0 y subir de un hito al siguiente.",
     amount: (month) => `Importe no válido en ${month}.`,
     server: "No se han podido guardar los hitos. Inténtalo de nuevo.",
   },
@@ -55,11 +57,7 @@ export const DEFAULT_MILESTONES_DIALOG_LABELS: MilestonesDialogLabels = {
 type Draft = { month: string; arr: string; label?: string | null };
 const MAX_CENTS = 100_000_000_000;
 
-/**
- * Hitos de ARR del plan (PUT /plan/milestones): una lista sencilla mes + ARR. Se guardan ordenados por mes;
- * el ARR tiene que subir de un hito al siguiente. Presentacional: guarda con `onSubmit` (los errores de la
- * API salen en el diálogo).
- */
+/** Los hitos del plan: un mes y lo que se quiere ingresar al año en cada fila. Los errores de la API salen en el diálogo. */
 export function MilestonesDialog({
   open,
   onOpenChange,
@@ -74,6 +72,7 @@ export function MilestonesDialog({
   labels?: Partial<MilestonesDialogLabels>;
 }) {
   const labels: MilestonesDialogLabels = { ...DEFAULT_MILESTONES_DIALOG_LABELS, ...labelsProp, errors: { ...DEFAULT_MILESTONES_DIALOG_LABELS.errors, ...labelsProp?.errors } };
+  const id = useId();
   const [rows, setRows] = useState<Draft[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -117,105 +116,91 @@ export function MilestonesDialog({
   const last = rows[rows.length - 1]?.month;
   return (
     <Dialog open={open} onOpenChange={(o) => !o && !pending && onOpenChange(false)}>
-      <DialogContent showCloseButton={!pending} data-testid="milestones-dialog">
+      <DialogContent className="sm:max-w-lg" showCloseButton={!pending} data-testid="milestones-dialog">
         <DialogHeader>
           <DialogTitle>{labels.title}</DialogTitle>
           <DialogDescription>{labels.description}</DialogDescription>
         </DialogHeader>
         <form
-          className="flex flex-col gap-3"
+          id="finance-milestones-form"
+          className="-mx-6 flex max-h-[60dvh] scroll-fade-y scroll-fade-6 flex-col gap-4 overflow-y-auto px-6 pb-1"
           onSubmit={(e) => {
             e.preventDefault();
             void submit();
           }}
         >
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b text-xs text-muted-foreground">
-                <th scope="col" className="pb-1.5 text-left font-medium">
-                  {labels.month}
-                </th>
-                <th scope="col" className="pb-1.5 pl-2 text-right font-medium">
-                  {labels.arr}
-                </th>
-                <th className="w-9" />
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r, i) => (
-                <tr key={i} className="border-b last:border-b-0">
-                  <td className="py-1.5">
-                    <Select value={r.month} onValueChange={(v) => set(i, { month: v })}>
-                      <SelectTrigger className="h-9" aria-label={labels.monthN(i + 1)}>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
+          <FieldGroup className="gap-4">
+            {rows.map((r, i) => (
+              // Si no cabe todo en una línea, el importe baja a la suya.
+              <div key={i} className={cn("grid grid-cols-[1fr_auto] items-end gap-x-2 @2xs/field-group:grid-cols-[2fr_3fr_auto]", i === 0 ? "gap-y-4" : "gap-y-2")}>
+                <Field>
+                  {i === 0 && <FieldLabel htmlFor={`${id}-month-0`}>{labels.month}</FieldLabel>}
+                  <Select value={r.month} onValueChange={(v) => set(i, { month: v })}>
+                    <SelectTrigger id={`${id}-month-${i}`} aria-label={labels.monthN(i + 1)}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
                         {monthChoices([r.month]).map((m) => (
                           <SelectItem key={m} value={m}>
-                            {capFirst(formatMonthLong(m))}
+                            {capFirst(formatMonthAxis(m))}
                           </SelectItem>
                         ))}
-                      </SelectContent>
-                    </Select>
-                  </td>
-                  <td className="py-1.5 pl-2">
-                    <InputGroup className="h-9">
-                      <InputGroupInput
-                        inputMode="decimal"
-                        className="text-right tabular-nums"
-                        aria-label={labels.arrN(i + 1)}
-                        value={r.arr}
-                        onChange={(e) => set(i, { arr: e.target.value })}
-                      />
-                      <InputGroupAddon align="inline-end">€</InputGroupAddon>
-                    </InputGroup>
-                  </td>
-                  <td className="py-1.5 pl-1 text-right">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="size-8"
-                      disabled={rows.length <= 1}
-                      onClick={() => setRows((x) => x.filter((_, j) => j !== i))}
-                      aria-label={labels.remove(i + 1)}
-                    >
-                      <Trash className="size-4" />
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              disabled={rows.length >= 24}
-              onClick={() => {
-                const next = monthChoices().find((m) => !last || m > last) ?? last ?? "";
-                setRows((x) => [...x, { month: next, arr: "" }]);
-              }}
-            >
-              <Plus className="size-4" />
-              {labels.add}
-            </Button>
-          </div>
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>
-              {labels.cancel}
-            </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? labels.saving : labels.save}
-            </Button>
-          </DialogFooter>
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                </Field>
+                <Field className="@max-2xs/field-group:col-span-2 @max-2xs/field-group:row-start-2">
+                  {i === 0 && <FieldLabel htmlFor={`${id}-arr-0`}>{labels.arr}</FieldLabel>}
+                  <InputGroup>
+                    <InputGroupInput
+                      id={`${id}-arr-${i}`}
+                      inputMode="decimal"
+                      className="text-right tabular-nums"
+                      aria-label={labels.arrN(i + 1)}
+                      value={r.arr}
+                      onChange={(e) => set(i, { arr: e.target.value })}
+                    />
+                    <InputGroupAddon align="inline-end">€</InputGroupAddon>
+                  </InputGroup>
+                </Field>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  disabled={rows.length <= 1}
+                  onClick={() => setRows((x) => x.filter((_, j) => j !== i))}
+                  aria-label={labels.remove(i + 1)}
+                >
+                  <Trash />
+                </Button>
+              </div>
+            ))}
+          </FieldGroup>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="self-start"
+            disabled={rows.length >= 24}
+            onClick={() => {
+              const next = monthChoices().find((m) => !last || m > last) ?? last ?? "";
+              setRows((x) => [...x, { month: next, arr: "" }]);
+            }}
+          >
+            <Plus data-icon="inline-start" />
+            {labels.add}
+          </Button>
+          {error && <FieldError>{error}</FieldError>}
         </form>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>
+            {labels.cancel}
+          </Button>
+          <Button type="submit" form="finance-milestones-form" disabled={pending}>
+            {pending ? labels.saving : labels.save}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

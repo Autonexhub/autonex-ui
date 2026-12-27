@@ -40,9 +40,6 @@ export function compareColumn(cols: StatementColumn[], compare: CompareMode): St
   return monthCols(cols).find((c) => c.key === target) ?? null;
 }
 
-/** Mes con el que se compara («YYYY-MM») o null si no hay datos de ese mes. */
-export const compareMonth = (cols: StatementColumn[], compare: CompareMode): string | null => compareColumn(cols, compare)?.from ?? null;
-
 /** Columna Δ sintética: del mes comparado al mes pedido. */
 function deltaColumn(cols: StatementColumn[], compare: CompareMode): StatementColumn | null {
   const cur = currentColumn(cols);
@@ -51,7 +48,7 @@ function deltaColumn(cols: StatementColumn[], compare: CompareMode): StatementCo
   return { key: 'delta', label: 'Δ', type: 'delta', from: cmp.from, to: cur.key, source: null };
 }
 
-/** Vista por mes: mes comparado · mes · Δ. Sin mes comparado, solo el mes. El trimestre y el año tienen su vista. */
+/** Vista por mes: mes comparado, mes y Δ. Sin mes comparado, solo el mes. El trimestre y el año tienen su vista. */
 export function defaultColumns(cols: StatementColumn[], compare: CompareMode): StatementColumn[] {
   const cur = currentColumn(cols);
   if (!cur) return [];
@@ -72,7 +69,7 @@ export function wideColumns(cols: StatementColumn[], compare: CompareMode): Stat
 }
 
 /**
- * Vista por trimestre o año (`statements.quarter|year` de la API): periodo anterior comparable · periodo · Δ; en
+ * Vista por trimestre o año (`statements.quarter|year` de la API): periodo anterior comparable, periodo y Δ; en
  * ancha, todos los periodos y la Δ. El anterior comparable va recortado a los mismos meses que lleva el actual.
  */
 export function periodColumns(cols: StatementColumn[], view: 'compact' | 'wide'): StatementColumn[] {
@@ -94,17 +91,6 @@ export function columnMonths(cols: StatementColumn[], c: StatementColumn): strin
 /** La columna toca algún mes con costes incompletos (para la Δ: cualquiera de los dos periodos que compara). */
 export function columnIncomplete(cols: StatementColumn[], c: StatementColumn, incompleteMonths: string[]): boolean {
   return columnMonths(cols, c).some(([f, t]) => incompleteMonths.some((m) => m >= f && m <= t));
-}
-
-/** Estado de la carga del mismo mes del año anterior. */
-export type YoyState = 'idle' | 'loading' | 'error' | 'ready';
-
-/**
- * Comparación que de verdad se aplica: «mismo mes del año anterior» cae a «mes anterior» si ese mes no está
- * entre los disponibles o no se ha podido cargar (así nunca se queda una tabla sin Δ).
- */
-export function effectiveCompare(compare: CompareMode, yoyAvailable: boolean, yoy: YoyState): CompareMode {
-  return compare === 'yoy' && yoyAvailable && yoy !== 'error' ? 'yoy' : 'prev';
 }
 
 /** Posición en `values` de la columna mensual (o `prev`) de un mes; -1 si no está. */

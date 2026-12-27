@@ -1,0 +1,41 @@
+{
+  "breadcrumb": [
+    ["aria-label=\"breadcrumb\"", "aria-label=\"Dónde estás\""],
+    [">More<", ">Más<"]
+  ],
+  "code-block": [
+    ["\"Copied\" : \"Copy\"", "\"Copiado\" : \"Copiar\""],
+    ["\"Copied\" : \"\"", "\"Copiado\" : \"\""]
+  ],
+  "command": [
+    ["\"Command Palette\"", "\"Buscar\""],
+    ["\"Search for a command to run...\"", "\"Escribe para encontrar una página o una acción\""]
+  ],
+  "dialog": [
+    [">Close<", ">Cerrar<"]
+  ],
+  "message-scroller": [
+    ["\"Scroll to end\"", "\"Ir al final\""],
+    ["\"Scroll to start\"", "\"Ir al principio\""]
+  ],
+  "pagination": [
+    ["aria-label=\"pagination\"", "aria-label=\"Paginación\""],
+    ["\"Previous\"", "\"Anterior\""],
+    ["\"Go to previous page\"", "\"Ir a la página anterior\""],
+    ["\"Next\"", "\"Siguiente\""],
+    ["\"Go to next page\"", "\"Ir a la página siguiente\""],
+    [">More pages<", ">Más páginas<"]
+  ],
+  "sheet": [
+    [">Close<", ">Cerrar<"]
+  ],
+  "sidebar": [
+    ["<SheetTitle>Sidebar<", "<SheetTitle>Menú<"],
+    [">Displays the mobile sidebar.<", ">Menú de la aplicación en el móvil.<"],
+    [">Toggle Sidebar<", ">Mostrar u ocultar el menú<"],
+    ["\"Toggle Sidebar\"", "\"Mostrar u ocultar el menú\""]
+  ],
+  "spinner": [
+    ["aria-label=\"Loading\"", "aria-label=\"Cargando\""]
+  ]
+}

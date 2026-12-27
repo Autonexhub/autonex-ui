@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { createRef } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import {
-  DimensionBars, FindingCard, GateBadge, GateRow, RapVerdictBadge, SeverityBadge, Sparkline, ToolCallTimeline,
-  TranscriptEvidence, formatOffset, sparklineSegments, type TranscriptEvidenceHandle,
+  DimensionBars, FindingCard, GateBadge, GateRow, RapVerdictBadge, SeverityBadge, ToolCallTimeline,
+  TranscriptEvidence, formatOffset, rapVerdictState, type TranscriptEvidenceHandle,
 } from "./index";
 
 describe("formatOffset", () => {
@@ -15,59 +15,101 @@ describe("formatOffset", () => {
   });
 });
 
-describe("badges", () => {
-  it("GateBadge: abierta, cerrada, sin medir y baja confianza", () => {
+describe("GateBadge", () => {
+  it("abierta, cerrada y sin medir", () => {
     const { rerender, container } = render(<GateBadge state={true} />);
     expect(screen.getByText("Abierta")).toBeTruthy();
-    rerender(<GateBadge state={false} label="Resolución" />);
+    rerender(<GateBadge state={false} />);
     expect(screen.getByText("Cerrada")).toBeTruthy();
-    expect(screen.getByText("Resolución ·")).toBeTruthy();
-    rerender(<GateBadge state={null} lowConfidence />);
+    rerender(<GateBadge state={null} />);
     expect(screen.getByText("Sin medir")).toBeTruthy();
-    expect(screen.getByLabelText("baja confianza")).toBeTruthy();
     expect(container.querySelector("[data-state=unmeasured]")).toBeTruthy();
   });
-  it("RapVerdictBadge y SeverityBadge en español; desconocido = guion", () => {
-    render(<><RapVerdictBadge verdict="fail" /><RapVerdictBadge verdict={null} /><SeverityBadge severity="critical" /></>);
-    expect(screen.getByText("No aprobada")).toBeTruthy();
-    expect(screen.getByText("—")).toBeTruthy();
-    expect(screen.getByText("Crítica")).toBeTruthy();
+  it("con poca confianza lo dice en texto, no en un icono ni al pasar el ratón", () => {
+    const { container } = render(<GateBadge state={false} lowConfidence />);
+    expect(screen.getByText("Dato poco fiable")).toBeTruthy();
+    expect(container.querySelector("svg, [title]")).toBeNull();
+  });
+});
+
+describe("RapVerdictBadge", () => {
+  it("aprobada y no aprobada, sin nada más", () => {
+    const { container } = render(<><RapVerdictBadge verdict="pass" /><RapVerdictBadge verdict="fail" /></>);
+    expect(container.textContent).toBe("AprobadaNo aprobada");
+  });
+  it("lo que no se pudo evaluar es un solo estado, con el motivo en texto", () => {
+    const { rerender, container } = render(<RapVerdictBadge verdict="indeterminate" />);
+    expect(container.textContent).toBe("Sin evaluarFaltan datos por medir");
+    rerender(<RapVerdictBadge verdict="no_basis" />);
+    expect(container.textContent).toBe("Sin evaluarConversación demasiado corta");
+    rerender(<RapVerdictBadge verdict={null} />);
+    expect(container.textContent).toBe("Sin evaluar");
+    rerender(<RapVerdictBadge verdict="no_basis" detail="none" />);
+    expect(container.textContent).toBe("Sin evaluar");
+  });
+  it("rapVerdictState agrupa para filtrar y ordenar", () => {
+    expect(["pass", "fail", "indeterminate", "no_basis", null, "otro"].map(rapVerdictState)).toEqual(
+      ["pass", "fail", "unrated", "unrated", "unrated", "unrated"],
+    );
+  });
+});
+
+describe("SeverityBadge", () => {
+  it("cuatro gravedades en español; lo desconocido se enseña tal cual y sin valor es un guion", () => {
+    const { container } = render(<>{["critical", "high", "medium", "low", "clean", null].map((s) => <SeverityBadge key={String(s)} severity={s} />)}</>);
+    expect([...container.children].map((c) => c.textContent)).toEqual(["Crítica", "Alta", "Media", "Baja", "clean", "—"]);
   });
 });
 
 describe("GateRow", () => {
-  it("cita con enlace al momento", () => {
+  it("cada cita salta a su momento: al segundo o, si no se sabe, al turno", () => {
     const onSeek = vi.fn();
     const q = { quote: "Abre de 7 a 22", reason: "lo confirma", turnIndex: 1, tOffsetS: 63 };
     render(<GateRow label="Resolución probada" state={true} evidence={[q, { quote: "otra", turnIndex: 4 }]} onSeek={onSeek} />);
-    fireEvent.click(screen.getByText(/1:03/));
+    fireEvent.click(screen.getByRole("button", { name: "Ir al momento 1:03" }));
     expect(onSeek).toHaveBeenCalledWith(q);
-    expect(screen.getByText(/turno 4/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Ir al momento turno 4" })).toBeTruthy();
+    expect(screen.getByText("«Abre de 7 a 22»")).toBeTruthy();
+    expect(screen.getByText("lo confirma")).toBeTruthy();
+  });
+  it("sin onSeek se lee la cita, sin botón", () => {
+    render(<GateRow label="Resolución probada" state={true} evidence={[{ quote: "Abre de 7 a 22", tOffsetS: 63 }]} />);
+    expect(screen.getByText("«Abre de 7 a 22»")).toBeTruthy();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+  it("el aviso de poca confianza va antes de la etiqueta, para que las etiquetas queden alineadas", () => {
+    const { container } = render(<GateRow label="Sin recontacto" state={false} lowConfidence />);
+    expect(container.textContent).toBe("Sin recontactoDato poco fiableCerrada");
   });
 });
 
 describe("DimensionBars", () => {
-  it("null = Sin evaluar", () => {
-    render(<DimensionBars values={{ ve: 80, pr: null, co: 40 }} showWeights />);
+  it("la nota con coma, y sin nota «Sin evaluar», sin barra que leer: nunca un cero", () => {
+    render(<DimensionBars values={{ ve: 80, pr: null, co: 62.54 }} showWeights />);
     expect(screen.getAllByText("Sin evaluar").length).toBe(2);
-    expect(screen.getByText("peso 32", { exact: false })).toBeTruthy();
-    expect(screen.getByLabelText("VE Veracidad").getAttribute("aria-valuenow")).toBe("80");
+    expect(screen.getByText("62,5")).toBeTruthy();
+    expect(screen.getByText("peso 32")).toBeTruthy();
+    expect(screen.getByRole("meter", { name: "Veracidad" }).getAttribute("aria-valuenow")).toBe("80");
+    expect(screen.getAllByRole("meter").length).toBe(2);
+    expect(screen.queryByRole("progressbar")).toBeNull();
   });
 });
 
 describe("FindingCard", () => {
-  it("ir al momento, veredicto y acciones", () => {
+  it("de un vistazo: qué ha pasado, dónde y lo seguro que es", () => {
     const onGoTo = vi.fn();
-    render(<FindingCard patternCode="A13" patternLabel="Bucle de herramienta" severity="high" dimension="ve" quote="Lo vuelvo a comprobar" tOffsetS={41.5} confidence={0.82} verdict="confirmed" onGoTo={onGoTo} actions={<button>Rechazar</button>} />);
-    fireEvent.click(screen.getByText(/Ir al momento/));
+    render(<FindingCard patternCode="A13" patternLabel="Bucle de herramienta" severity="high" dimension="ve" quote="Lo vuelvo a comprobar" tOffsetS={41.5} confidence={0.82} penalty={-18} verdict="confirmed" onGoTo={onGoTo} actions={<button>Deshacer</button>} />);
+    for (const texto of ["Bucle de herramienta", "A13", "Alta", "Veracidad", "82 % de confianza", "−18 puntos", "Confirmado", "Deshacer"]) {
+      expect(screen.getByText(texto)).toBeTruthy();
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Ir al momento 0:41" }));
     expect(onGoTo).toHaveBeenCalled();
-    expect(screen.getByText("Confirmado")).toBeTruthy();
-    expect(screen.getByText("82 % confianza")).toBeTruthy();
-    expect(screen.getByText("Rechazar")).toBeTruthy();
   });
-  it("sin onGoTo no hay enlace", () => {
-    render(<FindingCard patternCode="T01" severity="low" turnIndex={3} />);
-    expect(screen.queryByText(/Ir al momento/)).toBeNull();
+  it("sin nombre se titula con su código, una sola vez, y sin onGoTo no hay botón", () => {
+    render(<FindingCard patternCode="T01" severity="low" dimension="te" quote="Hola" turnIndex={3} />);
+    expect(screen.getAllByText("T01").length).toBe(1);
+    expect(screen.getByText("Técnica")).toBeTruthy();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 });
 
@@ -75,21 +117,45 @@ describe("TranscriptEvidence", () => {
   const turns = [
     { index: 0, role: "user", text: "Horario de la piscina", t: 1.2 },
     { index: 1, role: "assistant", text: "Abre de 7 a 22", t: 3 },
+    { index: 2, role: "system", text: "Llamada pasada a recepción" },
+    { index: 3, role: "agent", text: "Hola, te atiende recepción" },
   ];
-  it("resalta, lleva a la vista y busca en el audio", () => {
-    const onSeek = vi.fn();
-    const spy = vi.fn();
-    (HTMLElement.prototype as unknown as { scrollIntoView: unknown }).scrollIntoView = spy;
-    const ref = createRef<TranscriptEvidenceHandle>();
-    const { container } = render(<TranscriptEvidence ref={ref} turns={turns} highlightIndex={1} onSeek={onSeek} />);
-    expect(container.querySelector('[data-turn-index="1"]')?.getAttribute("data-active")).toBe("true");
-    expect(spy).toHaveBeenCalled();
-    fireEvent.click(screen.getByLabelText("Ir a 0:03"));
-    expect(onSeek).toHaveBeenCalledWith(3, turns[1]);
-    ref.current!.scrollToTurn(0);
-    expect(spy).toHaveBeenCalledTimes(2);
-    expect(screen.getByText("Cliente")).toBeTruthy();
+  const turno = (i: number) => document.querySelector(`[data-turn-index="${i}"]`)!;
+
+  it("es una conversación: el cliente a un lado, el agente y la persona al otro", () => {
+    render(<TranscriptEvidence turns={turns} />);
+    expect([0, 1, 3].map((i) => turno(i).querySelector('[data-slot="message"]')!.getAttribute("data-align"))).toEqual(["start", "end", "end"]);
+    expect([0, 1, 3].map((i) => turno(i).querySelector('[data-slot="bubble"]')!.getAttribute("data-variant"))).toEqual(["muted", "agent", "tinted"]);
+    for (const quien of ["Cliente", "Agente", "Persona"]) expect(screen.getByText(quien)).toBeTruthy();
+    expect(turno(2).querySelector('[data-slot="marker"]')!.textContent).toBe("Llamada pasada a recepción");
   });
+
+  it("los turnos con un hallazgo lo dicen y el elegido se lleva a la vista", () => {
+    // Sin maquetación en los tests: cada turno ocupa 100 px, uno debajo de otro.
+    const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      return new DOMRect(0, Number(this.dataset.turnIndex ?? 0) * 100, 100, this.dataset.turnIndex ? 100 : 0);
+    });
+    const scrollTo = vi.spyOn(HTMLElement.prototype, "scrollTo").mockImplementation(() => {});
+    const ref = createRef<TranscriptEvidenceHandle>();
+    const { rerender } = render(<TranscriptEvidence ref={ref} turns={turns} highlightIndexes={[1]} />);
+    expect([0, 1].map((i) => turno(i).textContent!.includes("Hallazgo"))).toEqual([false, true]);
+    expect(scrollTo).not.toHaveBeenCalled();
+    rerender(<TranscriptEvidence ref={ref} turns={turns} highlightIndexes={[1]} highlightIndex={1} />);
+    expect(turno(1).getAttribute("aria-current")).toBe("true");
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 150, behavior: "smooth" });
+    ref.current!.scrollToTurn(3);
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 350, behavior: "smooth" });
+    scrollTo.mockRestore();
+    rect.mockRestore();
+  });
+
+  it("la hora de cada turno lleva a ese segundo del audio", () => {
+    const onSeek = vi.fn();
+    render(<TranscriptEvidence turns={turns} onSeek={onSeek} />);
+    fireEvent.click(screen.getByRole("button", { name: "Ir al momento 0:03" }));
+    expect(onSeek).toHaveBeenCalledWith(3, turns[1]);
+  });
+
   it("vacía", () => {
     render(<TranscriptEvidence turns={[]} />);
     expect(screen.getByText("Sin transcripción")).toBeTruthy();
@@ -97,26 +163,52 @@ describe("TranscriptEvidence", () => {
 });
 
 describe("ToolCallTimeline", () => {
-  it("lista, error y detalle plegado", () => {
-    const onSeek = vi.fn();
-    const { container } = render(<ToolCallTimeline calls={[{ name: "kb_search", tOffsetS: 2, durationMs: 320, input: { q: "piscina" } }, { name: "reservar", error: "timeout" }]} onSeek={onSeek} />);
-    expect(screen.getByText("kb_search")).toBeTruthy();
-    expect(screen.getByText("320 ms")).toBeTruthy();
-    expect(screen.getByText("timeout")).toBeTruthy();
-    expect(container.querySelector("[data-error=true]")).toBeTruthy();
-    fireEvent.click(screen.getByLabelText("Ir a 0:02"));
-    expect(onSeek).toHaveBeenCalledWith(2);
-    fireEvent.click(screen.getByText("Detalle"));
-    expect(screen.getByText(/piscina/)).toBeTruthy();
-  });
-});
+  const paso = (name: string, extra = {}) => ({ name, input: { q: "piscina" }, ...extra });
+  const titulos = () => [...document.querySelectorAll('[data-slot="trace-title"]')].map((t) => t.textContent);
 
-describe("Sparkline", () => {
-  it("los null cortan la línea", () => {
-    const { segments } = sparklineSegments([1, 2, null, 3, 4], 100, 20);
-    expect(segments.length).toBe(2);
-    const { container } = render(<Sparkline values={[1, 2, null, 3, 4]} ariaLabel="Tendencia" />);
-    expect(container.querySelectorAll("polyline").length).toBe(2);
-    expect(screen.getByLabelText("Tendencia")).toBeTruthy();
+  it("dice en palabras lo que ha hecho; el nombre técnico y los datos, al abrir el paso", () => {
+    render(<ToolCallTimeline calls={[paso("kb_search", { durationMs: 320, output: '{"bloques":2}' })]} />);
+    expect(titulos()).toEqual(["Ha consultado la información del centro"]);
+    expect(screen.getByText("0,3 s")).toBeTruthy();
+    expect(screen.queryByText("kb_search")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Ha consultado/ }));
+    expect(screen.getByText("kb_search")).toBeTruthy();
+    expect(screen.getByText(/piscina/)).toBeTruthy();
+    expect(screen.getByText(/"bloques": 2/)).toBeTruthy();
+  });
+
+  it("si falla dice lo que ha intentado y qué ha pasado", () => {
+    render(<ToolCallTimeline calls={[
+      { name: "create_booking", error: "timeout", durationMs: 10200 },
+      { name: "crear_reserva", error: true },
+      { name: "enviar_whatsapp", status: "failed", error: "HTTP 500" },
+    ]} />);
+    expect(titulos()).toEqual(["Ha intentado reservar", "Ha intentado crear reserva", "Ha intentado enviar un WhatsApp"]);
+    expect(screen.getByText("No ha respondido")).toBeTruthy();
+    expect(screen.getByText("10,2 s")).toBeTruthy();
+    expect(screen.getAllByText("Ha fallado").length).toBe(2);
+    fireEvent.click(screen.getByRole("button", { name: /WhatsApp/ }));
+    expect(screen.getByText("HTTP 500")).toBeTruthy();
+  });
+
+  it("una herramienta que no conoce se lee con su propio nombre, o con el que le da la app", () => {
+    const calls = ["buscar_hueco", "hacer_ficha", "avisar_queja", "transfer_to_reception", "sync_crm"].map((name) => ({ name }));
+    const { rerender } = render(<ToolCallTimeline calls={calls} />);
+    expect(titulos()).toEqual(["Ha buscado hueco", "Ha hecho ficha", "Ha avisado al equipo", "Ha pasado la llamada", "Ha usado «sync crm»"]);
+    rerender(<ToolCallTimeline calls={calls.slice(4)} labels={{ step: (name, failed) => `${name} ${failed}` }} />);
+    expect(titulos()).toEqual(["sync_crm false"]);
+  });
+
+  it("la hora de cada paso lleva a ese segundo del audio", () => {
+    const onSeek = vi.fn();
+    render(<ToolCallTimeline calls={[paso("reservar", { tOffsetS: 2 })]} onSeek={onSeek} />);
+    fireEvent.click(screen.getByRole("button", { name: "Ir al momento 0:02" }));
+    expect(onSeek).toHaveBeenCalledWith(2);
+  });
+
+  it("corta los datos a los 2.000 caracteres", () => {
+    render(<ToolCallTimeline calls={[{ name: "reservar", output: "x".repeat(3000) }]} />);
+    fireEvent.click(screen.getByRole("button", { name: /Ha reservado/ }));
+    expect(screen.getByText(/^x+…$/).textContent!.length).toBe(2001);
   });
 });

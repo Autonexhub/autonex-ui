@@ -1,8 +1,12 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "outDir": "./dist",
-    "rootDir": "."
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@autonexhub/react": ["../../packages/react/src/index.ts"],
+      "@/*": ["../../packages/react/src/*"]
+    }
   },
-  "include": ["stories/**/*.ts", "stories/**/*.tsx", "src/**/*.ts", ".storybook/**/*.ts", ".storybook/**/*.tsx"]
+  "include": ["../../packages/react/src/types/*.d.ts", "stories/**/*.ts", "stories/**/*.tsx", "src/**/*.ts", ".storybook/**/*.ts", ".storybook/**/*.tsx"]
 }

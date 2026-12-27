@@ -1,12 +1,16 @@
 // Utilities
 export { cn } from "./lib/utils"
+export type { BadgeProps, ButtonProps, CalendarProps, TextareaProps } from "./lib/props"
+export { getLocale, setLocale } from "./lib/locale"
+export { formatDate, formatDateRange, formatDay, formatDuration, formatMoney, formatMoneyCents, formatNumber, formatPercent } from "./lib/format"
+export { defaultRenderLink } from "./lib/render-link"
+export type { RenderLink, RenderLinkProps } from "./lib/render-link"
 
 // Hooks
 export { useIsMobile } from "./hooks/use-mobile"
 
 // Core Components
 export { Button, buttonVariants } from "./components/ui/button"
-export type { ButtonProps } from "./components/ui/button"
 
 export {
   Card,
@@ -38,17 +42,6 @@ export { Label } from "./components/ui/label"
 // Form Components
 export { Checkbox } from "./components/ui/checkbox"
 
-export {
-  useFormField,
-  Form,
-  FormItem,
-  FormLabel,
-  FormControl,
-  FormDescription,
-  FormMessage,
-  FormField,
-} from "./components/ui/form"
-
 export { RadioGroup, RadioGroupItem } from "./components/ui/radio-group"
 
 export {
@@ -69,11 +62,80 @@ export { Slider } from "./components/ui/slider"
 export { Switch } from "./components/ui/switch"
 
 export { Textarea } from "./components/ui/textarea"
-export type { TextareaProps } from "./components/ui/textarea"
 
 export { Toggle, toggleVariants } from "./components/ui/toggle"
 
 export { ToggleGroup, ToggleGroupItem } from "./components/ui/toggle-group"
+
+// Piezas de shadcn/ui añadidas en la v12
+export {
+  Empty,
+  EmptyHeader,
+  EmptyTitle,
+  EmptyDescription,
+  EmptyContent,
+  EmptyMedia,
+} from "./components/ui/empty"
+export {
+  Spinner,
+} from "./components/ui/spinner"
+export {
+  MessageGroup,
+  Message,
+  MessageAvatar,
+  MessageContent,
+  MessageFooter,
+  MessageHeader,
+} from "./components/ui/message"
+export {
+  MessageScrollerProvider,
+  MessageScroller,
+  MessageScrollerViewport,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerButton,
+  useMessageScroller,
+  useMessageScrollerScrollable,
+  useMessageScrollerVisibility,
+} from "./components/ui/message-scroller"
+export {
+  Marker,
+  MarkerIcon,
+  MarkerContent,
+  markerVariants,
+} from "./components/ui/marker"
+export {
+  Trace,
+  TraceLine,
+  TraceIcon,
+  TraceTitle,
+  TraceDescription,
+  TraceCollapsible,
+  TraceCollapsibleTrigger,
+  TraceCollapsibleContent,
+} from "./components/ui/trace"
+export {
+  Attachment,
+  AttachmentGroup,
+  AttachmentMedia,
+  AttachmentContent,
+  AttachmentTitle,
+  AttachmentDescription,
+  AttachmentActions,
+  AttachmentAction,
+  AttachmentTrigger,
+} from "./components/ui/attachment"
+export {
+  CodeBlock,
+  CodeBlockHeader,
+  CodeBlockTitle,
+  CodeBlockActions,
+  CodeBlockCopyButton,
+  CodeBlockContent,
+  CodeBlockLine,
+  CodeBlockFooter,
+} from "./components/ui/code-block"
+export { useHighlightedCode } from "./hooks/use-highlighted-code"
 
 // Overlay Components
 export {
@@ -95,9 +157,17 @@ export {
   AlertDialogDescription,
   AlertDialogAction,
   AlertDialogCancel,
+  AlertDialogMedia,
 } from "./components/ui/alert-dialog"
 
-export { Avatar, AvatarImage, AvatarFallback } from "./components/ui/avatar"
+export {
+  Avatar,
+  AvatarImage,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarGroupCount,
+  AvatarBadge,
+} from "./components/ui/avatar"
 
 export {
   Collapsible,
@@ -142,43 +212,6 @@ export {
 } from "./components/ui/dropdown-menu"
 
 export {
-  HoverCard,
-  HoverCardTrigger,
-  HoverCardContent,
-} from "./components/ui/hover-card"
-
-export {
-  Menubar,
-  MenubarMenu,
-  MenubarTrigger,
-  MenubarContent,
-  MenubarItem,
-  MenubarSeparator,
-  MenubarLabel,
-  MenubarCheckboxItem,
-  MenubarRadioGroup,
-  MenubarRadioItem,
-  MenubarPortal,
-  MenubarSubContent,
-  MenubarSubTrigger,
-  MenubarGroup,
-  MenubarSub,
-  MenubarShortcut,
-} from "./components/ui/menubar"
-
-export {
-  navigationMenuTriggerStyle,
-  NavigationMenu,
-  NavigationMenuList,
-  NavigationMenuItem,
-  NavigationMenuContent,
-  NavigationMenuTrigger,
-  NavigationMenuLink,
-  NavigationMenuIndicator,
-  NavigationMenuViewport,
-} from "./components/ui/navigation-menu"
-
-export {
   Popover,
   PopoverTrigger,
   PopoverContent,
@@ -194,7 +227,7 @@ export { ScrollArea, ScrollBar } from "./components/ui/scroll-area"
 
 export { Separator } from "./components/ui/separator"
 
-export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants } from "./components/ui/tabs"
+export { Tabs, TabsList, TabsTrigger, TabsContent } from "./components/ui/tabs"
 
 export {
   Tooltip,
@@ -206,10 +239,7 @@ export {
 // Additional Components
 export { Alert, AlertTitle, AlertDescription, AlertAction, alertVariants } from "./components/ui/alert"
 
-export { AspectRatio } from "./components/ui/aspect-ratio"
-
 export { Badge, badgeVariants } from "./components/ui/badge"
-export type { BadgeProps } from "./components/ui/badge"
 
 export {
   Breadcrumb,
@@ -220,19 +250,6 @@ export {
   BreadcrumbSeparator,
   BreadcrumbEllipsis,
 } from "./components/ui/breadcrumb"
-
-export {
-  Drawer,
-  DrawerPortal,
-  DrawerOverlay,
-  DrawerTrigger,
-  DrawerClose,
-  DrawerContent,
-  DrawerHeader,
-  DrawerFooter,
-  DrawerTitle,
-  DrawerDescription,
-} from "./components/ui/drawer"
 
 export {
   Sheet,
@@ -267,28 +284,29 @@ export { BubbleGroup, Bubble, BubbleContent, BubbleReactions, bubbleVariants } f
 
 export { ButtonGroup, ButtonGroupSeparator, ButtonGroupText, buttonGroupVariants } from "./components/ui/button-group"
 
-export { Calendar } from "./components/ui/calendar"
+export {
+  Calendar,
+  CalendarDayButton,
+} from "./components/ui/calendar"
 
 export {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselPrevious,
-  CarouselNext,
-} from "./components/ui/carousel"
-
-export {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  ChartLegend,
-  ChartLegendContent,
-  ChartStyle,
-} from "./components/ui/chart"
-export type { ChartConfig } from "./components/ui/chart"
-
-export { Combobox, ComboboxTrigger } from "./components/ui/combobox"
-export type { ComboboxOption } from "./components/ui/combobox"
+  Combobox,
+  ComboboxInput,
+  ComboboxContent,
+  ComboboxList,
+  ComboboxItem,
+  ComboboxGroup,
+  ComboboxLabel,
+  ComboboxCollection,
+  ComboboxEmpty,
+  ComboboxSeparator,
+  ComboboxChips,
+  ComboboxChip,
+  ComboboxChipsInput,
+  ComboboxTrigger,
+  ComboboxValue,
+  useComboboxAnchor,
+} from "./components/ui/combobox"
 
 export {
   Command,
@@ -302,7 +320,8 @@ export {
   CommandSeparator,
 } from "./components/ui/command"
 
-export { DatePicker } from "./components/ui/date-picker"
+export { DatePicker, type DatePickerProps } from "./components/molecules/date-picker"
+export { PickerTrigger, type PickerTriggerProps } from "./components/molecules/picker-trigger"
 
 export {
   Field,
@@ -325,13 +344,6 @@ export {
   InputGroupInput,
   InputGroupTextarea,
 } from "./components/ui/input-group"
-
-export {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-  InputOTPSeparator,
-} from "./components/ui/input-otp"
 
 export {
   Item,
@@ -364,7 +376,7 @@ export {
   ResizableHandle,
 } from "./components/ui/resizable"
 
-export { RichTextEditor } from "./components/ui/rich-text-editor"
+export { RichTextEditor } from "./components/molecules/rich-text-editor"
 
 export {
   Sidebar,
@@ -394,8 +406,7 @@ export {
 } from "./components/ui/sidebar"
 
 // Molecules
-export { EmptyState, ChartEmptyState } from "./components/molecules/empty-state"
-export { KanbanBoard, KanbanColumn, KanbanColumnTitle, KanbanEmpty, KanbanCard, KanbanCardSection } from "./components/molecules/kanban"
+export { KanbanBoard, KanbanColumn, KanbanColumnTitle, KanbanCard, KanbanCardSection } from "./components/molecules/kanban"
 export type { KanbanBoardProps } from "./components/molecules/kanban"
 export { TimeGrid, layoutLanes, timeToMin } from "./components/molecules/time-grid"
 export type { TimeGridProps, TimeGridColumn, TimeGridSpan, TimeGridArea } from "./components/molecules/time-grid"
@@ -406,6 +417,8 @@ export type { ChannelType } from "./components/molecules/channel-badge"
 export { ScoreBadge } from "./components/molecules/score-badge"
 export type { ScoreBadgeProps } from "./components/molecules/score-badge"
 export { SortableTableHead } from "./components/molecules/sortable-table-head"
+export { nextSort, sortRows, useSort } from "./components/molecules/sort-rows"
+export type { SortGetters, SortValue } from "./components/molecules/sort-rows"
 export type { SortState } from "./components/molecules/sortable-table-head"
 export { ViewToggle } from "./components/molecules/view-toggle"
 export { FilterPopover } from "./components/molecules/filter-popover"
@@ -413,38 +426,38 @@ export type { FilterOption, FilterPopoverProps } from "./components/molecules/fi
 export { ActiveFilters } from "./components/molecules/active-filters"
 export type { ActiveFilter, ActiveFiltersProps } from "./components/molecules/active-filters"
 export { DateRangeFilter, defaultDateRangeFilterLabels } from "./components/molecules/date-range-filter"
+export { DATE_PRESETS, defaultDatePresetLabels } from "./components/molecules/date-range-panel"
+export type { DatePreset } from "./components/molecules/date-range-panel"
 export type { DateRangeFilterLabels, DateRangePreset } from "./components/molecules/date-range-filter"
 export { FilterBar, defaultFilterBarLabels, FILTER_NULL, resolveDateRange, applyLocalFilters, groupItems } from "./components/molecules/filter-bar"
 export type { FilterBarProps, FilterBarState, FilterBarLabels, FilterBarOption, FilterBarExtraChip, FilterField, FilterValue, FilterDateRange, FilterDatePreset, SortOption, GroupByOption } from "./components/molecules/filter-bar"
 export { PropSelect } from "./components/molecules/prop-select"
-export type { PropSelectProps, PropOption, PropOptionId, PropSelectAction } from "./components/molecules/prop-select"
+export type { PropSelectProps, PropOption, PropOptionId, PropSelectAction, PropSelectCreate } from "./components/molecules/prop-select"
 export { TagChip } from "./components/molecules/tag-chip"
 export type { TagChipProps } from "./components/molecules/tag-chip"
 export { PersonAvatar } from "./components/molecules/person-avatar"
-export type { PersonAvatarProps, PersonAvatarPerson, PersonAvatarSize } from "./components/molecules/person-avatar"
+export type { PersonAvatarProps, PersonAvatarPerson } from "./components/molecules/person-avatar"
 export { QuotaCard, defaultQuotaLabels } from "./components/molecules/quota-card"
 export type { QuotaView, QuotaLabels } from "./components/molecules/quota-card"
 export { ColumnManager, mergeColumnOrder, useColumnOrder, useColumnManager } from "./components/molecules/column-manager"
 export type { ColumnDefinition } from "./components/molecules/column-manager"
-export { TableSkeleton, TableRowSkeleton, AudioPlayerSkeleton, CardGridSkeleton, FormSkeleton, ListSkeleton } from "./components/molecules/skeletons"
-export { SectionHeader } from "./components/molecules/section-header"
-export { StatusDot } from "./components/molecules/status-dot"
-export type { StatusDotVariant, StatusDotProps } from "./components/molecules/status-dot"
-export { StatCard, StatCardGrid } from "./components/molecules/stat-card"
-export type { StatCardProps } from "./components/molecules/stat-card"
-export { OrganizationAvatar, initialsFromName } from "./components/molecules/organization-avatar"
-export { DocumentAttachmentCard } from "./components/molecules/document-attachment-card"
-export { PanelChartTooltip, PanelTooltipShell, PanelTooltipRow } from "./components/molecules/panel-chart-tooltip"
+export { TableSkeleton, TableRowSkeleton, AudioPlayerSkeleton, CardGridSkeleton, ListSkeleton } from "./components/molecules/skeletons"
+export { StatCard, StatCardGrid, StatCardGridSkeleton, DEFAULT_STAT_CARD_LABELS } from "./components/molecules/stat-card"
+export type { StatCardProps, StatCardLabels } from "./components/molecules/stat-card"
+export { InfoTip } from "./components/molecules/info-tip"
+export { RowToggle, TableCard, TableRowHead, flushTable } from "./components/molecules/table-card"
+export { OrganizationAvatar } from "./components/molecules/organization-avatar"
+export type { OrganizationAvatarProps } from "./components/molecules/organization-avatar"
+export { initialsFromName } from "./lib/initials"
+export * from "./components/molecules/image-crop-modal"
 export { ImageViewerModal } from "./components/molecules/image-viewer-modal"
 export type { ImageViewerModalProps, ImageViewerModalLabels } from "./components/molecules/image-viewer-modal"
 export { WhatsAppToken, WhatsAppPreview } from "./components/molecules/whats-app-preview"
 export type { WhatsAppPreviewProps, WhatsAppPreviewButton } from "./components/molecules/whats-app-preview"
 export { ErrorBoundary } from "./components/molecules/error-boundary"
 export type { ErrorBoundaryProps, ErrorBoundaryLabels } from "./components/molecules/error-boundary"
-export { ThemeToggle } from "./components/molecules/theme-toggle"
-export type { ThemeToggleProps, ThemeToggleLabels } from "./components/molecules/theme-toggle"
-export { LocationFilter, LocationFilterSection, LOCATION_FILTER_ALL, LOCATION_FILTER_NONE, parseLocationFilter, sanitizeLocationFilter, countLocationFilter, DEFAULT_LOCATION_FILTER_LABELS } from "./components/molecules/location-filter"
-export type { LocationFilterProps, LocationFilterValue, LocationFilterOption, LocationFilterLabels } from "./components/molecules/location-filter"
+export { LOCATION_FILTER_ALL, LOCATION_FILTER_NONE, countLocationFilter, parseLocationFilter, sanitizeLocationFilter } from "./lib/location-filter"
+export type { LocationFilterOption, LocationFilterValue } from "./lib/location-filter"
 export { LocationMultiSelect } from "./components/molecules/location-multi-select"
 export type { LocationMultiSelectProps, LocationMultiSelectLabels } from "./components/molecules/location-multi-select"
 export { ResponsiveList, DEFAULT_RESPONSIVE_LIST_LABELS } from "./components/molecules/responsive-list"
@@ -460,8 +473,8 @@ export * from "./components/finance"
 export * from "./components/extras"
 // Calidad (RAP): puertas, veredicto, gravedad, dimensiones, hallazgos, transcripción con evidencia, herramientas, sparkline
 export * from "./components/molecules/quality"
-export { SearchSelect, TimeSelect, defaultMatch, timeMatch, defaultTimeSelectLabels } from "./components/molecules/search-select"
-export type { SearchSelectOption, SearchSelectProps, TimeSelectLabels } from "./components/molecules/search-select"
+export { TimeSelect, timeMatch, defaultTimeSelectLabels } from "./components/molecules/time-select"
+export type { TimeSelectProps, TimeSelectLabels } from "./components/molecules/time-select"
 export {
   BookingProgress, BookingHeader, BookingHostStep, BookingDateStep, BookingTimeStep, BookingDetailsStep, BookingConfirmation, defaultBookingLabels,
 } from "./components/molecules/booking"
@@ -478,6 +491,8 @@ export {
   defaultIntegrationStatusLabels,
 } from "./components/molecules/integrations"
 export type { IntegrationState, IntegrationStatusLabels, IntegrationCardProps } from "./components/molecules/integrations"
+export { ServiceIcon } from "./components/molecules/service-icon"
+export type { ServiceIconProps, ServiceName } from "./components/molecules/service-icon"
 export { SafeMarkdown } from "./components/molecules/safe-markdown"
 export {
   MeetingRecordingCard, MeetingRecordingCardSkeleton, TranscriptView, groupTranscript,

@@ -7,13 +7,11 @@ export interface WhatsAppPreviewButton {
   url?: string;
 }
 
-
 /**
  * Vista previa de un mensaje de WhatsApp tal y como lo verá el cliente final.
  *
- * Excepción documentada en DesignRules ("Colores fuera de los tokens"): usa los
- * colores reales de WhatsApp (fondo beige, burbuja blanca/verde, enlaces azules)
- * porque simula la app del destinatario. No reutilizar estos hex fuera de aquí.
+ * Usa los colores reales de WhatsApp (fondo beige, burbuja blanca/verde, enlaces azules) porque simula la app del
+ * destinatario: es una de las excepciones de Reglas. No reutilizar estos hex fuera de aquí.
  */
 export interface WhatsAppPreviewProps {
   /** Cabecera opcional (texto en negrita sobre el cuerpo). */
@@ -54,9 +52,9 @@ export function WhatsAppPreview({
   const hasBody = body !== undefined && body !== null && body !== '';
   return (
     <div className={`rounded-lg bg-[#e5ddd5] p-3 dark:bg-[#0b141a] ${className ?? ''}`} style={{ minHeight }}>
-      <div className="max-w-full rounded-lg rounded-tl-none bg-white p-2 shadow-sm dark:bg-[#202c33]">
+      <div className="max-w-full rounded-lg rounded-tl-none bg-white p-2 shadow-xs dark:bg-[#202c33]">
         {header && (
-          <p className="text-[13px] font-semibold text-[#111b21] dark:text-[#e9edef]">{header}</p>
+          <p className="text-[13px] font-medium text-[#111b21] dark:text-[#e9edef]">{header}</p>
         )}
         <p className="whitespace-pre-wrap text-[13px] leading-[1.4] text-[#111b21] dark:text-[#e9edef]">
           {hasBody ? body : emptyLabel}
@@ -69,7 +67,7 @@ export function WhatsAppPreview({
       {visibleButtons.map((b, i) => (
         <div
           key={i}
-          className="mt-1 flex items-center justify-center gap-1.5 rounded-lg bg-white py-1.5 text-[13px] font-medium text-[#00a5f4] shadow-sm dark:bg-[#202c33]"
+          className="mt-1 flex items-center justify-center gap-1.5 rounded-lg bg-white py-1.5 text-[13px] font-medium text-[#00a5f4] shadow-xs dark:bg-[#202c33]"
         >
           {b.type === 'URL' && <ExternalLink className="h-3.5 w-3.5" />}
           {b.text}

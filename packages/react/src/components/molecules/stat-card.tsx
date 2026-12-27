@@ -1,62 +1,157 @@
-import type { ReactNode } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
-import { TrendUp, TrendDown } from '@phosphor-icons/react';
+import { Children, type CSSProperties, type ReactNode } from "react";
+import { defaultRenderLink, type RenderLink } from "../../lib/render-link";
+import { cover } from "../../lib/cover";
 import { cn } from "../../lib/utils";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
+import { Skeleton } from "../ui/skeleton";
+import { InfoTip } from "./info-tip";
 
-/**
- * Tarjeta de KPI del sistema (3-Organisms/StatCard). Es la única: no montar tarjetas de cifras a mano
- * en cada página. `hint` es la línea de contexto bajo la cifra ("Cuotas y mensualidades, sin IVA").
- */
-export interface StatCardProps {
-  label: string;
-  value: ReactNode;
-  unit?: string;
-  hint?: ReactNode;
-  delta?: {
-    value: string;
-    direction: 'up' | 'down';
-    /** Texto tras el delta; por defecto "vs. periodo anterior". */
-    suffix?: string;
-  };
-  icon?: ReactNode;
-  className?: string;
+export interface StatCardLabels {
+  /** Palabra gris tras una cifra estimada. */
+  estimated: string;
+  /** Nombre de la «i» para lectores de pantalla. */
+  info: (label: string) => string;
 }
 
-export function StatCard({ label, value, unit, hint, delta, icon, className }: StatCardProps) {
-  const isUp = delta?.direction === 'up';
+export const DEFAULT_STAT_CARD_LABELS: StatCardLabels = {
+  estimated: "estimado",
+  info: (label) => `Qué es ${label}`,
+};
+
+export interface StatCardProps {
+  label: string;
+  /** Solo la cifra, ya con su unidad («27.000 €»). «—» sale en gris: no hay dato. */
+  value: ReactNode;
+  /** La cifra es una estimación. El motivo se escribe debajo, en `hint` o en `children`. */
+  estimated?: boolean;
+  /** Cifra mala en sí misma (vencido, por debajo del mínimo): en rojo. */
+  negative?: boolean;
+  /** Variación ya escrita y con signo («+5,1 %»). Verde si es buena noticia, roja si es mala, sin color si da igual. */
+  delta?: { text: string; good?: boolean | null };
+  /** Contexto en una frase, tras la variación: «este mes, objetivo 5 %». */
+  hint?: ReactNode;
+  /** Segunda línea u otra cosa pequeña: «324.000 € al año», una minigráfica. */
+  children?: ReactNode;
+  /** Qué significa la cifra o cómo se calcula (la «i»). */
+  info?: ReactNode;
+  icon?: ReactNode;
+  /** Con `href` u `onClick`, toda la tarjeta se puede pulsar. */
+  href?: string;
+  onClick?: () => void;
+  renderLink?: RenderLink;
+  className?: string;
+  labels?: Partial<StatCardLabels>;
+}
+
+/** La cifra del sistema: nombre, número grande y, debajo, lo que haga falta en palabras. */
+export function StatCard({
+  label,
+  value,
+  estimated,
+  negative,
+  delta,
+  hint,
+  children,
+  info,
+  icon,
+  href,
+  onClick,
+  renderLink = defaultRenderLink,
+  className,
+  labels: labelsProp,
+}: StatCardProps) {
+  const labels = { ...DEFAULT_STAT_CARD_LABELS, ...labelsProp };
+  // El enlace es el nombre, estirado sobre la tarjeta: así la «i» no queda dentro de otro botón.
+  const link = cn(cover, "after:rounded-4xl");
   return (
-    <Card className={className}>
-      <CardHeader className="pb-2">
-        <div className="flex items-center justify-between gap-2">
-          <CardDescription>{label}</CardDescription>
-          {icon}
-        </div>
-        <div className="flex items-baseline gap-1">
-          <CardTitle className="text-2xl tabular-nums">{value}</CardTitle>
-          {unit && <span className="text-sm text-muted-foreground">{unit}</span>}
-        </div>
-      </CardHeader>
-      {(hint || delta) && (
-        <CardContent className="space-y-1 pt-0">
-          {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
-          {delta && (
-            <div className={cn('flex items-center gap-1 text-xs', isUp ? 'text-success' : 'text-destructive')}>
-              {isUp ? (
-                <TrendUp weight="bold" className="h-3.5 w-3.5" />
-              ) : (
-                <TrendDown weight="bold" className="h-3.5 w-3.5" />
-              )}
-              <span className="font-medium">{delta.value}</span>
-              <span className="text-muted-foreground">{delta.suffix ?? 'vs. periodo anterior'}</span>
-            </div>
+    <Card size="sm" className={cn("relative", (href || onClick) && "transition-colors hover:bg-muted/50", className)}>
+      <CardHeader>
+        <CardDescription className="flex items-center gap-1">
+          {href ? (
+            renderLink({ href, className: link, children: label, onClick })
+          ) : onClick ? (
+            <button type="button" className={link} onClick={onClick}>
+              {label}
+            </button>
+          ) : (
+            label
           )}
+          <InfoTip label={labels.info(label)} className="z-10">
+            {info}
+          </InfoTip>
+        </CardDescription>
+        <CardTitle
+          className={cn(
+            "flex flex-wrap items-baseline gap-x-2 text-2xl font-semibold tabular-nums",
+            negative ? "text-destructive" : value === "—" && "text-muted-foreground",
+          )}
+        >
+          {value}
+          {estimated && <span className="text-sm font-normal text-muted-foreground">{labels.estimated}</span>}
+        </CardTitle>
+        {icon && <CardAction className="text-muted-foreground [&>svg]:size-4">{icon}</CardAction>}
+      </CardHeader>
+      {(delta || hint || children) && (
+        <CardContent className="flex flex-col gap-0.5 text-xs text-muted-foreground tabular-nums">
+          {(delta || hint) && (
+            <p>
+              {delta && (
+                <span className={cn("font-medium", delta.good === true && "text-success", delta.good === false && "text-destructive")}>
+                  {delta.text}
+                </span>
+              )}
+              {delta && hint && " "}
+              {hint}
+            </p>
+          )}
+          {children && <div>{children}</div>}
         </CardContent>
       )}
     </Card>
   );
 }
 
-/** Rejilla responsive de StatCards: 1 columna en móvil, 2 en tablet, 4 en escritorio. */
+/** Columnas de una rejilla de cifras: hasta cinco van en una fila; con más, las que dejan menos huecos en la última. */
+export const statColumns = (count: number): number => {
+  if (count <= 5) return Math.max(count, 1);
+  const gaps = (columns: number) => (columns - (count % columns)) % columns;
+  return [5, 4, 3].reduce((best, columns) => (gaps(columns) < gaps(best) ? columns : best));
+};
+
+const tracks = (columns: number) => `repeat(${columns}, minmax(0, 1fr))`;
+
+/** Cifras en fila. Reparte las columnas según cuántas sean y el sitio que haya. */
 export function StatCardGrid({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn('grid gap-4 sm:grid-cols-2 lg:grid-cols-4', className)}>{children}</div>;
+  const columns = statColumns(Children.toArray(children).length);
+  const middle = columns > 3 ? Math.ceil(columns / 2) : columns;
+  return (
+    <div className={cn("@container", className)}>
+      <div
+        data-slot="stat-card-grid"
+        style={{ "--columns": tracks(columns), "--middle": tracks(middle) } as CSSProperties}
+        className={cn("grid gap-4 @xl:grid-cols-(--middle) @4xl:grid-cols-(--columns)", columns > 1 && "grid-cols-2")}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** Las cifras mientras cargan. */
+export function StatCardGridSkeleton({ count = 4 }: { count?: number }) {
+  return (
+    <StatCardGrid>
+      {Array.from({ length: count }, (_, i) => (
+        <Card key={i} size="sm">
+          <CardHeader>
+            <Skeleton className="h-5 w-24 max-w-full" />
+            <Skeleton className="h-8 w-28 max-w-full" />
+          </CardHeader>
+          <CardContent>
+            <Skeleton className="h-4 w-20 max-w-full" />
+          </CardContent>
+        </Card>
+      ))}
+    </StatCardGrid>
+  );
 }

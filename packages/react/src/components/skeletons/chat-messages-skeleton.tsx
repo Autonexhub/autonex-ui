@@ -1,36 +1,27 @@
+import { Message, MessageAvatar, MessageContent } from "../ui/message";
 import { Skeleton } from "../ui/skeleton";
 
-/**
- * Esqueleto de un hilo de mensajes: burbujas alternas, de anchos distintos,
- * alineadas como en la conversacion real.
- *
- * El de la ficha de llamada (ConversationDetailSkeleton) no vale aqui: lleva
- * reproductor de audio y pestañas, que en un chat no existen.
- */
-export const ChatMessagesSkeleton = () => {
-  // Anchos fijos, no aleatorios: si cambian en cada render, el esqueleto
-  // "baila" mientras carga.
-  const burbujas = [
-    { propia: false, ancho: "w-52" },
-    { propia: true, ancho: "w-64" },
-    { propia: false, ancho: "w-40" },
-    { propia: true, ancho: "w-56" },
-    { propia: false, ancho: "w-60" },
-  ];
+// Anchos fijos: si cambiaran en cada pintado, los mensajes bailarían mientras cargan.
+const MESSAGES = [
+  { align: "start", width: "w-52" },
+  { align: "end", width: "w-64" },
+  { align: "start", width: "w-40" },
+  { align: "end", width: "w-56" },
+  { align: "start", width: "w-60" },
+] as const;
 
-  return (
-    <div className="flex flex-col gap-4 p-1" aria-hidden="true">
-      {burbujas.map((b, i) => (
-        <div key={i} className={`flex flex-col gap-1.5 ${b.propia ? "items-end" : "items-start"}`}>
-          <div className="flex items-center gap-2">
-            {!b.propia && <Skeleton className="size-6 rounded-full" />}
-            <Skeleton className="h-3 w-16" />
-            {b.propia && <Skeleton className="size-6 rounded-full" />}
-          </div>
-          <Skeleton className={`h-10 rounded-2xl ${b.ancho}`} />
-          <Skeleton className="h-3 w-20" />
-        </div>
-      ))}
-    </div>
-  );
-};
+/** Un hilo de mensajes mientras carga. */
+export const ChatMessagesSkeleton = () => (
+  <div className="flex flex-col gap-6" aria-busy="true">
+    {MESSAGES.map(({ align, width }, i) => (
+      <Message key={i} align={align}>
+        <MessageAvatar>
+          <Skeleton className="size-8 rounded-full" />
+        </MessageAvatar>
+        <MessageContent>
+          <Skeleton className={`h-10 max-w-full rounded-3xl ${width}`} />
+        </MessageContent>
+      </Message>
+    ))}
+  </div>
+);

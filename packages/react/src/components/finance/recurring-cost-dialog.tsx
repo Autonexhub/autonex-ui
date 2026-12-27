@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "../ui/field";
+import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { Switch } from "../ui/switch";
 import { Textarea } from "../ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "../ui/toggle-group";
 import { DEFAULT_COST_CATEGORY_LABELS, DEFAULT_FREQUENCY_LABELS } from "./fixed-costs";
 import { bpToPercentText, centsToEurosText, currentMonth, monthChoices, parseIntInRange, parsePercentToBp } from "./form-inputs";
-import { capFirst, formatCents, formatMonthLong, getFinanceLocale, parseEurosToCents, type EurosInputError } from "./format";
+import { formatMoneyCents } from "../../lib/format";
+import { capFirst, formatMonthLong, parseEurosToCents, type EurosInputError } from "./format";
+import { getLocale } from "../../lib/locale";
 import {
   COST_CATEGORIES,
   RECURRING_FREQUENCIES,
@@ -59,16 +61,16 @@ export interface RecurringCostDialogLabels {
 }
 
 export const DEFAULT_RECURRING_COST_DIALOG_LABELS: RecurringCostDialogLabels = {
-  addTitle: "Nuevo gasto recurrente",
-  editTitle: "Editar gasto recurrente",
-  description: "Es un supuesto: cuenta para el runway y la previsión, no en el PyG real.",
+  addTitle: "Nuevo coste fijo",
+  editTitle: "Editar coste fijo",
+  description: "Es un supuesto: cuenta para la previsión de caja, no para la cuenta de resultados.",
   name: "Nombre",
-  namePlaceholder: "Ej: Nómina de Jonnathan",
+  namePlaceholder: "Ej: Nómina de Javier",
   nameRequired: "Pon un nombre",
   category: "Categoría",
   categories: DEFAULT_COST_CATEGORY_LABELS,
   categoryHints: {
-    cogs_saas: "LLM, voz, telefonía, infraestructura: lo que cuesta servir las suscripciones",
+    cogs_saas: "IA, voz, telefonía e infraestructura: lo que cuesta servir las suscripciones",
     cogs_servicios: "Coste directo de implantaciones y desarrollos",
     comercial: "Publicidad, herramientas y viajes comerciales",
     id: "I+D, incluidas las APIs de las demos",
@@ -115,13 +117,9 @@ export const DEFAULT_RECURRING_COST_DIALOG_LABELS: RecurringCostDialogLabels = {
 const NO_END = "__none__";
 const MAX_CENTS = 100_000_000_00; // 100 M€: tope de cordura, la API valida el suyo.
 
-const monthName = (m: number) => new Intl.DateTimeFormat(getFinanceLocale(), { month: "short" }).format(new Date(2026, m - 1, 1));
+const monthName = (m: number) => new Intl.DateTimeFormat(getLocale(), { month: "short" }).format(new Date(2026, m - 1, 1));
 
-/**
- * Alta y edición de un gasto recurrente (Supuestos). Formulario en diálogo centrado, como todos los del
- * panel (DesignRules › Dialogs). Presentacional: guarda con `onSubmit` y los errores por campo de la API
- * (ApiError.errors) salen en su campo.
- */
+/** Alta y edición de un coste fijo. Los errores por campo que devuelva la API salen en su campo. */
 export function RecurringCostDialog({
   open,
   onOpenChange,
@@ -230,7 +228,7 @@ export function RecurringCostDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && !pending && onOpenChange(false)}>
-      <DialogContent showCloseButton={!pending} data-testid="recurring-cost-dialog">
+      <DialogContent className="sm:max-w-2xl" showCloseButton={!pending} data-testid="recurring-cost-dialog">
         <DialogHeader>
           <DialogTitle>{cost ? labels.editTitle : labels.addTitle}</DialogTitle>
           <DialogDescription>{labels.description}</DialogDescription>
@@ -239,6 +237,7 @@ export function RecurringCostDialog({
         <form
           id="finance-cost-form"
           noValidate
+          className="-mx-6 max-h-[60dvh] scroll-fade-y scroll-fade-6 overflow-y-auto px-6 pb-1"
           onSubmit={(e) => {
             e.preventDefault();
             void submit();
@@ -263,15 +262,17 @@ export function RecurringCostDialog({
               <Field>
                 <FieldLabel htmlFor={id("category")}>{labels.category}</FieldLabel>
                 <Select value={category} onValueChange={(v) => setCategory(v as CostCategory)} disabled={pending}>
-                  <SelectTrigger id={id("category")}>
+                  <SelectTrigger className="w-full" id={id("category")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {COST_CATEGORIES.map((c) => (
-                      <SelectItem key={c} value={c}>
-                        {labels.categories[c]}
-                      </SelectItem>
-                    ))}
+                    <SelectGroup>
+                      {COST_CATEGORIES.map((c) => (
+                        <SelectItem key={c} value={c}>
+                          {labels.categories[c]}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
                   </SelectContent>
                 </Select>
                 <FieldDescription>{labels.categoryHints[category]}</FieldDescription>
@@ -300,7 +301,7 @@ export function RecurringCostDialog({
                   <FieldError>{amountError}</FieldError>
                 ) : (
                   <FieldDescription aria-live="polite">
-                    {amount.cents !== null ? formatCents(amount.cents) : labels.amountDesc}
+                    {amount.cents !== null ? formatMoneyCents(amount.cents) : labels.amountDesc}
                   </FieldDescription>
                 )}
               </Field>
@@ -328,15 +329,17 @@ export function RecurringCostDialog({
               <Field>
                 <FieldLabel htmlFor={id("frequency")}>{labels.frequency}</FieldLabel>
                 <Select value={frequency} onValueChange={(v) => setFrequency(v as RecurringFrequency)} disabled={pending}>
-                  <SelectTrigger id={id("frequency")}>
+                  <SelectTrigger className="w-full" id={id("frequency")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {RECURRING_FREQUENCIES.map((f) => (
-                      <SelectItem key={f} value={f}>
-                        {labels.frequencies[f]}
-                      </SelectItem>
-                    ))}
+                    <SelectGroup>
+                      {RECURRING_FREQUENCIES.map((f) => (
+                        <SelectItem key={f} value={f}>
+                          {labels.frequencies[f]}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
                   </SelectContent>
                 </Select>
               </Field>
@@ -365,11 +368,11 @@ export function RecurringCostDialog({
                   value={months.map(String)}
                   onValueChange={(v) => setMonths(v.map(Number))}
                   aria-labelledby={id("months-label")}
-                  className="flex flex-wrap justify-start"
+                  className="flex-wrap"
                   disabled={pending}
                 >
                   {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
-                    <ToggleGroupItem key={m} value={String(m)} className="h-8 min-w-12 px-2 capitalize">
+                    <ToggleGroupItem key={m} value={String(m)} className="capitalize">
                       {monthName(m)}
                     </ToggleGroupItem>
                   ))}
@@ -382,42 +385,46 @@ export function RecurringCostDialog({
               <Field>
                 <FieldLabel htmlFor={id("start")}>{labels.start}</FieldLabel>
                 <Select value={start} onValueChange={setStart} disabled={pending}>
-                  <SelectTrigger id={id("start")}>
+                  <SelectTrigger className="w-full" id={id("start")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {monthsList.map((m) => (
-                      <SelectItem key={m} value={m}>
-                        {capFirst(formatMonthLong(m))}
-                      </SelectItem>
-                    ))}
+                    <SelectGroup>
+                      {monthsList.map((m) => (
+                        <SelectItem key={m} value={m}>
+                          {capFirst(formatMonthLong(m))}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
                   </SelectContent>
                 </Select>
               </Field>
               <Field data-invalid={endError ? true : undefined}>
                 <FieldLabel htmlFor={id("end")}>{labels.end}</FieldLabel>
                 <Select value={end ?? NO_END} onValueChange={(v) => setEnd(v === NO_END ? null : v)} disabled={pending}>
-                  <SelectTrigger id={id("end")}>
+                  <SelectTrigger className="w-full" id={id("end")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={NO_END}>{labels.endNone}</SelectItem>
-                    {monthsList.map((m) => (
-                      <SelectItem key={m} value={m}>
-                        {capFirst(formatMonthLong(m))}
-                      </SelectItem>
-                    ))}
+                    <SelectGroup>
+                      <SelectItem value={NO_END}>{labels.endNone}</SelectItem>
+                      {monthsList.map((m) => (
+                        <SelectItem key={m} value={m}>
+                          {capFirst(formatMonthLong(m))}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
                   </SelectContent>
                 </Select>
                 {endError && <FieldError>{endError}</FieldError>}
               </Field>
             </div>
 
-            <Field orientation="horizontal" className="items-center justify-between">
-              <div>
+            <Field orientation="horizontal">
+              <FieldContent>
                 <FieldLabel htmlFor={id("active")}>{labels.active}</FieldLabel>
                 <FieldDescription>{labels.activeDesc}</FieldDescription>
-              </div>
+              </FieldContent>
               <Switch id={id("active")} checked={active} onCheckedChange={setActive} disabled={pending} />
             </Field>
 
@@ -437,7 +444,7 @@ export function RecurringCostDialog({
         </form>
 
         <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={pending}>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>
             {labels.cancel}
           </Button>
           <Button type="submit" form="finance-cost-form" disabled={pending}>

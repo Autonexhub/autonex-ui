@@ -1,57 +1,58 @@
 import type { ReactNode } from "react"
-import { Bird, CaretRight, Megaphone, Sidebar as SidebarGlyph } from "@phosphor-icons/react"
+import { BirdIcon } from "@phosphor-icons/react"
+import { defaultRenderLink, type RenderLink } from "../../lib/render-link"
 import { cn } from "../../lib/utils"
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "../ui/breadcrumb"
 import { Button } from "../ui/button"
-import { defaultRenderLink, type SidebarLinkRenderer } from "./sidebar-nav-item"
+import { Separator } from "../ui/separator"
+import { SidebarInset, SidebarProvider, SidebarTrigger, useSidebar } from "../ui/sidebar"
 
 export interface AppShellLabels {
-  /** aria-label del botón que pliega/abre la sidebar. */
   toggleSidebar: string
-  feedback: string
   assistant: string
 }
 
 export const DEFAULT_APP_SHELL_LABELS: AppShellLabels = {
-  toggleSidebar: "Alternar sidebar",
-  feedback: "Comentarios",
+  toggleSidebar: "Mostrar u ocultar el menú",
   assistant: "Rambo IA",
 }
 
 export interface AppShellProps {
-  /** Contenido de la página (scrollea dentro de la tarjeta). */
+  /** La página. Se desplaza dentro de su tarjeta. */
   children: ReactNode
-  /** Rail de reinos (`RealmRail`), posicionado por quien lo monta (`fixed`). */
-  rail?: ReactNode
-  /** Tarjeta de módulos (`SidebarShell`). */
+  /** Las dos barras (`AppSidebar`). */
   sidebar?: ReactNode
-  /** Panel derecho del asistente; se pinta dentro de un contenedor fijo de 400px cuando `assistantPanelOpen`. */
+  /** Rambo (`AssistantSidePanel`), a la derecha. En el móvil no sale. */
   assistantPanel?: ReactNode
-  /** Dentro de la tarjeta de contenido, tras el scroll (p. ej. panel de Comentarios). */
+  /** Dentro de la tarjeta de la página, por encima (p. ej. el panel de Comentarios). */
   cardOverlay?: ReactNode
-  /** Fuera de la tarjeta: paleta de comandos, diálogos… */
+  /** Fuera de la tarjeta: buscador, ventanas… */
   overlays?: ReactNode
 
-  isMobile?: boolean
-  /** Tarjeta de módulos plegada. */
-  collapsed?: boolean
-  /** Rail fijado (208px). */
-  railPinned?: boolean
-  /** Barra de suplantación arriba (40px). */
+  /** La segunda barra está abierta. Sin esto, lo lleva `AppShell`. */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  /** Hay una barra de aviso de 40 px arriba («Estás viendo como…»). */
   impersonating?: boolean
-  onToggleSidebar?: () => void
 
-  /** Primer segmento de la miga (reino o contexto). */
-  sectionLabel?: string
+  /** La miga: la sección, la página y, en una ficha, su nombre. La sección puede ser un selector, como el de agente. */
+  sectionLabel?: ReactNode
   pageLabel?: string
-  /** Enlace de la lista de la sección: con `entityLabel`, `pageLabel` se vuelve enlace. */
+  /** La lista a la que se vuelve desde una ficha. */
   pageHref?: string
-  /** Tercer segmento (fichas de detalle). */
   entityLabel?: string
-  renderLink?: SidebarLinkRenderer
+  renderLink?: RenderLink
 
-  /** Botón "Comentarios" de la cabecera; sin callback no se pinta. */
-  onFeedback?: () => void
-  /** Botón lila del asistente. */
+  /** A la derecha de la cabecera, antes de Rambo: buscar, probar, publicar. */
+  actions?: ReactNode
+  /** Botón de Rambo. Con el panel abierto no sale: se cierra desde el propio panel. */
   showAssistantButton?: boolean
   assistantPanelOpen?: boolean
   onAssistantClick?: () => void
@@ -60,32 +61,38 @@ export interface AppShellProps {
   className?: string
 }
 
+/** Abre la segunda barra. En escritorio solo sale si está plegada, y si la sección tiene una. */
+function OpenPages({ label }: { label: string }) {
+  const { isMobile, open } = useSidebar()
+  if (open && !isMobile) return null
+  return (
+    <SidebarTrigger
+      className="-ml-1 md:hidden md:group-has-data-pages/sidebar-wrapper:inline-flex"
+      aria-label={label}
+      title={label}
+    />
+  )
+}
+
 /**
- * Chasis inset del panel (decisión Bruno 03/09 + reinos 29/10): lienzo gris
- * `bg-sidebar` bajo toda la superficie; rail y tarjeta de módulos fijos a la
- * izquierda; el contenido de la página es una tarjeta blanca flotante con la
- * cabecera dentro (`[trigger] Reino › Página › Entidad · Comentarios · Rambo IA`);
- * panel del asistente opcional a la derecha. Presentacional: no conoce el
- * router, la sesión ni los contextos; solo recibe slots, flags y etiquetas.
+ * El armazón de la app, sobre el `Sidebar` original: las dos barras y Rambo se apoyan en el gris, y la página es la única
+ * tarjeta blanca, con la miga y sus acciones arriba. No sabe de rutas ni de permisos.
  */
 export function AppShell({
   children,
-  rail,
   sidebar,
   assistantPanel,
   cardOverlay,
   overlays,
-  isMobile = false,
-  collapsed = false,
-  railPinned = false,
+  open,
+  onOpenChange,
   impersonating = false,
-  onToggleSidebar,
   sectionLabel,
   pageLabel,
   pageHref,
   entityLabel,
   renderLink = defaultRenderLink,
-  onFeedback,
+  actions,
   showAssistantButton = false,
   assistantPanelOpen = false,
   onAssistantClick,
@@ -94,115 +101,67 @@ export function AppShell({
 }: AppShellProps) {
   const l = { ...DEFAULT_APP_SHELL_LABELS, ...labels }
   const showPanel = assistantPanelOpen && !!assistantPanel
+  // En una pantalla estrecha solo cabe un tramo: el último o, si la sección es un selector (el agente), ese.
+  const wide = "hidden @xl/header:block"
+  const pickable = !!sectionLabel && typeof sectionLabel !== "string"
+  const here = entityLabel ?? pageLabel ?? sectionLabel
 
   return (
-    // Chasis inset (decisión Bruno 03/09): lienzo gris `bg-sidebar` bajo toda la
-    // superficie; la sidebar va sin borde derecho y el contenido de la página es
-    // una tarjeta blanca flotante con la cabecera dentro. El aire de la tarjeta
-    // es 8px arriba/derecha/abajo; a la izquierda 0 porque el p-2 de la propia
-    // sidebar ya lo da.
-    <div className={cn("h-screen bg-sidebar overflow-hidden", impersonating && "pt-10", className)}>
-      {rail}
+    <SidebarProvider
+      open={open}
+      onOpenChange={onOpenChange}
+      className={cn("h-svh overflow-hidden bg-sidebar", impersonating && "pt-10", className)}
+    >
       {sidebar}
-      <main
-        className={cn(
-          "h-full pt-2 pb-2 transition-all duration-300 ease-out",
-          // Panel de Rambo: 400px + 8px de aire a cada lado.
-          showPanel ? "pr-[416px]" : "pr-2",
-          // Rail de reinos (48px, o 208px fijado) + tarjeta de módulos
-          // (240px + 8px de aire); plegada, la tarjeta desaparece.
-          isMobile
-            ? "pl-2"
-            : railPinned
-              ? collapsed
-                ? "pl-[208px]"
-                : "pl-[456px]"
-              : collapsed
-                ? "pl-[48px]"
-                : "pl-[296px]",
-        )}
-      >
-        {/* Tarjeta de contenido: scroll ÚNICO dentro (el documento nunca
-            scrollea). Las páginas de altura completa usan `h-full`/flex sobre
-            el contenedor de scroll, nunca `calc(100vh-…)`. Es además el host de
-            los paneles laterales flotantes (Sheet variante no modal): ancla
-            `relative` que engloba cabecera + área de scroll. */}
-        <div
-          className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-background shadow-elev"
-          data-shell-panel-host
-        >
-          <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-3">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onToggleSidebar}
-              className="h-8 w-8 shrink-0 -ml-1 text-muted-foreground"
-              aria-label={l.toggleSidebar}
-            >
-              <SidebarGlyph className="h-4 w-4" />
+      <SidebarInset data-shell-panel-host="" className="m-2 min-w-0 overflow-hidden rounded-2xl ring-1 ring-sidebar-border md:ml-0">
+        <header className="@container/header flex h-12 shrink-0 items-center gap-2 border-b px-4">
+          <OpenPages label={l.toggleSidebar} />
+          <Breadcrumb className="min-w-0 flex-1">
+            <BreadcrumbList className="flex-nowrap">
+              {sectionLabel && here !== sectionLabel && (
+                <>
+                  <BreadcrumbItem className={cn("shrink-0", pickable ? "-mx-2" : wide)}>{sectionLabel}</BreadcrumbItem>
+                  <BreadcrumbSeparator className={wide} />
+                </>
+              )}
+              {pageLabel && entityLabel && (
+                <>
+                  <BreadcrumbItem className="shrink-0">
+                    {pageHref ? (
+                      <BreadcrumbLink asChild>
+                        {renderLink({ href: pageHref, className: "", children: pageLabel })}
+                      </BreadcrumbLink>
+                    ) : (
+                      pageLabel
+                    )}
+                  </BreadcrumbItem>
+                  <BreadcrumbSeparator />
+                </>
+              )}
+              {here && (
+                <BreadcrumbItem className={cn("min-w-0", pickable && !entityLabel && wide)}>
+                  <BreadcrumbPage className="truncate">{here}</BreadcrumbPage>
+                </BreadcrumbItem>
+              )}
+            </BreadcrumbList>
+          </Breadcrumb>
+          {actions}
+          {showAssistantButton && !showPanel && (
+            <Button variant="outline" size="sm" onClick={onAssistantClick}>
+              <BirdIcon data-icon="inline-start" className="text-ai" />
+              {l.assistant}
             </Button>
-            {sectionLabel && <span className="shrink-0 text-sm text-muted-foreground">{sectionLabel}</span>}
-            {pageLabel && (
-              <>
-                {sectionLabel && <CaretRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />}
-                {entityLabel && pageHref ? (
-                  renderLink({
-                    href: pageHref,
-                    className: "truncate text-sm text-muted-foreground transition-colors hover:text-foreground",
-                    children: pageLabel,
-                  })
-                ) : (
-                  <span className="truncate text-sm text-foreground">{pageLabel}</span>
-                )}
-              </>
-            )}
-            {pageLabel && entityLabel && (
-              <>
-                <CaretRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />
-                <span className="truncate text-sm text-foreground">{entityLabel}</span>
-              </>
-            )}
-            {/* Comentarios: vive en la cabecera del chasis, así que sale en todos los módulos. */}
-            {onFeedback && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={onFeedback}
-                className="ml-auto shrink-0 text-brand hover:bg-brand-soft hover:text-brand"
-              >
-                <Megaphone className="h-4 w-4" />
-                {l.feedback}
-              </Button>
-            )}
-            {showAssistantButton && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={onAssistantClick}
-                aria-pressed={showPanel}
-                // Lila de IA (token --ai) con su fondo suave: es la puerta al agente y
-                // tiene que destacar sobre Comentarios. Igual abierto que cerrado: el
-                // propio panel ya dice que está abierto.
-                className={cn(
-                  "shrink-0 bg-ai-soft text-ai hover:bg-ai-soft hover:text-ai hover:brightness-95",
-                  !onFeedback && "ml-auto",
-                )}
-              >
-                <Bird className="h-4 w-4" />
-                {l.assistant}
-              </Button>
-            )}
-          </header>
-          <div className="flex-1 min-h-0 overflow-y-auto">{children}</div>
-          {cardOverlay}
-        </div>
-      </main>
+          )}
+        </header>
+        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+        {cardOverlay}
+      </SidebarInset>
       {showPanel && (
-        <div className={cn("fixed right-2 z-30 w-[400px]", impersonating ? "top-12 bottom-2" : "top-2 bottom-2")}>
+        <div className="hidden w-96 shrink-0 animate-in duration-200 fade-in slide-in-from-right-4 md:block">
           {assistantPanel}
         </div>
       )}
       {overlays}
-    </div>
+    </SidebarProvider>
   )
 }

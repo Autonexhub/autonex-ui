@@ -1,5 +1,174 @@
 # @autonexhub/react
 
+## 12.0.0
+
+### Major Changes
+
+Los componentes base son los de [shadcn/ui](https://ui.shadcn.com) (estilo Luma) tal cual, con Tailwind 4 y React 19. [SHADCN.md](https://github.com/autonexhub/autonex-ui/blob/main/packages/react/SHADCN.md) dice cuáles son idénticos y qué cambia en los demás. Lo nuestro se ha rehecho con ellos, y donde dos piezas hacían lo mismo queda una. En Storybook, el menú va por uso y lo que se parece está en la misma página.
+
+#### Para actualizar una aplicación
+
+1. Subir a React 19 y Tailwind 4 y, si la aplicación los usa por su cuenta, a `sonner` 2 y `react-day-picker` 10. La librería ya no trae `recharts`.
+2. Cambiar `tailwind.preset` por `@import "@autonexhub/tokens/theme.css"`.
+3. Llamar a `setLocale("es-ES")` al arrancar. Las cifras, las fechas y los calendarios lo siguen: sobran los `locale` sueltos.
+4. Cambiar lo que sale, con las tablas de abajo. Lo que falte lo dice TypeScript.
+5. Repasar lo que cambia sin que TypeScript avise.
+
+#### Sale
+
+| Sale | En su lugar |
+|------|-------------|
+| `StatusDot` | `Badge` |
+| `AutonexScore` | `ScoreBadge` con `scale={5}` |
+| `EmptyState`, `ChartEmptyState`, `KanbanEmpty` | `Empty` |
+| `SearchSelect`, y `Combobox` con `options` y `trigger` | `PropSelect` con `size="field"`. `Combobox` es ahora el original, por piezas |
+| `Form`, `FormField`, `FormItem`, `FormLabel`, `FormControl`, `FormDescription`, `FormMessage` | `Field` |
+| `ColumnsButton`, `useColumnPrefs` | `ColumnManager` |
+| `KpiTile`, `KpiStrip`, `FinanceStat`, `FinanceStatStrip`, `AgingFigures` | `StatCard` y `StatCardGrid` |
+| `KpiStripSkeleton`, `FormSkeleton`, `CareersPositionsSkeleton` | `StatCardGridSkeleton`, `Skeleton`, `TableSkeleton` |
+| `VoiceHourlyChart`, `ChannelStackedHourlyChart` | `HourlyChart` |
+| `ChartFrame`, `LegendRow`, `TooltipBox`, `EndLabel`, `barShape`, `PanelChartTooltip`, `CHART_AXIS` y las demás `CHART_…` | `AreaChart`, `BarChart`, `DonutChart`, `HeatmapChart` o `EChart` |
+| `chartColors`, `constructCategoryColors`, `getColorClassName`, `getYAxisDomain`, `sparklineSegments` | `CHART_COLORS`. Lo demás ya lo hace cada gráfica |
+| `DocumentAttachmentCard` | `Attachment` |
+| `WhatsAppIcon` | `WhatsappLogoIcon` de `@phosphor-icons/react` |
+| `FileContextMenu` | Va dentro de `FileCard` |
+| `ThemeToggle` | Va dentro de `UserMenu` |
+| `ContextDropdown` | `DropdownMenu` |
+| `RealmRail`, `RailEntry`, `SidebarShell` | `AppSidebar`: las secciones en `sections` y `footerSections`, y las páginas de la abierta como `children` |
+| `SidebarSectionLabel` | `SidebarGroupLabel` |
+| `SidebarBookmarksDialog` | Va dentro de `SidebarBookmarksItem` |
+| `sidebarItemBase` y las demás clases sueltas, `RAIL_WIDTH`, `useSidebarArmed` | El `Sidebar` original |
+| `SidebarLinkRenderer`, `FinanceRenderLink` | `RenderLink` |
+| `setFinanceLocale`, `getFinanceLocale`, `DEFAULT_EXTRAS_LOCALE` | `setLocale`, `getLocale` |
+| `formatCents`, `formatBp`, `formatMonthShort` y las demás de Finanzas | `formatMoney`, `formatMoneyCents`, `formatNumber`, `formatPercent`, `formatDate`, `formatDay` |
+| `AssistantMessage`, `AssistantThread`, `AssistantThinking`, `AssistantVoiceBar`, `useWordReveal`, `useReducedMotion` | Van dentro de `AssistantChat` |
+| `HoverCard` | `Popover`; para una aclaración corta, `Tooltip` |
+| `Menubar`, `NavigationMenu` | `DropdownMenu` en un botón, y la navegación en `Sidebar` |
+| `Drawer` | `Sheet` |
+| `Carousel`, `AspectRatio`, `InputOTP` | Nada: no se usaban. Para la proporción, `aspect-video` o `aspect-square` |
+| `ChartContainer`, `ChartTooltip`, `ChartLegend` y las demás de `chart` | `AreaChart`, `BarChart`, `DonutChart` o `EChart` |
+| `ConversationOutcomeChart`, `DailyStatsChart` | `AreaChart` o `BarChart` con `series`, dentro de una `Card` |
+| `EmailTimingChart` | `BarChart` |
+| `LanguageDistributionChart` | `DonutChart` |
+| `SectionHeader` | `CardHeader`, con `CardTitle`, `CardDescription` y `CardAction` |
+| `LocationFilter`, `LocationFilterSection`, `DEFAULT_LOCATION_FILTER_LABELS` | `FilterPopover`. `parseLocationFilter` y las demás funciones siguen |
+| `FamilySelect` | `PropSelect` con `size="field"` y `create` |
+| `tabsListVariants` | Nada: `Tabs` tiene una sola forma |
+| `MarginTable`, `MarginCharts` y las demás de márgenes, `VatAccountCard` | Nada: no se usaban |
+| `visiblePeriods`, `cashBridge`, `nextMilestone`, `effectiveCompare` y otras cuentas de Finanzas | Nada: eran de dentro de las gráficas y tablas de antes |
+
+#### Cambian de props
+
+| Componente | Qué cambia |
+|------------|------------|
+| `Button` | Fuera `brand`, `success` y `chip` |
+| `Badge` | Fuera `destructive-solid`, `success-solid` y `warning-solid` |
+| `Alert` | Fuera `quiet-destructive`, `quiet-warning` y `quiet-success`: las normales ya son de color suave |
+| `Bubble` | Fuera `brand` |
+| `CommandDialog` | Ya no trae `Command`: va dentro, con su `shouldFilter` |
+| `SheetContent` | `hideCloseButton` → `showCloseButton`. Fuera `variant`: queda `inline`, con dos anchos (`size`) |
+| `Calendar` | Las props son las de `react-day-picker` 10: `initialFocus` → `autoFocus`, `fromMonth` → `startMonth`, `toMonth` → `endMonth` |
+| `AreaChart`, `BarChart` | `series` (`key`, `label` y `color`) en lugar de `categories` y `colors`. `label` es obligatoria: la lee el lector de pantalla |
+| `Sparkline` | `stroke` → `color`. Fuera `strokeWidth`, `min` y `max` |
+| `StatCard` | `delta` es `{ text, good }`, y la unidad va en `value` |
+| `AppShell` | `open` y `onOpenChange` en lugar de `isMobile`, `collapsed`, `railPinned` y `onToggleSidebar`. `rail` y `sidebar` son ahora `sidebar`, con `AppSidebar`. Los botones de la cabecera van en `actions`. `onFeedback` pasa a `UserMenu` |
+| `SidebarNavItem`, `SidebarBookmarksItem`, `QuotaCard`, `WorkspaceSwitcher`, `UserMenu` | Fuera `collapsed` y lo que dependía de él: lo sabe la barra |
+| `UserMenu`, `WorkspaceSwitcher` | `UserMenu` lleva `onFeedback`. `WorkspaceSwitcher` es el logo del cliente, va en `workspace` de `AppSidebar` y admite `actions` al pie de la lista |
+| `ChannelBadge`, `ScoreBadge`, `GateBadge`, `PersonAvatar` | Fuera `size` |
+| `BillingStatusBadge` | Seis estados. Fuera `variant`, y el motivo sale con `detail` |
+| `MandateStatus` | `layout` → `detail` |
+| `RapVerdictBadge` | Tres estados. `labels` es `{ states, details }` |
+| `ServiceReviewBadges` | Un solo «Por revisar» con el motivo al lado. Fuera `max` |
+| `PropSelect`, `PrioritySelect` | `trigger` es un elemento, por ejemplo un `Button`. Fuera `searchPlaceholder` en `PrioritySelect` |
+| `Tabs` | `TabsList` ya no tiene `variant` |
+| `FilterBar` | Fuera `columns`, `visibleColumns` y `labels.columns`: las columnas van con `ColumnManager` en `rightSlot`. En las fechas, fuera `this_week` y `last_week` |
+| `DateRangeFilter` | `labels.presets` usa los periodos de `DATE_PRESETS`: `today`, `yesterday`, `last_7d`, `last_30d`, `this_month`, `last_month`, `last_12m` y `this_year` |
+| `KanbanBoard` | Fuera `fadeEdges` y `fadeWidth` |
+| `InvoiceBreakdown` | Fuera `compact` |
+| `PairedBarsChart` | Fuera `barSize` y `band` |
+| `TimeGrid` | `itemStyle` → `itemColor`: el color es una barra dentro del bloque, no su borde |
+| `ToolCallTimeline` | `detailLabel`, `inputLabel` y `outputLabel` van en `labels` |
+
+#### Cambia sin que TypeScript avise
+
+- `Select`: las opciones van dentro de `SelectGroup`; sueltas, salen pegadas al borde de la lista. El campo mide lo que su texto (en un formulario, `className="w-full"`) y la lista se abre encima de él. Para abrirla debajo, `position="popper"`.
+- `Card` deja 24 px arriba, abajo y entre sus hijos. Lo que iba suelto dentro va en `CardContent`; una tabla, en `TableCard`.
+- `SheetContent` no trae relleno: lo llevan `SheetHeader` y `SheetFooter`, y el cuerpo lo pone con `px-6`.
+- `SheetContent` con `inline` mide 440 px, o 560 con `size="lg"`, y en el móvil ocupa toda la pantalla. Se amplía hasta 960 px con un botón o arrastrando su borde, y recuerda el último ancho. Antes, el 58 % de la página. Quita los anchos puestos con `className`. Su cabecera y su pie llevan una línea, y los botones van a la derecha.
+- `Dialog` mide 448 px, no tiene alto máximo ni se desplaza solo. Para uno largo, el ejemplo «Contenido largo» de Storybook.
+- `PopoverContent` separa sus hijos 16 px.
+- `DropdownMenuContent` mide lo que su botón, y 192 px como poco. Con textos largos, `className="w-56"`.
+- `Tabs` sale con fondo gris, también en lo alto de una página.
+- Botones y buscador miden 36 px, como los campos. Antes, 40.
+- `AssistantSidePanel` ya no es una tarjeta: se apoya en el gris de la barra. Con él abierto, `AppShell` esconde el botón de Rambo.
+- `AppShell` pone la única tarjeta blanca, la de la página. La segunda barra plegada se abre con el botón de la cabecera.
+- `Avatar` mide 32 px. Antes, 40, que ahora es `size="lg"`.
+- `Label` va en tinta y a 14 px. Antes, gris y a 12.
+- `FilterBar` enseña un filtro y guarda el resto en «Más filtros» (`inlineLimit`). Orden y agrupar van en «Vista». Ya no trae margen debajo.
+- `Toaster` pinta los avisos como `Alert`: enteros de color suave, sin borde y con sus esquinas.
+- `Toaster` coge el tema de `next-themes`. Sin su `ThemeProvider` sigue al ordenador, no a la aplicación: pásale `theme`.
+- En `DateRangeFilter` ningún periodo pasa de hoy: «Este año» llegaba a fin de año.
+- `FilterPopover` con `showValue` nombra dos opciones y «y N más», sin el número. Antes, todas.
+- `SeverityBadge` lleva el dibujo de `PriorityIcon`.
+- En `TimeGrid` la letra es de 12 px y cada minuto mide 1,3 px (antes, 1,1): la rejilla es más alta. Los bloques van sin sombra.
+- `TopicsBubbleChart` no escribe nombres por debajo de 12 px: los que no caben salen al acercar o al pasar por encima.
+- Los colores de las gráficas son otros y van en otro orden.
+- En `AssistantChat`, la pregunta nueva se coloca arriba en lugar de bajar siempre al final.
+
+#### Textos de `labels`
+
+| Componente | Fuera | Nuevos |
+|------------|-------|--------|
+| `AgendaExceptions` | | `kind`, `from`, `to` |
+| `AlertsTable` | | `severityHint` |
+| `AppShell` | `feedback` | |
+| `ArrTrajectoryChart` | `milestones` | `chart`, `milestone` |
+| `AssistantChat` | | `copy`, `copied`, `like`, `dislike`, `confirm`, `cancel`, `proposalStatus`, `sources`, `step`, `working`, `worked` |
+| `AssistantChatsPanel` | | `retry`, `options`, `nameAria` |
+| `AssistantSidePanel` | | `copy`, `copied`, `like`, `dislike`, `confirm`, `cancel`, `proposalStatus`, `sources`, `step`, `working`, `worked` |
+| `BillingStatusBadge` | `statuses`, `clientStatuses`, `blocked` | `states`, `details`, `clientDetails` |
+| `Booking…` | `detailsTitle` | `stepOf` |
+| `CashFlowChart` | `lowAnnotation`, `breachWeek`, `breachMonth` | `chart`, `balanceForecast`, `low`, `breach` |
+| `CashOverviewChart` | `cashScenarios` | `chart` |
+| `CashPeriodDetail` | `estimatedShort` | `estimated` |
+| `ConversionFunnelChart` | `title`, `dropoffReason`, `conversionRate`, `dropoffLabel` | `chart`, `count`, `share`, `dropoff`, `reasons`, `total` |
+| `EditableNameTable` | | `editAria` |
+| `FamilyServiceMatrix` | `expand`, `collapse` | |
+| `FileCard` | `preview` | `actions` |
+| `FilterBar` | `groupBy`, `none`, `from`, `to`, `pickDate` | `view`, `group`, `dateOperators` |
+| `FixedCosts` | `byCategory`, `dayN` | `share`, `onDay`, `actionHeader` |
+| `ForecastDrivers` | `overridden`, `editFixed` | `hint`, `edit` |
+| `ForecastTable` | | `mrr`, `ebitda` |
+| `IntegrationStatusBadge` | `unconfigured` | |
+| `LocationMultiSelect` | | `name`, `noResults` |
+| `MandateStatus` | `summary` | `revoked` |
+| `MeetingRecordingCard` | | `done`, `pending` |
+| `PairedBarsChart` | | `chart` |
+| `RapVerdictBadge` | `indeterminate`, `pass`, `fail`, `no_basis` | `states`, `details` |
+| `ReceivablesPanel` | `aging` | `noDueTotal` |
+| `SafeMarkdown` | | `done`, `pending` |
+| `ScenarioCards` | `scenario`, `select` | `perYearIn`, `inMonth` |
+| `ServicePriceMatrix` | `expand`, `collapse` | |
+| `SeverityBadge` | `clean` | |
+| `SidebarNavItem` | | `toggle` |
+| `StatementTable` | `deltaVs` | |
+| `TimeSelect` | `search` | |
+| `TopicsBubbleChart` | | `chart`, `count` |
+| `TranscriptView` | | `list` |
+| `UserMenu` | | `feedback`. `settings` dice «Mi cuenta» |
+| `WorkspaceSwitcher` | `loading` | |
+
+### Minor Changes
+
+- Originales que faltaban: `Attachment`, `CodeBlock`, `Empty`, `Marker`, `Message`, `MessageScroller`, `Spinner` y `Trace`.
+- `ServiceIcon`: el icono de un servicio externo, un cuadrado blanco con su logotipo. Conoce quince. `IntegrationCard`, `IntegrationDetailHeader`, `IntegrationPrompt` y `MeetingRecordingCard` lo llevan con `service`. `GoogleCalendarCard`, `BookingConfirmation` y `SyncButton`, sin tocar nada.
+- `EChart` dibuja cualquier gráfica de ECharts con nuestro tema, en claro y en oscuro. Se descarga al pintar la primera.
+- Rambo IA enseña los pasos que da, pide confirmación antes de cambiar algo y admite opciones y valoraciones: `steps`, `onProposal`, `onOption` y `onFeedback`.
+- Los filtros se usan enteros con el teclado, también los que no llevan buscador: las flechas recorren la lista, e Intro o Espacio eligen.
+- `LocationMultiSelect` admite `id`, para unirlo a su `FieldLabel`.
+- `TableCard`, `TableRowHead`, `RowToggle`, `flushTable`, `useSort`, `sortRows` y `nextSort`, para que todas las tablas sean la misma.
+- `setLocale`, `getLocale`, `formatNumber`, `formatPercent`, `formatDate`, `formatDateRange`, `formatDay`, `formatDuration` y `formatMoneyCents`.
+
 ## 11.10.0
 
 ### Minor Changes

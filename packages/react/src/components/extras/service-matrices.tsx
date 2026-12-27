@@ -1,13 +1,15 @@
 import { memo, useMemo, useState, type ReactNode } from "react"
-import { Buildings, CaretDown, Check, Tag, Warning } from "@phosphor-icons/react"
+import { Buildings, Check, Tag, Warning } from "@phosphor-icons/react"
+import { formatMoney } from "../../lib/format"
+import { cn } from "../../lib/utils"
+import { RowToggle, TableCard, TableRowHead, stickyCell, stickyRow } from "../molecules/table-card"
 import { Badge } from "../ui/badge"
 import { Button } from "../ui/button"
 import { Checkbox } from "../ui/checkbox"
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty"
 import { Input } from "../ui/input"
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
-import { EmptyState } from "../molecules/empty-state"
-import { cn } from "../../lib/utils"
-import { DEFAULT_EXTRAS_LOCALE, formatMoney } from "./format"
+import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from "../ui/popover"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table"
 import {
   cellKey,
   cellOf,
@@ -97,6 +99,22 @@ export function getMatrixGroupIds(services: MatrixService[], families: MatrixFam
   return groupServicesByFamily(services, families).map((f) => f.id)
 }
 
+/** Fila de una familia: su nombre la pliega y no se va al desplazar la tabla. */
+const FamilyHeadRow = ({ name, count, open, onToggle, columns, action }: { name: string; count: number; open: boolean; onToggle: () => void; columns: number; action?: ReactNode }) => (
+  <TableRow className="bg-muted hover:bg-muted has-aria-expanded:bg-muted">
+    <TableHead scope="rowgroup" className={stickyCell}>
+      <div className="flex items-center gap-1">
+        <RowToggle open={open} onClick={onToggle}>
+          {name}
+          <span className="font-normal text-muted-foreground">{count}</span>
+        </RowToggle>
+        {action}
+      </div>
+    </TableHead>
+    <TableCell colSpan={columns} />
+  </TableRow>
+)
+
 // --------------------------------------------------------- FamilyServiceMatrix
 
 type EstadoFamilia = "todos" | "ninguno" | "mezcla"
@@ -104,8 +122,6 @@ type EstadoFamilia = "todos" | "ninguno" | "mezcla"
 export interface FamilyServiceMatrixLabels {
   service: string
   noFamily: string
-  expand: (familyName: string) => string
-  collapse: (familyName: string) => string
   toggleFamily: (familyName: string) => string
   /** aria-label de una celda: "Ahlem presta Sesión de 1 hora". */
   serves: (workerName: string, serviceName: string) => string
@@ -114,8 +130,6 @@ export interface FamilyServiceMatrixLabels {
 export const DEFAULT_FAMILY_SERVICE_MATRIX_LABELS: FamilyServiceMatrixLabels = {
   service: "Servicio",
   noFamily: "Sin familia",
-  expand: (name) => `Desplegar ${name}`,
-  collapse: (name) => `Plegar ${name}`,
   toggleFamily: (name) => `Activar o desactivar toda la familia ${name}`,
   serves: (worker, service) => `${worker} presta ${service}`,
 }
@@ -132,18 +146,21 @@ interface FamilyRowProps {
 
 function FamilyRowImpl({ service, workers, value, defaultEnabled, onChange, serves }: FamilyRowProps) {
   return (
-    <tr className="hover:bg-muted/30">
-      <td className="sticky left-0 z-10 min-w-[280px] border-b border-r border-border bg-background p-2">{service.name}</td>
+    <TableRow className={stickyRow}>
+      <TableRowHead className={cn(stickyCell, "min-w-64")}>
+        <div className="pl-5">{service.name}</div>
+      </TableRowHead>
       {workers.map((w) => (
-        <td key={w.id} className="border-b border-border p-2 text-center">
+        <TableCell key={w.id} className="[&:has([role=checkbox])]:pr-3">
           <Checkbox
+            className="mx-auto"
             checked={value.get(matrixKey(w.id, service.id)) ?? defaultEnabled}
             onCheckedChange={(next) => onChange(w.id, service.id, next === true)}
             aria-label={serves(w.name, service.name)}
           />
-        </td>
+        </TableCell>
       ))}
-    </tr>
+    </TableRow>
   )
 }
 
@@ -190,9 +207,8 @@ export interface FamilyServiceMatrixProps {
 }
 
 /**
- * Grid de servicios (agrupados por familia, colapsable) × trabajadores.
- * Controlado y sin estado propio de datos: solo pinta `value` y avisa mediante
- * `onChange`/`onChangeMany`/`onToggleFamily`. No hace fetch ni guarda copia local.
+ * Quién presta cada servicio: una fila por servicio, agrupados por familia, y una casilla por persona. La casilla de
+ * la familia enciende o apaga todas las suyas. Solo pinta `value` y avisa de cada cambio.
  */
 export function FamilyServiceMatrix({
   workers,
@@ -232,55 +248,38 @@ export function FamilyServiceMatrix({
   }
 
   return (
-    <div className="overflow-auto rounded-lg border border-border">
-      <table className="min-w-max border-collapse text-sm">
-        <thead className="sticky top-0 z-10 bg-background">
-          <tr>
-            <th className="sticky left-0 z-20 min-w-[280px] border-b border-r border-border bg-muted p-2 text-left font-medium">
-              {l.service}
-            </th>
+    <TableCard>
+      <Table>
+        <TableHeader>
+          <TableRow className="bg-card hover:bg-card">
+            <TableHead className={stickyCell}>{l.service}</TableHead>
             {workers.map((w) => (
-              <th key={w.id} className="min-w-[110px] border-b border-border bg-muted p-2 text-center font-medium">
-                <span className="block truncate text-xs">{w.name}</span>
-              </th>
+              <TableHead key={w.id} className="text-center">
+                {w.name}
+              </TableHead>
             ))}
-          </tr>
-        </thead>
-
+          </TableRow>
+        </TableHeader>
         {filas.map((familia) => {
           const estado = estadosFamilia.get(familia.id) ?? "ninguno"
-          const plegada = collapsed.has(familia.id)
-
+          const abierta = !collapsed.has(familia.id)
           return (
-            <tbody key={familia.id}>
-              <tr>
-                <td colSpan={workers.length + 1} className="border-b border-border bg-muted/50 p-2">
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => onToggleFamily(familia.id)}
-                      aria-expanded={!plegada}
-                      aria-label={plegada ? l.expand(familia.name) : l.collapse(familia.name)}
-                      className="inline-flex items-center justify-center rounded-4xl p-0.5 transition-colors hover:bg-muted"
-                    >
-                      <CaretDown className={cn("h-4 w-4 transition-transform duration-200 ease-out", plegada && "-rotate-90")} />
-                    </button>
-                    <Checkbox
-                      className="bg-background"
-                      checked={estado === "todos" ? true : estado === "ninguno" ? false : "indeterminate"}
-                      onCheckedChange={() => alternarFamilia(familia.servicios, estado)}
-                      aria-label={l.toggleFamily(familia.name)}
-                    />
-                    <span className="text-xs font-semibold uppercase tracking-wider">{familia.name}</span>
-                    <span className="text-xs text-muted-foreground">({familia.servicios.length})</span>
-                  </div>
-                </td>
-              </tr>
-
-              {/* Sin `Collapsible` a propósito: su animación va a height: var(--radix-collapsible-content-height),
-                  que solo define el componente de Radix, y envolver <tr> en su <div> rompería la tabla.
-                  El chevron sí anima. */}
-              {!plegada &&
+            <TableBody key={familia.id} className="border-b last:border-b-0">
+              <FamilyHeadRow
+                name={familia.name}
+                count={familia.servicios.length}
+                open={abierta}
+                onToggle={() => onToggleFamily(familia.id)}
+                columns={workers.length}
+                action={
+                  <Checkbox
+                    checked={estado === "todos" ? true : estado === "ninguno" ? false : "indeterminate"}
+                    onCheckedChange={() => alternarFamilia(familia.servicios, estado)}
+                    aria-label={l.toggleFamily(familia.name)}
+                  />
+                }
+              />
+              {abierta &&
                 familia.servicios.map((s) => (
                   <FamilyRow
                     key={s.id}
@@ -292,11 +291,11 @@ export function FamilyServiceMatrix({
                     serves={l.serves}
                   />
                 ))}
-            </tbody>
+            </TableBody>
           )
         })}
-      </table>
-    </div>
+      </Table>
+    </TableCard>
   )
 }
 
@@ -326,8 +325,6 @@ export interface ServicePriceMatrixLabels {
   differentPrices: string
   changePrice: string
   confirm: string
-  expand: (familyName: string) => string
-  collapse: (familyName: string) => string
   noFamily: string
   noLocationsTitle: string
   noLocationsDescription: string
@@ -349,8 +346,6 @@ export const DEFAULT_SERVICE_PRICE_MATRIX_LABELS: ServicePriceMatrixLabels = {
   differentPrices: "Los centros cobran precios distintos en esta tarifa.",
   changePrice: "Cambiar precio",
   confirm: "Es correcto",
-  expand: (name) => `Desplegar ${name}`,
-  collapse: (name) => `Plegar ${name}`,
   noFamily: "Sin familia",
   noLocationsTitle: "Todavía no hay centros",
   noLocationsDescription: "Crea un centro para poder poner precios.",
@@ -363,9 +358,9 @@ interface Column {
   label: string
   locationId: number
   tariffId: number
-  /** Primera tarifa de su centro: lleva la raya que separa un centro del siguiente. */
+  /** Primera de las varias tarifas de su centro: lleva la raya que lo separa del anterior. */
   firstOfLocation: boolean
-  /** "Chamberí · Abonado" (o solo "Chamberí" con una tarifa), para el recuadro de aviso. */
+  /** "Chamberí, Abonado" (o solo "Chamberí" con una tarifa), para el recuadro de aviso. */
   place: string
 }
 
@@ -383,28 +378,25 @@ export interface ServicePriceMatrixProps {
   onEditPrice?: (edit: PriceEdit) => void | Promise<void>
   /** Acción del vacío sin tarifas (ej: ir a la pestaña Tarifas). */
   emptyAction?: ReactNode
-  /** Precios dados por buenos: esas celdas no se marcan en naranja ni en rojo. */
+  /** Precios dados por buenos: esas celdas no avisan. */
   confirmed?: ConfirmedPrices
   /** "Es correcto" en el recuadro de una celda que avisa. */
   onConfirmPrice?: (cell: PriceEdit & { price: number }) => Promise<void>
   labels?: Partial<ServicePriceMatrixLabels>
-  /** Etiqueta BCP-47 para los importes. */
-  locale?: string
 }
 
 interface PriceCellViewProps {
   cell: PriceCell
   currency: string
-  locale: string
   labels: ServicePriceMatrixLabels
   /** El precio se aparta de los demás centros en la misma tarifa. */
   differs: boolean
   /** Alguien lo dio por bueno ("Es correcto") con este precio: no avisa. */
   confirmed: boolean
   label: string
-  /** "Chamberí · Abonado": título del recuadro de aviso. */
+  /** "Chamberí, Abonado": título del recuadro de aviso. */
   place: string
-  /** Lo que cobran los demás centros en esa tarifa, para explicar el aviso naranja. */
+  /** Lo que cobran los demás centros en esa tarifa, para explicar el aviso. */
   usual: number | null
   onCommit?: (price: number | null) => void | Promise<void>
   /** Da por bueno el precio de la celda: sin esto, el aviso solo deja cambiar el precio. */
@@ -414,7 +406,6 @@ interface PriceCellViewProps {
 function PriceCellView({
   cell,
   currency,
-  locale,
   labels: l,
   differs,
   confirmed,
@@ -426,8 +417,7 @@ function PriceCellView({
 }: PriceCellViewProps) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState("")
-  // Una celda que avisa (naranja o roja) no se edita al pulsarla: primero explica el
-  // aviso y deja elegir entre darlo por bueno o cambiar el precio.
+  // Una celda que avisa no se edita al pulsarla: primero dice por qué y deja elegir entre darla por buena o cambiarla.
   const [avisoAbierto, setAvisoAbierto] = useState(false)
   const [confirmando, setConfirmando] = useState(false)
   const gratis = (cell.kind === "precio" || cell.kind === "heredado") && cell.price === 0 && !confirmed
@@ -458,7 +448,7 @@ function PriceCellView({
         inputMode="decimal"
         step="0.05"
         min="0"
-        className="ml-auto h-8 w-24 text-right"
+        className="w-24 text-right"
         value={draft}
         aria-label={label}
         onChange={(e) => setDraft(e.target.value)}
@@ -471,48 +461,48 @@ function PriceCellView({
     )
   }
 
-  const contenido =
-    cell.kind === "precio" || cell.kind === "heredado" ? (
-      <>
-        {gratis && <Warning className="mr-1 inline h-3.5 w-3.5" aria-hidden />}
-        {formatMoney(cell.price ?? 0, currency, locale)}
-      </>
-    ) : cell.kind === "sin-precio" ? (
-      l.noPrice
-    ) : (
-      "—"
-    )
-
-  const boton = (
-    <button
-      type="button"
-      onClick={avisa && onCommit ? () => setAvisoAbierto(true) : empezar}
-      disabled={!onCommit}
-      aria-label={label}
-      title={
-        gratis
-          ? l.zeroTitle
-          : cell.kind === "heredado"
-            ? l.inheritedTitle
-            : cell.kind === "no-se-presta"
-              ? onCommit
-                ? l.notServedEditableTitle
-                : l.notServedTitle
-              : undefined
-      }
-      className={cn(
-        "w-full rounded-md px-2 py-1 text-right tabular-nums transition-colors",
-        onCommit && "hover:bg-muted",
-        (cell.kind === "sin-precio" || cell.kind === "no-se-presta" || cell.kind === "heredado") && "text-muted-foreground",
-        differs && "bg-warning-soft font-medium text-warning hover:bg-warning-soft",
-        gratis && "bg-destructive/10 font-medium text-destructive hover:bg-destructive/10",
-      )}
-    >
-      {contenido}
-    </button>
+  const conPrecio = cell.kind === "precio" || cell.kind === "heredado"
+  const importe = formatMoney(cell.price ?? 0, currency)
+  const contenido = conPrecio ? importe : cell.kind === "sin-precio" ? l.noPrice : "—"
+  const titulo = gratis
+    ? l.zeroTitle
+    : cell.kind === "heredado"
+      ? l.inheritedTitle
+      : cell.kind === "no-se-presta"
+        ? onCommit
+          ? l.notServedEditableTitle
+          : l.notServedTitle
+        : undefined
+  const aspecto = cn(
+    "tabular-nums",
+    cell.kind !== "precio" && "font-normal",
+    cell.kind !== "precio" && !gratis && "text-muted-foreground",
+    differs && "bg-warning-soft text-warning hover:bg-warning-soft hover:text-warning aria-expanded:bg-warning-soft aria-expanded:text-warning",
   )
 
-  if (!avisa || !onCommit) return boton
+  if (!onCommit) {
+    return (
+      <span title={titulo} className={cn(aspecto, "block rounded-4xl px-3 py-1", gratis && "text-destructive")}>
+        {contenido}
+      </span>
+    )
+  }
+
+  const boton = (
+    <Button
+      type="button"
+      variant={gratis ? "destructive" : "ghost"}
+      onClick={avisa ? undefined : empezar}
+      aria-label={`${label}: ${contenido}`}
+      title={titulo}
+      className={cn("w-full justify-end", aspecto)}
+    >
+      {avisa && <Warning data-icon="inline-start" />}
+      {contenido}
+    </Button>
+  )
+
+  if (!avisa) return boton
 
   const confirmar = async () => {
     if (!onConfirm) return
@@ -528,19 +518,15 @@ function PriceCellView({
   return (
     <Popover open={avisoAbierto} onOpenChange={setAvisoAbierto}>
       <PopoverTrigger asChild>{boton}</PopoverTrigger>
-      <PopoverContent align="end" className="w-72 space-y-3 text-sm">
-        <div>
-          <p className="font-medium">
-            {place}: <span className="tabular-nums">{formatMoney(cell.price ?? 0, currency, locale)}</span>
-          </p>
-          <p className="mt-1 text-muted-foreground">
-            {gratis
-              ? l.zeroQuestion
-              : usual !== null
-                ? l.othersCharge(formatMoney(usual, currency, locale))
-                : l.differentPrices}
-          </p>
-        </div>
+      <PopoverContent align="end">
+        <PopoverHeader>
+          <PopoverTitle className="tabular-nums">
+            {place}: {importe}
+          </PopoverTitle>
+          <PopoverDescription>
+            {gratis ? l.zeroQuestion : usual !== null ? l.othersCharge(formatMoney(usual, currency)) : l.differentPrices}
+          </PopoverDescription>
+        </PopoverHeader>
         <div className="flex justify-end gap-2">
           <Button
             size="sm"
@@ -554,7 +540,7 @@ function PriceCellView({
           </Button>
           {onConfirm && (
             <Button size="sm" disabled={confirmando} onClick={() => void confirmar()}>
-              <Check className="mr-1.5 h-4 w-4" />
+              <Check data-icon="inline-start" />
               {l.confirm}
             </Button>
           )}
@@ -571,16 +557,15 @@ interface PriceRowProps {
   defaultTariffId: number | null
   confirmed?: ConfirmedPrices
   labels: ServicePriceMatrixLabels
-  locale: string
   onEditPrice?: (edit: PriceEdit) => void | Promise<void>
   onConfirmPrice?: (cell: PriceEdit & { price: number }) => Promise<void>
 }
 
-function PriceRow({ service, columnas, index, defaultTariffId, confirmed, labels, locale, onEditPrice, onConfirmPrice }: PriceRowProps) {
+function PriceRow({ service, columnas, index, defaultTariffId, confirmed, labels, onEditPrice, onConfirmPrice }: PriceRowProps) {
   const celdas = columnas.map((c) =>
     cellOf(index, service.id, c.locationId, c.tariffId, { basePrice: service.price ?? null, defaultTariffId }),
   )
-  // Naranja: en una misma tarifa, el centro que cobra distinto que la mayoría.
+  // En una misma tarifa, avisa el centro que cobra distinto que la mayoría.
   const marcas = celdas.map(() => false)
   const habituales: Array<number | null> = celdas.map(() => null)
   const porTarifa = new Map<number, number[]>()
@@ -597,21 +582,18 @@ function PriceRow({ service, columnas, index, defaultTariffId, confirmed, labels
   const confirmadas = columnas.map((c, i) => isConfirmed(confirmed, cellKey(service.id, c.locationId, c.tariffId), celdas[i].price))
 
   return (
-    <tr className="hover:bg-muted/30">
-      <td className="sticky left-0 z-10 min-w-[280px] border-b border-r border-border bg-background p-2">
-        <span className={cn(!service.is_active && "text-muted-foreground")}>{service.name}</span>
-        {!service.is_active && (
-          <Badge variant="outline" className="ml-2 text-xs font-normal">
-            {labels.draft}
-          </Badge>
-        )}
-      </td>
+    <TableRow className={stickyRow}>
+      <TableRowHead className={cn(stickyCell, "min-w-64")}>
+        <div className="flex items-center gap-2 pl-5">
+          {service.name}
+          {!service.is_active && <Badge variant="outline">{labels.draft}</Badge>}
+        </div>
+      </TableRowHead>
       {columnas.map((c, i) => (
-        <td key={c.key} className={cn("border-b border-border p-1", c.firstOfLocation && "border-l")}>
+        <TableCell key={c.key} className={cn("p-1 text-right", c.firstOfLocation && "border-l")}>
           <PriceCellView
             cell={celdas[i]}
             currency={service.currency || "EUR"}
-            locale={locale}
             labels={labels}
             differs={marcas[i] && !confirmadas[i]}
             confirmed={confirmadas[i]}
@@ -635,25 +617,19 @@ function PriceRow({ service, columnas, index, defaultTariffId, confirmed, labels
                 : undefined
             }
           />
-        </td>
+        </TableCell>
       ))}
-    </tr>
+    </TableRow>
   )
 }
 
 /**
- * Matriz de precios: servicios (agrupados por familia, plegables) × todos los centros
- * × todas las tarifas, con doble cabecera (centro arriba, tarifas debajo), como la hoja
- * de cálculo de un cliente. No esconde nada: para ver menos se filtran los centros que
- * se pasan en `locations`. Controlada y sin datos propios: no hace fetch, solo pinta
- * `prices` y avisa de cada edición con `onEditPrice`.
+ * Todos los precios de un catálogo: los servicios en filas, agrupados por familia, y cada centro en columnas (una por
+ * tarifa). Pulsar un precio lo edita y `onEditPrice` avisa; sin esa función es de solo lectura.
  *
- * Una celda distingue: un precio propio, un precio heredado en gris (la tarifa no tiene
- * uno propio y cobra el de la tarifa por defecto del centro o el precio base), "Sin
- * precio" (se presta pero ninguna capa tiene precio) y "—" (no se presta en ese centro).
- * En naranja, el centro que cobra distinto que los demás en la misma tarifa; en rojo, 0 €.
- * Pulsar una de esas celdas abre un recuadro que explica el aviso y deja elegir entre
- * "Es correcto" (deja de avisar mientras el precio siga igual) y "Cambiar precio".
+ * Un precio en gris es heredado: la tarifa no tiene uno propio. «Sin precio» se presta pero ninguna tarifa lo tiene, y
+ * «—» es que no se presta en ese centro. Con el triángulo avisan los 0 € y el centro que cobra distinto que los demás
+ * en la misma tarifa: al pulsarlos se dice por qué y se elige entre «Es correcto» y «Cambiar precio».
  */
 export function ServicePriceMatrix({
   services,
@@ -668,7 +644,6 @@ export function ServicePriceMatrix({
   confirmed,
   onConfirmPrice,
   labels,
-  locale = DEFAULT_EXTRAS_LOCALE,
 }: ServicePriceMatrixProps) {
   const l = useMemo(() => ({ ...DEFAULT_SERVICE_PRICE_MATRIX_LABELS, ...labels }), [labels])
   const index = useMemo(() => indexPrices(prices), [prices])
@@ -684,97 +659,58 @@ export function ServicePriceMatrix({
           label: variasTarifas ? `${loc.name}, ${t.name}` : loc.name,
           locationId: loc.id,
           tariffId: t.id,
-          firstOfLocation: j === 0,
-          place: variasTarifas ? `${loc.name} · ${t.name}` : loc.name,
+          firstOfLocation: variasTarifas && j === 0,
+          place: variasTarifas ? `${loc.name}, ${t.name}` : loc.name,
         })),
       ),
     [locations, tariffs, variasTarifas],
   )
 
   if (locations.length === 0 || tariffs.length === 0) {
+    const noLocations = locations.length === 0
     return (
-      <div className="overflow-hidden rounded-xl border bg-card shadow-elev">
-        {locations.length === 0 ? (
-          <EmptyState
-            icon={<Buildings className="h-8 w-8" />}
-            title={l.noLocationsTitle}
-            description={l.noLocationsDescription}
-          />
-        ) : (
-          <EmptyState
-            icon={<Tag className="h-8 w-8" />}
-            title={l.noTariffsTitle}
-            description={l.noTariffsDescription}
-            action={emptyAction}
-          />
-        )}
-      </div>
+      <Empty className="border">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">{noLocations ? <Buildings /> : <Tag />}</EmptyMedia>
+          <EmptyTitle>{noLocations ? l.noLocationsTitle : l.noTariffsTitle}</EmptyTitle>
+          <EmptyDescription>{noLocations ? l.noLocationsDescription : l.noTariffsDescription}</EmptyDescription>
+        </EmptyHeader>
+        {!noLocations && emptyAction && <EmptyContent>{emptyAction}</EmptyContent>}
+      </Empty>
     )
   }
 
-  const celdaCabecera = "border-b border-border bg-muted p-2 font-medium"
-
   return (
-    <div className="overflow-auto rounded-xl border bg-card shadow-elev">
-      <table className="w-full min-w-max border-collapse text-sm">
-        <thead className="sticky top-0 z-10 bg-background">
-          <tr>
-            <th
-              rowSpan={variasTarifas ? 2 : 1}
-              className={cn(celdaCabecera, "sticky left-0 z-20 min-w-[280px] border-r text-left")}
-            >
+    <TableCard>
+      <Table>
+        <TableHeader>
+          <TableRow className="bg-card hover:bg-card">
+            <TableHead rowSpan={variasTarifas ? 2 : 1} className={stickyCell}>
               {l.service}
-            </th>
+            </TableHead>
             {locations.map((loc) => (
-              <th
-                key={loc.id}
-                colSpan={tariffs.length}
-                className={cn(celdaCabecera, "border-l", variasTarifas ? "text-center font-semibold" : "min-w-[110px] text-right")}
-              >
+              <TableHead key={loc.id} colSpan={tariffs.length} className={variasTarifas ? "border-l text-center" : "text-right"}>
                 {loc.name}
-              </th>
+              </TableHead>
             ))}
-          </tr>
+          </TableRow>
           {variasTarifas && (
-            <tr>
+            <TableRow className="hover:bg-transparent">
               {columnas.map((c) => (
-                <th
-                  key={c.key}
-                  className={cn(
-                    celdaCabecera,
-                    "min-w-[110px] text-right text-xs font-normal text-muted-foreground",
-                    c.firstOfLocation && "border-l",
-                  )}
-                >
+                // La primera columna es la del servicio, que ocupa las dos filas.
+                <TableHead key={c.key} className={cn("pl-3! text-right font-normal text-muted-foreground", c.firstOfLocation && "border-l")}>
                   {tariffs.find((t) => t.id === c.tariffId)?.name}
-                </th>
+                </TableHead>
               ))}
-            </tr>
+            </TableRow>
           )}
-        </thead>
-
+        </TableHeader>
         {grupos.map((grupo) => {
-          const plegada = collapsed.has(grupo.id)
+          const abierta = !collapsed.has(grupo.id)
           return (
-            <tbody key={grupo.id}>
-              <tr>
-                <td colSpan={columnas.length + 1} className="border-b border-border bg-muted/50 p-2">
-                  <div className="sticky left-2 inline-flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => onToggleFamily(grupo.id)}
-                      aria-expanded={!plegada}
-                      aria-label={plegada ? l.expand(grupo.name) : l.collapse(grupo.name)}
-                      className="inline-flex items-center justify-center rounded-4xl p-0.5 transition-colors hover:bg-muted"
-                    >
-                      <CaretDown className={cn("h-4 w-4 transition-transform duration-200 ease-out", plegada && "-rotate-90")} />
-                    </button>
-                    <span className="text-xs font-semibold uppercase tracking-wider">{grupo.name}</span>
-                    <span className="text-xs text-muted-foreground">({grupo.servicios.length})</span>
-                  </div>
-                </td>
-              </tr>
-              {!plegada &&
+            <TableBody key={grupo.id} className="border-b last:border-b-0">
+              <FamilyHeadRow name={grupo.name} count={grupo.servicios.length} open={abierta} onToggle={() => onToggleFamily(grupo.id)} columns={columnas.length} />
+              {abierta &&
                 grupo.servicios.map((s) => (
                   <PriceRow
                     key={s.id}
@@ -784,15 +720,14 @@ export function ServicePriceMatrix({
                     defaultTariffId={defaultTariffId}
                     confirmed={confirmed}
                     labels={l}
-                    locale={locale}
                     onEditPrice={onEditPrice}
                     onConfirmPrice={onConfirmPrice}
                   />
                 ))}
-            </tbody>
+            </TableBody>
           )
         })}
-      </table>
-    </div>
+      </Table>
+    </TableCard>
   )
 }
