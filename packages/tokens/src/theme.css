@@ -125,7 +125,8 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    /* Sin `antialiased`, un Mac engorda la letra y un 500 parece negrita. La web de shadcn/ui también lo lleva. */
+    @apply bg-background text-foreground antialiased;
   }
   /* Quien pide menos movimiento en su sistema no ve animaciones: ni las de shadcn ni las nuestras. */
   @media (prefers-reduced-motion: reduce) {

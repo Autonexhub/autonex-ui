@@ -21,6 +21,14 @@
   color: var(--foreground);
 }
 
+/* Los títulos de la documentación, con los pesos de la norma: Storybook los pone en 700. */
+.sbdocs-content h1 {
+  font-weight: 600;
+}
+.sbdocs-content :is(h2, h3, h4, th):not(.sb-unstyled *, .docs-story *) {
+  font-weight: 500;
+}
+
 /* En las normas: los números de una lista, que Tailwind quita, y en el móvil una tabla se desplaza sola. */
 .sbdocs-content > ol {
   list-style: decimal;

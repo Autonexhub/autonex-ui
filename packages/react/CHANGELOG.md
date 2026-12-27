@@ -1,5 +1,11 @@
 # @autonexhub/react
 
+## 12.0.1
+
+### Patch Changes
+
+- Mismos componentes. Va con `@autonexhub/tokens` 12.0.1, que suaviza la letra en Mac.
+
 ## 12.0.0
 
 ### Major Changes
