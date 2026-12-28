@@ -54,7 +54,7 @@ export interface AssistantChatsPanelLabels {
 
 export const DEFAULT_ASSISTANT_CHATS_PANEL_LABELS: AssistantChatsPanelLabels = {
   title: "Chats",
-  privacy: "Los ve todo tu equipo y se eliminan a los 30 días.",
+  privacy: "Los ve tu equipo y se eliminan a los 30 días.",
   searchPlaceholder: "Buscar en los chats…",
   newChat: "Nueva conversación",
   error: "No se han podido cargar los chats",
