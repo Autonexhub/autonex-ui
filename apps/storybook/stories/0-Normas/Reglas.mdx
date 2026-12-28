@@ -83,6 +83,7 @@ Una etiqueta (`Badge`) dice en qué punto está algo. El motivo va al lado o deb
 ## Listados
 
 - `FilterBar` y `ResponsiveList`, como en «Estructura/ListPage». `FilterBar` lleva buscador, así que tiene su línea, encima de la lista. Las columnas se eligen con `ColumnManager`, a la derecha de los filtros. En el móvil, cada fila pasa a ser una ficha.
+- Para filtrar por cualquier dato, «Añadir filtro»: una condición («Ciudad: contiene Madrid») que deja su píldora con las demás (`conditionFields` en `FilterBar`). Quién entra solo en una lista o en una campaña se decide con las mismas, en `ConditionGroups`.
 - La primera columna es el nombre, con el detalle debajo en gris. Las cifras, a la derecha y con `tabular-nums`.
 - La fila elegida o abierta va en `bg-muted`.
 - Si llega por páginas, `ListPagination` debajo.

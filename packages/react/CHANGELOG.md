@@ -11,6 +11,7 @@
 - `Page`: el título, las acciones y los márgenes de una página, y una línea con las pestañas (`tabs`) y los filtros sueltos a su derecha (`filters`). Con `fill`, ocupa el alto de la ventana.
 - `EmptyState`, `LoadError` y `ChartCard`: `Empty`, `Alert` y `Card` ya montados para cuando no hay nada, cuando algo no ha cargado y para una gráfica.
 - `SearchField`: `Combobox` ya montado para un formulario.
+- `ConditionGroups`: quién entra solo en una lista o en una campaña, con las condiciones de `FilterBar`: hay que cumplir cada bloque, y dentro de un bloque basta con una. `describeConditions` las escribe en una frase.
 - `ListPagination`: el pie de una lista que llega por páginas («101–125 de 1.240»).
 - `PeriodNav`: pasar de una semana o de un mes a otro, y volver a hoy.
 - `TimeGridSkeleton`: `TimeGrid` mientras carga.
@@ -32,6 +33,7 @@
 
 - `AppSidebar`: la segunda barra se fija y se suelta. Fijada, la página le hace sitio, como hasta ahora. Suelta, sale encima al pasar por una sección, con el ratón o con el teclado, y se va al salir. Cada sección trae sus páginas en `pages` y su nombre completo en `title`; `title` y `children` de la barra siguen valiendo para la abierta. Entre las dos barras hay una línea, y en escritorio ya no sale el botón junto a la miga.
 - `AppShell`: con `path`, la dirección de la pantalla, una ficha o un editor sube sobre su página al entrar y se va al volver. Al cambiar de pantalla se vuelve arriba. `pageHref`, la dirección de la página del menú, se pasa siempre: con ella sabe qué pantallas están dentro.
+- `FilterBar`: con `conditionFields` sale «Añadir filtro», para filtrar por cualquier dato con una condición («Ciudad: contiene Madrid»). Van en `conditions`, dejan su píldora con las demás y se cambian pulsándola. `applyLocalFilters` también las aplica: las fechas, por días, y los números, como números.
 - `DateRangeFilter`: `align`, como en `FilterPopover`, para que se abra hacia dentro cuando está a la derecha. `ColumnManager` ya se abre así, y en el móvil ningún menú de un filtro se pega al borde de la ventana.
 - `TranscriptEvidence`: con `duration`, la transcripción dice dónde empieza la llamada y dónde acaba, con su icono y lo que duró.
 - `formatDayHeading`: con `inline`, el día va en mitad de una frase («hoy», «martes»).
@@ -73,7 +75,7 @@
 - `sortLabels` en `ColumnManager` y `SidebarBookmarksItem`: lo que se oye al mover una fila con el teclado.
 - La zona de `Toaster` se llama «Avisos» para quien no ve la pantalla. Se cambia con `containerAriaLabel`.
 - `startLabel` y `endLabel` en `TranscriptEvidence`: «Inicio de la llamada» y «Fin de la llamada».
-- Textos nuevos en `labels`: `copyFailed` en Rambo; `cancelled` en `TimeGrid`; `saveError` en `CushionEditor`; `saveError`, `unsaved` y los tres apartados (`what`, `howMuch` y `when`) en `RecurringCostDialog`; `unsaved` en `MilestonesDialog`; `pin` en `AppSidebar`, donde `collapse` es ahora «Dejar de fijar la lista»; `breadcrumb` en `AppShell`; `close` en `SidebarBookmarksItem`, `ImageViewerModal`, `ImageCropModal`, `EditableNameTable`, `RecurringCostDialog` y `MilestonesDialog`; `close`, `expand`, `collapse` y `resize` en `AssistantChatsPanel`; y `closeLabel` en el `create` de `PropSelect`.
+- Textos nuevos en `labels`: `conditions` en `FilterBar` (los mismos de `ConditionGroups`, de serie en `DEFAULT_CONDITION_LABELS`); `copyFailed` en Rambo; `cancelled` en `TimeGrid`; `saveError` en `CushionEditor`; `saveError`, `unsaved` y los tres apartados (`what`, `howMuch` y `when`) en `RecurringCostDialog`; `unsaved` en `MilestonesDialog`; `pin` en `AppSidebar`, donde `collapse` es ahora «Dejar de fijar la lista»; `breadcrumb` en `AppShell`; `close` en `SidebarBookmarksItem`, `ImageViewerModal`, `ImageCropModal`, `EditableNameTable`, `RecurringCostDialog` y `MilestonesDialog`; `close`, `expand`, `collapse` y `resize` en `AssistantChatsPanel`; y `closeLabel` en el `create` de `PropSelect`.
 
 ## 12.0.1
 

@@ -236,7 +236,7 @@ describe("DatePicker", () => {
   it("de campo escribe la fecha en dd/mm/aaaa y se puede quitar", () => {
     const onChange = vi.fn()
     render(<DatePicker size="field" value="2026-11-01" onChange={onChange} clearable />)
-    expect(screen.getByRole("button", { name: /01\/11\/2026/ })).toBeTruthy()
+    expect(screen.getByRole("combobox", { name: "Elegir fecha" }).textContent).toBe("01/11/2026")
     fireEvent.click(screen.getByLabelText("Quitar fecha"))
     expect(onChange).toHaveBeenCalledWith(null)
   })

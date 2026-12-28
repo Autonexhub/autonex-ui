@@ -5,7 +5,7 @@ import type { StoryObj } from '@storybook/react';
 function Opened({ name, children }: { name?: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const triggers = [...(ref.current?.querySelectorAll<HTMLElement>('[aria-haspopup], [role=combobox]') ?? [])];
+    const triggers = [...(ref.current?.querySelectorAll<HTMLElement>(`[aria-haspopup], [role=combobox]${name ? ', button' : ''}`) ?? [])];
     const trigger = name ? triggers.find((t) => t.textContent?.startsWith(name)) : triggers[0];
     // Un campo con lista y un menú se abren al apretar el ratón. Sin darles el foco: en Docs movería la página.
     if (trigger instanceof HTMLInputElement) trigger.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));

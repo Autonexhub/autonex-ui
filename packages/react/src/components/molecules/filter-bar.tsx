@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
-import { CaretLeft, CaretRight, MagnifyingGlass } from "@phosphor-icons/react";
+import { CaretLeft, CaretRight, MagnifyingGlass, PlusIcon } from "@phosphor-icons/react";
+import { DEFAULT_CONDITION_LABELS, describeCondition, matchesConditions, type Condition, type ConditionField, type ConditionLabels } from "../../lib/conditions";
 import { formatDateRange } from "../../lib/format";
 import { focusList, keyboardList } from "../../lib/keyboard-list";
 import { cn } from "../../lib/utils";
@@ -10,6 +11,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group"
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { ActiveFilters, type ActiveFilter } from "./active-filters";
+import { ConditionPopover } from "./condition-filter";
 import {
   DATE_PRESETS,
   DateRangePanel,
@@ -83,6 +85,8 @@ export interface FilterBarState {
   groupBy?: string;
   dateField?: string;
   dateRange?: FilterDateRange;
+  /** Lo que se ha pedido con «Añadir filtro» (ver `conditionFields`). Hay que cumplirlas todas. */
+  conditions?: Condition[];
 }
 
 /**
@@ -117,6 +121,8 @@ export interface FilterBarLabels {
   datePresets: Record<FilterDatePreset, string>;
   /** Rango a medida: «Está entre», «Es», «Antes de» y «Después de». */
   dateOperators: DateOperatorLabels;
+  /** «Añadir filtro» y su ventana. */
+  conditions: ConditionLabels;
 }
 
 export const defaultFilterBarLabels: FilterBarLabels = {
@@ -143,6 +149,7 @@ export const defaultFilterBarLabels: FilterBarLabels = {
     custom: "Personalizado",
   },
   dateOperators: defaultDateOperatorLabels,
+  conditions: DEFAULT_CONDITION_LABELS,
 };
 
 export interface FilterBarProps<S extends FilterBarState = FilterBarState> {
@@ -152,6 +159,8 @@ export interface FilterBarProps<S extends FilterBarState = FilterBarState> {
   dateFields?: Array<{ value: string; label: string }>;
   value: S;
   onChange: (value: S) => void;
+  /** Los datos por los que se filtra escribiendo una condición («Ciudad: contiene Madrid»). Con ellos sale «Añadir filtro» junto al buscador. */
+  conditionFields?: ConditionField[];
   /** Controles pegados al buscador, antes de los filtros de datos. */
   leadingSlot?: ReactNode;
   /** Al final de la fila, tras «Vista»: el `ColumnManager` de la tabla, por ejemplo. */
@@ -174,6 +183,8 @@ const DATE_KEY = "__date__";
 const MORE_KEY = "__more__";
 const QUERY_CHIP = "query";
 const DATE_CHIP = "date";
+const NEW_CONDITION = "condition:new";
+const CONDITION_PREFIX = "condition:";
 const EXTRA_PREFIX = "x:";
 
 /* ─────────────────────────────── FilterBar ─────────────────────────────── */
@@ -195,6 +206,7 @@ export function FilterBar<S extends FilterBarState = FilterBarState>({
   sorts,
   groupBys,
   dateFields,
+  conditionFields,
   value,
   onChange,
   leadingSlot,
@@ -211,6 +223,7 @@ export function FilterBar<S extends FilterBarState = FilterBarState>({
     ...defaultFilterBarLabels,
     ...labelsProp,
     datePresets: { ...defaultFilterBarLabels.datePresets, ...labelsProp?.datePresets },
+    conditions: { ...defaultFilterBarLabels.conditions, ...labelsProp?.conditions },
   };
   // Píldora pulsada → se abre el desplegable de ese campo (en la barra o dentro de "Más filtros").
   const [openKey, setOpenKey] = useState<string | null>(null);
@@ -218,8 +231,11 @@ export function FilterBar<S extends FilterBarState = FilterBarState>({
 
   const setField = (key: string, next: FilterValue[]) => onChange({ ...value, values: { ...value.values, [key]: next } });
 
+  const conditions = value.conditions ?? [];
+  const setConditions = (next: Condition[]) => onChange({ ...value, conditions: next });
+
   const clearAll = () => {
-    let next: S = { ...value, values: {}, query: undefined, dateRange: { preset: "all" } };
+    let next: S = { ...value, values: {}, query: undefined, dateRange: { preset: "all" }, ...(value.conditions && { conditions: [] }) };
     for (const c of extraChips ?? []) next = c.clear(next);
     onChange(next);
   };
@@ -242,11 +258,13 @@ export function FilterBar<S extends FilterBarState = FilterBarState>({
     const presetLabel = dateChipLabel(value.dateRange!, labels);
     chips.push({ id: DATE_CHIP, label: field ? `${field}: ${presetLabel}` : presetLabel });
   }
+  conditions.forEach((c, i) => chips.push({ id: CONDITION_PREFIX + i, label: describeCondition(c, conditionFields ?? [], labels.conditions) }));
   for (const c of extraChips ?? []) chips.push({ id: EXTRA_PREFIX + c.id, label: c.label });
 
   const removeChip = (id: string) => {
     if (id === QUERY_CHIP) return onChange({ ...value, query: undefined });
     if (id === DATE_CHIP) return onChange({ ...value, dateRange: { preset: "all" } });
+    if (id.startsWith(CONDITION_PREFIX)) return setConditions(conditions.filter((_, i) => id !== CONDITION_PREFIX + i));
     if (id.startsWith(EXTRA_PREFIX)) {
       const c = extraChips?.find((x) => x.id === id.slice(EXTRA_PREFIX.length));
       if (c) onChange(c.clear(value));
@@ -261,6 +279,7 @@ export function FilterBar<S extends FilterBarState = FilterBarState>({
   const selectChip = (id: string) => {
     if (id === QUERY_CHIP) { searchRef.current?.focus(); return; }
     if (id === DATE_CHIP) { setOpenKey(DATE_KEY); return; }
+    if (id.startsWith(CONDITION_PREFIX)) { setOpenKey(id); return; }
     setOpenKey(id.slice(0, id.indexOf(":")));
   };
 
@@ -333,6 +352,9 @@ export function FilterBar<S extends FilterBarState = FilterBarState>({
   const inRow = [...loose.slice(0, shown), ...fields.filter((f) => f.defaultValue !== undefined).map(fieldFilter)];
   const inMore = loose.slice(shown);
 
+  // «Añadir filtro» abre también la condición de la píldora pulsada, para cambiarla.
+  const editing = conditions.findIndex((_, i) => openKey === CONDITION_PREFIX + i);
+
   const view: ViewSection[] = [];
   if (groupBys?.length) {
     view.push({ heading: labels.group, options: groupBys.map(toOption), selected: value.groupBy ? [value.groupBy] : [], onChange: ([groupBy]) => onChange({ ...value, groupBy }), multi: false });
@@ -360,6 +382,19 @@ export function FilterBar<S extends FilterBarState = FilterBarState>({
               onChange={(e) => onChange({ ...value, query: e.target.value || undefined })}
             />
           </InputGroup>
+        )}
+
+        {!!conditionFields?.length && (
+          <ConditionPopover
+            fields={conditionFields}
+            condition={conditions[editing]}
+            onSave={(next) => setConditions(editing < 0 ? [...conditions, next] : conditions.map((c, i) => (i === editing ? next : c)))}
+            labels={labels.conditions}
+            open={editing >= 0 || openKey === NEW_CONDITION}
+            onOpenChange={(o) => setOpenKey(o ? NEW_CONDITION : null)}
+          >
+            <Button variant="outline" disabled={disabled}><PlusIcon data-icon="inline-start" />{labels.conditions.add}</Button>
+          </ConditionPopover>
         )}
 
         {leadingSlot}
@@ -592,8 +627,8 @@ export function resolveDateRange(r?: FilterDateRange, now: Date = new Date()): {
 }
 
 /**
- * Aplica en cliente el estado de la barra: valores por campo (`FILTER_NULL` casa con null / array vacío), búsqueda y
- * rango de fechas. Orden y agrupación quedan para quien llama (ver `groupItems`).
+ * Aplica en cliente el estado de la barra: valores por campo (`FILTER_NULL` casa con null / array vacío), condiciones,
+ * búsqueda y rango de fechas. Orden y agrupación quedan para quien llama (ver `groupItems`).
  */
 export function applyLocalFilters<T>(
   items: T[],
@@ -602,6 +637,10 @@ export function applyLocalFilters<T>(
     getFieldValue: (item: T, key: string) => FilterValue | FilterValue[] | null | undefined;
     getDate?: (item: T, field: string) => string | null | undefined;
     search?: (item: T) => string;
+    /** Los mismos de la barra, para aplicar sus condiciones. */
+    conditionFields?: ConditionField[];
+    /** El valor de un dato de una condición. Por defecto, `getFieldValue`. */
+    getConditionValue?: (item: T, key: string) => unknown;
   },
 ): T[] {
   let out = items;
@@ -618,6 +657,11 @@ export function applyLocalFilters<T>(
       if (Array.isArray(v)) return v.some((x) => realValues.includes(x));
       return realValues.includes(v);
     });
+  }
+
+  if (state.conditions?.length) {
+    const valueOf = adapters.getConditionValue ?? adapters.getFieldValue;
+    out = out.filter((item) => matchesConditions(state.conditions!, adapters.conditionFields ?? [], (key) => valueOf(item, key)));
   }
 
   if (state.query && adapters.search) {
