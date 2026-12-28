@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import {
   CodeBlock,
@@ -7,6 +8,7 @@ import {
   CodeBlockHeader,
   CodeBlockLine,
   CodeBlockTitle,
+  CodeEditor,
   useHighlightedCode,
 } from '@autonexhub/react';
 
@@ -26,7 +28,8 @@ const meta: Meta<typeof CodeBlock> = {
     docs: {
       description: {
         component:
-          'Texto técnico: la respuesta de una herramienta, un JSON o un error. Con `useHighlightedCode` se colorea y con `CodeBlockCopyButton` se copia.',
+          'Texto técnico: la respuesta de una herramienta, un JSON o un error. Con `useHighlightedCode` se colorea y con `CodeBlockCopyButton` se copia. ' +
+          'Para escribirlo, `CodeEditor` en el sitio de `CodeBlockContent`: se ve igual. El alto lo da el `CodeBlock`.',
       },
     },
   },
@@ -71,3 +74,32 @@ export const CodeBlockCambios: Story = {
     </CodeBlock>
   ),
 };
+
+const PYTHON = `def horas_libres(citas, abre=9, cierra=20):
+    """Las horas sin ninguna cita, en orden."""
+    ocupadas = {cita["hora"] for cita in citas}
+    return [h for h in range(abre, cierra) if h not in ocupadas]
+
+
+# De 9 a 20, menos las 10 y las 12
+print(horas_libres([{"hora": 10}, {"hora": 12}]))
+`;
+
+function Escribir() {
+  const [codigo, setCodigo] = useState(PYTHON);
+  return (
+    <CodeBlock className="h-80 max-w-xl">
+      <CodeBlockHeader>
+        <CodeBlockTitle>Código de partida</CodeBlockTitle>
+        <CodeBlockActions><CodeBlockCopyButton value={codigo} /></CodeBlockActions>
+      </CodeBlockHeader>
+      <CodeEditor aria-label="Código de partida" language="python" value={codigo} onChange={setCodigo} />
+    </CodeBlock>
+  );
+}
+
+/**
+ * Con los colores de su `language`. El tabulador pasa al campo siguiente; donde no hay más que código, `indentWithTab` lo hace
+ * sangrar. Sin `onChange` solo se lee.
+ */
+export const CodeEditorEscribir: Story = { name: 'CodeEditor: para escribir código', render: () => <Escribir /> };

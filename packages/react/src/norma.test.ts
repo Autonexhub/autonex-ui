@@ -67,6 +67,7 @@ describe("esquinas", () => {
     "theme.ts": "rounded-xl", // el globo de una gráfica, como `Tooltip`
     "ImageCropModal.stories.tsx": "rounded-lg", // una imagen pequeña
     "tokens.tsx": "rounded-lg rounded-md", // la propia escala
+    "code-editor.tsx": "rounded-[inherit]", // la del `CodeBlock` en el que va
     "Espacio.mdx": "rounded-md rounded-lg rounded-xl",
   }
   const corner = /(?<![\w-])rounded(?:-(?!(?:[trbl]{1,2}-)?(?:2xl|3xl|4xl|full|none)\b)[\w[\]().%-]+|(?![\w-]))/g

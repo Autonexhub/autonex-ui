@@ -20,6 +20,7 @@
 - `DataList` y `DataRow`: los datos de algo, uno por línea, con su nombre en gris y el valor a la derecha. Un valor largo baja y se lee entero, y sin valor sale una raya. Para un panel, una ficha o una factura.
 - `RowNav`: las flechas y «3 de 13», para pasar de una fila a la de al lado sin volver a la lista. También con las teclas J y K, menos mientras se escribe o si hay una ventana encima.
 - `CopyButton`: copia un dato y dice «Copiado» en el mismo sitio, o que no se ha podido. Solo el icono con su globo, dentro de un campo (`size="icon-xs"`) o con el texto a la vista. Rambo ya copia con él.
+- `CodeEditor`: escribir código dentro de un `CodeBlock`, con números de línea y los colores de su lenguaje (`cpp`, `java`, `javascript`, `php`, `python` y `typescript`). Se ve igual que `CodeBlockContent`, y sin `onChange` solo se lee. Usa CodeMirror, que se baja con el primer editor. Con `extensions`, la app le añade lo suyo, como escribir entre varios.
 - `useUnsavedChanges`: al cerrar una ventana o un panel con algo escrito, pregunta «¿Salir sin guardar?».
 - `BadgeWithDetail`: una etiqueta con su motivo en gris, debajo o al lado. Ya la usaban los estados de Cobros y de las integraciones por dentro.
 - `formatFileSize`: lo que ocupa un archivo («1,2 MB»).
