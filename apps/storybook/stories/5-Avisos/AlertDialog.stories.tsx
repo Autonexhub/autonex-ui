@@ -33,21 +33,21 @@ const meta: Meta<typeof AlertDialog> = {
 export default meta;
 type Story = StoryObj<typeof AlertDialog>;
 
-export const AlertDialogBorrar: Story = {
-  name: 'AlertDialog: borrar',
+export const AlertDialogEliminar: Story = {
+  name: 'AlertDialog: eliminar',
   render: () => (
     <AlertDialog defaultOpen>
       <AlertDialogTrigger asChild>
-        <Button variant="destructive">Borrar</Button>
+        <Button variant="destructive">Eliminar</Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>¿Borrar el contacto?</AlertDialogTitle>
+          <AlertDialogTitle>¿Eliminar el contacto?</AlertDialogTitle>
           <AlertDialogDescription>No se puede deshacer.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction variant="destructive">Borrar</AlertDialogAction>
+          <AlertDialogAction variant="destructive">Eliminar</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

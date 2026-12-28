@@ -11,7 +11,7 @@ import { Switch } from "../ui/switch";
 import { Textarea } from "../ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "../ui/toggle-group";
 import { DEFAULT_COST_CATEGORY_LABELS, DEFAULT_FREQUENCY_LABELS } from "./fixed-costs";
-import { bpToPercentText, centsToEurosText, currentMonth, monthChoices, parseIntInRange, parsePercentToBp } from "./form-inputs";
+import { bpToPercentText, centsToEurosText, currentMonth, monthChoices, parseIntInRange, parsePercentToBp, tidyEuros } from "./form-inputs";
 import { formatMoneyCents } from "../../lib/format";
 import { capFirst, formatMonthLong, parseEurosToCents, type EurosInputError } from "./format";
 import { getLocale } from "../../lib/locale";
@@ -120,7 +120,7 @@ export const DEFAULT_RECURRING_COST_DIALOG_LABELS: RecurringCostDialogLabels = {
   endNone: "Sin fecha de fin",
   endBeforeStart: "El fin no puede ser anterior al inicio",
   active: "Activo",
-  activeDesc: "Si lo pausas, deja de contar sin borrarlo.",
+  activeDesc: "Si lo pausas, deja de contar sin eliminarlo.",
   notes: "Notas",
   notesPlaceholder: "Ej.: sube un 3 % en enero",
   cancel: "Cancelar",
@@ -355,6 +355,7 @@ export function RecurringCostDialog({
                         autoComplete="off"
                         value={form.amount}
                         onChange={(e) => set({ amount: e.target.value })}
+                        onBlur={() => set({ amount: tidyEuros(form.amount) })}
                         placeholder={labels.amountPlaceholder}
                         disabled={pending}
                         aria-invalid={amountError ? true : undefined}

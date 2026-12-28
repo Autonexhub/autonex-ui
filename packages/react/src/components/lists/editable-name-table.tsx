@@ -62,7 +62,7 @@ export interface EditableNameTableProps<T extends NamedItem> {
   /** Cabecera y celda de la columna extra (contador, "Por defecto"…). */
   extraHeader?: string;
   renderExtra?: (item: T) => ReactNode;
-  /** Sin esta función se puede borrar todo. */
+  /** Sin esta función se puede eliminar todo. */
   canDelete?: (item: T) => boolean;
   deleteDisabledReason?: string;
   deleteDescription: (item: T) => string;

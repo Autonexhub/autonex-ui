@@ -12,7 +12,7 @@ import { Choice, Choices, YesNo } from './ventanas';
     piece="window"
     name="Ventana"
     when="Se para, se contesta y se sigue. Una pregunta, o hasta 4 campos."
-    examples={['Borrar un contacto', 'Añadir un contacto', 'Crear una lista']}
+    examples={['Eliminar un contacto', 'Añadir un contacto', 'Crear una lista']}
   />
   <Choice
     piece="panel"
@@ -63,7 +63,7 @@ Rambo no es ninguno de los cuatro: es parte de la estructura y no tapa la págin
 
 ## Que esté completo
 
-- Un título que nombra lo que se va a hacer y, si ayuda, una línea gris debajo. El botón repite el verbo: «¿Borrar el contacto?» y «Borrar», nunca «Aceptar».
+- Un título que nombra lo que se va a hacer y, si ayuda, una línea gris debajo. El botón repite el verbo: «¿Eliminar el contacto?» y «Eliminar», nunca «Aceptar».
 - Un formulario largo va por secciones, con `FieldSet` y `FieldLegend`. Lo que no se entiende solo lleva su línea de ayuda.
 - Se desplaza lo del medio. El título, las pestañas y los botones no se mueven: en un panel acaban en una línea, y en una ventana el borde se desvanece ([Reglas](?path=/docs/normas-reglas--docs), «Páginas»). Lo que se desplaza lleva `relative`: sin él, las casillas y los selectores de dentro alargan lo que hay detrás.
 - En un panel, el menú de tres puntos va a la derecha de las pestañas y, si no las hay, abajo a la izquierda, junto a las flechas. «Eliminar» va en ese menú o, en un formulario, abajo a la izquierda.
@@ -75,7 +75,7 @@ Rambo no es ninguno de los cuatro: es parte de la estructura y no tapa la págin
 ## Y además
 
 - No se abre una ventana desde otra, ni un formulario encima de un panel. Encima solo puede salir una pregunta.
-- Lo que borra va en rojo (`variant="destructive"`) y siempre pregunta antes. Si se puede deshacer, no pregunta: lo hace y ofrece «Deshacer».
+- Lo que elimina va en rojo (`variant="destructive"`) y siempre pregunta antes. Si se puede deshacer, no pregunta: lo hace y ofrece «Deshacer».
 - El espacio, el ancho y el tamaño del título son los del componente: no se cambian en cada página.
 
 ## Los menús y los avisos

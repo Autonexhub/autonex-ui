@@ -489,7 +489,7 @@ function Detail({ conversation: c }: { conversation: Conversation }) {
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem variant="destructive">
-                <Trash /> Borrar
+                <Trash /> Eliminar
               </DropdownMenuItem>
             </DropdownMenuGroup>
           </DropdownMenuContent>

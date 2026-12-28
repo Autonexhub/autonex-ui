@@ -14,7 +14,7 @@ import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, Tabl
 import { ToggleGroup, ToggleGroupItem } from "../ui/toggle-group";
 import { CushionEditor, type CushionEditorLabels } from "./cushion-editor";
 import { funnelFlow, funnelOrderError, histIsBlank, isOverride } from "./forecast-view";
-import { centsToEurosText, currentMonth, monthChoices } from "./form-inputs";
+import { centsToEurosText, currentMonth, groupThousands, monthChoices } from "./form-inputs";
 import { capFirst, formatCentsRound, formatMonthAxis, parseEurosToCents } from "./format";
 import { PLAN_SCENARIOS, type PlanHire, type PlanLevers, type PlanScenario, type PlanScenarioKey } from "./types";
 
@@ -152,7 +152,7 @@ const RETENTION: Driver[] = [
 const COST_TO_SERVE: Driver = { key: "cost_to_serve_pct", kind: "pct", max: 100 };
 const DSO: Driver = { key: "dso_days", kind: "int", max: 365 };
 
-const comma = (n: number) => String(n).replace(".", ",");
+const comma = (n: number) => groupThousands(String(n).replace(".", ","));
 /** Fracción → % con un decimal como mucho: 0.21 → «21», 0.215 → «21,5». */
 const rateText = (v: number) => comma(Math.round(v * 1000) / 10);
 
@@ -164,7 +164,9 @@ function toText(kind: Kind, v: number | null | undefined): string {
 }
 
 function parse(kind: Kind, text: string, max: number): number | null {
-  const raw = text.trim().replace(/[\s€%]/g, "").replace(".", ",");
+  const typed = text.replace(/[\s€%]/g, "");
+  // «1.200» son mil doscientos; «2.5», dos y medio.
+  const raw = /^\d{1,3}(\.\d{3})+(,\d*)?$/.test(typed) ? typed.replace(/\./g, "") : typed.replace(".", ",");
   if (kind === "eur") {
     if (/^0+(,0*)?$/.test(raw)) return 0;
     const r = parseEurosToCents(raw, max);
@@ -226,6 +228,7 @@ function NumberInput({
           setBad(v === null);
           if (v !== null) onChange(v);
         }}
+        onBlur={() => !bad && setText(toText(kind, value))}
       />
       {unit && <InputGroupAddon align="inline-end">{unit}</InputGroupAddon>}
     </InputGroup>

@@ -11,7 +11,7 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 | alert | Con cambios | el botón va en su propia columna (en el original flota sobre 72 px reservados, y «Reintentar», que mide más, tapaba el final del texto); entero de color suave y sin borde, con el icono y el título en el color y el texto en tinta (el original es una caja blanca con borde). Añadidas `warning` y `success`; la variante, escrita en el HTML como en `Badge` o `Button` |
 | attachment | Idéntico |  |
 | avatar | Con cambios | `xl` (64 px) y `2xl` (96 px), para la foto y el logo en su propia ficha; cuadrado para organizaciones, círculo para personas |
-| badge | Con cambios | variantes añadidas `success`, `warning` e `info`, para los estados, y `critical`, el rojo lleno: lo que no puede esperar, por encima de `destructive` |
+| badge | Con cambios | en una fila elegida y en la de un grupo, que son del mismo gris, `secondary` va en blanco; variantes añadidas `success`, `warning` e `info`, para los estados, y `critical`, el rojo lleno: lo que no puede esperar, por encima de `destructive` |
 | breadcrumb | Idéntico |  |
 | bubble | Con cambios | variante añadida `agent`, para el agente de IA; variante añadida `note`, para una nota del equipo, que el cliente no ve; `active`, el borde de la que se está oyendo en el audio de la llamada, o la de la cita elegida |
 | button-group | Idéntico |  |

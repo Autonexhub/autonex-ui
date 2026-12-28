@@ -30,7 +30,7 @@ describe("historial de chats", () => {
 
   it("dice a la vista quién los ve y cuánto duran", () => {
     panel();
-    expect(screen.getByRole("dialog").getAttribute("aria-describedby")).toBe(screen.getByText(/se borran a los 30 días/).id);
+    expect(screen.getByRole("dialog").getAttribute("aria-describedby")).toBe(screen.getByText(/se eliminan a los 30 días/).id);
   });
 
   it("se cambia de nombre en la misma fila: Intro guarda, Escape lo deja como estaba", () => {
@@ -53,14 +53,14 @@ describe("historial de chats", () => {
     expect(screen.queryByRole("textbox", { name: "Nombre del chat" })).toBeNull();
   });
 
-  it("antes de borrar pregunta, con el nombre del chat, y el panel sigue abierto", () => {
+  it("antes de eliminar pregunta, con el nombre del chat, y el panel sigue abierto", () => {
     const on = panel();
     abrirMenu("Quién cubre a Marta");
-    fireEvent.click(screen.getByRole("menuitem", { name: "Borrar" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Eliminar" }));
     const aviso = screen.getByRole("alertdialog");
     expect(aviso.textContent).toContain("«Quién cubre a Marta»");
     expect(on.onDelete).not.toHaveBeenCalled();
-    fireEvent.click(within(aviso).getByRole("button", { name: "Borrar" }));
+    fireEvent.click(within(aviso).getByRole("button", { name: "Eliminar" }));
     expect(on.onDelete).toHaveBeenCalledWith(1);
     expect(on.onOpenChange).not.toHaveBeenCalled();
   });

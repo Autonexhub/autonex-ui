@@ -101,7 +101,7 @@ function MenuDeFila() {
         <ContextMenuGroup>
           <ContextMenuItem variant="destructive">
             <Trash />
-            Borrar
+            Eliminar
           </ContextMenuItem>
         </ContextMenuGroup>
       </ContextMenuContent>

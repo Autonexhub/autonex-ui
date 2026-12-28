@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Button } from "../ui/button";
@@ -32,6 +32,19 @@ describe("MilestonesDialog", () => {
     fireEvent.click(screen.getByRole("button", { name: "Quitar el hito 1" }));
     fireEvent.submit(document.querySelector("form")!);
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith([{ month: "2027-06", arr_cents: 50_000_000 }]));
+  });
+
+  it("los importes llevan los puntos de los miles, también los que se escriben sin ellos", () => {
+    wrap(<MilestonesDialog open onOpenChange={() => {}} milestones={milestones} onSubmit={async () => {}} />);
+    const field = screen.getByRole("textbox", { name: "Ingreso anual del hito 1" }) as HTMLInputElement;
+    expect(field.value).toBe("350.000");
+    fireEvent.change(field, { target: { value: "1250000,5" } });
+    expect(field.value).toBe("1250000,5");
+    fireEvent.blur(field);
+    expect(field.value).toBe("1.250.000,50");
+    fireEvent.change(field, { target: { value: "mucho" } });
+    fireEvent.blur(field);
+    expect(field.value).toBe("mucho");
   });
 
   it("es un panel, y con algo cambiado pregunta antes de cerrarse", () => {
@@ -83,6 +96,15 @@ describe("RecurringCostDialog", () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
+  it("el importe lleva los puntos de los miles", () => {
+    wrap(<RecurringCostDialog open onOpenChange={() => {}} cost={cost} onSubmit={async () => {}} />);
+    const amount = screen.getByRole("textbox", { name: "Importe sin IVA" }) as HTMLInputElement;
+    expect(amount.value).toBe("1.200");
+    fireEvent.change(amount, { target: { value: "2500" } });
+    fireEvent.blur(amount);
+    expect(amount.value).toBe("2.500");
+  });
+
   it("si falta algo, lleva al primer campo que está mal", async () => {
     wrap(<RecurringCostDialog open onOpenChange={() => {}} cost={cost} onSubmit={async () => {}} />);
     const day = screen.getByRole("textbox", { name: "Día de pago" });
@@ -94,6 +116,20 @@ describe("RecurringCostDialog", () => {
 });
 
 describe("CushionEditor", () => {
+  it("dice las páginas con el nombre que llevan y el importe con los puntos de los miles", () => {
+    wrap(
+      <CushionEditor cushionCents={1_500_000} onSave={() => {}} open>
+        <Button>Colchón</Button>
+      </CushionEditor>,
+    );
+    expect(screen.getByRole("dialog").textContent).toContain("Vale para Tesorería, Resumen y Previsión.");
+    const field = screen.getByRole("textbox", { name: "Colchón mínimo de caja" }) as HTMLInputElement;
+    expect(field.value).toBe("15.000");
+    fireEvent.change(field, { target: { value: "20000" } });
+    fireEvent.blur(field);
+    expect(field.value).toBe("20.000");
+  });
+
   it("si no se puede guardar, sigue abierto con lo escrito y lo dice hasta que se cambia", async () => {
     const onSave = vi.fn().mockRejectedValueOnce(new Error("500")).mockResolvedValueOnce(undefined);
     wrap(
@@ -134,6 +170,34 @@ describe("ForecastDrivers", () => {
     expect(labelled("Puesto")).toEqual([screen.getByRole("textbox", { name: "Puesto 1" })]);
     expect(labelled("Coste al mes")).toEqual([screen.getAllByRole("textbox", { name: "Coste mensual" })[0]]);
     expect(labelled("Desde")).toEqual([screen.getAllByRole("combobox", { name: "Mes de alta" })[0]]);
+  });
+
+  it("las cifras llevan los puntos de los miles, como su histórico, y se pueden escribir con ellos", () => {
+    const onChange = vi.fn();
+    wrap(<ForecastDrivers {...props} levers={{ ...levers, services_cents_per_month: 340_000, discoveries_per_month: 1200 }} onChange={onChange} />);
+    const [services, discoveries, role] = ["Servicios al mes", "Primeras reuniones al mes", "Coste mensual"].map((name) => screen.getAllByRole("textbox", { name })[0] as HTMLInputElement);
+    expect([services.value, discoveries.value, role.value]).toEqual(["3.400", "1.200", "3.500"]);
+    fireEvent.change(discoveries, { target: { value: "2.400" } });
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ discoveries_per_month: 2400 }));
+    fireEvent.change(discoveries, { target: { value: "2.4" } });
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ discoveries_per_month: 2.4 }));
+  });
+
+  it("al salir del campo, lo escrito queda como las demás cifras", () => {
+    const Editor = () => {
+      const [value, setValue] = useState<PlanLevers>(levers);
+      return <ForecastDrivers {...props} levers={value} onChange={setValue} />;
+    };
+    wrap(<Editor />);
+    const field = screen.getByRole("textbox", { name: "Servicios al mes" }) as HTMLInputElement;
+    fireEvent.change(field, { target: { value: "12500" } });
+    expect(field.value).toBe("12500");
+    fireEvent.blur(field);
+    expect(field.value).toBe("12.500");
+    fireEvent.change(field, { target: { value: "doce" } });
+    fireEvent.blur(field);
+    expect(field.value).toBe("doce");
+    expect(field.getAttribute("aria-invalid")).toBe("true");
   });
 
   it("los títulos de sus apartados son todos del mismo nivel", () => {

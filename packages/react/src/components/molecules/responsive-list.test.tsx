@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { ResponsiveList, type ResponsiveListColumn } from "./responsive-list";
 
@@ -54,6 +54,23 @@ describe("ResponsiveList: orden", () => {
     fireEvent.click(screen.getByRole("button", { name: /Cliente/ }));
     expect(onSortChange).toHaveBeenCalledWith(null);
     expect(order()).toEqual(["Zamora", "barcelona", "Ávila"]);
+  });
+});
+
+describe("ResponsiveList: fila elegida o abierta", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("en el móvil se marca igual que en la tabla, para que sus etiquetas grises se vean", () => {
+    const marked = () => [...document.querySelectorAll<HTMLElement>("[data-list-item][data-state=selected]")].map((el) => el.dataset.listItem);
+    const props = { selection: { selected: new Set([3]), onChange: () => {} }, activeKey: 1 };
+    const { unmount } = renderList(props);
+    expect(marked()).toEqual(["1", "3"]);
+    unmount();
+
+    vi.stubGlobal("innerWidth", 390);
+    renderList(props);
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(marked()).toEqual(["1", "3"]);
   });
 });
 

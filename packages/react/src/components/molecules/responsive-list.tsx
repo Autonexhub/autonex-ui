@@ -209,6 +209,7 @@ export function ResponsiveList<T, K extends string | number>({
                 <li
                   key={key}
                   data-list-item={key}
+                  data-state={highlighted ? 'selected' : undefined}
                   className={cn(
                     'relative flex gap-3 p-4 text-sm transition-colors',
                     onItemClick && 'cursor-pointer hover:bg-muted/50',

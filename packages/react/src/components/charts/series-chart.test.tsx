@@ -112,6 +112,21 @@ describe("AreaChart", () => {
         unmount()
       }
     })
+    it("con barras, después de la última: ni él ni el final de la línea la tapan", async () => {
+      const rows = [{ month: "Oct", v: 1010, a: 900, b: 1200 }, { month: "Nov", v: 400, a: 800, b: 700 }]
+      for (const width of [560, 900]) {
+        sizeCharts(width)
+        const { container, unmount } = render(
+          <SeriesChart type="bar" label="Caja" data={rows} index="month" series={[{ key: "a", label: "Cobros" }, { key: "b", label: "Pagos" }, { key: "v", label: "Saldo", type: "line" }]} endText={{ v: "Saldo 400" }} target={{ value: 300, label: "Colchón" }} />,
+        )
+        await drawnText(container)
+        for (const text of ["Colchón", "Saldo 400"]) {
+          expect(textAt(container, text).x, `${text}, con ${width}`).toBeGreaterThanOrEqual(edge(container))
+          expect(textAt(container, text).x - edge(container), `${text}, con ${width}`).toBeLessThan(24)
+        }
+        unmount()
+      }
+    })
     it("en la leyenda, si no hay ancho", async () => {
       sizeCharts(320)
       const { container } = render(<AreaChart label="Llamadas" data={days} index="day" series={[channels[0]]} target={target} />)

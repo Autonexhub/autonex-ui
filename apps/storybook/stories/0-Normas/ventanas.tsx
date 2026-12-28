@@ -168,8 +168,8 @@ const PAIRS: { rule: string; yes: [string, ReactNode]; no: [string, ReactNode] }
     no: ['En una ventana no cabe: los botones se quedan fuera.', <Page><Veil><Box title="Añadir a alguien" className="mt-6 h-56 w-3/5 self-start"><Fields count={9} /></Box></Veil></Page>],
   },
   {
-    rule: 'Borrar un contacto',
-    yes: ['El título dice qué se borra, y el botón repite el verbo en rojo.', <Page><Veil><Box title="¿Borrar a Marta Vidal?" actions={['Cancelar', 'Borrar']} danger className="w-3/4"><p className="text-muted-foreground">No se puede deshacer.</p></Box></Veil></Page>],
+    rule: 'Eliminar un contacto',
+    yes: ['El título dice qué se elimina, y el botón repite el verbo en rojo.', <Page><Veil><Box title="¿Eliminar a Marta Vidal?" actions={['Cancelar', 'Eliminar']} danger className="w-3/4"><p className="text-muted-foreground">No se puede deshacer.</p></Box></Veil></Page>],
     no: ['No se sabe qué va a pasar ni qué se acepta.', <Page><Veil><Box title="¿Estás seguro?" actions={['No', 'Aceptar']} className="w-3/4"><p className="text-muted-foreground">Confirma la acción.</p></Box></Veil></Page>],
   },
   {
