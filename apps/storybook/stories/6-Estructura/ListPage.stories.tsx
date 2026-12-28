@@ -24,5 +24,5 @@ type Story = StoryObj<typeof ConversationsPage>;
 
 export const Pagina: Story = { name: 'Página' };
 
-/** Al marcar una fila, la barra de filtros deja su sitio a lo que se puede hacer con las elegidas. */
+/** Al marcar una fila, la barra de filtros deja su sitio a lo que se puede hacer con las elegidas. «Eliminar» va en rojo y pregunta antes. */
 export const ConFilasElegidas: Story = { name: 'Con filas elegidas', args: { initialSelected: [2, 3] } };

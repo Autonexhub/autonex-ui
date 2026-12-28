@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import {
   AlertDialog,
@@ -11,6 +12,11 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
   Button,
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  Textarea,
 } from '@autonexhub/react';
 import { Pause } from '@phosphor-icons/react';
 
@@ -77,4 +83,66 @@ export const AlertDialogConfirmar: Story = {
       </AlertDialogContent>
     </AlertDialog>
   ),
+};
+
+function RejectHolidays() {
+  const [reason, setReason] = useState('');
+  const [missing, setMissing] = useState(false);
+  const field = useRef<HTMLTextAreaElement>(null);
+  return (
+    <AlertDialog defaultOpen>
+      <AlertDialogTrigger asChild>
+        <Button variant="outline">Rechazar</Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>¿Rechazar las vacaciones de Nora?</AlertDialogTitle>
+          <AlertDialogDescription>Del 3 al 14 de agosto. Podrá pedir otros días.</AlertDialogDescription>
+        </AlertDialogHeader>
+        <Field data-invalid={missing || undefined}>
+          <FieldLabel htmlFor="rechazo-motivo">Motivo</FieldLabel>
+          <Textarea
+            ref={field}
+            id="rechazo-motivo"
+            autoFocus
+            placeholder="Ej.: esa semana ya faltan dos personas."
+            value={reason}
+            onChange={(e) => {
+              setReason(e.target.value);
+              setMissing(false);
+            }}
+            aria-invalid={missing || undefined}
+            aria-describedby={missing ? 'rechazo-motivo-error' : 'rechazo-motivo-ayuda'}
+          />
+          {missing ? (
+            <FieldError id="rechazo-motivo-error">Escribe el motivo: Nora lo recibe con el aviso.</FieldError>
+          ) : (
+            <FieldDescription id="rechazo-motivo-ayuda">Nora lo recibe con el aviso.</FieldDescription>
+          )}
+        </Field>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+          <AlertDialogAction
+            variant="destructive"
+            onClick={(e) => {
+              if (reason.trim()) return;
+              // Sin motivo no se cierra.
+              e.preventDefault();
+              setMissing(true);
+              field.current?.focus();
+            }}
+          >
+            Rechazar
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+/** Lo único que se pide en una pregunta: por qué. Se empieza ya en el campo y, sin motivo, no se cierra. */
+export const AlertDialogMotivo: Story = {
+  name: 'AlertDialog: pedir el motivo',
+  parameters: { docs: { story: { height: '440px' } } },
+  render: () => <RejectHolidays />,
 };

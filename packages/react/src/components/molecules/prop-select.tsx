@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type ReactElement, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactElement, type ReactNode, type RefObject } from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
 import { Plus } from "@phosphor-icons/react";
 import { cn } from "../../lib/utils";
@@ -14,7 +14,6 @@ import {
   ComboboxLabel,
   ComboboxList,
 } from "../ui/combobox";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Field, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
 import { PersonAvatar, type PersonAvatarPerson } from "./person-avatar";
@@ -46,21 +45,21 @@ export interface PropSelectAction {
   onSelect: () => void;
 }
 
-/** Crear una opción sin salir del menú: «Crear familia…» al pie, una ventana que pide el nombre, y queda elegida. */
+/** Crear una opción sin salir del menú: «Crear familia…» al pie, su nombre en el mismo sitio que la lista, y queda elegida. */
 export interface PropSelectCreate<Id extends PropOptionId = PropOptionId> {
   /** «Crear familia…» */
   label: string;
-  /** Título de la ventana: «Nueva familia». */
+  /** Qué se crea: «Nueva familia». Es la etiqueta del campo. */
   title: string;
   /** El botón que la crea: «Crear familia». */
   submitLabel: string;
-  /** Crea la opción y devuelve su id. Si falla, la ventana sigue abierta: el aviso lo da la app. */
+  /** Crea la opción y devuelve su id. Si falla, sigue abierto con lo escrito: el aviso lo da la app. */
   onCreate: (name: string) => Promise<Id>;
   placeholder?: string;
-  /** Qué se escribe. Por defecto, «Nombre». */
+  /** Qué se escribe, si no es su nombre: «Correo electrónico». El título queda encima. */
   nameLabel?: string;
   cancelLabel?: string;
-  /** El de la equis. */
+  /** @deprecated Ya no se abre una ventana, así que no hay equis. */
   closeLabel?: string;
 }
 
@@ -140,6 +139,14 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
 }: PropSelectProps<Id>) {
   const [open, setOpen] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [typed, setTyped] = useState("");
+  const search = useRef<HTMLInputElement>(null);
+  const back = useRef(false);
+  useEffect(() => {
+    // Al volver de crear, el teclado sigue en la lista.
+    if (back.current) search.current?.focus();
+    back.current = false;
+  }, [creating]);
   const groups = useMemo<RowGroup<Id>[]>(() => {
     const names = [...new Set(options.map((o) => o.group ?? ""))];
     const byGroup: RowGroup<Id>[] = names.map((g) => ({ value: g, items: options.filter((o) => (o.group ?? "") === g) }));
@@ -158,13 +165,14 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
     return <span className={cn("inline-flex max-w-full items-center gap-2 truncate", disabled && "opacity-60", className)}>{shown}</span>;
   }
 
-  const footer = [...(actions ?? []), ...(create ? [{ label: create.label, icon: <Plus />, onSelect: () => setCreating(true) }] : [])];
-
-  const menu = (
+  return (
     <Combobox
       items={groups}
       open={open}
       onOpenChange={setOpen}
+      // Al acabar de cerrarse, y no antes: si no, la lista saldría un momento mientras se va.
+      onOpenChangeComplete={(next) => !next && setCreating(false)}
+      onInputValueChange={setTyped}
       value={(value ?? { id: null, label: emptyLabel }) as Row<Id>}
       onValueChange={(row) => row && onChange(row.id)}
       itemToStringLabel={(row: Row<Id>) => row.label}
@@ -192,125 +200,138 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
         className={size === "field" ? "min-w-56" : "w-64"}
         onClick={(e) => e.stopPropagation()}
       >
-        {options.length > searchThreshold ? (
-          <ComboboxInput showTrigger={false} placeholder={searchPlaceholder} />
+        {create && creating ? (
+          <CreateForm
+            {...create}
+            initial={typed}
+            onCancel={() => {
+              back.current = true;
+              setCreating(false);
+            }}
+            onCreated={(id) => {
+              onChange(id);
+              setOpen(false);
+            }}
+          />
         ) : (
-          // El teclado del menú vive en el campo: con pocas opciones está, pero no se ve.
-          <div className="sr-only">
-            <ComboboxInput showTrigger={false} aria-label={searchPlaceholder} />
-          </div>
-        )}
-        <ComboboxEmpty>{options.length === 0 ? noOptionsLabel : noResultsLabel}</ComboboxEmpty>
-        <ComboboxList aria-label={ariaLabel}>
-          {(group: RowGroup<Id>) => (
-            <ComboboxGroup key={group.value} items={group.items}>
-              {group.value && group.value !== "__empty__" && <ComboboxLabel>{group.value}</ComboboxLabel>}
-              <ComboboxCollection>
-                {(row: Row<Id>) => {
-                  const off = row.disabled && "opacity-50";
-                  return (
-                    // El original apaga la fila entera: aquí, todo menos el motivo, que hay que poder leerlo.
-                    <ComboboxItem key={String(row.id)} value={row} disabled={row.disabled} className="data-disabled:opacity-100">
-                      {row.person && <PersonAvatar person={row.person} className={cn("-my-0.5", off)} />}
-                      {row.color && <span className={cn("size-2 shrink-0 rounded-full", off)} style={{ background: row.color }} aria-hidden />}
-                      {row.icon && <span className={cn("contents", off && "*:opacity-50")}>{row.icon}</span>}
-                      <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2.5">
-                        <span className={cn("line-clamp-2 max-w-full wrap-break-word", row.id === null && "text-muted-foreground", off)}>{row.label}</span>
-                        {row.hint && <span className="text-xs font-normal text-muted-foreground">{row.hint}</span>}
-                      </span>
-                    </ComboboxItem>
-                  );
-                }}
-              </ComboboxCollection>
-            </ComboboxGroup>
-          )}
-        </ComboboxList>
-        {/* Bajo «Sin …», que es lo único que se puede elegir. Sin ella ya lo dice `ComboboxEmpty`. */}
-        {options.length === 0 && allowEmpty && <p className="px-4.5 pb-3 text-sm text-muted-foreground group-data-empty/combobox-content:hidden">{noOptionsLabel}</p>}
-        {footer.length > 0 && (
-          <div className="border-t p-1.5">
-            {footer.map((a) => (
-              <Button
-                key={a.label}
-                variant="ghost"
-                // Como las opciones de arriba.
-                className="w-full justify-start rounded-2xl"
-                onClick={() => {
-                  setOpen(false);
-                  a.onSelect();
-                }}
-              >
-                {a.icon}
-                {a.label}
-              </Button>
-            ))}
-          </div>
+          <>
+            {options.length > searchThreshold ? (
+              <ComboboxInput ref={search} showTrigger={false} placeholder={searchPlaceholder} />
+            ) : (
+              // El teclado del menú vive en el campo: con pocas opciones está, pero no se ve.
+              <div className="sr-only">
+                <ComboboxInput ref={search} showTrigger={false} aria-label={searchPlaceholder} />
+              </div>
+            )}
+            <ComboboxEmpty>{options.length === 0 ? noOptionsLabel : noResultsLabel}</ComboboxEmpty>
+            <ComboboxList aria-label={ariaLabel}>
+              {(group: RowGroup<Id>) => (
+                <ComboboxGroup key={group.value} items={group.items}>
+                  {group.value && group.value !== "__empty__" && <ComboboxLabel>{group.value}</ComboboxLabel>}
+                  <ComboboxCollection>
+                    {(row: Row<Id>) => {
+                      const off = row.disabled && "opacity-50";
+                      return (
+                        // El original apaga la fila entera: aquí, todo menos el motivo, que hay que poder leerlo.
+                        <ComboboxItem key={String(row.id)} value={row} disabled={row.disabled} className="data-disabled:opacity-100">
+                          {row.person && <PersonAvatar person={row.person} className={cn("-my-0.5", off)} />}
+                          {row.color && <span className={cn("size-2 shrink-0 rounded-full", off)} style={{ background: row.color }} aria-hidden />}
+                          {row.icon && <span className={cn("contents", off && "*:opacity-50")}>{row.icon}</span>}
+                          <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2.5">
+                            <span className={cn("line-clamp-2 max-w-full wrap-break-word", row.id === null && "text-muted-foreground", off)}>{row.label}</span>
+                            {row.hint && <span className="text-xs font-normal text-muted-foreground">{row.hint}</span>}
+                          </span>
+                        </ComboboxItem>
+                      );
+                    }}
+                  </ComboboxCollection>
+                </ComboboxGroup>
+              )}
+            </ComboboxList>
+            {/* Bajo «Sin …», que es lo único que se puede elegir. Sin ella ya lo dice `ComboboxEmpty`. */}
+            {options.length === 0 && allowEmpty && <p className="px-4.5 pb-3 text-sm text-muted-foreground group-data-empty/combobox-content:hidden">{noOptionsLabel}</p>}
+            {(actions?.length || create) && (
+              <div className="border-t p-1.5">
+                {actions?.map((action) => (
+                  <FootButton
+                    key={action.label}
+                    onClick={() => {
+                      setOpen(false);
+                      action.onSelect();
+                    }}
+                  >
+                    {action.icon}
+                    {action.label}
+                  </FootButton>
+                ))}
+                {create && (
+                  <FootButton onClick={() => setCreating(true)}>
+                    <Plus />
+                    {create.label}
+                  </FootButton>
+                )}
+              </div>
+            )}
+          </>
         )}
       </ComboboxContent>
     </Combobox>
   );
-  if (!create) return menu;
-  return (
-    <>
-      {menu}
-      <CreateDialog {...create} open={creating} onOpenChange={setCreating} onCreated={onChange} />
-    </>
-  );
 }
 
-function CreateDialog<Id extends PropOptionId>({
-  title, submitLabel, onCreate, placeholder, nameLabel = "Nombre", cancelLabel = "Cancelar", closeLabel, open, onOpenChange, onCreated,
-}: PropSelectCreate<Id> & { open: boolean; onOpenChange: (open: boolean) => void; onCreated: (id: Id) => void }) {
+/** Una acción al pie, como las opciones de arriba. */
+const FootButton = ({ onClick, children }: { onClick: () => void; children: ReactNode }) => (
+  <Button variant="ghost" className="w-full justify-start rounded-2xl" onClick={onClick}>
+    {children}
+  </Button>
+);
+
+/** En el sitio de la lista: el nombre de lo nuevo. */
+function CreateForm<Id extends PropOptionId>({
+  title, submitLabel, onCreate, placeholder, nameLabel, cancelLabel = "Cancelar", initial, onCancel, onCreated,
+}: PropSelectCreate<Id> & { initial: string; onCancel: () => void; onCreated: (id: Id) => void }) {
   const id = useId();
-  const [name, setName] = useState("");
+  const [name, setName] = useState(initial);
   const [busy, setBusy] = useState(false);
 
-  const toggle = (next: boolean) => {
-    onOpenChange(next);
-    if (!next) setName("");
-  };
   const submit = async () => {
     setBusy(true);
     try {
       onCreated(await onCreate(name.trim()));
-      toggle(false);
     } catch {
       // La app avisa; lo escrito se queda para volver a intentarlo.
-    } finally {
       setBusy(false);
     }
   };
 
   return (
-    <Dialog open={open} onOpenChange={toggle}>
-      {/* Un clic aquí dentro no pulsa la fila en la que está el campo. */}
-      <DialogContent aria-describedby={undefined} closeLabel={closeLabel} onClick={(e) => e.stopPropagation()}>
-        <form
-          className="contents"
-          onSubmit={(e) => {
-            e.preventDefault();
-            // Tampoco envía el formulario en el que está el campo.
-            e.stopPropagation();
-            if (name.trim() && !busy) void submit();
-          }}
-        >
-          <DialogHeader>
-            <DialogTitle>{title}</DialogTitle>
-          </DialogHeader>
-          <Field>
-            <FieldLabel htmlFor={id}>{nameLabel}</FieldLabel>
-            <Input id={id} autoFocus placeholder={placeholder} value={name} onChange={(e) => setName(e.target.value)} />
-          </Field>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => toggle(false)}>
-              {cancelLabel}
-            </Button>
-            <Button type="submit" disabled={busy || !name.trim()}>
-              {submitLabel}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <form
+      className="flex flex-col gap-3 p-3"
+      onKeyDown={(e) => {
+        // Las teclas son del campo y no de la lista: Escape vuelve a ella en lugar de cerrar.
+        e.stopPropagation();
+        if (e.key === "Escape") onCancel();
+      }}
+      onSubmit={(e) => {
+        e.preventDefault();
+        // Tampoco envía el formulario en el que está el campo.
+        e.stopPropagation();
+        if (name.trim() && !busy) void submit();
+      }}
+    >
+      {nameLabel && <p className="text-sm font-medium">{title}</p>}
+      <Field>
+        <FieldLabel htmlFor={id}>{nameLabel ?? title}</FieldLabel>
+        <Input id={id} autoFocus placeholder={placeholder} value={name} onChange={(e) => setName(e.target.value)} />
+      </Field>
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button type="button" variant="outline" size="sm" onClick={onCancel}>
+          {cancelLabel}
+        </Button>
+        <Button type="submit" size="sm" disabled={busy || !name.trim()}>
+          {submitLabel}
+        </Button>
+      </div>
+    </form>
   );
 }

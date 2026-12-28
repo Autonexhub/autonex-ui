@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type MouseEvent, type ReactNode } from 'react';
 import { Card } from "../ui/card";
 import { Checkbox } from "../ui/checkbox";
 import { Skeleton } from "../ui/skeleton";
@@ -132,6 +132,17 @@ export function ResponsiveList<T, K extends string | number>({
     selection.onChange(next);
   };
 
+  /** El ratón pulsa la fila, y el foco pasa a su botón: al cerrar el detalle vuelve ahí, y con el teclado se sigue. */
+  const pressable = (item: T) =>
+    onItemClick && {
+      // Que la fila coja el foco al apretar evita que su botón enseñe el aro sin haber usado el teclado.
+      tabIndex: -1,
+      onClick: (e: MouseEvent<HTMLElement>) => {
+        e.currentTarget.querySelector<HTMLElement>('[data-slot="open-item"]')?.focus({ preventScroll: true });
+        onItemClick(item);
+      },
+    };
+
   /**
    * Abrir el detalle: un <button> de verdad que cubre la fila (inset-0) pero sin
    * eventos de ratón. El ratón usa el onClick de la fila, así los checkboxes y
@@ -148,6 +159,7 @@ export function ResponsiveList<T, K extends string | number>({
     return (
       <button
         type="button"
+        data-slot="open-item"
         className="pointer-events-none absolute inset-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring in-[[data-list-item]:last-child]:rounded-b-4xl in-[ul:first-child>:first-child]:rounded-t-4xl"
         aria-label={label ? l.viewDetailsOf(label) : l.viewDetails}
         onClick={(e) => {
@@ -212,10 +224,10 @@ export function ResponsiveList<T, K extends string | number>({
                   data-state={highlighted ? 'selected' : undefined}
                   className={cn(
                     'relative flex gap-3 p-4 text-sm transition-colors',
-                    onItemClick && 'cursor-pointer hover:bg-muted/50',
+                    onItemClick && 'cursor-pointer outline-none hover:bg-muted/50',
                     highlighted && 'bg-muted hover:bg-muted',
                   )}
-                  onClick={onItemClick ? () => onItemClick(item) : undefined}
+                  {...pressable(item)}
                 >
                   {selection && itemCheckbox(item)}
                   {openButton(item)}
@@ -291,8 +303,8 @@ export function ResponsiveList<T, K extends string | number>({
                   key={key}
                   data-list-item={key}
                   data-state={selected || key === activeKey ? 'selected' : undefined}
-                  className={cn('relative', onItemClick && 'cursor-pointer')}
-                  onClick={onItemClick ? () => onItemClick(item) : undefined}
+                  className={cn('relative', onItemClick && 'cursor-pointer outline-none')}
+                  {...pressable(item)}
                 >
                   {selection && <TableCell>{itemCheckbox(item)}</TableCell>}
                   {columns.map((c, i) => (

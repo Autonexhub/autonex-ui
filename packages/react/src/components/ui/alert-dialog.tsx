@@ -3,6 +3,7 @@ import { cn } from "cn"
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
+import { useReturnFocus } from "@/hooks/use-return-focus"
 
 function AlertDialog({
   ...props
@@ -49,6 +50,9 @@ function AlertDialogContent({
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content> & {
   size?: "default" | "sm"
 }) {
+  // Autonex: al cerrar, el foco vuelve a donde estaba aunque se abra desde el código.
+  const returnFocus = useReturnFocus(props)
+
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
@@ -60,6 +64,7 @@ function AlertDialogContent({
           className
         )}
         {...props}
+        {...returnFocus}
       />
     </AlertDialogPortal>
   )

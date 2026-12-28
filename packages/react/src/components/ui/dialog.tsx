@@ -6,6 +6,7 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
 import { XIcon } from "@phosphor-icons/react"
+import { useReturnFocus } from "@/hooks/use-return-focus"
 
 function Dialog({
   ...props
@@ -58,6 +59,9 @@ function DialogContent({
   /** Autonex: `closeLabel`, el texto del botón de cerrar, el de la equis y el del pie. */
   closeLabel?: string
 }) {
+  // Autonex: al cerrar, el foco vuelve a donde estaba aunque se abra desde el código.
+  const returnFocus = useReturnFocus(props)
+
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -68,6 +72,7 @@ function DialogContent({
           className
         )}
         {...props}
+        {...returnFocus}
       >
         {children}
         {showCloseButton && (

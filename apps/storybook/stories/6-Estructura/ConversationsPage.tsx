@@ -1,6 +1,15 @@
 import { useState } from 'react';
-import { Archive, CheckCircle, Star, X } from '@phosphor-icons/react';
+import { Archive, CheckCircle, Star, Trash, X } from '@phosphor-icons/react';
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
   Badge,
   Button,
   ChannelBadge,
@@ -107,6 +116,7 @@ const NO_FILTERS: FilterBarState = { values: {} };
 
 /** La página de un listado, con datos de ejemplo: canales, filtros, columnas, orden, elegir filas y destacarlas funcionan. */
 export function ConversationsPage({ initialSelected = [] }: { initialSelected?: number[] }) {
+  const [conversations, setConversations] = useState(CONVERSATIONS);
   const [channel, setChannel] = useState('all');
   const [filters, setFilters] = useState(NO_FILTERS);
   const columns = useColumnManager('storybook-conversaciones', COLUMN_CHOICES);
@@ -120,7 +130,12 @@ export function ConversationsPage({ initialSelected = [] }: { initialSelected?: 
   };
   const star = (c: Conversation) => <StarToggle client={c.client} starred={starred.has(c.id)} onChange={() => toggleStar(c.id)} />;
 
-  const rows = applyLocalFilters(channel === 'all' ? CONVERSATIONS : CONVERSATIONS.filter((c) => c.channel === channel), filters, {
+  const removeSelected = () => {
+    setConversations(conversations.filter((c) => !selected.has(c.id)));
+    setSelected(new Set());
+  };
+
+  const rows = applyLocalFilters(channel === 'all' ? conversations : conversations.filter((c) => c.channel === channel), filters, {
     getFieldValue: (c) => c.status,
     search: (c) => `${c.client} ${c.topic}`,
   });
@@ -155,6 +170,25 @@ export function ConversationsPage({ initialSelected = [] }: { initialSelected?: 
             <Button variant="outline" size="sm">
               <Archive data-icon="inline-start" /> Archivar
             </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="destructive" size="sm">
+                  <Trash data-icon="inline-start" /> Eliminar
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>{selected.size === 1 ? '¿Eliminar la conversación?' : `¿Eliminar ${selected.size} conversaciones?`}</AlertDialogTitle>
+                  <AlertDialogDescription>Se pierden sus mensajes y sus notas. No se puede deshacer.</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                  <AlertDialogAction variant="destructive" onClick={removeSelected}>
+                    Eliminar
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
             <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
               <X data-icon="inline-start" /> Quitar selección
             </Button>

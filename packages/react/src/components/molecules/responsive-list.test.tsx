@@ -75,6 +75,16 @@ describe("ResponsiveList: fila elegida o abierta", () => {
 });
 
 describe("ResponsiveList: foco", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each([1280, 390])("al pulsar una fila con el ratón, el foco queda en ella, para volver al cerrar su detalle (%i px)", (width) => {
+    vi.stubGlobal("innerWidth", width);
+    let focused: Element | null = null;
+    renderList({ onItemClick: () => (focused = document.activeElement), getRowLabel: (r) => r.name });
+    fireEvent.click(screen.getByText("Ávila"));
+    expect(focused).toBe(screen.getByRole("button", { name: "Ver detalles de Ávila" }));
+  });
+
   it("el anillo de la última fila sigue las esquinas de la tarjeta", () => {
     renderList({ onItemClick: () => {}, getRowLabel: (r) => r.name });
     const rows = screen.getAllByRole("row").slice(1);

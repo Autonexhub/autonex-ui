@@ -69,12 +69,14 @@ Rambo no es ninguno de los cuatro: es parte de la estructura y no tapa la págin
 - En un panel, el menú de tres puntos va a la derecha de las pestañas y, si no las hay, abajo a la izquierda, junto a las flechas. «Eliminar» va en ese menú o, en un formulario, abajo a la izquierda.
 - Mientras carga, el panel ya enseña lo que sabe la fila y el resto en `Skeleton`.
 - El detalle de una fila lleva abajo a la izquierda las flechas de `RowNav` y «3 de 13»: se pasa a la siguiente sin cerrarlo, también con las teclas J y K. En una ficha, van en su cabecera.
-- Al salir con algo escrito, pregunta «¿Salir sin guardar?», con `useUnsavedChanges`.
+- Al salir con algo escrito, pregunta «¿Salir sin guardar?», con `useUnsavedChanges`. Con un panel, también si se pulsa otra cosa de la página: no actúa hasta que se contesta. Lo que se mira mientras se rellena, como una vista previa, lleva `data-preview` y se puede usar.
+- Al cerrar, el foco vuelve solo a donde estaba: a la fila, al botón o al campo.
 - Si no se puede guardar, sigue abierto con lo escrito y lo dice: en el campo que está mal, que recibe el foco, o encima de los botones si no es culpa de ninguno.
 
 ## Y además
 
-- No se abre una ventana desde otra, ni un formulario encima de un panel. Encima solo puede salir una pregunta.
+- No se abre una ventana desde otra, ni un formulario encima de un panel. Encima solo puede salir una pregunta. Lo que falta en una lista se crea en su mismo menú, con `create` en `PropSelect`.
+- Si hay que decir por qué, el motivo se pide en la misma pregunta, con su campo, y sin él no se cierra.
 - Lo que elimina va en rojo (`variant="destructive"`) y siempre pregunta antes. Si se puede deshacer, no pregunta: lo hace y ofrece «Deshacer».
 - El espacio, el ancho y el tamaño del título son los del componente: no se cambian en cada página.
 
