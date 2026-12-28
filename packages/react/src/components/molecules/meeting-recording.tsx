@@ -16,6 +16,7 @@ import { Empty, EmptyDescription } from "../ui/empty";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { Message, MessageContent, MessageHeader } from "../ui/message";
 import { Skeleton } from "../ui/skeleton";
+import { DataLink } from "./data-link";
 import { LoadError } from "./load-error";
 import { SafeMarkdown, TaskIcon } from "./safe-markdown";
 import { ServiceIcon, type ServiceName } from "./service-icon";
@@ -310,9 +311,9 @@ export function MeetingRecordingCard({
                   <TaskIcon done={!!action.completed} labels={l} className="mt-0.5" />
                   <span className="flex min-w-0 flex-wrap gap-x-2 wrap-anywhere">
                     {action.url && /^https?:\/\//i.test(action.url) ? (
-                      <a href={action.url} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">
+                      <DataLink href={action.url} target="_blank" rel="noopener noreferrer">
                         {action.description}
-                      </a>
+                      </DataLink>
                     ) : (
                       <span>{action.description}</span>
                     )}

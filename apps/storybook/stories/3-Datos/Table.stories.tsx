@@ -3,7 +3,6 @@ import type { Meta, StoryObj } from '@storybook/react';
 import {
   Badge,
   ChannelBadge,
-  RowToggle,
   SortableGroup,
   SortableGroups,
   SortableHandle,
@@ -14,6 +13,7 @@ import {
   TableCard,
   TableCell,
   TableFooter,
+  TableGroup,
   TableHead,
   TableHeader,
   TableRow,
@@ -146,21 +146,19 @@ function Grouped() {
             const open = !folded.includes(status);
             return (
               <SortableGroup key={status} id={status}>
-                <TableBody className="border-b last:border-b-0">
-                  <TableRow className="bg-muted hover:bg-muted has-aria-expanded:bg-muted">
-                    <TableHead scope="rowgroup" colSpan={3}>
-                      <RowToggle open={open} onClick={() => setFolded(open ? [...folded, status] : folded.filter((s) => s !== status))}>
-                        <Badge variant={STATUS[status].variant}>{STATUS[status].label}</Badge>
-                        <span className="font-normal text-muted-foreground tabular-nums">{shown[status].length}</span>
-                      </RowToggle>
-                    </TableHead>
-                  </TableRow>
-                  {open && shown[status].length === 0 && (
+                <TableGroup
+                  label={<Badge variant={STATUS[status].variant}>{STATUS[status].label}</Badge>}
+                  count={shown[status].length}
+                  columns={3}
+                  open={open}
+                  onToggle={() => setFolded(open ? [...folded, status] : folded.filter((s) => s !== status))}
+                >
+                  {shown[status].length === 0 && (
                     <TableRow className="hover:bg-transparent">
                       <TableCell colSpan={3} className="text-muted-foreground">{dragged ? 'Suelta aquí' : 'Sin incidencias'}</TableCell>
                     </TableRow>
                   )}
-                  {open && shown[status].map((id) => (
+                  {shown[status].map((id) => (
                     <SortableItem key={id} id={id}>
                       <TableRow>
                         <TableCell><SortableHandle label={`Mover ${id}`} /></TableCell>
@@ -172,7 +170,7 @@ function Grouped() {
                       </TableRow>
                     </SortableItem>
                   ))}
-                </TableBody>
+                </TableGroup>
               </SortableGroup>
             );
           })}
@@ -182,7 +180,7 @@ function Grouped() {
   );
 }
 
-/** Lo mismo que en un tablero, con `SortableGroups`: la fila se arrastra de un grupo a otro. Con el ratón se coge de cualquier parte; con el dedo y con el teclado, del asa. Un grupo plegado también la recibe. */
+/** Cada grupo es un `TableGroup`: una fila gris con su nombre y su cuenta, que lo pliega. Lo mismo que en un tablero, con `SortableGroups`: la fila se arrastra de un grupo a otro. Con el ratón se coge de cualquier parte; con el dedo y con el teclado, del asa. Un grupo plegado también la recibe. */
 export const PorGrupos: Story = {
   name: 'Por grupos, con filas que se arrastran',
   render: () => <Grouped />,

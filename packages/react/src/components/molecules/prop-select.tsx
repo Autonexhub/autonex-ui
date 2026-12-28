@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type ReactElement, type ReactNode } from "react";
+import { useId, useMemo, useState, type ReactElement, type ReactNode, type RefObject } from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
 import { Plus } from "@phosphor-icons/react";
 import { cn } from "../../lib/utils";
@@ -100,6 +100,8 @@ export interface PropSelectProps<Id extends PropOptionId = PropOptionId> {
   noResultsLabel?: string;
   /** Texto con la lista de opciones vacía. */
   noOptionsLabel?: string;
+  /** Adónde va el foco al cerrarse, si no es a su botón: al campo donde mete lo elegido. */
+  finalFocus?: RefObject<HTMLElement | null>;
   className?: string;
 }
 
@@ -130,6 +132,7 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
   searchPlaceholder = "Buscar…",
   noResultsLabel = "Sin resultados",
   noOptionsLabel = "No hay opciones",
+  finalFocus,
   className,
   id,
   "aria-invalid": invalid,
@@ -184,6 +187,7 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
       />
       <ComboboxContent
         align={align}
+        finalFocus={finalFocus}
         // En un formulario, lo que mida su campo. El original mide 28 px más: cuenta con la flecha de un campo de escribir.
         className={size === "field" ? "min-w-56" : "w-64"}
         onClick={(e) => e.stopPropagation()}

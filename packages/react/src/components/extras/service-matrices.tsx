@@ -3,13 +3,13 @@ import { Buildings, Check, Tag, Warning } from "@phosphor-icons/react"
 import { formatMoney } from "../../lib/format"
 import { cn } from "../../lib/utils"
 import { EmptyState } from "../molecules/empty-state"
-import { RowToggle, TableCard, TableRowHead, stickyCell, stickyRow } from "../molecules/table-card"
+import { TableCard, TableGroup, TableRowHead, stickyCell, stickyRow } from "../molecules/table-card"
 import { Badge } from "../ui/badge"
 import { Button } from "../ui/button"
 import { Checkbox } from "../ui/checkbox"
 import { Input } from "../ui/input"
 import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from "../ui/popover"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table"
+import { Table, TableCell, TableHead, TableHeader, TableRow } from "../ui/table"
 import {
   cellKey,
   cellOf,
@@ -98,22 +98,6 @@ export function groupServicesByFamily<S extends MatrixService>(
 export function getMatrixGroupIds(services: MatrixService[], families: MatrixFamily[]): number[] {
   return groupServicesByFamily(services, families).map((f) => f.id)
 }
-
-/** Fila de una familia: su nombre la pliega y no se va al desplazar la tabla. */
-const FamilyHeadRow = ({ name, count, open, onToggle, columns, action }: { name: string; count: number; open: boolean; onToggle: () => void; columns: number; action?: ReactNode }) => (
-  <TableRow className="bg-muted hover:bg-muted has-aria-expanded:bg-muted">
-    <TableHead scope="rowgroup" className={stickyCell}>
-      <div className="flex items-center gap-1">
-        <RowToggle open={open} onClick={onToggle}>
-          {name}
-          <span className="font-normal text-muted-foreground">{count}</span>
-        </RowToggle>
-        {action}
-      </div>
-    </TableHead>
-    <TableCell colSpan={columns} />
-  </TableRow>
-)
 
 // --------------------------------------------------------- FamilyServiceMatrix
 
@@ -262,36 +246,34 @@ export function FamilyServiceMatrix({
         </TableHeader>
         {filas.map((familia) => {
           const estado = estadosFamilia.get(familia.id) ?? "ninguno"
-          const abierta = !collapsed.has(familia.id)
           return (
-            <TableBody key={familia.id} className="border-b last:border-b-0">
-              <FamilyHeadRow
-                name={familia.name}
-                count={familia.servicios.length}
-                open={abierta}
-                onToggle={() => onToggleFamily(familia.id)}
-                columns={workers.length}
-                action={
-                  <Checkbox
-                    checked={estado === "todos" ? true : estado === "ninguno" ? false : "indeterminate"}
-                    onCheckedChange={() => alternarFamilia(familia.servicios, estado)}
-                    aria-label={l.toggleFamily(familia.name)}
-                  />
-                }
-              />
-              {abierta &&
-                familia.servicios.map((s) => (
-                  <FamilyRow
-                    key={s.id}
-                    service={s}
-                    workers={workers}
-                    value={value}
-                    defaultEnabled={defaultEnabled}
-                    onChange={onChange}
-                    serves={l.serves}
-                  />
-                ))}
-            </TableBody>
+            <TableGroup
+              key={familia.id}
+              label={familia.name}
+              count={familia.servicios.length}
+              columns={workers.length + 1}
+              open={!collapsed.has(familia.id)}
+              onToggle={() => onToggleFamily(familia.id)}
+              after={
+                <Checkbox
+                  checked={estado === "todos" ? true : estado === "ninguno" ? false : "indeterminate"}
+                  onCheckedChange={() => alternarFamilia(familia.servicios, estado)}
+                  aria-label={l.toggleFamily(familia.name)}
+                />
+              }
+            >
+              {familia.servicios.map((s) => (
+                <FamilyRow
+                  key={s.id}
+                  service={s}
+                  workers={workers}
+                  value={value}
+                  defaultEnabled={defaultEnabled}
+                  onChange={onChange}
+                  serves={l.serves}
+                />
+              ))}
+            </TableGroup>
           )
         })}
       </Table>
@@ -704,28 +686,30 @@ export function ServicePriceMatrix({
             </TableRow>
           )}
         </TableHeader>
-        {grupos.map((grupo) => {
-          const abierta = !collapsed.has(grupo.id)
-          return (
-            <TableBody key={grupo.id} className="border-b last:border-b-0">
-              <FamilyHeadRow name={grupo.name} count={grupo.servicios.length} open={abierta} onToggle={() => onToggleFamily(grupo.id)} columns={columnas.length} />
-              {abierta &&
-                grupo.servicios.map((s) => (
-                  <PriceRow
-                    key={s.id}
-                    service={s}
-                    columnas={columnas}
-                    index={index}
-                    defaultTariffId={defaultTariffId}
-                    confirmed={confirmed}
-                    labels={l}
-                    onEditPrice={onEditPrice}
-                    onConfirmPrice={onConfirmPrice}
-                  />
-                ))}
-            </TableBody>
-          )
-        })}
+        {grupos.map((grupo) => (
+          <TableGroup
+            key={grupo.id}
+            label={grupo.name}
+            count={grupo.servicios.length}
+            columns={columnas.length + 1}
+            open={!collapsed.has(grupo.id)}
+            onToggle={() => onToggleFamily(grupo.id)}
+          >
+            {grupo.servicios.map((s) => (
+              <PriceRow
+                key={s.id}
+                service={s}
+                columnas={columnas}
+                index={index}
+                defaultTariffId={defaultTariffId}
+                confirmed={confirmed}
+                labels={l}
+                onEditPrice={onEditPrice}
+                onConfirmPrice={onConfirmPrice}
+              />
+            ))}
+          </TableGroup>
+        ))}
       </Table>
     </TableCard>
   )

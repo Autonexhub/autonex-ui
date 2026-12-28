@@ -1,9 +1,10 @@
 import type { ComponentProps, ReactNode } from "react";
 import { CaretRight } from "@phosphor-icons/react";
+import { formatNumber } from "../../lib/format";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";
-import { TableHead } from "../ui/table";
+import { TableBody, TableHead, TableRow } from "../ui/table";
 
 /**
  * Una tabla con marco: el `Table` de shadcn a sangre dentro de una `Card`, con las celdas de los extremos alineadas
@@ -40,6 +41,42 @@ export function RowToggle({ open, className, children, ...props }: ComponentProp
       <CaretRight data-icon="inline-start" className={cn("text-muted-foreground transition-transform", open && "rotate-90")} />
       {children}
     </Button>
+  );
+}
+
+export interface TableGroupProps extends Omit<ComponentProps<typeof TableBody>, "onToggle"> {
+  /** Cómo se llama: un texto o una etiqueta. */
+  label: ReactNode;
+  /** Cuántas filas tiene, en gris tras el nombre. */
+  count?: number;
+  /** Las columnas de la tabla: la fila del grupo va a lo ancho. */
+  columns: number;
+  open: boolean;
+  onToggle: () => void;
+  /** Lo que va tras el nombre y fuera del botón: una «i», un «+», una casilla. */
+  after?: ReactNode;
+}
+
+/**
+ * Las filas de un grupo, bajo una gris que les da nombre y las pliega. En una tabla más ancha que su sitio, el nombre no se va
+ * al desplazarla.
+ */
+export function TableGroup({ label, count, columns, open, onToggle, after, className, children, ...props }: TableGroupProps) {
+  return (
+    <TableBody className={cn("group/table-group border-b last:border-b-0", className)} {...props}>
+      <TableRow data-slot="table-group-row" className="bg-muted hover:bg-muted has-aria-expanded:bg-muted">
+        <TableHead scope="rowgroup" colSpan={columns}>
+          <div className="sticky left-[var(--card-spacing,calc(var(--spacing)*3))] flex w-fit items-center gap-1">
+            <RowToggle open={open} onClick={onToggle}>
+              {label}
+              {count !== undefined && <span className="font-normal text-muted-foreground tabular-nums">{formatNumber(count)}</span>}
+            </RowToggle>
+            {after}
+          </div>
+        </TableHead>
+      </TableRow>
+      {open && children}
+    </TableBody>
   );
 }
 
