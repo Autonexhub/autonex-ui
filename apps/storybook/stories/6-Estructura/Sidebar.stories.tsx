@@ -84,7 +84,7 @@ function Ejemplo({ open = true }: { open?: boolean }) {
                       <span>Conversaciones</span>
                     </SidebarMenuButton>
                     <CollapsibleTrigger asChild>
-                      <SidebarMenuAction aria-label="Mostrar u ocultar los canales" className="data-[state=open]:rotate-90">
+                      <SidebarMenuAction aria-label="Mostrar u ocultar los canales" className="transition-transform duration-200 data-[state=open]:rotate-90">
                         <CaretRightIcon />
                       </SidebarMenuAction>
                     </CollapsibleTrigger>

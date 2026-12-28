@@ -141,7 +141,7 @@ export function SidebarNavItem({
       {children && (
         <>
           <CollapsibleTrigger asChild>
-            <SidebarMenuAction type="button" aria-label={`${l.toggle}: ${label}`} className="data-[state=open]:rotate-90">
+            <SidebarMenuAction type="button" aria-label={`${l.toggle}: ${label}`} className="transition-transform duration-200 data-[state=open]:rotate-90">
               <CaretRightIcon />
             </SidebarMenuAction>
           </CollapsibleTrigger>

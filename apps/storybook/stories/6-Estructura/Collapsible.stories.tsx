@@ -18,7 +18,7 @@ export const CollapsibleAbierto: Story = {
       <CollapsibleTrigger asChild>
         <Button variant="ghost" className="group w-full">
           Detalles de la llamada
-          <CaretDown data-icon="inline-end" className="ml-auto group-data-[state=open]:rotate-180" />
+          <CaretDown data-icon="inline-end" className="ml-auto transition-transform duration-200 group-data-[state=open]:rotate-180" />
         </Button>
       </CollapsibleTrigger>
       <CollapsibleContent className="flex flex-col items-start gap-2 p-2.5 pt-0 text-sm">

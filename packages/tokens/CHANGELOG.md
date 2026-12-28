@@ -1,5 +1,13 @@
 # @autonexhub/tokens
 
+## 12.2.0
+
+### Minor Changes
+
+- La letra base es de 15 px desde 768 px de ancho, y de 16 en el móvil. Con ella bajan un 6 % los textos, los márgenes, los altos y los iconos. Quien ya la cambiaba en su CSS puede quitarlo.
+- Todo lo que se pulsa lleva la manita, y lo que ahora no se puede pulsar, la flecha.
+- `animate-unfold` y `animate-fold`: el movimiento de `Collapsible`.
+
 ## 12.1.0
 
 ### Minor Changes

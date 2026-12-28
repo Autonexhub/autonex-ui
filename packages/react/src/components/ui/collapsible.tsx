@@ -2,6 +2,8 @@
 
 import { Collapsible as CollapsiblePrimitive } from "radix-ui"
 
+import { cn } from "cn"
+
 function Collapsible({
   ...props
 }: React.ComponentProps<typeof CollapsiblePrimitive.Root>) {
@@ -19,12 +21,15 @@ function CollapsibleTrigger({
   )
 }
 
+// Autonex: se abre y se cierra con el movimiento de `AccordionContent`. El original lo hace de golpe
 function CollapsibleContent({
+  className,
   ...props
 }: React.ComponentProps<typeof CollapsiblePrimitive.CollapsibleContent>) {
   return (
     <CollapsiblePrimitive.CollapsibleContent
       data-slot="collapsible-content"
+      className={cn("data-open:animate-unfold data-closed:animate-fold", className)}
       {...props}
     />
   )

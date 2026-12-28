@@ -85,6 +85,19 @@
 
   /* Lo que entra encima de la página: arranca rápido y frena. */
   --ease-enter: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Lo que se despliega. El relleno encoge a la vez, para que no dé un salto, y solo recorta mientras se mueve: parado, cortaría
+     el anillo de un campo enfocado. */
+  --animate-unfold: unfold 200ms ease-out;
+  --animate-fold: fold 200ms ease-out;
+  @keyframes unfold {
+    from { height: 0; padding-block: 0; overflow: hidden; }
+    to { height: var(--radix-collapsible-content-height); overflow: hidden; }
+  }
+  @keyframes fold {
+    from { height: var(--radix-collapsible-content-height); overflow: hidden; }
+    to { height: 0; padding-block: 0; overflow: hidden; }
+  }
 }
 
 /* Texto escrito por alguien (`prose`): colores del tema en lugar de los grises azulados del plugin, en claro y oscuro. */
@@ -127,6 +140,13 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* En ordenador, 15 px de base en lugar de 16. Todo se mide en rem: encogen a la vez la letra, los botones, los iconos y los
+     huecos. En el móvil se queda en 16: por debajo, el iPhone amplía la página al escribir. */
+  @media (width >= 48rem) {
+    html {
+      font-size: 93.75%;
+    }
+  }
   body {
     /* Sin `antialiased`, un Mac engorda la letra y un 500 parece negrita. La web de shadcn/ui también lo lleva. */
     @apply bg-background text-foreground antialiased;
@@ -157,6 +177,13 @@
       scrollbar-color: var(--border) transparent;
     }
   }
+  /* La manita en todo lo que se pulsa. Aquí, para que gane quien ya dice otra cosa, como lo que se arrastra. */
+  :is(button, summary, select, [role="button"], [role="link"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], input:is([type="checkbox"], [type="radio"], [type="file"], [type="color"])),
+  label:has([role="checkbox"], [role="radio"], [role="switch"], [type="checkbox"], [type="radio"], [type="file"]),
+  :is([role="checkbox"], [role="radio"], [role="switch"]) ~ label,
+  [data-slot="field"]:has(> :is([role="checkbox"], [role="radio"], [role="switch"])) label {
+    cursor: pointer;
+  }
   /* Quien pide menos movimiento en su sistema no ve animaciones: ni las de shadcn ni las nuestras. */
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -168,4 +195,13 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/* Fuera de `base`, para ganar a los originales: el `cursor-default` de las opciones de los menús y los desplegables, y el
+   `cursor-not-allowed` de los campos. En lo desactivado, la flecha. */
+:is([role^="menuitem"], [role="option"], [role="treeitem"]) {
+  cursor: pointer;
+}
+:is(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"])) {
+  cursor: default;
 }

@@ -72,6 +72,24 @@ describe("SortableList", () => {
     expect(said()).toBe("Soltado. Puesto 3 de 3.")
   })
 
+  it.each([
+    ["Ana", "ArrowDown", ["b", "a", "c"]],
+    ["Carlos", "ArrowUp", ["a", "c", "b"]],
+  ])("una fila mucho más alta que las demás, como una abierta, no se salta: %s con %s", async (name, key, order) => {
+    const heights: Record<string, number> = { Ana: 60, Berta: 270, Carlos: 60 }
+    vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(function (this: Element) {
+      const rows = [...document.querySelectorAll("[role=listitem]")]
+      const row = rows.findIndex((item) => item.contains(this))
+      const top = rows.slice(0, Math.max(0, row)).reduce((sum, item) => sum + heights[item.textContent!], 0)
+      return new DOMRect(0, top, 280, row === -1 ? 390 : heights[rows[row].textContent!])
+    })
+    const onReorder = vi.fn()
+    render(<List onReorder={onReorder} />)
+    screen.getByRole("button", { name: `Mover a ${name}` }).focus()
+    await press("Space", key, "Space")
+    expect(onReorder).toHaveBeenCalledWith(order)
+  })
+
   it("Escape la deja donde estaba y no cierra la ventana en la que está", async () => {
     const onReorder = vi.fn()
     const onOpenChange = vi.fn()

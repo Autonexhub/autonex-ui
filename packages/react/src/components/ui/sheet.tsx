@@ -72,8 +72,8 @@ function SheetContent({
    * La cabecera y los botones quedan fijos, y en el móvil ocupa toda la pantalla.
    */
   inline?: boolean
-  /** Autonex: `size`, el ancho con `inline`: 440 px para rellenar y, con `lg`, 560 px para leer. */
-  size?: "default" | "lg"
+  /** Autonex: `size`, el ancho con `inline`: 440 px para rellenar, 560 con `lg` para leer y 900 con `xl` para dos columnas. */
+  size?: "default" | "lg" | "xl"
   /**
    * Autonex: `expandLabel`, `collapseLabel` y `resizeLabel`, los textos para ampliar un panel con `inline`: con el
    * botón de al lado de la equis, arrastrando su borde o con las flechas, hasta 960 px. Se recuerda el último ancho.
@@ -83,7 +83,7 @@ function SheetContent({
   resizeLabel?: string
   container?: HTMLElement | null
 }) {
-  const panel = usePanelWidth(size, size === "lg" ? 560 : 440, side)
+  const panel = usePanelWidth(size, { default: 440, lg: 560, xl: 900 }[size], side)
   const [host, setHost] = React.useState<HTMLElement | null>(null)
   // Autonex: al cerrar, el foco vuelve a donde estaba aunque se abra desde el código; desde un menú, tampoco se le escapa.
   const returnFocus = useReturnFocus(props)

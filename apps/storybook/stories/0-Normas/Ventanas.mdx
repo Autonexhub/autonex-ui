@@ -29,8 +29,8 @@ import { Choice, Choices, YesNo } from './ventanas';
   <Choice
     piece="page"
     name="Página"
-    when="No cabe en un panel de 560 px, o se va a estar un buen rato."
-    examples={['Editor de correos', 'Herramienta de un agente']}
+    when="No cabe en un panel, o se va a estar un buen rato."
+    examples={['Editor de correos', 'Ficha de un contacto']}
   />
 </Choices>
 
@@ -41,7 +41,7 @@ Se pregunta en este orden y vale el primer sí.
 1. ¿Es elegir una acción o cambiar un ajuste pequeño? **Menú.**
 2. ¿Hay que contestar antes de seguir, o son hasta 4 campos? **Ventana.**
 3. ¿Es el detalle de una fila, o un formulario más largo? **Panel.**
-4. ¿No cabe en 560 px, sin ampliar? **Página.**
+4. ¿No cabe en ninguno de los tres anchos de un panel? **Página.**
 
 Rambo no es ninguno de los cuatro: es parte de la estructura y no tapa la página.
 
@@ -54,12 +54,33 @@ Rambo no es ninguno de los cuatro: es parte de la estructura y no tapa la págin
 | | Ventana | Panel |
 |---|---------|-------|
 | Componente | [`Dialog`](?path=/docs/avisos-y-ventanas-dialog--docs); si es una pregunta, [`AlertDialog`](?path=/docs/avisos-y-ventanas-dialog--docs) | [`Sheet`](?path=/docs/avisos-y-ventanas-sheet--docs) con `modal={false}` y `SheetContent` con `inline` |
-| Ancho | 448 px | 440 px para rellenar, 560 px (`size="lg"`) para leer. Quien lo use puede ampliarlo hasta 960 px |
+| Ancho | 448 px | 440 px para rellenar, 560 px (`size="lg"`) para leer o por bloques, y 900 px (`size="xl"`) con dos columnas. Quien lo use puede ampliarlo |
 | Dónde | En el centro de la pantalla | A la derecha, dentro de la página y a 8 px de su borde |
 | Lo de detrás | Con velo: no se puede tocar | Sin velo: la lista sigue funcionando y la fila abierta queda marcada |
 | Botones | Abajo a la derecha: Cancelar y la acción | Igual, siempre a la vista |
 | Cómo se cierra | Equis, Esc, Cancelar o clic fuera. Una pregunta, solo contestando | Equis, Esc, Cancelar o clic fuera. Otra fila cambia lo que enseña |
 | En el móvil | En el centro | Toda la pantalla |
+
+## Un panel con dos columnas
+
+A la izquierda, lo que se lee, como una conversación. A la derecha, detrás de una línea, sus datos. Es el [detalle de una fila](?path=/story/avisos-y-ventanas-sheet--detalle).
+
+- Los datos, por grupos separados con `Separator` y en este orden: de quién es, lo que se cambia y lo que solo se mira.
+- Caben las dos si el panel mide 46 rem (`useWideEnough(46)`): la de los datos, 20 (`w-80`). Si no, los datos son otra pestaña.
+
+## Un panel largo, por bloques
+
+`PanelBlocks` es para el panel que se abre para cambiar una cosa y no cabe a la vista. Al crear algo, o si cabe todo, van los campos seguidos, por secciones.
+
+| | Cuándo | Cómo |
+|---|--------|------|
+| [Pasos](?path=/story/avisos-y-ventanas-sheet--panel-blocks-pasos), `variant="steps"` | Las partes pasan una detrás de otra: cuándo se usa, qué pide, a quién avisa | A 16 px, unidos por una línea |
+| [Temas](?path=/story/avisos-y-ventanas-sheet--panel-blocks-temas), `variant="topics"` | No tienen orden, como unos ajustes | A 12 px, sueltos |
+
+- Cerrado dice lo que lleva puesto (`summary`), y abierto, para qué es (`description`). Lo que falta, con «Pendiente», se ve sin abrirlo.
+- Los títulos, cortos y nominales: «Destinatarios», «Opciones de envío». Ni frases ni preguntas.
+- Una lista dentro de un bloque va en filas con una línea entre ellas (`PanelRow`). Los campos de una fila se abren en ella, alineados con su nombre: sin otra caja, sin borde y sin fondo.
+- Si al guardar hay un error en un bloque cerrado, se abre (`open`) y el foco va a ese campo.
 
 ## Que esté completo
 

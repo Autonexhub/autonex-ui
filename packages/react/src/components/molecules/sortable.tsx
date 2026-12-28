@@ -92,6 +92,20 @@ export interface SortableGroupsProps<G extends string, T extends Id> {
 }
 
 /**
+ * Con el teclado, lo que se lleva se pega arriba o abajo del todo de su sitio. Por el centro, al pasar una fila mucho más alta,
+ * como una abierta, contaría la siguiente.
+ */
+const closestEdge: CollisionDetection = ({ collisionRect, droppableRects, droppableContainers }) =>
+  droppableContainers
+    .flatMap((droppableContainer) => {
+      const rect = droppableRects.get(droppableContainer.id)
+      if (!rect) return []
+      const [top, bottom, left] = (["top", "bottom", "left"] as const).map((side) => Math.abs(rect[side] - collisionRect[side]))
+      return [{ id: droppableContainer.id, data: { droppableContainer, value: Math.min(top, bottom) + left } }]
+    })
+    .sort((a, b) => a.data.value - b.data.value)
+
+/**
  * Lo que se arrastra de un grupo a otro, como las incidencias de un tablero o de una lista: mientras se lleva una, las demás
  * le hacen sitio. Con el ratón se coge de cualquier parte; con el dedo, del asa o manteniendo pulsada la tarjeta; con el
  * teclado, espacio la coge, las flechas la llevan y espacio la suelta.
@@ -135,7 +149,8 @@ export function SortableGroups<G extends string, T extends Id>({
     const rows = args.droppableContainers.filter((c) => groupIn(c.id) === undefined)
     const inside = (key: Id) => rows.filter((c) => groupOf(c.id) === groupIn(key))
     const empty = args.droppableContainers.filter((c) => groupIn(c.id) !== undefined && (!under || c.id === under.id) && inside(c.id).length === 0)
-    return closestCenter({ ...args, droppableContainers: [...empty, ...(under ? inside(under.id) : rows)] })
+    const droppableContainers = [...empty, ...(under ? inside(under.id) : rows)]
+    return (args.pointerCoordinates ? closestCenter : closestEdge)({ ...args, droppableContainers })
   }
 
   // En una ventana, Escape suelta lo que se lleva y no la cierra.
