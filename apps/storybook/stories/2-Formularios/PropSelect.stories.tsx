@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { Gear, MagicWand } from '@phosphor-icons/react';
-import { Field, FieldLabel, PersonAvatar, PropSelect, TagChip, type PropOption } from '@autonexhub/react';
+import { DataList, DataRow, Field, FieldLabel, PersonAvatar, PropSelect, TagChip, type PropOption } from '@autonexhub/react';
 import { opened } from '../open-story';
 
 /**
@@ -25,23 +25,24 @@ function Owner({ initial = null, options = people, disabled, readOnly }: {
   const [id, setId] = useState<number | null>(initial);
   const current = options.find((o) => o.id === id) ?? null;
   return (
-    <div className="flex w-72 items-center justify-between text-sm">
-      <span className="text-muted-foreground">Responsable</span>
-      <PropSelect
-        value={current}
-        options={options}
-        onChange={readOnly ? undefined : setId}
-        disabled={disabled}
-        emptyLabel="Sin responsable"
-        ariaLabel="Cambiar responsable"
-        renderValue={
-          <span className="inline-flex min-w-0 items-center gap-2">
-            <PersonAvatar person={current?.person ?? null} />
-            <span className={current ? 'truncate' : 'text-muted-foreground'}>{current?.label ?? 'Sin responsable'}</span>
-          </span>
-        }
-      />
-    </div>
+    <DataList className="w-72">
+      <DataRow label="Responsable">
+        <PropSelect
+          value={current}
+          options={options}
+          onChange={readOnly ? undefined : setId}
+          disabled={disabled}
+          emptyLabel="Sin responsable"
+          ariaLabel="Cambiar responsable"
+          renderValue={
+            <span className="inline-flex min-w-0 items-center gap-2">
+              <PersonAvatar person={current?.person ?? null} />
+              <span className={current ? 'truncate' : 'text-muted-foreground'}>{current?.label ?? 'Sin responsable'}</span>
+            </span>
+          }
+        />
+      </DataRow>
+    </DataList>
   );
 }
 

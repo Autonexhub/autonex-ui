@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { Copy, MagnifyingGlass } from '@phosphor-icons/react';
+import { MagnifyingGlass } from '@phosphor-icons/react';
 import {
+  CopyButton,
   Field,
   FieldLabel,
   InputGroup,
@@ -52,15 +53,14 @@ export const InputGroupConUnidad: Story = {
   ),
 };
 
+/** Un enlace o una clave para llevárselo a otro sitio: se lee, no se escribe, y el botón lo copia. */
 export const InputGroupConBoton: Story = {
   name: 'InputGroup: con un botón',
   render: () => (
     <InputGroup className="w-80">
-      <InputGroupInput readOnly value="https://reservas.ejemplo.com/centro" aria-label="Enlace para reservar" />
+      <InputGroupInput readOnly value="https://reservas.ejemplo.com" aria-label="Enlace para reservar" />
       <InputGroupAddon align="inline-end">
-        <InputGroupButton size="icon-xs" aria-label="Copiar el enlace">
-          <Copy />
-        </InputGroupButton>
+        <CopyButton size="icon-xs" value="https://reservas.ejemplo.com" label="Copiar el enlace" />
       </InputGroupAddon>
     </InputGroup>
   ),

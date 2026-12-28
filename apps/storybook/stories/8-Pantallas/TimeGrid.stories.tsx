@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { TimeGrid, type TimeGridArea } from '@autonexhub/react';
 
 /**
- * TimeGrid — columns (days, spaces, people) × an hour axis. Used by Marta › Planificación and the técnico's portal
- * (classes), and by Agenda (interviews). Blocks overlap into lanes and expand on hover; drag a block to move it
- * (`onDropAt`); optional background bands (`areasOf`) and drag-to-select on the empty grid (`onSelectRange`).
+ * Columnas (días, espacios o personas) por horas: las clases de Planificación y del portal, y las entrevistas de Agenda. Lo
+ * que coincide a la misma hora se reparte la columna, y al pasar por encima o llegar con el teclado se lee entero. Un bloque
+ * se mueve arrastrándolo (`onDropAt`). De fondo, franjas (`areasOf`), y en lo vacío se elige un rato arrastrando
+ * (`onSelectRange`).
  */
 const meta: Meta = { title: 'Pantallas de Marta/TimeGrid', tags: ['autodocs'] };
 export default meta;
@@ -23,7 +24,10 @@ const SESSIONS: Session[] = [
   { id: 's4', col: '2', start: '10:00', end: '11:00', title: 'Body pump', who: 'Ana', color: '#1D69FF', cancelled: true },
 ];
 
-/** Planificación-style: classes with a colour bar, two overlapping on Monday, one cancelled; drag to move. */
+/**
+ * Dos clases a la vez, el lunes: donde la hora no cabe entera sale solo la de empezar (`time`, que ya llega escrita). La del
+ * miércoles está anulada (`isCancelled`): en gris, tachada y sin poder arrastrarla.
+ */
 export const Clases: StoryObj = {
   render: function Clases() {
     const [items, setItems] = useState(SESSIONS);
@@ -34,8 +38,7 @@ export const Clases: StoryObj = {
         span={(s) => s}
         startMin={8 * 60}
         endMin={20 * 60}
-        isDraggable={(s) => !s.cancelled}
-        itemClassName={(s) => (s.cancelled ? 'opacity-50 line-through' : '')}
+        isCancelled={(s) => !!s.cancelled}
         itemColor={(s) => s.color}
         onDropAt={(col, id, minutes) => setItems((all) => all.map((s) => {
           if (s.id !== id) return s;
@@ -44,10 +47,10 @@ export const Clases: StoryObj = {
           const hm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
           return { ...s, col, start: hm(from), end: hm(from + len) };
         }))}
-        renderItem={(s, { hovered, height }) => (
+        renderItem={(s, { time, hovered, height }) => (
           <>
-            <div className="font-medium tabular-nums text-muted-foreground">{s.start}–{s.end}</div>
-            <div className={hovered ? 'font-medium' : 'truncate font-medium'}>{s.title}</div>
+            {time}
+            <div className={hovered ? 'font-medium' : 'truncate font-medium'}>{s.cancelled ? <s>{s.title}</s> : s.title}</div>
             {(hovered || height > 42) && <div className="truncate text-muted-foreground">{s.who}</div>}
           </>
         )}
@@ -59,7 +62,7 @@ export const Clases: StoryObj = {
 type Block = { id: string; col: string; start: string; end: string; kind: 'interview' | 'busy'; title: string };
 const AVAILABLE: TimeGridArea[] = [{ start: '09:00', end: '14:00', className: 'bg-primary/5' }, { start: '15:00', end: '18:00', className: 'bg-primary/5' }];
 
-/** Agenda-style: available hours shaded, interviews and Google «Ocupado» blocks; drag on the empty grid to block a time. */
+/** Lo disponible va sombreado. Arrastrando en lo vacío se bloquea un rato. */
 export const Agenda: StoryObj = {
   render: function Agenda() {
     const [blocked, setBlocked] = useState<Record<string, TimeGridArea[]>>({ '3': [{ start: '11:00', end: '12:00', className: 'bg-muted', title: 'Bloqueado' }] });
@@ -82,9 +85,9 @@ export const Agenda: StoryObj = {
         }}
         itemClassName={(b) => (b.kind === 'busy' ? 'bg-muted text-muted-foreground' : '')}
         itemColor={(b) => (b.kind === 'interview' ? 'var(--primary)' : undefined)}
-        renderItem={(b) => (
+        renderItem={(b, { time }) => (
           <>
-            <div className="font-medium tabular-nums text-muted-foreground">{b.start}–{b.end}</div>
+            {time}
             <div className="truncate font-medium">{b.title}</div>
           </>
         )}

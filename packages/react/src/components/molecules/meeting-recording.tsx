@@ -182,7 +182,7 @@ export const defaultMeetingRecordingLabels: MeetingRecordingLabels = {
   showLess: "Ver menos",
   showTranscript: "Ver transcripción",
   hideTranscript: "Ocultar transcripción",
-  transcriptError: "No se pudo cargar la transcripción.",
+  transcriptError: "No se ha podido cargar la transcripción",
   retry: "Reintentar",
 };
 
@@ -201,16 +201,21 @@ export interface MeetingRecordingCardProps {
   loadTranscript?: () => Promise<TranscriptLine[]>;
   labels?: Partial<MeetingRecordingLabels>;
   transcriptLabels?: Partial<TranscriptLabels>;
+  /** `sm` donde hay poco sitio o ya hay otras tarjetas: la columna de una ficha. */
+  size?: "default" | "sm";
+  /** El nivel de su título en la página. Los de dentro van uno por debajo. */
+  headingLevel?: 2 | 3 | 4;
   className?: string;
 }
 
 /** A partir de aquí el resumen se pliega con «Ver más». */
 const LONG_SUMMARY = 600;
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({ title, level, children }: { title: string; level: 3 | 4 | 5; children: ReactNode }) {
+  const Heading = `h${level}` as const;
   return (
     <section className="flex flex-col gap-2">
-      <h5 className="text-xs font-medium text-muted-foreground">{title}</h5>
+      <Heading className="text-xs font-medium text-muted-foreground">{title}</Heading>
       {children}
     </section>
   );
@@ -230,8 +235,12 @@ function TranscriptSkeleton() {
   );
 }
 
-export function MeetingRecordingCard({ service, title, meta, summary, actions, url, loadTranscript, labels, transcriptLabels, className }: MeetingRecordingCardProps) {
+export function MeetingRecordingCard({
+  service, title, meta, summary, actions, url, loadTranscript, labels, transcriptLabels, size = "default", headingLevel = 4, className,
+}: MeetingRecordingCardProps) {
   const l = { ...defaultMeetingRecordingLabels, ...labels };
+  const Heading = `h${headingLevel}` as const;
+  const level = (headingLevel + 1) as 3 | 4 | 5;
   const id = useId();
   const [expanded, setExpanded] = useState(false);
   const [open, setOpen] = useState(false);
@@ -250,15 +259,15 @@ export function MeetingRecordingCard({ service, title, meta, summary, actions, u
   };
 
   return (
-    <Card className={className}>
+    <Card size={size} className={className}>
       <CardHeader>
-        <div className="col-start-1 flex gap-3.5">
-          <ServiceIcon service={service} className="mt-0.5">
+        <div className={cn("col-start-1 flex", size === "sm" ? "gap-2" : "gap-3.5")}>
+          <ServiceIcon service={service} size={size} className="mt-0.5">
             <VideoCameraIcon />
           </ServiceIcon>
-          <div className="flex min-w-0 flex-col justify-center gap-1.5">
+          <div className={cn("flex min-w-0 flex-col justify-center", size === "sm" ? "gap-0.5" : "gap-1.5")}>
             <CardTitle>
-              <h4 className="wrap-anywhere">{title}</h4>
+              <Heading className="wrap-anywhere">{title}</Heading>
             </CardTitle>
             {meta && <CardDescription>{meta}</CardDescription>}
           </div>
@@ -274,8 +283,8 @@ export function MeetingRecordingCard({ service, title, meta, summary, actions, u
           </CardAction>
         )}
       </CardHeader>
-      <CardContent className="flex flex-col gap-6">
-        <Section title={l.summary}>
+      <CardContent className={cn("flex flex-col", size === "sm" ? "gap-4" : "gap-6")}>
+        <Section title={l.summary} level={level}>
           {summary ? (
             <>
               <div id={`${id}-summary`} className={cn(long && !expanded && "max-h-48 overflow-hidden mask-b-from-70%")}>
@@ -293,7 +302,7 @@ export function MeetingRecordingCard({ service, title, meta, summary, actions, u
           )}
         </Section>
         {!!actions?.length && (
-          <Section title={l.actions}>
+          <Section title={l.actions} level={level}>
             <ul className="flex flex-col gap-2">
               {actions.map((action, i) => (
                 <li key={i} className="flex items-start gap-2">
@@ -345,13 +354,13 @@ export function MeetingRecordingCard({ service, title, meta, summary, actions, u
 }
 
 /** La misma tarjeta mientras carga. */
-export function MeetingRecordingCardSkeleton() {
+export function MeetingRecordingCardSkeleton({ size = "default" }: Pick<MeetingRecordingCardProps, "size">) {
   return (
-    <Card aria-busy="true">
+    <Card size={size} aria-busy="true">
       <CardHeader>
-        <div className="flex gap-3.5">
-          <Skeleton className="mt-0.5 size-10 rounded-xl" />
-          <div className="flex flex-1 flex-col gap-1.5">
+        <div className={cn("flex", size === "sm" ? "gap-2" : "gap-3.5")}>
+          <Skeleton className={cn("mt-0.5", size === "sm" ? "size-5 rounded-md" : "size-10 rounded-xl")} />
+          <div className={cn("flex flex-1 flex-col", size === "sm" ? "gap-0.5" : "gap-1.5")}>
             <Skeleton className="h-6 w-1/2" />
             <Skeleton className="h-5 w-1/3" />
           </div>

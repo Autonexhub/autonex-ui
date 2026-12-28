@@ -1,5 +1,5 @@
 import { Fragment, useState, type FormEvent, type ReactNode } from 'react';
-import { ArrowDown, ArrowUp, DotsThree, DownloadSimple, Link, PhoneDisconnectIcon, PhoneIcon, Plus, Star, Trash, WrenchIcon } from '@phosphor-icons/react';
+import { DotsThree, DownloadSimple, Link, PhoneDisconnectIcon, PhoneIcon, Plus, Star, Trash, WrenchIcon } from '@phosphor-icons/react';
 import type { Meta, StoryObj } from '@storybook/react';
 import {
   Badge,
@@ -7,6 +7,8 @@ import {
   BubbleContent,
   Button,
   ChannelBadge,
+  DataList,
+  DataRow,
   DatePicker,
   DropdownMenu,
   DropdownMenuContent,
@@ -27,7 +29,6 @@ import {
   Item,
   ItemActions,
   ItemContent,
-  ItemDescription,
   ItemGroup,
   ItemTitle,
   LocationMultiSelect,
@@ -47,6 +48,7 @@ import {
   PropSelect,
   ReplyComposer,
   ResponsiveList,
+  RowNav,
   ScoreBadge,
   Select,
   SelectContent,
@@ -499,17 +501,14 @@ function Detail({ conversation: c }: { conversation: Conversation }) {
       <TabsContent value="resumen" className="overflow-y-auto p-6">
         <p>{c.topic}. El agente lo ha mirado y le ha preguntado si necesita algo más.</p>
       </TabsContent>
-      <TabsContent value="datos" className="overflow-y-auto px-3 py-4">
-        <ItemGroup className="gap-0">
+      <TabsContent value="datos" className="overflow-y-auto px-6 py-2">
+        <DataList>
           {data.map(([label, value]) => (
-            <Item key={label} role="listitem" size="xs">
-              <ItemContent>
-                <ItemDescription>{label}</ItemDescription>
-              </ItemContent>
-              <ItemActions>{value}</ItemActions>
-            </Item>
+            <DataRow key={label} label={label}>
+              {value}
+            </DataRow>
           ))}
-        </ItemGroup>
+        </DataList>
       </TabsContent>
     </Tabs>
   );
@@ -519,6 +518,10 @@ function ConversationDetail() {
   const [selected, setSelected] = useState<number | null>(1);
   const index = CONVERSATIONS.findIndex((c) => c.id === selected);
   const c = CONVERSATIONS[index];
+  const beside = (step: number) => {
+    const row = CONVERSATIONS[index + step];
+    return row && (() => setSelected(row.id));
+  };
   return (
     <Behind title="Conversaciones" description="Lo que han hablado hoy tus clientes con el agente.">
       <Conversations selected={selected} onSelect={setSelected} />
@@ -535,23 +538,13 @@ function ConversationDetail() {
               </SheetHeader>
               <Detail key={c.id} conversation={c} />
               <SheetFooter>
-                <div className="mr-auto flex items-center gap-1">
-                  <Button variant="ghost" size="icon-sm" aria-label="Anterior" disabled={index === 0} onClick={() => setSelected(CONVERSATIONS[index - 1].id)}>
-                    <ArrowUp />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label="Siguiente"
-                    disabled={index === CONVERSATIONS.length - 1}
-                    onClick={() => setSelected(CONVERSATIONS[index + 1].id)}
-                  >
-                    <ArrowDown />
-                  </Button>
-                  <span className="hidden text-muted-foreground tabular-nums sm:inline">
-                    {index + 1} de {CONVERSATIONS.length}
-                  </span>
-                </div>
+                <RowNav
+                  index={index + 1}
+                  total={CONVERSATIONS.length}
+                  onPrevious={beside(-1)}
+                  onNext={beside(1)}
+                  className="mr-auto"
+                />
                 <Button variant="outline">Ver el contacto</Button>
                 {!c.done && <Button>Resolver</Button>}
               </SheetFooter>
@@ -564,8 +557,8 @@ function ConversationDetail() {
 }
 
 /**
- * La fila abierta queda marcada. Pulsar otra, o las flechas de abajo, cambia el panel sin cerrarlo. Debajo de los mensajes
- * se responde o se deja una nota; en la llamada de Marc, solo una nota.
+ * La fila abierta queda marcada. Pulsar otra, las flechas de abajo (`RowNav`) o las teclas J y K cambia el panel sin
+ * cerrarlo. Debajo de los mensajes se responde o se deja una nota; en la llamada de Marc, solo una nota.
  */
 export const Detalle: Story = { name: 'Detalle de una fila', render: () => <ConversationDetail /> };
 

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState, type ComponentProps } from 'react';
-import { DatePicker, DateRangePicker, Field, FieldLabel, type DateRangeValue } from '@autonexhub/react';
+import { DataList, DataRow, DatePicker, DateRangePicker, Field, FieldLabel, type DateRangeValue } from '@autonexhub/react';
 import { opened } from '../open-story';
 
 const meta: Meta<typeof DatePicker> = {
@@ -47,10 +47,11 @@ export const DatePickerCampo: Story = {
 export const DatePickerEnFicha: Story = {
   name: 'DatePicker: en una ficha',
   render: () => (
-    <div className="flex w-72 items-center justify-between text-sm">
-      <span className="text-muted-foreground">Vencimiento</span>
-      <Interactivo inicial="2026-11-01" clearable />
-    </div>
+    <DataList className="w-72">
+      <DataRow label="Vencimiento">
+        <Interactivo inicial="2026-11-01" clearable />
+      </DataRow>
+    </DataList>
   ),
 };
 

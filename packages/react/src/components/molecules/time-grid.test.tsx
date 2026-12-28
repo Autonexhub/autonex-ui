@@ -69,4 +69,36 @@ describe("TimeGrid", () => {
     fireEvent.pointerDown(col, { button: 0, clientY: 78, pointerId: 1 });
     expect(screen.queryByTestId("time-grid-selection")).toBeNull();
   });
+
+  it("una anulada se dice, se tacha y no se arrastra", () => {
+    render(<TimeGrid columns={cols} itemsOf={(k) => items[k] ?? []} span={span} startMin={480} endMin={720} onDropAt={vi.fn()}
+      itemColor={() => "rgb(29, 105, 255)"} isCancelled={(e) => e.id === "a"} renderItem={(e, { time }) => <>{time}<span>{e.title}</span></>} />);
+    const block = screen.getByText("Ta").parentElement as HTMLElement;
+    expect(block.textContent).toBe("Anulada, 09:00–10:00Ta");
+    expect(block.getAttribute("draggable")).toBe("false");
+    expect((block.querySelector("[aria-hidden]") as HTMLElement).style.background).toBe("");
+  });
+
+  it("la hora se escribe sin segundos", () => {
+    render(<TimeGrid columns={cols} itemsOf={(k) => (k === "mon" ? [ev("b", "09:00:00", "10:30:00")] : [])} span={span} startMin={480} endMin={720}
+      renderItem={(_, { time }) => <div data-testid="hora">{time}</div>} />);
+    expect(screen.getByTestId("hora").textContent).toBe("09:00–10:30");
+  });
+
+  it("con el teclado también se abre", () => {
+    const onSelect = vi.fn();
+    const { rerender } = render(<TimeGrid columns={cols} itemsOf={(k) => items[k] ?? []} span={span} startMin={480} endMin={720} onSelect={onSelect}
+      renderItem={(e) => <><span>{e.title}</span><button>Anular</button></>} />);
+    const block = screen.getByRole("button", { name: /^Ta/ });
+    expect(block.tabIndex).toBe(0);
+    fireEvent.keyDown(block, { key: "Enter" });
+    fireEvent.keyDown(block, { key: " " });
+    expect(onSelect).toHaveBeenCalledTimes(2);
+    expect(onSelect).toHaveBeenCalledWith(items.mon![0], "mon");
+    // En un botón de dentro, la tecla es de ese botón.
+    fireEvent.keyDown(screen.getByRole("button", { name: "Anular" }), { key: "Enter" });
+    expect(onSelect).toHaveBeenCalledTimes(2);
+    rerender(<TimeGrid columns={cols} itemsOf={(k) => items[k] ?? []} span={span} startMin={480} endMin={720} renderItem={(e) => e.title} />);
+    expect(screen.queryByRole("button")).toBeNull();
+  });
 });
