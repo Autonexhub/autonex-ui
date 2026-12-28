@@ -102,6 +102,8 @@ export const SkeletonsConversacion: Story = {
 
 export const SkeletonsContacto: Story = {
   name: 'Skeletons: ficha de un contacto',
+  // Trae los márgenes de la página, como `RecordColumns`.
+  parameters: { layout: 'fullscreen' },
   render: () => <ContactRecordSkeleton />,
 };
 

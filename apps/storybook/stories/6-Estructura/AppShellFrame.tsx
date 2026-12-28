@@ -1,4 +1,4 @@
-import { useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { Fragment, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import {
   AddressBookIcon,
   ArrowLeftIcon,
@@ -76,6 +76,7 @@ import {
   type UserMenuTheme,
   type WorkspaceOrganization,
 } from '@autonexhub/react';
+import { ClientRecord, ContactRecord, DealRecord } from './RecordPage';
 
 const noop = () => {};
 
@@ -466,11 +467,41 @@ const HeaderAction = ({ label, children }: { label: string; children: ReactNode 
   </Tooltip>
 );
 
-const PEOPLE = [
-  { name: 'Lucía Ferrer', phone: '600 00 01 12', last: 'Hoy' },
-  { name: 'Marc Vidal', phone: '600 00 02 34', last: 'Ayer' },
-  { name: 'Nuria Costa', phone: '600 00 03 56', last: 'El lunes' },
-];
+interface RecordList {
+  /** Lo que se cuenta de cada una, a la derecha. */
+  column: string;
+  rows: Array<{ name: string; detail: string; value: string }>;
+  record: (name: string) => ReactNode;
+}
+
+/** Las páginas con fichas: su lista y la ficha de cada una. */
+const RECORDS: Record<string, RecordList> = {
+  Contactos: {
+    column: 'Última conversación',
+    rows: [
+      { name: 'Lucía Ferrer', detail: '600 00 01 12', value: 'Hoy' },
+      { name: 'Marc Vidal', detail: '600 00 02 34', value: 'Ayer' },
+      { name: 'Nuria Costa', detail: '600 00 03 56', value: 'El lunes' },
+    ],
+    record: (name) => <ContactRecord name={name} />,
+  },
+  Negocios: {
+    column: 'Etapa',
+    rows: [
+      { name: 'Bono anual', detail: 'Lucía Ferrer', value: 'Propuesta' },
+      { name: 'Clases para empresa', detail: 'Marc Vidal', value: 'Visita' },
+    ],
+    record: (name) => <DealRecord name={name} />,
+  },
+  Organizaciones: {
+    column: 'Plan',
+    rows: [
+      { name: 'Gimnasio Norte', detail: 'Cliente desde marzo de 2025', value: 'Pack Pro' },
+      { name: 'Piscinas Levante', detail: 'Cliente desde junio de 2025', value: 'Pack Básico' },
+    ],
+    record: (name) => <ClientRecord name={name} />,
+  },
+};
 
 export interface AppShellFrameProps {
   /** Lo que se ve en la página con la que se entra. */
@@ -507,6 +538,7 @@ export function AppShellFrame({
   const section = sectionOf(page) ?? 'conversations';
   const { label } = SECTIONS[section];
   const first = page === initialPage;
+  const list = RECORDS[page];
 
   const goTo = (next: string) => {
     if (sectionOf(next) === 'settings' && section !== 'settings') setBack(page);
@@ -594,32 +626,32 @@ export function AppShellFrame({
       >
         {first && children ? (
           children
-        ) : record ? (
-          <Page key={record} title={record} description="Aquí va la ficha." />
+        ) : record && list ? (
+          <Fragment key={record}>{list.record(record)}</Fragment>
         ) : (
-          <Page key={page} title={page} description={first && entity ? 'Pulsa en una persona para entrar en su ficha.' : 'Aquí va la página.'}>
-            {first && entity && (
+          <Page key={page} title={page} description={list ? 'Pulsa en una fila para entrar en su ficha.' : 'Aquí va la página.'}>
+            {list && (
               <ResponsiveList
                 ariaLabel={page}
-                items={PEOPLE}
+                items={list.rows}
                 columns={[
                   {
                     key: 'name',
                     header: 'Nombre',
-                    cell: (p) => (
+                    cell: (row) => (
                       <>
-                        <p className="font-medium">{p.name}</p>
-                        <p className="text-muted-foreground tabular-nums">{p.phone}</p>
+                        <p className="font-medium">{row.name}</p>
+                        <p className="text-muted-foreground tabular-nums">{row.detail}</p>
                       </>
                     ),
                   },
-                  { key: 'last', header: 'Última conversación', align: 'right', cell: (p) => <span className="text-muted-foreground">{p.last}</span> },
+                  { key: 'value', header: list.column, align: 'right', cell: (row) => <span className="text-muted-foreground">{row.value}</span> },
                 ]}
-                getKey={(p) => p.name}
-                getRowLabel={(p) => p.name}
+                getKey={(row) => row.name}
+                getRowLabel={(row) => row.name}
                 selection={{ selected: chosen, onChange: setChosen }}
-                onItemClick={(p) => setRecord(p.name)}
-                renderCard={(p) => <p className="font-medium">{p.name}</p>}
+                onItemClick={(row) => setRecord(row.name)}
+                renderCard={(row) => <p className="font-medium">{row.name}</p>}
               />
             )}
           </Page>

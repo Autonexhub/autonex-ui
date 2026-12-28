@@ -528,6 +528,8 @@ export { ReplyComposer, DEFAULT_REPLY_COMPOSER_LABELS } from "./components/molec
 export type { ReplyComposerProps, ReplyComposerLabels, ReplyMode } from "./components/molecules/reply-composer"
 export { DataList, DataRow } from "./components/molecules/data-list"
 export type { DataListProps, DataRowProps } from "./components/molecules/data-list"
+export { RecordColumns, DEFAULT_RECORD_COLUMNS_LABELS } from "./components/molecules/record-columns"
+export type { RecordColumnsProps, RecordColumnsLabels } from "./components/molecules/record-columns"
 export { RowNav, DEFAULT_ROW_NAV_LABELS } from "./components/molecules/row-nav"
 export type { RowNavProps, RowNavLabels } from "./components/molecules/row-nav"
 export { AudioPlayer, DEFAULT_AUDIO_PLAYER_LABELS } from "./components/molecules/audio-player"
