@@ -42,16 +42,18 @@ describe("al cerrar, el foco vuelve a donde estaba", () => {
     await waitFor(() => expect(focused()).toBe("Lucía Ferrer"))
   })
 
-  it("lo abierto desde un menú, al botón del menú, también desde un submenú", async () => {
+  it.each(["alert", "dialog"] as const)("lo abierto desde un menú no pierde el foco cuando el menú acaba de irse, y al cerrar vuelve a su botón (%s)", async (content) => {
     render(
-      <Opened content="alert">
+      <Opened content={content}>
         {(open) => (
           <DropdownMenu>
             <DropdownMenuTrigger>Acciones</DropdownMenuTrigger>
             <DropdownMenuContent>
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>Más</DropdownMenuSubTrigger>
-                <DropdownMenuSubContent><DropdownMenuGroup><DropdownMenuItem onSelect={open}>Eliminar</DropdownMenuItem></DropdownMenuGroup></DropdownMenuSubContent>
+                <DropdownMenuSubContent>
+                  <DropdownMenuGroup><DropdownMenuItem onSelect={open}>Abrir</DropdownMenuItem></DropdownMenuGroup>
+                </DropdownMenuSubContent>
               </DropdownMenuSub>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -60,11 +62,14 @@ describe("al cerrar, el foco vuelve a donde estaba", () => {
     )
     fireEvent.keyDown(screen.getByRole("button", { name: "Acciones" }), { key: "Enter" })
     fireEvent.keyDown(await screen.findByRole("menuitem", { name: "Más" }), { key: "ArrowRight" })
-    const item = await screen.findByRole("menuitem", { name: "Eliminar" })
+    const item = await screen.findByRole("menuitem", { name: "Abrir" })
     act(() => item.focus())
     fireEvent.click(item)
-    await screen.findByRole("alertdialog")
-    await waitFor(() => expect(focused()).toBe("Cancelar"))
+    const inside = () => document.activeElement?.closest("[data-slot=dialog-content], [data-slot=alert-dialog-content]")
+    await waitFor(() => expect(inside()).toBeTruthy())
+    // El menú devuelve el foco a su botón un poco después de irse.
+    await act(() => new Promise((done) => setTimeout(done, 50)))
+    expect(inside()).toBeTruthy()
     escape()
     await waitFor(() => expect(focused()).toBe("Acciones"))
   })

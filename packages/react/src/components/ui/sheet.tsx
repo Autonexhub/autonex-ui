@@ -85,7 +85,7 @@ function SheetContent({
 }) {
   const panel = usePanelWidth(size, size === "lg" ? 560 : 440, side)
   const [host, setHost] = React.useState<HTMLElement | null>(null)
-  // Autonex: al cerrar, el foco vuelve a donde estaba aunque se abra desde el código.
+  // Autonex: al cerrar, el foco vuelve a donde estaba aunque se abra desde el código; desde un menú, tampoco se le escapa.
   const returnFocus = useReturnFocus(props)
 
   React.useLayoutEffect(() => {

@@ -59,7 +59,7 @@ function DialogContent({
   /** Autonex: `closeLabel`, el texto del botón de cerrar, el de la equis y el del pie. */
   closeLabel?: string
 }) {
-  // Autonex: al cerrar, el foco vuelve a donde estaba aunque se abra desde el código.
+  // Autonex: al cerrar, el foco vuelve a donde estaba aunque se abra desde el código; desde un menú, tampoco se le escapa.
   const returnFocus = useReturnFocus(props)
 
   return (

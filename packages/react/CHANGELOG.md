@@ -1,5 +1,43 @@
 # @autonexhub/react
 
+## 12.2.0
+
+### Minor Changes
+
+#### Componentes nuevos
+
+- `PublicPage`: la página de quien aún no ha entrado o no tiene cuenta, como entrar, una invitación o un documento que se comparte. El logotipo arriba, el título y el formulario en una columna estrecha y, si se quiere, una imagen al lado. Sin `title`, el centro es de lo que lleve dentro.
+- `EditableText`: un texto que se cambia en su sitio, también el título de una ficha. Se guarda con Intro o al salir, y Escape lo deja como estaba. Si `onSave` falla, enseña su mensaje debajo con lo escrito. Con `type="number"` se escribe «1.250,5» y se recibe «1250.5».
+- `ColorField`: un color en un campo de formulario, con su muestra y su código. Entiende «FA0» y lo completa.
+- `TextDiff`: qué ha cambiado en un texto o en un valor: lo que se quita, tachado, y lo que se añade, marcado.
+- `HistoryList`: lo que ha ido pasando con algo, por días y con lo último arriba: qué, cuándo, quién o «automático» y, si lo hay, el motivo.
+- `TableGroup`: un grupo de filas que se pliega dentro de una tabla, con su nombre a la vista aunque la tabla se desplace. Es el que ya usaban por dentro las tablas de precios.
+- `VariableField`: un mensaje con datos que se rellenan solos («{{nombre}}»), y el menú para meterlos donde está el cursor.
+- `EmailsField`: varios correos en un campo. Cada uno queda en su etiqueta al escribir una coma o un espacio, al pegarlos o con Intro, y se pueden ofrecer los del equipo. Uno mal escrito se queda para arreglarlo, con su error.
+- `DataLink`: un dato que es un enlace, como un teléfono, un correo o la ficha de alguien.
+- `parseNumber`: el número que alguien ha escrito («1.250,5» o «1250.5»), con cualquier idioma del navegador.
+
+#### Opciones nuevas
+
+- `useUnsavedChanges`: con un panel al lado de la página y algo escrito, pulsar otra fila, una pestaña o el menú ya no se lleva lo escrito: no actúa hasta que se contesta la pregunta. Lo mismo con un enlace del panel. Lo que se mira mientras se rellena, como una vista previa, lleva `data-preview` y se puede usar; con `{ holdPage: false }` la página no se para. `leave(then)` pregunta antes de otra cosa que se lleva lo escrito sin cerrar, como pasar al siguiente. «Seguir aquí» vuelve al campo en el que se escribía.
+- `PropSelect`: `create` pide el nombre en el mismo menú, sin otra ventana encima, y empieza con lo que se buscaba. `closeLabel` ya no hace falta, y sin `nameLabel` la etiqueta del campo es `title`. Con `finalFocus` se dice adónde va el foco al cerrarse.
+- `FileUpload`: `onRejectedChange` dice qué archivos rechazados siguen a la vista, también al quitar uno.
+- `PeriodNav`: sin `onToday` ya se está en hoy, y su botón se apaga.
+- `KanbanColumnTitle`: `color`, para las fases con su propio color, como en `PropSelect`.
+
+#### Lo que cambia
+
+- Al cerrar una ventana, una pregunta o un panel, el foco vuelve a donde estaba aunque se abriera desde el código: a la fila, al botón o al campo. Desde un menú, al botón del menú. Si ya se devolvía a mano con `onCloseAutoFocus`, sigue valiendo lo tuyo.
+- `ResponsiveList`: al pulsar una fila con el ratón, el foco queda en ella, y con el teclado se sigue desde ahí.
+- Lo mismo se llama igual en todas partes: «Eliminar».
+- Una etiqueta gris se ve también en una fila elegida. En el móvil, la fila elegida de `ResponsiveList` se marca igual que en la tabla.
+- Finanzas: los importes llevan sus puntos de millar mientras se escriben, y el nombre al final de una línea ya no tapa la última barra.
+- `InvoiceTimeline` es ahora `HistoryList`, con lo último arriba. El nombre viejo sigue funcionando.
+- `ServicePriceEditor` y las tablas de precios entienden la coma con el navegador en cualquier idioma. En inglés, «48,5» se leía 485.
+- `BadgeWithDetail` no parte una fecha en dos líneas.
+- `SafeMarkdown` pinta un `<br>` como un salto de línea, también en la celda de una tabla.
+- En la leyenda de una gráfica, la única serie encendida dice que no se puede apagar.
+
 ## 12.1.1
 
 ### Patch Changes

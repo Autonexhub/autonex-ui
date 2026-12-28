@@ -50,7 +50,7 @@ function AlertDialogContent({
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content> & {
   size?: "default" | "sm"
 }) {
-  // Autonex: al cerrar, el foco vuelve a donde estaba aunque se abra desde el código.
+  // Autonex: al cerrar, el foco vuelve a donde estaba aunque se abra desde el código; desde un menú, tampoco se le escapa.
   const returnFocus = useReturnFocus(props)
 
   return (

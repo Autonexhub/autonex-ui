@@ -7,7 +7,7 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 | Componente | Estado | Qué cambia |
 |---|---|---|
 | accordion | Con cambios | con el teclado se ve dónde estás, con el anillo de un botón. Por dentro, que el recuadro lo cortaría; el `div` de dentro, sin `h-(--radix-accordion-content-height)`: Radix lo mide cerrado, 0, y al abrirse con ese alto se quedaba en el relleno, con el texto cortado |
-| alert-dialog | Con cambios | al cerrar, el foco vuelve a donde estaba aunque se abra desde el código |
+| alert-dialog | Con cambios | al cerrar, el foco vuelve a donde estaba aunque se abra desde el código; desde un menú, tampoco se le escapa |
 | alert | Con cambios | el botón va en su propia columna (en el original flota sobre 72 px reservados, y «Reintentar», que mide más, tapaba el final del texto); entero de color suave y sin borde, con el icono y el título en el color y el texto en tinta (el original es una caja blanca con borde). Añadidas `warning` y `success`; la variante, escrita en el HTML como en `Badge` o `Button` |
 | attachment | Idéntico |  |
 | avatar | Con cambios | `xl` (64 px) y `2xl` (96 px), para la foto y el logo en su propia ficha; cuadrado para organizaciones, círculo para personas |
@@ -24,7 +24,7 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 | combobox | Con cambios | el aspa y la flecha dicen qué hacen; en el original, un lector de pantalla solo lee «botón»; dentro de un Dialog o un Sheet la lista se monta en él; fuera, Radix no la deja pulsar ni desplazar; con la lista abierta, Escape cierra la lista y no el diálogo; el menú y su lista se llaman como su campo; en el original no tienen nombre para un lector de pantalla; dice qué quita; en el original, un lector de pantalla solo lee «botón»; el texto de ejemplo, en el gris de los demás campos; en el original toma el del navegador |
 | command | Con cambios | se busca sin tildes, «malaga» encuentra «Málaga»; el original las distingue; su buscador se llama así para un lector de pantalla; en el original no tiene nombre; añadido `CommandDescription`: en gris, al lado de un resultado, de quién es o dónde está |
 | context-menu | Idéntico |  |
-| dialog | Con cambios | `closeLabel`, el texto del botón de cerrar, el de la equis y el del pie; al cerrar, el foco vuelve a donde estaba aunque se abra desde el código |
+| dialog | Con cambios | `closeLabel`, el texto del botón de cerrar, el de la equis y el del pie; al cerrar, el foco vuelve a donde estaba aunque se abra desde el código; desde un menú, tampoco se le escapa |
 | dropdown-menu | Idéntico |  |
 | empty | Idéntico |  |
 | field | Con cambios | dentro de un `FieldLabel`, que es una tarjeta que se pulsa entera, no es un grupo: con ese papel Chrome no lee lo que hay en él, y su `RadioGroupItem` o su `Checkbox` se quedan sin nombre |
@@ -44,7 +44,7 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 | scroll-area | Idéntico |  |
 | select | Con cambios | un valor de solo texto que no cabe acaba en puntos suspensivos; el original lo corta a secas, por ser `flex`; la lista se llama como su campo; en el original no tiene nombre para un lector de pantalla |
 | separator | Idéntico |  |
-| sheet | Con cambios | `closeLabel`, el texto accesible del botón de cerrar; `inline`, un panel que no tapa la página, para ver un elemento con su lista viva detrás. Va con `<Sheet modal={false}>` y se cierra con la equis, Esc o un clic fuera. Se monta en la tarjeta de `AppShell`, o en `container`. La cabecera y los botones quedan fijos, y en el móvil ocupa toda la pantalla; `size`, el ancho con `inline`: 440 px para rellenar y, con `lg`, 560 px para leer; `expandLabel`, `collapseLabel` y `resizeLabel`, los textos para ampliar un panel con `inline`: con el botón de al lado de la equis, arrastrando su borde o con las flechas, hasta 960 px. Se recuerda el último ancho; al cerrar, el foco vuelve a donde estaba aunque se abra desde el código |
+| sheet | Con cambios | `closeLabel`, el texto accesible del botón de cerrar; `inline`, un panel que no tapa la página, para ver un elemento con su lista viva detrás. Va con `<Sheet modal={false}>` y se cierra con la equis, Esc o un clic fuera. Se monta en la tarjeta de `AppShell`, o en `container`. La cabecera y los botones quedan fijos, y en el móvil ocupa toda la pantalla; `size`, el ancho con `inline`: 440 px para rellenar y, con `lg`, 560 px para leer; `expandLabel`, `collapseLabel` y `resizeLabel`, los textos para ampliar un panel con `inline`: con el botón de al lado de la equis, arrastrando su borde o con las flechas, hasta 960 px. Se recuerda el último ancho; al cerrar, el foco vuelve a donde estaba aunque se abra desde el código; desde un menú, tampoco se le escapa |
 | sidebar | Con cambios | `mobileTitle` y `mobileDescription`, los textos accesibles del panel del móvil; `label`, el texto accesible del botón que pliega el menú y el de su borde (`SidebarRail`); el hueco de carga va en `bg-sidebar-accent`, porque nuestra barra es del mismo gris que `Skeleton` |
 | skeleton | Idéntico |  |
 | slider | Con cambios | `aria-label` nombra lo que se arrastra, con «mínimo» y «máximo» si son dos (el original lo deja en la caja, donde no se lee) |
