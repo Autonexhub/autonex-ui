@@ -48,7 +48,7 @@ export const Default: Story = {
 export const EnTarjetas: Story = {
   name: 'En tarjetas',
   render: () => (
-    <RadioGroup defaultValue="pro" className="max-w-sm">
+    <RadioGroup defaultValue="pro" aria-label="Plan" className="max-w-sm">
       {[
         { value: 'basico', title: 'Básico', text: '500 minutos al mes y un agente.' },
         { value: 'pro', title: 'Pro', text: '2.000 minutos al mes y tres agentes.' },

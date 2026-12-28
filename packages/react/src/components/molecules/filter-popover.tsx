@@ -224,7 +224,7 @@ export function FilterPopover<V extends string | number = string>({
           className={className}
         />
       </PopoverTrigger>
-      <PopoverContent {...FILTER_MENU} className="p-0" align={align}>
+      <PopoverContent {...FILTER_MENU} aria-label={label} className="p-0" align={align}>
         <FilterList {...list} label={label} onPicked={() => setOpen(false)} />
       </PopoverContent>
     </Popover>

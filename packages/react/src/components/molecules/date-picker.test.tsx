@@ -2,7 +2,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useState } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { setLocale } from "../../lib/locale"
-import { DateRangePicker, type DateRangePickerProps, type DateRangeValue } from "./date-picker"
+import { FieldLabel } from "../ui/field"
+import { DatePicker, DateRangePicker, type DateRangePickerProps, type DateRangeValue } from "./date-picker"
 
 beforeEach(() => {
   // Miércoles.
@@ -32,7 +33,7 @@ function Picker({ initial = null, ...props }: Partial<DateRangePickerProps> & { 
 const open = (props?: Parameters<typeof Picker>[0]) => {
   onChange.mockClear()
   render(<Picker {...props} />)
-  fireEvent.click(screen.getByRole("button", { name: "Fechas" }))
+  fireEvent.click(screen.getByRole("combobox", { name: "Fechas" }))
 }
 const day = (n: number, month = 10) =>
   document.querySelector<HTMLButtonElement>(`td:not([data-outside]) button[data-day="${new Date(2026, month, n).toLocaleDateString("es")}"]`)!
@@ -127,5 +128,38 @@ describe("DateRangePicker: de qué día a qué día", () => {
     expect(screen.getByRole("button", { name: "La setmana que ve" })).toBeTruthy()
     fireEvent.click(day(20))
     expect(screen.getByText("Tria l'últim dia")).toBeTruthy()
+  })
+})
+
+describe("DatePicker: sin ratón y con un lector de pantalla", () => {
+  it("dice qué fecha es y cuál lleva puesta, y su calendario se llama igual", async () => {
+    render(<><FieldLabel htmlFor="vence">Vence</FieldLabel><DatePicker id="vence" size="field" value="2026-11-09" onChange={() => {}} /></>)
+    const field = screen.getByRole("combobox", { name: "Vence" })
+    expect(field.textContent).toBe("09/11/2026")
+    fireEvent.click(field)
+    expect(await screen.findByRole("dialog", { name: "Vence" })).toBeTruthy()
+  })
+
+  it("en una ficha, sin etiqueta, se llama como su texto de vacío", () => {
+    render(<DatePicker value="2026-11-09" onChange={() => {}} />)
+    expect(screen.getByRole("combobox", { name: "Elegir fecha" })).toBeTruthy()
+    cleanup()
+    render(<DatePicker aria-label="Fecha del alta" value="2026-11-09" onChange={() => {}} />)
+    expect(screen.getByRole("combobox", { name: "Fecha del alta" })).toBeTruthy()
+  })
+
+  it("el aspa es un botón aparte, al que se llega con el tabulador, y al quitar la fecha el foco vuelve al campo", () => {
+    const changed = vi.fn()
+    const field = (value: string | null) => <DatePicker aria-label="Vence" clearable value={value} onChange={changed} />
+    const { rerender } = render(field("2026-11-09"))
+    const clear = screen.getByRole("button", { name: "Quitar fecha" })
+    expect(clear.closest("[role=combobox]")).toBeNull()
+    expect([clear.tagName, clear.getAttribute("tabindex")]).toEqual(["BUTTON", null])
+    fireEvent.click(clear)
+    expect(changed).toHaveBeenCalledWith(null)
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole("combobox"))
+    rerender(field(null))
+    expect(screen.queryByRole("button", { name: "Quitar fecha" })).toBeNull()
   })
 })

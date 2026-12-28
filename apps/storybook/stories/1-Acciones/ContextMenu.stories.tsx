@@ -59,7 +59,7 @@ function MenuDeFila() {
           </ItemContent>
         </Item>
       </ContextMenuTrigger>
-      <ContextMenuContent className="w-56">
+      <ContextMenuContent aria-label="Acciones" className="w-56">
         <ContextMenuGroup>
           <ContextMenuItem>
             <PencilSimple />

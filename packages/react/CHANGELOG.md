@@ -47,6 +47,9 @@
 #### Arreglos
 
 - `Accordion`: el bloque que se abre ya no se queda en 16 px con el texto cortado. Era del original con la última versión de Radix.
+- `Accordion`: con el teclado se ve en qué pregunta estás, con el anillo de un botón.
+- Lo que se abre desde un botón (`Popover`, `Select`, `Combobox`, `PropSelect`, `DatePicker` y los filtros) se llama como ese botón para un lector de pantalla. Las opciones en tarjetas, como el texto de su tarjeta. También tienen nombre el buscador de `Command`, la flecha y las aspas de `Combobox`, y `ViewToggle`.
+- `DatePicker` y `DateRangePicker`: un lector de pantalla lee qué fecha es y cuál lleva puesta, como en un `Select`. Quitar la fecha es un botón aparte, al que se llega con el tabulador. Su papel es ahora `combobox`: una prueba que lo busque como `button` tiene que cambiar.
 - `PropSelect` y `DatePicker` sin caja: dentro de algo que se ajusta a su contenido, como `ItemActions`, el texto ya no pierde las últimas letras. Lo que no cabe acaba en puntos suspensivos.
 - `ProfileSkeleton`: donde hay una casilla, dibuja una casilla.
 - `AppShell`: lo que una página pone por encima de lo suyo, como las casillas de una tabla o una columna fija, ya no tapa la segunda barra suelta.
@@ -61,7 +64,7 @@
 
 #### Textos que ya se pueden cambiar
 
-- `clearLabel` en `ComboboxInput`, `closeLabel` en `DialogContent` y `DialogFooter`, `label` en `SidebarTrigger` y `SidebarRail`, `mobileTitle` y `mobileDescription` en `Sidebar`, y `labels` en `ChannelBadge`.
+- `clearLabel` y `triggerLabel` en `ComboboxInput`, `removeLabel` en `ComboboxChip`, `label` en `Command` y en `ViewToggle`, `closeLabel` en `DialogContent` y `DialogFooter`, `label` en `SidebarTrigger` y `SidebarRail`, `mobileTitle` y `mobileDescription` en `Sidebar`, y `labels` en `ChannelBadge`.
 - `sortLabels` en `ColumnManager` y `SidebarBookmarksItem`: lo que se oye al mover una fila con el teclado.
 - La zona de `Toaster` se llama «Avisos» para quien no ve la pantalla. Se cambia con `containerAriaLabel`.
 - `startLabel` y `endLabel` en `TranscriptEvidence`: «Inicio de la llamada» y «Fin de la llamada».

@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo } from "react"
+import { createContext, useContext, useMemo } from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
@@ -69,6 +69,10 @@ const fieldVariants = cva(
   }
 )
 
+// Autonex: dentro de un `FieldLabel`, que es una tarjeta que se pulsa entera, no es un grupo: con ese papel Chrome no lee
+// lo que hay en él, y su `RadioGroupItem` o su `Checkbox` se quedan sin nombre
+const InFieldLabel = createContext(false)
+
 function Field({
   className,
   orientation = "vertical",
@@ -76,7 +80,7 @@ function Field({
 }: React.ComponentProps<"div"> & VariantProps<typeof fieldVariants>) {
   return (
     <div
-      role="group"
+      role={useContext(InFieldLabel) ? undefined : "group"}
       data-slot="field"
       data-orientation={orientation}
       className={cn(fieldVariants({ orientation }), className)}
@@ -103,6 +107,7 @@ function FieldLabel({
   ...props
 }: React.ComponentProps<typeof Label>) {
   return (
+    <InFieldLabel.Provider value>
     <Label
       data-slot="field-label"
       className={cn(
@@ -112,6 +117,7 @@ function FieldLabel({
       )}
       {...props}
     />
+    </InFieldLabel.Provider>
   )
 }
 

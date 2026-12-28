@@ -139,7 +139,7 @@ export function DateRangeFilter({
           <CaretDown className="text-muted-foreground" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent {...FILTER_MENU} className={dateRangePopoverClass} align={align}>
+      <PopoverContent {...FILTER_MENU} aria-label={labels.selectRange} className={dateRangePopoverClass} align={align}>
         <DateRangePanel
           label={labels.selectRange}
           presets={[...presets.map((p) => ({ id: p.label, label: p.label })), { id: CUSTOM, label: labels.custom }]}

@@ -12,7 +12,7 @@ const meta: Meta<typeof DatePicker> = {
       description: {
         component:
           'Elegir un día: `Popover` con `Calendar`. Siempre en lugar de un `<input type="date">`. El valor entra y sale como `YYYY-MM-DD`, en hora local. ' +
-          'En un formulario va con `size="field"`, igual que un `Select`; en una ficha o una fila, sin caja (`inline`, por defecto). ' +
+          'En un formulario va con `size="field"`, igual que un `Select`; en una ficha o una fila, sin caja (`inline`, por defecto) y con `aria-label`: qué fecha es. ' +
           'De qué día a qué día, `DateRangePicker`: sus atajos miran hacia delante (vacaciones, la vigencia de una plantilla). Para filtrar lo que ya ha pasado, `DateRangeFilter`.',
       },
     },
@@ -49,7 +49,7 @@ export const DatePickerEnFicha: Story = {
   render: () => (
     <DataList className="w-72">
       <DataRow label="Vencimiento">
-        <Interactivo inicial="2026-11-01" clearable />
+        <Interactivo aria-label="Vencimiento" inicial="2026-11-01" clearable />
       </DataRow>
     </DataList>
   ),
@@ -59,7 +59,7 @@ export const DatePickerConLimites: Story = {
   name: 'DatePicker: con días que no se pueden elegir',
   render: () => (
     <div className="w-56">
-      <Interactivo size="field" inicial="2026-11-12" min="2026-11-05" max="2026-11-20" />
+      <Interactivo aria-label="Vence" size="field" inicial="2026-11-12" min="2026-11-05" max="2026-11-20" />
     </div>
   ),
 };

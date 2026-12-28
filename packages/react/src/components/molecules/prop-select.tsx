@@ -183,7 +183,7 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
           </div>
         )}
         <ComboboxEmpty>{noResultsLabel}</ComboboxEmpty>
-        <ComboboxList>
+        <ComboboxList aria-label={ariaLabel}>
           {(group: RowGroup<Id>) => (
             <ComboboxGroup key={group.value} items={group.items}>
               {group.value && group.value !== "__empty__" && <ComboboxLabel>{group.value}</ComboboxLabel>}

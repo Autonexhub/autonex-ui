@@ -22,6 +22,7 @@ interface DateFieldProps {
   max?: string;
   id?: string;
   disabled?: boolean;
+  /** Qué fecha es, para un lector de pantalla. En un formulario ya lo dice su `FieldLabel`. */
   "aria-label"?: string;
   "aria-invalid"?: boolean;
   "aria-describedby"?: string;
@@ -40,33 +41,55 @@ const calendarProps = (chosen: Date | undefined, min?: string, max?: string) => 
   };
 };
 
-/** Lo que se pulsa: en un formulario, un campo; en una ficha, el texto. */
+/** Lo que se pulsa: en un formulario, un campo; en una ficha, el texto. Quitar la fecha es otro botón, encima de él. */
 function DateTrigger({
-  size, empty, onClear, clearLabel, className, children, ...props
-}: ComponentProps<"button"> & { size: "inline" | "field"; empty: boolean; onClear?: () => void; clearLabel: string; children: ReactNode }) {
-  const clear = onClear && !empty && (
-    <span
-      role="button"
-      aria-label={clearLabel}
-      className="-mr-1 inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
-      onClick={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        onClear();
-      }}
-    >
-      <X className="size-3.5" />
-    </span>
-  );
-  return size === "field" ? (
-    <PickerTrigger placeholder={empty} end={clear || undefined} className={cn("w-full tabular-nums", className)} {...props}>
+  size, empty, placeholder, onClear, clearLabel, className, children, ...props
+}: ComponentProps<"button"> & {
+  size: "inline" | "field"; empty: boolean; placeholder: string; onClear?: () => void; clearLabel: string; children: ReactNode;
+}) {
+  const field = size === "field";
+  const clearable = !!onClear && !empty;
+  const room = clearable && <span className="-mr-1 size-6 shrink-0" />;
+  // Un lector de pantalla lee qué fecha es y después la elegida, como en un `Select`. Con `id`, el nombre lo da su etiqueta.
+  const combobox = { role: "combobox", "aria-label": props.id ? undefined : placeholder, ...props };
+  const place = onClear ? undefined : className;
+  const trigger = field ? (
+    <PickerTrigger placeholder={empty} end={room || undefined} className={cn("w-full tabular-nums", place)} {...combobox}>
       {children}
     </PickerTrigger>
   ) : (
-    <button type="button" className={cn(inlinePickerClass, empty && "text-muted-foreground", className)} {...props}>
+    <button
+      type="button"
+      className={cn(inlinePickerClass, "group-hover/date:bg-muted", empty && "text-muted-foreground", onClear && "mx-0 max-w-full", place)}
+      {...combobox}
+    >
       <span className="truncate">{children}</span>
-      {clear}
+      {room}
     </button>
+  );
+  if (!onClear) return trigger;
+  return (
+    <span className={cn("group/date relative inline-flex", field ? "w-full" : "-mx-2 max-w-[calc(100%+1rem)]", className)}>
+      {trigger}
+      {clearable && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          aria-label={clearLabel}
+          disabled={props.disabled}
+          className={cn("absolute top-1/2 -translate-y-1/2 text-muted-foreground", field ? "right-2" : "right-1")}
+          onClick={(e) => {
+            e.stopPropagation();
+            // El aspa se va con la fecha: que no se lleve el foco.
+            (e.currentTarget.previousElementSibling as HTMLElement).focus();
+            onClear();
+          }}
+        >
+          <X />
+        </Button>
+      )}
+    </span>
   );
 }
 
@@ -87,7 +110,7 @@ export function DatePicker({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <DateTrigger size={size} empty={!date} onClear={clearable ? () => onChange(null) : undefined} clearLabel={clearLabel} {...trigger}>
+        <DateTrigger size={size} empty={!date} placeholder={placeholder} onClear={clearable ? () => onChange(null) : undefined} clearLabel={clearLabel} {...trigger}>
           {!date
             ? placeholder
             : size === "field"
@@ -188,7 +211,7 @@ export function DateRangePicker({
       }}
     >
       <PopoverTrigger asChild>
-        <DateTrigger size={size} empty={!from} onClear={clearable ? () => onChange(null) : undefined} clearLabel={l.clear} {...trigger}>
+        <DateTrigger size={size} empty={!from} placeholder={placeholder ?? l.placeholder} onClear={clearable ? () => onChange(null) : undefined} clearLabel={l.clear} {...trigger}>
           {from ? formatDateRange(from, to) : (placeholder ?? l.placeholder)}
         </DateTrigger>
       </PopoverTrigger>
