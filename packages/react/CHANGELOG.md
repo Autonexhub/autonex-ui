@@ -1,5 +1,15 @@
 # @autonexhub/react
 
+## 12.3.0
+
+### Minor Changes
+
+- `NumberInput`: un número o un importe, escrito como se lee en el resto de la app («1.250,50»). Es para usarlo en lugar del campo de números del navegador, que lee los puntos y las comas por su cuenta: «1.250» se queda en 1,25 y, con el navegador en inglés, «48,5» son 485. Con su unidad al lado, `as={InputGroupInput}`.
+
+### Patch Changes
+
+- `FilterBar` y `ConditionGroups`: en una condición con un número, «1.250» son mil doscientos cincuenta, y no 1,25. Con el navegador en inglés, «120,50» ya no es 12.050.
+
 ## 12.2.0
 
 ### Minor Changes

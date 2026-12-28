@@ -43,22 +43,6 @@ export const InputGroupBuscador: Story = {
   ),
 };
 
-/** La unidad va dentro del campo: €, %, días o el prefijo de un teléfono. */
-export const InputGroupConUnidad: Story = {
-  name: 'InputGroup: con su unidad',
-  render: () => (
-    <Field className="w-80">
-      <FieldLabel htmlFor="precio">Precio</FieldLabel>
-      <InputGroup>
-        <InputGroupInput id="precio" inputMode="decimal" defaultValue="35" />
-        <InputGroupAddon align="inline-end">
-          <InputGroupText>€</InputGroupText>
-        </InputGroupAddon>
-      </InputGroup>
-    </Field>
-  ),
-};
-
 function LinkAndPassword() {
   const [visible, setVisible] = useState(false);
   const action = visible ? 'Ocultar la contraseña' : 'Ver la contraseña';
