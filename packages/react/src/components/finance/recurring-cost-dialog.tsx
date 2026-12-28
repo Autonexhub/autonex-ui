@@ -293,7 +293,7 @@ export function RecurringCostDialog({
               void submit();
             }}
           >
-            <FieldGroup className="min-h-0 flex-1 overflow-y-auto p-6">
+            <FieldGroup className="relative min-h-0 flex-1 overflow-y-auto p-6">
               <FieldSet>
                 <FieldLegend>{labels.what}</FieldLegend>
                 <FieldGroup>

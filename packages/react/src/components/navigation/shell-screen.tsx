@@ -108,8 +108,10 @@ export class ShellScreen extends Component<ShellScreenProps, ShellScreenState> {
           onAnimationEnd={onAnimationEnd}
           className={cn(
             // `isolate`, en las dos: lo que una ponga por encima de lo suyo no se cuela en la otra.
-            "isolate min-h-0 flex-1 overflow-y-auto bg-background",
-            move === "in" && "z-1 animate-in duration-160 ease-enter fade-in slide-in-from-bottom-4",
+            "relative isolate min-h-0 flex-1 overflow-y-auto",
+            // El fondo, solo para tapar la de debajo mientras sube: fijo, Chrome deja en negro las esquinas de abajo.
+            // Quieta, le basta el del marco.
+            move === "in" && "z-1 bg-background animate-in duration-160 ease-enter fade-in slide-in-from-bottom-4",
           )}
         >
           {this.props.children}

@@ -68,6 +68,8 @@ describe("qué cumple una condición", () => {
   })
   it("varias, todas a la vez", () => {
     expect(names({ field: "name", op: "contains", value: "a" }, { field: "amount", op: "before", value: 50 })).toEqual(["Berta"])
+    // Como en el buscador: las tildes no cuentan.
+    expect(names({ field: "name", op: "contains", value: "bértA" })).toEqual(["Berta"])
   })
 })
 

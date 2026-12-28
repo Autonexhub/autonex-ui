@@ -74,6 +74,11 @@ export interface PropSelectProps<Id extends PropOptionId = PropOptionId> {
   emptyLabel: string;
   /** aria-label del disparador ("Cambiar responsable"). */
   ariaLabel: string;
+  /** Para la `FieldLabel` de su campo, con `htmlFor`: al pulsarla, se abre. */
+  id?: string;
+  /** El campo no vale. El motivo va en su `FieldError`, y su `id` en `aria-describedby`. */
+  "aria-invalid"?: boolean;
+  "aria-describedby"?: string;
   /** Cómo se pinta el valor en el disparador (por defecto, su texto). */
   renderValue?: ReactNode;
   /** `inline` (por defecto): dentro de una ficha o una fila. `field`: campo de formulario, igual que un `Select`. */
@@ -126,6 +131,9 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
   noResultsLabel = "Sin resultados",
   noOptionsLabel = "No hay opciones",
   className,
+  id,
+  "aria-invalid": invalid,
+  "aria-describedby": describedBy,
 }: PropSelectProps<Id>) {
   const [open, setOpen] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -136,8 +144,9 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
   }, [options, allowEmpty, emptyLabel]);
 
   const shown = renderValue ?? <span className={cn("truncate", !value && "text-muted-foreground")}>{value ? value.label : emptyLabel}</span>;
+  const control = { id, "aria-label": ariaLabel, "aria-invalid": invalid || undefined, "aria-describedby": describedBy };
   const field = size === "field" && (
-    <PickerTrigger placeholder={!value} disabled={disabled || !onChange} aria-label={ariaLabel} className={cn("w-full", className)}>
+    <PickerTrigger {...control} placeholder={!value} disabled={disabled || !onChange} className={cn("w-full", className)}>
       {shown}
     </PickerTrigger>
   );
@@ -161,7 +170,7 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
     >
       <ComboboxPrimitive.Trigger
         data-slot="combobox-trigger"
-        aria-label={ariaLabel}
+        {...control}
         // Dentro de una fila pulsable, abrir el menú no pulsa la fila.
         onClick={(e) => e.stopPropagation()}
         render={
@@ -187,7 +196,7 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
             <ComboboxInput showTrigger={false} aria-label={searchPlaceholder} />
           </div>
         )}
-        <ComboboxEmpty>{noResultsLabel}</ComboboxEmpty>
+        <ComboboxEmpty>{options.length === 0 ? noOptionsLabel : noResultsLabel}</ComboboxEmpty>
         <ComboboxList aria-label={ariaLabel}>
           {(group: RowGroup<Id>) => (
             <ComboboxGroup key={group.value} items={group.items}>
@@ -212,7 +221,8 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
             </ComboboxGroup>
           )}
         </ComboboxList>
-        {options.length === 0 && <p className="px-4.5 pb-3 text-sm text-muted-foreground">{noOptionsLabel}</p>}
+        {/* Bajo «Sin …», que es lo único que se puede elegir. Sin ella ya lo dice `ComboboxEmpty`. */}
+        {options.length === 0 && allowEmpty && <p className="px-4.5 pb-3 text-sm text-muted-foreground group-data-empty/combobox-content:hidden">{noOptionsLabel}</p>}
         {footer.length > 0 && (
           <div className="border-t p-1.5">
             {footer.map((a) => (

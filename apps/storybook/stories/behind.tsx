@@ -5,7 +5,7 @@ import { Page } from '@autonexhub/react';
 export const Behind = (page: ComponentProps<typeof Page>) => (
   <div className="h-svh bg-sidebar p-2">
     <div data-shell-panel-host className="relative h-full overflow-hidden rounded-2xl bg-background shadow-sm">
-      <div className="h-full overflow-y-auto">
+      <div className="relative h-full overflow-y-auto">
         <Page {...page} />
       </div>
     </div>

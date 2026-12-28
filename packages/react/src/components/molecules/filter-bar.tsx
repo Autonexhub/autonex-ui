@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { CaretLeft, CaretRight, MagnifyingGlass, PlusIcon } from "@phosphor-icons/react";
 import { DEFAULT_CONDITION_LABELS, describeCondition, matchesConditions, type Condition, type ConditionField, type ConditionLabels } from "../../lib/conditions";
+import { foldText } from "../../lib/fold";
 import { formatDateRange } from "../../lib/format";
 import { focusList, keyboardList } from "../../lib/keyboard-list";
 import { cn } from "../../lib/utils";
@@ -665,8 +666,8 @@ export function applyLocalFilters<T>(
   }
 
   if (state.query && adapters.search) {
-    const q = state.query.toLowerCase();
-    out = out.filter((item) => adapters.search!(item).toLowerCase().includes(q));
+    const q = foldText(state.query);
+    out = out.filter((item) => foldText(adapters.search!(item)).includes(q));
   }
 
   if (state.dateField && adapters.getDate && state.dateRange?.preset && state.dateRange.preset !== "all") {

@@ -143,7 +143,7 @@ export function RichTextEditor({
         }}
         style={{ minHeight }}
         className={cn(
-          "w-full overflow-auto p-3 outline-hidden",
+          "relative w-full overflow-auto p-3 outline-hidden",
           prose,
           "prose-code:bg-background prose-pre:bg-background",
           "empty:before:pointer-events-none empty:before:text-muted-foreground empty:before:content-[attr(data-placeholder)]",

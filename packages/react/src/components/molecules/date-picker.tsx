@@ -216,7 +216,7 @@ export function DateRangePicker({
         </DateTrigger>
       </PopoverTrigger>
       <PopoverContent
-        className="max-h-(--radix-popover-content-available-height) w-auto min-w-(--radix-popover-trigger-width) gap-0 overflow-y-auto p-0"
+        className="relative max-h-(--radix-popover-content-available-height) w-auto min-w-(--radix-popover-trigger-width) gap-0 overflow-y-auto p-0"
         align={align}
       >
         <Calendar
