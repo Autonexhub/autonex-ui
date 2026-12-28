@@ -61,7 +61,6 @@ describe("FilterBar con condiciones", () => {
     render(<Bar />)
     fireEvent.click(screen.getByRole("button", { name: "Añadir filtro" }))
     pick("Dato", "Importe")
-    expect(screen.getByLabelText<HTMLInputElement>("Valor").type).toBe("number")
     write("10")
     pick("Condición", "Mayor que")
     expect(screen.getByLabelText<HTMLInputElement>("Valor").value).toBe("10")
@@ -70,6 +69,19 @@ describe("FilterBar con condiciones", () => {
     pick("Dato", "Etiquetas")
     expect(screen.getByRole("combobox", { name: "Condición" }).textContent).toBe("Es alguna de")
     expect(screen.getByRole("checkbox", { name: "Tiene que tenerlas todas" })).toBeTruthy()
+  })
+
+  it("«1.250» son mil doscientos cincuenta, y no uno con veinticinco", async () => {
+    const spy = vi.fn()
+    render(<Bar spy={spy} />)
+    fireEvent.click(screen.getByRole("button", { name: "Añadir filtro" }))
+    pick("Dato", "Importe")
+    write("1.250")
+    fireEvent.submit(screen.getByLabelText("Valor").closest("form")!)
+    expect(spy.mock.lastCall![0].conditions).toEqual([{ field: "amount", op: "equals", value: "1250" }])
+    fireEvent.click(screen.getByLabelText("Cambiar Importe: 1.250"))
+    await screen.findByRole("dialog", { name: "Cambiar el filtro" })
+    expect(screen.getByLabelText<HTMLInputElement>("Valor").value).toBe("1.250")
   })
 
   it("un dato que ya no se ofrece no está en la lista, pero la condición que lo usa se lee y se abre", () => {

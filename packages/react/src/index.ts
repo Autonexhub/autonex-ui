@@ -502,6 +502,8 @@ export { LOCATION_FILTER_ALL, LOCATION_FILTER_NONE, countLocationFilter, parseLo
 export type { LocationFilterOption, LocationFilterValue } from "./lib/location-filter"
 export { LocationMultiSelect } from "./components/molecules/location-multi-select"
 export type { LocationMultiSelectProps, LocationMultiSelectLabels } from "./components/molecules/location-multi-select"
+export { NumberInput } from "./components/molecules/number-input"
+export type { NumberInputProps } from "./components/molecules/number-input"
 export { EmailsField, DEFAULT_EMAILS_FIELD_LABELS } from "./components/molecules/emails-field"
 export type { EmailsFieldProps, EmailsFieldLabels, EmailsFieldOption } from "./components/molecules/emails-field"
 export { ColorField, DEFAULT_COLOR_FIELD_LABELS } from "./components/molecules/color-field"

@@ -17,6 +17,7 @@ import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitl
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "../ui/select"
 import { DatePicker } from "./date-picker"
 import { FILTER_MENU } from "./filter-popover"
+import { NumberInput } from "./number-input"
 import { SearchField } from "./search-field"
 
 interface OptionsProps {
@@ -93,17 +94,8 @@ function Value({ id, field, condition, onChange, labels }: ValueProps) {
     const Control = options.length > MANY ? SearchField : Options
     return <Control id={id} options={options} value={text} onChange={onChange} placeholder={labels.choose} />
   }
-  const number = field.kind === "number"
-  return (
-    <Input
-      id={id}
-      type={number ? "number" : "text"}
-      step={number ? "any" : undefined}
-      value={text}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder={number ? labels.numberHint : labels.textHint}
-    />
-  )
+  if (field.kind === "number") return <NumberInput id={id} negative value={text} onChange={onChange} placeholder={labels.numberHint} />
+  return <Input id={id} value={text} onChange={(e) => onChange(e.target.value)} placeholder={labels.textHint} />
 }
 
 interface ConditionFormProps {
