@@ -9,6 +9,7 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle }
 import { Label } from "../ui/label"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table"
 import { formatMoney, formatNumber, parseNumber } from "../../lib/format"
+import { retype } from "../../lib/retype"
 import { BadgeWithDetail } from "../molecules/badge-with-detail"
 import { TableCard, TableRowHead } from "../molecules/table-card"
 import { inheritedPrice, priceKey, type ReviewIssue } from "./service-prices"
@@ -71,7 +72,7 @@ function PriceInput({ value, onChange, ...props }: Omit<ComponentProps<typeof In
       inputMode="decimal"
       value={shown}
       onChange={(e) => {
-        const typed = e.target.value.replace(/[^\d.,\s]/g, "")
+        const typed = retype(shown, e.target).replace(/[^\d.,\s]/g, "")
         setText(typed)
         onChange(fromText(typed))
       }}

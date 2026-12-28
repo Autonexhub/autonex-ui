@@ -75,6 +75,13 @@ describe("ServicePriceEditor", () => {
     expect([field().value, field().getAttribute("aria-invalid")]).toEqual(["", null])
   })
 
+  it("al quitar una cifra, los puntos de los miles se recolocan: «1.250» no pasa a 1,25 €", () => {
+    render(<Editor start="1250" />)
+    write("1.25")
+    expect(field().value).toBe("125")
+    expect(onChangePrice).toHaveBeenLastCalledWith(1, 1, "125")
+  })
+
   it("no deja escribir letras, y lo que no es un precio sale en rojo", () => {
     render(<Editor />)
     write("4a8")

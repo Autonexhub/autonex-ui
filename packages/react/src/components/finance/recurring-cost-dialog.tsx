@@ -11,6 +11,7 @@ import { Switch } from "../ui/switch";
 import { Textarea } from "../ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "../ui/toggle-group";
 import { DEFAULT_COST_CATEGORY_LABELS, DEFAULT_FREQUENCY_LABELS } from "./fixed-costs";
+import { retype } from "../../lib/retype";
 import { bpToPercentText, centsToEurosText, currentMonth, monthChoices, parseIntInRange, parsePercentToBp, tidyEuros } from "./form-inputs";
 import { formatMoneyCents } from "../../lib/format";
 import { capFirst, formatMonthLong, parseEurosToCents, type EurosInputError } from "./format";
@@ -207,7 +208,7 @@ export function RecurringCostDialog({
   const [failed, setFailed] = useState(false);
   const box = useRef<HTMLFormElement>(null);
   const set = (change: Partial<CostForm>) => setForm((f) => ({ ...f, ...change }));
-  const { tryClose, question } = useUnsavedChanges(JSON.stringify(form) !== JSON.stringify(start), () => onOpenChange(false), labels.unsaved);
+  const { tryClose, question } = useUnsavedChanges(open && JSON.stringify(form) !== JSON.stringify(start), () => onOpenChange(false), labels.unsaved);
 
   useEffect(() => {
     if (!open) return;
@@ -354,7 +355,7 @@ export function RecurringCostDialog({
                         inputMode="decimal"
                         autoComplete="off"
                         value={form.amount}
-                        onChange={(e) => set({ amount: e.target.value })}
+                        onChange={(e) => set({ amount: retype(form.amount, e.target, ".,") })}
                         onBlur={() => set({ amount: tidyEuros(form.amount) })}
                         placeholder={labels.amountPlaceholder}
                         disabled={pending}

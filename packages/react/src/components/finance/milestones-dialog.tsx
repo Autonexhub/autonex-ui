@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "../ui/sheet";
 import { useUnsavedChanges, type UnsavedChangesLabels } from "../molecules/unsaved-changes";
 import { milestonesError, milestonesServerError } from "./forecast-view";
+import { retype } from "../../lib/retype";
 import { centsToEurosText, monthChoices, tidyEuros } from "./form-inputs";
 import { capFirst, formatMonthAxis, formatMonthLong, parseEurosToCents } from "./format";
 import type { PlanMilestone } from "./types";
@@ -173,7 +174,7 @@ export function MilestonesDialog({
                           className="text-right tabular-nums"
                           aria-label={labels.arrN(i + 1)}
                           value={r.arr}
-                          onChange={(e) => set(i, { arr: e.target.value })}
+                          onChange={(e) => set(i, { arr: retype(r.arr, e.target, ".,") })}
                           onBlur={() => set(i, { arr: tidyEuros(r.arr) })}
                         />
                         <InputGroupAddon align="inline-end">€</InputGroupAddon>

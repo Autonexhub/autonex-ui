@@ -1,3 +1,4 @@
+import { groupThousands } from "../../lib/retype";
 import { parseEurosToCents } from "./format";
 
 /** Hoy en Madrid como fecha de calendario `yyyy-MM-dd`. */
@@ -24,9 +25,6 @@ export function bpToPercentText(bp: number): string {
   const frac = String(Math.abs(bp % 100)).padStart(2, '0').replace(/0+$/, '');
   return frac ? `${whole},${frac}` : String(whole);
 }
-
-/** «350000,50» → «350.000,50»: los puntos de los miles de una cifra escrita. */
-export const groupThousands = (text: string): string => text.replace(/^\d+/, (whole) => whole.replace(/\B(?=(\d{3})+$)/g, '.'));
 
 /** 125050 → «1.250,50» (para rellenar el campo al editar; lo vuelve a leer `parseEurosToCents`). */
 export function centsToEurosText(cents: number): string {

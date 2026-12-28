@@ -4,6 +4,7 @@ import { Field, FieldError } from "../ui/field";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from "../ui/popover";
 import { parseCushion } from "./finance-data";
+import { retype } from "../../lib/retype";
 import { centsToEurosText, tidyEuros } from "./form-inputs";
 
 export interface CushionEditorLabels {
@@ -97,7 +98,7 @@ export function CushionEditor({
                 inputMode="decimal"
                 aria-label={labels.title}
                 value={text}
-                onChange={(e) => write(e.target.value)}
+                onChange={(e) => write(retype(text, e.target, ".,"))}
                 onBlur={() => setText(tidyEuros)}
                 aria-invalid={cents === null || undefined}
               />

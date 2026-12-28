@@ -2,6 +2,7 @@ import { useState, type ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Button } from "../ui/button";
+import { Sheet, SheetContent, SheetTitle } from "../ui/sheet";
 import { TooltipProvider } from "../ui/tooltip";
 import { CushionEditor } from "./cushion-editor";
 import { ForecastDrivers } from "./forecast-drivers";
@@ -39,9 +40,12 @@ describe("MilestonesDialog", () => {
     const field = screen.getByRole("textbox", { name: "Ingreso anual del hito 1" }) as HTMLInputElement;
     expect(field.value).toBe("350.000");
     fireEvent.change(field, { target: { value: "1250000,5" } });
-    expect(field.value).toBe("1250000,5");
+    expect(field.value).toBe("1.250.000,5");
     fireEvent.blur(field);
     expect(field.value).toBe("1.250.000,50");
+    // Al quitar una cifra los puntos se recolocan: «1.250.000,5» sin los decimales ni el último cero.
+    fireEvent.change(field, { target: { value: "1.250.00" } });
+    expect(field.value).toBe("125.000");
     fireEvent.change(field, { target: { value: "mucho" } });
     fireEvent.blur(field);
     expect(field.value).toBe("mucho");
@@ -84,6 +88,30 @@ describe("RecurringCostDialog", () => {
     expect(onOpenChange).toHaveBeenCalledTimes(1);
   });
 
+  it("cerrado sin guardar, ya no para la página cuando se abre otro panel", async () => {
+    const onPage = vi.fn();
+    const Page = () => {
+      const [open, setOpen] = useState(true);
+      return (
+        <>
+          <button type="button" onClick={onPage}>Otra cosa</button>
+          <RecurringCostDialog open={open} onOpenChange={setOpen} cost={cost} onSubmit={async () => {}} />
+          <Sheet open={!open} modal={false}>
+            <SheetContent inline aria-describedby={undefined}><SheetTitle>Otro panel</SheetTitle></SheetContent>
+          </Sheet>
+        </>
+      );
+    };
+    wrap(<Page />);
+    fireEvent.change(name(), { target: { value: "Alquiler del local" } });
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Salir sin guardar" }));
+    expect(await screen.findByRole("dialog", { name: "Otro panel" })).toBeTruthy();
+    fireEvent.click(screen.getByText("Otra cosa"));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(onPage).toHaveBeenCalledTimes(1);
+  });
+
   it("si no se puede guardar, sigue abierto y lo dice; el error de un campo sale en el suyo", async () => {
     const onOpenChange = vi.fn();
     const onSubmit = vi.fn().mockRejectedValueOnce(new Error("500")).mockRejectedValueOnce({ errors: { name: "Ya hay uno con ese nombre" } });
@@ -100,8 +128,9 @@ describe("RecurringCostDialog", () => {
     wrap(<RecurringCostDialog open onOpenChange={() => {}} cost={cost} onSubmit={async () => {}} />);
     const amount = screen.getByRole("textbox", { name: "Importe sin IVA" }) as HTMLInputElement;
     expect(amount.value).toBe("1.200");
+    fireEvent.change(amount, { target: { value: "1.20" } });
+    expect(amount.value).toBe("120");
     fireEvent.change(amount, { target: { value: "2500" } });
-    fireEvent.blur(amount);
     expect(amount.value).toBe("2.500");
   });
 
@@ -125,8 +154,9 @@ describe("CushionEditor", () => {
     expect(screen.getByRole("dialog").textContent).toContain("Vale para Tesorería, Resumen y Previsión.");
     const field = screen.getByRole("textbox", { name: "Colchón mínimo de caja" }) as HTMLInputElement;
     expect(field.value).toBe("15.000");
+    fireEvent.change(field, { target: { value: "15.00" } });
+    expect(field.value).toBe("1.500");
     fireEvent.change(field, { target: { value: "20000" } });
-    fireEvent.blur(field);
     expect(field.value).toBe("20.000");
   });
 
@@ -179,7 +209,11 @@ describe("ForecastDrivers", () => {
     expect([services.value, discoveries.value, role.value]).toEqual(["3.400", "1.200", "3.500"]);
     fireEvent.change(discoveries, { target: { value: "2.400" } });
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ discoveries_per_month: 2400 }));
-    fireEvent.change(discoveries, { target: { value: "2.4" } });
+    // Al quitar una cifra, «2.400» no pasa a dos con cuatro.
+    fireEvent.change(discoveries, { target: { value: "2.40" } });
+    expect(discoveries.value).toBe("240");
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ discoveries_per_month: 240 }));
+    for (const value of ["2", "2.", "2.4"]) fireEvent.change(discoveries, { target: { value } });
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ discoveries_per_month: 2.4 }));
   });
 
@@ -190,10 +224,10 @@ describe("ForecastDrivers", () => {
     };
     wrap(<Editor />);
     const field = screen.getByRole("textbox", { name: "Servicios al mes" }) as HTMLInputElement;
-    fireEvent.change(field, { target: { value: "12500" } });
-    expect(field.value).toBe("12500");
+    fireEvent.change(field, { target: { value: "12500,5" } });
+    expect(field.value).toBe("12.500,5");
     fireEvent.blur(field);
-    expect(field.value).toBe("12.500");
+    expect(field.value).toBe("12.500,50");
     fireEvent.change(field, { target: { value: "doce" } });
     fireEvent.blur(field);
     expect(field.value).toBe("doce");

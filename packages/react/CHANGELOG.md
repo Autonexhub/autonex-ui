@@ -31,7 +31,8 @@
 - `ResponsiveList`: al pulsar una fila con el ratón, el foco queda en ella, y con el teclado se sigue desde ahí.
 - Lo mismo se llama igual en todas partes: «Eliminar».
 - Una etiqueta gris se ve también en una fila elegida. En el móvil, la fila elegida de `ResponsiveList` se marca igual que en la tabla.
-- Finanzas: los importes llevan sus puntos de millar mientras se escriben, y el nombre al final de una línea ya no tapa la última barra.
+- Los importes llevan los puntos de los miles mientras se escriben, y se recolocan a cada cifra: en los campos de Finanzas, en los precios y en `EditableText`. Al quitar la última de «1.250» quedan 125, y no 1,25.
+- En una gráfica de Finanzas, el nombre al final de una línea ya no tapa la última barra.
 - `InvoiceTimeline` es ahora `HistoryList`, con lo último arriba. El nombre viejo sigue funcionando.
 - `ServicePriceEditor` y las tablas de precios entienden la coma con el navegador en cualquier idioma. En inglés, «48,5» se leía 485.
 - `BadgeWithDetail` no parte una fecha en dos líneas.

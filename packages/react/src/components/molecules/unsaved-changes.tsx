@@ -90,7 +90,7 @@ function useLastField(dirty: boolean) {
  * al pulsar otra cosa en ella, que hasta entonces no actúa.
  */
 export function useUnsavedChanges(
-  /** Hay algo escrito sin guardar. */
+  /** Hay algo escrito sin guardar. Si al cerrarse sigue montado, `open && dirty`: cerrado ya no hay nada que perder. */
   dirty: boolean,
   close: () => void,
   labels?: Partial<UnsavedChangesLabels>,

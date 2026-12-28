@@ -14,7 +14,8 @@ import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, Tabl
 import { ToggleGroup, ToggleGroupItem } from "../ui/toggle-group";
 import { CushionEditor, type CushionEditorLabels } from "./cushion-editor";
 import { funnelFlow, funnelOrderError, histIsBlank, isOverride } from "./forecast-view";
-import { centsToEurosText, currentMonth, groupThousands, monthChoices } from "./form-inputs";
+import { groupThousands, retype } from "../../lib/retype";
+import { centsToEurosText, currentMonth, monthChoices } from "./form-inputs";
 import { capFirst, formatCentsRound, formatMonthAxis, parseEurosToCents } from "./format";
 import { PLAN_SCENARIOS, type PlanHire, type PlanLevers, type PlanScenario, type PlanScenarioKey } from "./types";
 
@@ -223,8 +224,9 @@ function NumberInput({
         className={cn("text-right tabular-nums", changed && "font-medium")}
         value={text}
         onChange={(e) => {
-          setText(e.target.value);
-          const v = parse(kind, e.target.value, max);
+          const typed = retype(text, e.target, ".,");
+          setText(typed);
+          const v = parse(kind, typed, max);
           setBad(v === null);
           if (v !== null) onChange(v);
         }}

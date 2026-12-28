@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ComponentProps, type MouseEvent, type ReactNode } from "react"
 import { PencilSimpleIcon } from "@phosphor-icons/react"
 import { formatNumber, parseNumber } from "../../lib/format"
+import { retype } from "../../lib/retype"
 import { cn } from "../../lib/utils"
 import { Button } from "../ui/button"
 import { FieldError } from "../ui/field"
@@ -134,7 +135,7 @@ export function EditableText({
           aria-describedby={error !== null ? id : undefined}
           onFocus={(e) => e.currentTarget.select()}
           onChange={(e) => {
-            setDraft(e.target.value)
+            setDraft(number ? retype(draft, e.target) : e.target.value)
             setError(null)
           }}
           onBlur={() => {

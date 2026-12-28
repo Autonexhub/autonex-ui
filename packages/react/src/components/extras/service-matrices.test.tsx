@@ -91,6 +91,17 @@ describe("ServicePriceMatrix", () => {
     expect(onEditPrice).toHaveBeenCalledWith({ serviceId: 1, locationId: 1, tariffId: 1, price: 48.5 })
   })
 
+  it("al quitar una cifra, los puntos de los miles se recolocan: «1.250» no pasa a 1,25 €", () => {
+    const onEditPrice = setup()
+    fireEvent.click(within(row("Masaje relajante")).getByRole("button", { name: /Retiro/ }))
+    const input = screen.getByRole("textbox") as HTMLInputElement
+    fireEvent.change(input, { target: { value: "1250" } })
+    expect(input.value).toBe("1.250")
+    fireEvent.change(input, { target: { value: "1.25" } })
+    fireEvent.keyDown(input, { key: "Enter" })
+    expect(onEditPrice).toHaveBeenCalledWith({ serviceId: 1, locationId: 1, tariffId: 1, price: 125 })
+  })
+
   it("sin `onEditPrice` es de solo lectura", () => {
     setup({ onEditPrice: undefined })
     expect(within(row("Masaje relajante")).queryAllByRole("button")).toHaveLength(0)

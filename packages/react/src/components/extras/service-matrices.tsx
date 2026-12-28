@@ -1,6 +1,7 @@
 import { memo, useMemo, useState, type ReactNode } from "react"
 import { Buildings, Check, Tag, Warning } from "@phosphor-icons/react"
 import { formatMoney, formatNumber, parseNumber } from "../../lib/format"
+import { retype } from "../../lib/retype"
 import { cn } from "../../lib/utils"
 import { EmptyState } from "../molecules/empty-state"
 import { TableCard, TableGroup, TableRowHead, stickyCell, stickyRow } from "../molecules/table-card"
@@ -431,7 +432,7 @@ function PriceCellView({
         className="w-24 text-right"
         value={draft}
         aria-label={label}
-        onChange={(e) => setDraft(e.target.value)}
+        onChange={(e) => setDraft(retype(draft, e.target))}
         onBlur={() => terminar(true)}
         onKeyDown={(e) => {
           if (e.key === "Enter") terminar(true)
