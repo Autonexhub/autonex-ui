@@ -20,6 +20,7 @@
 - `DataList` y `DataRow`: los datos de algo, uno por línea, con su nombre en gris y el valor a la derecha. Un valor largo baja y se lee entero, y sin valor sale una raya. Para un panel, una ficha o una factura.
 - `RowNav`: las flechas y «3 de 13», para pasar de una fila a la de al lado sin volver a la lista. También con las teclas J y K, menos mientras se escribe o si hay una ventana encima.
 - `CopyButton`: copia un dato y dice «Copiado» en el mismo sitio, o que no se ha podido. Solo el icono con su globo, dentro de un campo (`size="icon-xs"`) o con el texto a la vista. Rambo ya copia con él.
+- `AudioPlayer`: el audio de una llamada, con su onda. Retrocede 5 segundos, avanza 10, cambia de velocidad (empieza a 1,2x) y se descarga. Con `playFrom` se le lleva a un segundo y con `onTime` se sabe por dónde va, para que la transcripción lo siga. Donde no cabe en una línea, la onda va encima. Usa wavesurfer.js, que se baja con el primer audio.
 - `CodeEditor`: escribir código dentro de un `CodeBlock`, con números de línea y los colores de su lenguaje (`cpp`, `java`, `javascript`, `php`, `python` y `typescript`). Se ve igual que `CodeBlockContent`, y sin `onChange` solo se lee. Usa CodeMirror, que se baja con el primer editor. Con `extensions`, la app le añade lo suyo, como escribir entre varios.
 - `useUnsavedChanges`: al cerrar una ventana o un panel con algo escrito, pregunta «¿Salir sin guardar?».
 - `BadgeWithDetail`: una etiqueta con su motivo en gris, debajo o al lado. Ya la usaban los estados de Cobros y de las integraciones por dentro.
@@ -52,6 +53,7 @@
 - Lo que se abre desde un botón (`Popover`, `Select`, `Combobox`, `PropSelect`, `DatePicker` y los filtros) se llama como ese botón para un lector de pantalla. Las opciones en tarjetas, como el texto de su tarjeta. También tienen nombre el buscador de `Command`, la flecha y las aspas de `Combobox`, y `ViewToggle`.
 - `DatePicker` y `DateRangePicker`: un lector de pantalla lee qué fecha es y cuál lleva puesta, como en un `Select`. Quitar la fecha es un botón aparte, al que se llega con el tabulador. Su papel es ahora `combobox`: una prueba que lo busque como `button` tiene que cambiar.
 - `PropSelect` y `DatePicker` sin caja: dentro de algo que se ajusta a su contenido, como `ItemActions`, el texto ya no pierde las últimas letras. Lo que no cabe acaba en puntos suspensivos.
+- `AudioPlayerSkeleton`: en un sitio estrecho, la onda va encima, como en `AudioPlayer`.
 - `ProfileSkeleton`: donde hay una casilla, dibuja una casilla.
 - `AppShell`: lo que una página pone por encima de lo suyo, como las casillas de una tabla o una columna fija, ya no tapa la segunda barra suelta.
 - `SidebarNavItem`: con chincheta, el nombre tiene más sitio. «Base de conocimientos» se lee entero.

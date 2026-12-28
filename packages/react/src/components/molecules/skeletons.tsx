@@ -86,15 +86,17 @@ export const TableRowSkeleton = ({ columns, rows = 6 }: { columns: number; rows?
 
 /** El reproductor de audio mientras se descarga: atrás, play, adelante, tiempo, onda, duración, velocidad y descargar. */
 export const AudioPlayerSkeleton = ({ className }: { className?: string }) => (
-  <div className={cn("flex items-center gap-3", className)}>
-    <Skeleton className="size-8 shrink-0 rounded-full" />
-    <Skeleton className="size-10 shrink-0 rounded-full" />
-    <Skeleton className="size-8 shrink-0 rounded-full" />
-    <Skeleton className="h-4 w-10 shrink-0 rounded-full" />
-    <Skeleton className="h-3 flex-1 rounded-full" />
-    <Skeleton className="h-4 w-10 shrink-0 rounded-full" />
-    <Skeleton className="h-6 w-10 shrink-0 rounded-full" />
-    <Skeleton className="size-8 shrink-0 rounded-full" />
+  <div className={cn("@container/audio", className)}>
+    <div className="flex flex-wrap items-center gap-3 @md/audio:flex-nowrap">
+      <Skeleton className="size-8 shrink-0 rounded-full" />
+      <Skeleton className="size-10 shrink-0 rounded-full" />
+      <Skeleton className="size-8 shrink-0 rounded-full" />
+      <Skeleton className="h-4 w-10 shrink-0 rounded-full" />
+      <Skeleton className="order-first my-3.5 h-3 basis-full rounded-full @md/audio:order-none @md/audio:my-0 @md/audio:flex-1 @md/audio:basis-0" />
+      <Skeleton className="ml-auto h-4 w-10 shrink-0 rounded-full @md/audio:ml-0" />
+      <Skeleton className="h-6 w-10 shrink-0 rounded-full" />
+      <Skeleton className="size-8 shrink-0 rounded-full" />
+    </div>
   </div>
 );
 
