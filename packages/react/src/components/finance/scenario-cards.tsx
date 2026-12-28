@@ -54,8 +54,8 @@ const int = (n: number) => formatNumber(Math.round(n));
 
 const Row = ({ name, children }: { name: string; children: ReactNode }) => (
   <div className="flex justify-between gap-4">
-    <dt className="text-muted-foreground">{name}</dt>
-    <dd>{children}</dd>
+    <dt className="shrink-0 whitespace-nowrap text-muted-foreground">{name}</dt>
+    <dd className="text-right">{children}</dd>
   </div>
 );
 
@@ -135,7 +135,7 @@ export function ScenarioCards({
                     {c.customers_dec !== null && <Row name={labels.customers}>{int(c.customers_dec)}</Row>}
                     <Row name={labels.breakEven}>{breakEven(c)}</Row>
                     <Row name={labels.cashMin}>
-                      {formatCentsRound(c.cash_min_cents)} <span className="text-muted-foreground">{labels.inMonth(formatMonthAxis(c.cash_min_month))}</span>
+                      {formatCentsRound(c.cash_min_cents)} <span className="whitespace-nowrap text-muted-foreground">{labels.inMonth(formatMonthAxis(c.cash_min_month))}</span>
                     </Row>
                   </dl>
                   {text && <FieldDescription>{text}</FieldDescription>}

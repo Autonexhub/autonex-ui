@@ -1,3 +1,5 @@
+import { rapTexts } from "./texts";
+
 /** Segundo de la llamada → "m:ss" (o "h:mm:ss" desde una hora); "—" sin valor. */
 export function formatOffset(seconds: number | null | undefined): string {
   if (seconds === null || seconds === undefined || !Number.isFinite(Number(seconds))) return "—";
@@ -12,6 +14,6 @@ export function formatOffset(seconds: number | null | undefined): string {
 /** Texto del enlace a un momento: "1:05" con segundo, "turno 7" con solo el turno, null si no hay ninguno. */
 export function momentLabel(tOffsetS?: number | null, turnIndex?: number | null): string | null {
   if (tOffsetS !== null && tOffsetS !== undefined && Number.isFinite(Number(tOffsetS))) return formatOffset(tOffsetS);
-  if (turnIndex !== null && turnIndex !== undefined) return `turno ${turnIndex}`;
+  if (turnIndex !== null && turnIndex !== undefined) return rapTexts().turn(turnIndex);
   return null;
 }

@@ -19,10 +19,10 @@ El aviso que confirma algo y se va solo. Es un \`Alert\` que flota abajo a la de
 import { toast } from '@autonexhub/react';
 
 toast.success('Cambios guardados');
-toast.error('No se pudo conectar', { action: { label: 'Reintentar', onClick: retry } });
+toast.error('No se ha podido conectar', { action: { label: 'Reintentar', onClick: retry } });
 
 // Se mueve solo de «Guardando…» a guardado o a error
-toast.promise(save(), { loading: 'Guardando…', success: 'Cambios guardados', error: 'No se pudo guardar' });
+toast.promise(save(), { loading: 'Guardando…', success: 'Cambios guardados', error: 'No se ha podido guardar' });
 \`\`\`
 
 Sale en claro o en oscuro según el \`ThemeProvider\` de \`next-themes\`. Si la aplicación no lo usa, se le dice con \`theme\`; si no, sigue al ordenador.
@@ -56,12 +56,12 @@ const tipos = () => {
   toast.loading('Guardando…');
   toast.success('Cambios guardados');
   toast.warning('El teléfono ya lo tiene otro contacto');
-  toast.error('No se pudo conectar');
+  toast.error('No se ha podido conectar');
 };
 
 const acciones = () => {
   toast('Contacto borrado', { action: { label: 'Deshacer', onClick: () => toast.success('Contacto recuperado') } });
-  toast.error('No se pudo conectar', {
+  toast.error('No se ha podido conectar', {
     description: 'HubSpot no responde.',
     action: { label: 'Reintentar', onClick: () => toast.success('Conectado') },
   });

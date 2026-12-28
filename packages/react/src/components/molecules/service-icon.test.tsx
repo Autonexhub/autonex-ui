@@ -32,6 +32,11 @@ describe("ServiceIcon", () => {
     }
   })
 
+  it("el de Google, para entrar con su cuenta, en sus cuatro colores", () => {
+    const { container } = render(<ServiceIcon service="google" size="sm" />)
+    expect([...container.querySelectorAll("path")].map((path) => path.getAttribute("fill"))).toEqual(["#4285f4", "#34a853", "#fbbc05", "#eb4335"])
+  })
+
   it("dos iguales en la misma página no comparten degradados: si se oculta uno, el otro sigue entero", () => {
     const { container } = render(<><ServiceIcon service="google-calendar" /><ServiceIcon service="google-calendar" /></>)
     const ids = [...container.querySelectorAll("[id]")].map((el) => el.id)

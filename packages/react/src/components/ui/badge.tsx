@@ -18,13 +18,16 @@ const badgeVariants = cva(
         ghost:
           "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
         link: "text-primary underline-offset-4 hover:underline",
-        // Autonex: variantes añadidas `success`, `warning` e `info`, para los estados
+        // Autonex: variantes añadidas `success`, `warning` e `info`, para los estados, y `critical`, el rojo lleno: lo que
+        // no puede esperar, por encima de `destructive`
         success:
           "bg-success/10 text-success focus-visible:ring-success/20 dark:bg-success/20 dark:focus-visible:ring-success/40 [a]:hover:bg-success/20",
         warning:
           "bg-warning-soft text-warning focus-visible:ring-warning/20 dark:focus-visible:ring-warning/40 [a]:hover:bg-warning/20",
         info:
           "bg-brand/10 text-brand focus-visible:ring-brand/20 dark:bg-brand/20 dark:focus-visible:ring-brand/40 [a]:hover:bg-brand/20",
+        critical:
+          "bg-destructive text-destructive-foreground focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/80",
       },
     },
     defaultVariants: {

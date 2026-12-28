@@ -34,12 +34,13 @@ El menú va por uso: se busca lo que se quiere hacer, no cómo se llama.
 | Un enlace dentro de un texto | `link` |
 
 - El texto es lo que hace: «Enviar factura», nunca «Aceptar».
-- El icono, solo donde ayuda: crear, añadir, exportar. Un botón de solo icono lleva `aria-label` y `Tooltip`.
+- El icono, solo donde ayuda: crear, añadir, exportar. Un botón de solo icono lleva `aria-label` y `Tooltip`. Los tres puntos de un menú van en negrita (`weight="bold"`).
+- Para copiar un enlace, una clave o un correo, `CopyButton` junto al dato: dice «Copiado» en el mismo sitio, sin aviso abajo.
 - Mientras trabaja se apaga y lo dice: «Guardando…».
 
 ## Etiquetas
 
-Una etiqueta (`Badge`) dice en qué punto está algo. El motivo va al lado, en texto gris.
+Una etiqueta (`Badge`) dice en qué punto está algo. El motivo va al lado o debajo, en texto gris: `BadgeWithDetail`.
 
 | Color | Qué dice | Variante |
 |-------|----------|----------|
@@ -47,36 +48,65 @@ Una etiqueta (`Badge`) dice en qué punto está algo. El motivo va al lado, en t
 | Azul | En curso | `info` |
 | Ámbar | Falta algo | `warning` |
 | Rojo | Ha fallado | `destructive` |
+| Rojo lleno | Es crítico: no puede esperar | `critical` |
 | Gris | Ni bien ni mal: un borrador, un tipo | `secondary` |
 
 - Un estado se llama igual y tiene el mismo color en todas las pantallas.
 - No hay un estado por motivo: «Vencida» y, debajo, «hace 40 días».
 - El canal va con `ChannelBadge` y las notas con `ScoreBadge`.
+- Por qué etapa va un proceso, como una candidatura o un negocio, con `StageTrack`: las hechas, la actual y las que faltan, con sus fechas. Debajo, el botón de la siguiente y el menú de las demás. En una lista, solo la etiqueta de la actual. `Progress` es para lo que se mide: una subida, un pack de minutos.
 - La prioridad (`PriorityIcon`) y la gravedad (`SeverityBadge`) llevan el mismo dibujo: una, dos o tres barras, y la alerta para lo urgente.
 
 ## Navegación
 
-- Dos barras (`AppSidebar`): la primera elige la sección y la segunda enseña sus páginas. Las dos, sobre el gris.
+- Dos barras (`AppSidebar`): la primera elige la sección y la segunda enseña sus páginas. Las dos, sobre el gris, con una línea entre ellas.
 - La primera empieza por el logo del cliente, que es el selector de organización. El de Autonex no sale.
 - Cada sección lleva siempre su nombre debajo del icono, en una palabra corta. Primero, lo común; bajo la línea, las soluciones del cliente; al pie, Ajustes.
-- La segunda sale con tres páginas o más. Plegada, solo queda su botón junto a la miga: sus páginas no pasan a pestañas.
+- Los espacios del equipo (Admin, Finanzas, DevOps) se abren desde el selector de organización. Mientras se está en uno, sale en la primera barra, en su propio grupo.
+- La segunda sale con tres páginas o más. Fijada, la página le hace sitio. Suelta, sale encima al pasar por la sección, con el ratón o con el teclado, y se va al salir: sus páginas no pasan a pestañas.
+- Pulsar una sección la abre y fija su lista. La app recuerda si cada uno la dejó fijada o suelta.
 - En la segunda, el icono va en el grupo. Las páginas llevan icono solo si no hay grupos.
 - A la derecha de la cabecera, siempre en este orden: buscar, probar, publicar y Rambo.
+- Una ficha o un editor es una pantalla de dentro de su página: la miga lleva el nombre de la página y el suyo, y entra y se va con [su movimiento](?path=/docs/normas-movimiento--docs) (`path` de `AppShell`).
 - Lo que se fija una vez o afecta a toda la organización va en Ajustes. Lo que se toca mientras se trabaja se queda al lado.
 
 ## Páginas
 
-- De arriba abajo: título con sus acciones, pestañas, filtros y contenido.
+- De arriba abajo: título con sus acciones, pestañas con sus filtros a la derecha, y contenido.
+- Los filtros sueltos, como las fechas o el centro, van en la misma línea que las pestañas (`tabs` y `filters` de `Page`), como en «Estructura/MetricsPage». Si no caben, bajan a la siguiente; las pestañas se desplazan dentro de su hueco. Sin pestañas, van en su línea, a la izquierda.
+- Un menú que está a la derecha de la página se abre hacia dentro (`align="end"`).
 - Las pestañas (`Tabs`) son iguales en todas partes: en una página, en una tarjeta y en un panel.
-- Los márgenes los pone la página: `px-4 py-6 md:px-10` por fuera y `gap-6` entre bloques. Ningún componente trae margen propio.
-- Lo que va junto va en una `Card`. No se mete una tarjeta dentro de otra.
+- Los márgenes los pone `Page`: `px-4 py-6 md:px-10` por fuera y `gap-6` entre bloques. Ningún componente trae margen propio.
+- Lo que se desplaza llega hasta la línea de lo que tiene encima, con su margen dentro (`p-6` en lo que se desplaza, no por fuera). Lo que se queda fijo, como las pestañas de un panel o el buscador de una lista, acaba en una línea (`border-b`). Donde no hay línea, como en una ventana, en un recuadro o sobre el gris, el borde se desvanece con `scroll-fade-y`.
+- Lo que va junto va en una `Card`, y una gráfica, en `ChartCard`. No se mete una tarjeta dentro de otra.
 
 ## Listados
 
-- `FilterBar` y `ResponsiveList`, como en «Estructura/ListPage». Las columnas se eligen con `ColumnManager`, a la derecha de los filtros. En el móvil, cada fila pasa a ser una ficha.
+- `FilterBar` y `ResponsiveList`, como en «Estructura/ListPage». `FilterBar` lleva buscador, así que tiene su línea, encima de la lista. Las columnas se eligen con `ColumnManager`, a la derecha de los filtros. En el móvil, cada fila pasa a ser una ficha.
+- Para filtrar por cualquier dato, «Añadir filtro»: una condición («Ciudad: contiene Madrid») que deja su píldora con las demás (`conditionFields` en `FilterBar`). Quién entra solo en una lista o en una campaña se decide con las mismas, en `ConditionGroups`.
 - La primera columna es el nombre, con el detalle debajo en gris. Las cifras, a la derecha y con `tabular-nums`.
 - La fila elegida o abierta va en `bg-muted`.
+- Si llega por páginas, `ListPagination` debajo.
+- Se ordena arrastrando con `SortableList` ([Item](?path=/story/datos-item--para-ordenar)), y se cambia de grupo o de columna con `SortableGroups` ([Kanban](?path=/story/datos-kanban--board), [Table](?path=/story/datos-table--por-grupos)). Con el ratón se coge de cualquier parte; con el dedo y con el teclado, del asa. Si el orden lo pone una fecha o la prioridad, arrastrar solo cambia de grupo (`fixedOrder`).
+- Lo que se cambia arrastrando se cambia también sin arrastrar: en su menú o en su ficha.
 - El detalle de una fila se abre en un panel (`Sheet` con `inline`): la lista sigue a mano detrás. Cuándo toca ventana y cuándo panel, en [Ventanas y menús](?path=/docs/normas-ventanas-y-menús--docs).
+
+## Fichas
+
+La página de una sola cosa: un contacto, un negocio, un candidato. Se monta con `RecordColumns`, como en [Estructura/Ficha](?path=/docs/estructura-ficha--docs).
+
+| Dónde | Qué va |
+|-------|--------|
+| En la miga | De qué lista viene y su nombre. No lleva otro título encima |
+| A la izquierda | Quién es: su nombre (el `h1`), en qué punto está y sus datos, en una sola tarjeta. Sus acciones, en el menú de la esquina |
+| En el centro | Lo que toca hacer, como la etapa o el resumen, y debajo lo que ha pasado |
+| A la derecha | Lo que cuelga de ella, una tarjeta por cosa: negocios, tareas, listas |
+
+- Las tarjetas son `Card` con `size="sm"`. El botón de cada una, en su esquina (`CardAction`): `outline` con texto para añadir y `ghost` con icono para lo demás. Si está vacía, lo dice en una línea gris.
+- Los datos, aquí y en un panel, uno por línea con `DataList`: el nombre en gris y el valor a la derecha. Lo que no se sabe, «—». Se cambian ahí mismo, con `PropSelect` o `DatePicker`, sin abrir un formulario.
+- Si se ha entrado desde una lista, `RowNav` en la primera tarjeta del centro pasa a la siguiente sin volver atrás.
+- Con más apartados de los que caben, como un cliente o una campaña, `Page` con sus acciones y sus pestañas.
+- Mientras carga, la silueta va en las mismas columnas (`ContactRecordSkeleton`).
 
 ## Formularios
 
@@ -85,7 +115,9 @@ Una etiqueta (`Badge`) dice en qué punto está algo. El motivo va al lado, en t
 - Ningún campo sin pista: un ejemplo («Ej.: Horarios de verano») o una línea de ayuda.
 - La unidad, dentro del campo con `InputGroup`: €, %, días.
 - El error sale debajo de su campo y dice cómo arreglarlo.
-- Con pocas opciones, `Select`. Si hay que buscar, `Combobox`. Las fechas, `DatePicker`.
+- Con pocas opciones, `Select`. Si hay que buscar, `SearchField`. Los archivos, `FileUpload`. El código, `CodeEditor` dentro de un `CodeBlock`.
+- Una fecha, `DatePicker`. De un día a otro, `DateRangePicker`.
+- La opción que hoy no se puede elegir se queda en la lista, apagada y con su motivo (`disabled` y `hint` en `PropSelect`).
 - Un periodo se elige siempre de la misma lista: «Hoy», «Últimos 7 días», «Este mes»… (`DateRangeFilter` o la fecha de `FilterBar`).
 
 ## Cargando, vacío y error
@@ -93,15 +125,19 @@ Una etiqueta (`Badge`) dice en qué punto está algo. El motivo va al lado, en t
 | Situación | Qué se ve |
 |-----------|-----------|
 | Cargando | `Skeleton` con la forma de lo que viene. Los títulos ya se leen |
-| Sin datos | `Empty`: qué falta y el botón para empezar |
-| Ha fallado | `Alert` en rojo con «Reintentar» |
+| Sin datos | `EmptyState`: qué falta y el botón para empezar |
+| Ha fallado | `LoadError`: el aviso en rojo con «Reintentar», en el sitio de lo que falta |
 
 ## Conversaciones
 
 - El cliente, a la izquierda en gris. El agente, a la derecha en azul claro. El equipo, a la derecha en gris más oscuro.
+- Una nota del equipo, que el cliente no ve, va a la derecha en ámbar claro. Lleva siempre quién la dejó y a qué hora: «Nota de Lucía, 10:50».
+- Se responde y se dejan notas en la misma caja, `ReplyComposer`, fija debajo de los mensajes y detrás de una línea. En una llamada, solo notas. Si ahora no se puede responder, dice por qué en el sitio de la caja, y la nota sigue a mano.
 - Quién habla se escribe solo cuando cambia.
 - Los canales, siempre en este orden: Teléfono, WhatsApp, Web, Instagram, Facebook y Manual.
-- La transcripción de una llamada va con `TranscriptEvidence`; la de una reunión, con `TranscriptView`.
+- Una conversación empieza con su día: «Hoy, 10:42». Una llamada, con `PhoneIcon` y «Inicio de la llamada, hoy a las 10:15», y acaba con `PhoneDisconnectIcon` y lo que duró: «Fin de la llamada, 1:30». Si acabó en una persona, `PhoneTransferIcon` y «Pasada a una persona, 1:30». Todo, en un `Marker` de separación.
+- Lo que hace el agente («Ha reservado») va en una etiqueta cerrada, de su lado: `Badge` `outline` con `WrenchIcon`. Si falla, `destructive`. El motivo, al lado en gris.
+- La transcripción de una llamada va con `TranscriptEvidence`, y encima su audio, con `AudioPlayer`. Desde otro sitio se va a un momento del audio con `MomentButton`. La de una reunión, con `TranscriptView`.
 
 ## Agente IA
 
@@ -118,15 +154,17 @@ Una etiqueta (`Badge`) dice en qué punto está algo. El motivo va al lado, en t
 ## Textos
 
 - De tú, en frases cortas. Mayúscula solo al empezar.
-- Sin el punto a media altura para separar: una coma, un paréntesis o dos líneas.
-- Las cifras y las fechas, con `formatNumber`, `formatMoney` y `formatDate`: siguen el idioma de `setLocale`.
+- Sin el punto a media altura para separar: una coma, un paréntesis o dos líneas. El © va solo en el pie de una página pública, con su año.
+- Las cifras y las fechas, con `formatNumber`, `formatMoney`, `formatDate` y las demás `format…`: siguen el idioma de `setLocale`.
+- En otro idioma, cada componente recibe sus textos en `labels`. Los originales, en la prop de cada uno: `closeLabel` en `DialogContent` y `SheetContent`, `label` en `SidebarTrigger`, `aria-label` en `Pagination` y `Breadcrumb`. Los del RAP y las frases de lo que hace el agente salen ya en catalán y en inglés, según `setLocale`.
 - Sin nombres técnicos: «Base de conocimientos», «Comportamiento».
 
 ## Que lo pueda usar cualquiera
 
 - Un color nunca va solo: lo acompaña una palabra o un icono.
-- Todo se puede hacer con el teclado y se ve dónde está el foco.
-- El texto contrasta al menos 4,5 con su fondo. Lo comprueban las pruebas.
+- Todo se puede hacer con el teclado y se ve dónde está el foco. Lo que solo sale al pasar el ratón, sale también al llegar con el teclado.
+- Cada botón, cada campo y cada lista tiene un nombre para un lector de pantalla: su texto, su `FieldLabel` o, sin ellos, `aria-label`. Lo que se abre desde un botón se llama como él.
+- El texto contrasta al menos 4,5 con su fondo. Lo comprueban las pruebas. Lo que shadcn/ui trae por debajo, como el rojo de un botón de borrar al pasar por encima, se queda como está.
 
 ## Excepciones
 

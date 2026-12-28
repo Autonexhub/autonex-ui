@@ -2,7 +2,10 @@
 export { cn } from "./lib/utils"
 export type { BadgeProps, ButtonProps, CalendarProps, TextareaProps } from "./lib/props"
 export { getLocale, setLocale } from "./lib/locale"
-export { formatDate, formatDateRange, formatDay, formatDuration, formatMoney, formatMoneyCents, formatNumber, formatPercent } from "./lib/format"
+export {
+  formatDate, formatDateRange, formatDateTime, formatDay, formatDayHeading, formatDuration, formatFileSize, formatMoney, formatMoneyCents,
+  formatMonth, formatNumber, formatPercent, formatShortDate, formatTime, formatWeek, formatWeekday, formatWeekdayDate, weekdayNames,
+} from "./lib/format"
 export { defaultRenderLink } from "./lib/render-link"
 export type { RenderLink, RenderLinkProps } from "./lib/render-link"
 
@@ -317,11 +320,22 @@ export {
   CommandGroup,
   CommandItem,
   CommandShortcut,
+  CommandDescription,
   CommandSeparator,
 } from "./components/ui/command"
 
-export { DatePicker, type DatePickerProps } from "./components/molecules/date-picker"
+export {
+  DatePicker,
+  DateRangePicker,
+  DEFAULT_DATE_RANGE_PICKER_LABELS,
+  type DatePickerProps,
+  type DateRangePickerLabels,
+  type DateRangePickerProps,
+  type DateRangeValue,
+} from "./components/molecules/date-picker"
 export { PickerTrigger, type PickerTriggerProps } from "./components/molecules/picker-trigger"
+export { FileUpload, DEFAULT_FILE_UPLOAD_LABELS } from "./components/molecules/file-upload"
+export type { FileUploadProps, FileUploadLabels, UploadFile } from "./components/molecules/file-upload"
 
 export {
   Field,
@@ -406,10 +420,28 @@ export {
 } from "./components/ui/sidebar"
 
 // Molecules
+export { Page, type PageProps } from "./components/molecules/page"
+export { LoadError, DEFAULT_LOAD_ERROR_LABELS, type LoadErrorLabels, type LoadErrorProps } from "./components/molecules/load-error"
+export { EmptyState, type EmptyStateProps } from "./components/molecules/empty-state"
+export { SearchField, type SearchFieldOption, type SearchFieldProps } from "./components/molecules/search-field"
+export { ListPagination, DEFAULT_LIST_PAGINATION_LABELS, type ListPaginationLabels, type ListPaginationProps } from "./components/molecules/list-pagination"
+export { PeriodNav, DEFAULT_PERIOD_NAV_LABELS, type PeriodNavLabels, type PeriodNavProps } from "./components/molecules/period-nav"
 export { KanbanBoard, KanbanColumn, KanbanColumnTitle, KanbanCard, KanbanCardSection } from "./components/molecules/kanban"
 export type { KanbanBoardProps } from "./components/molecules/kanban"
-export { TimeGrid, layoutLanes, timeToMin } from "./components/molecules/time-grid"
-export type { TimeGridProps, TimeGridColumn, TimeGridSpan, TimeGridArea } from "./components/molecules/time-grid"
+export {
+  SortableGroup,
+  SortableGroups,
+  SortableHandle,
+  SortableItem,
+  SortableList,
+  SortableRow,
+  DEFAULT_SORTABLE_LABELS,
+} from "./components/molecules/sortable"
+export type { SortableGroupsProps, SortableLabels, SortableListProps } from "./components/molecules/sortable"
+export { TimeGrid, DEFAULT_TIME_GRID_LABELS, layoutLanes, timeToMin } from "./components/molecules/time-grid"
+export type { TimeGridLabels, TimeGridProps, TimeGridColumn, TimeGridSpan, TimeGridArea } from "./components/molecules/time-grid"
+export { MonthGrid } from "./components/molecules/month-grid"
+export type { MonthGridProps } from "./components/molecules/month-grid"
 export { PriorityIcon, PrioritySelect, PRIORITY_ORDER, PRIORITY_META, priorityKey, priorityRank } from "./components/molecules/priority"
 export type { Priority, PriorityKey, PriorityLabels } from "./components/molecules/priority"
 export { ChannelBadge } from "./components/molecules/channel-badge"
@@ -431,8 +463,14 @@ export type { DatePreset } from "./components/molecules/date-range-panel"
 export type { DateRangeFilterLabels, DateRangePreset } from "./components/molecules/date-range-filter"
 export { FilterBar, defaultFilterBarLabels, FILTER_NULL, resolveDateRange, applyLocalFilters, groupItems } from "./components/molecules/filter-bar"
 export type { FilterBarProps, FilterBarState, FilterBarLabels, FilterBarOption, FilterBarExtraChip, FilterField, FilterValue, FilterDateRange, FilterDatePreset, SortOption, GroupByOption } from "./components/molecules/filter-bar"
+export { ConditionGroups } from "./components/molecules/condition-filter"
+export type { ConditionGroupsProps } from "./components/molecules/condition-filter"
+export { DEFAULT_CONDITION_LABELS, describeConditions } from "./lib/conditions"
+export type { Condition, ConditionField, ConditionGroup, ConditionKind, ConditionLabels, ConditionOperator } from "./lib/conditions"
 export { PropSelect } from "./components/molecules/prop-select"
 export type { PropSelectProps, PropOption, PropOptionId, PropSelectAction, PropSelectCreate } from "./components/molecules/prop-select"
+export { BadgeWithDetail } from "./components/molecules/badge-with-detail"
+export type { BadgeDetail, BadgeWithDetailProps } from "./components/molecules/badge-with-detail"
 export { TagChip } from "./components/molecules/tag-chip"
 export type { TagChipProps } from "./components/molecules/tag-chip"
 export { PersonAvatar } from "./components/molecules/person-avatar"
@@ -441,17 +479,19 @@ export { QuotaCard, defaultQuotaLabels } from "./components/molecules/quota-card
 export type { QuotaView, QuotaLabels } from "./components/molecules/quota-card"
 export { ColumnManager, mergeColumnOrder, useColumnOrder, useColumnManager } from "./components/molecules/column-manager"
 export type { ColumnDefinition } from "./components/molecules/column-manager"
-export { TableSkeleton, TableRowSkeleton, AudioPlayerSkeleton, CardGridSkeleton, ListSkeleton } from "./components/molecules/skeletons"
+export { TableSkeleton, TableRowSkeleton, AudioPlayerSkeleton, CardGridSkeleton, ListSkeleton, TimeGridSkeleton } from "./components/molecules/skeletons"
 export { StatCard, StatCardGrid, StatCardGridSkeleton, DEFAULT_STAT_CARD_LABELS } from "./components/molecules/stat-card"
 export type { StatCardProps, StatCardLabels } from "./components/molecules/stat-card"
 export { InfoTip } from "./components/molecules/info-tip"
-export { RowToggle, TableCard, TableRowHead, flushTable } from "./components/molecules/table-card"
+export { RowToggle, TableCard, TableRowHead, flushTable, stickyCell, stickyRow } from "./components/molecules/table-card"
 export { OrganizationAvatar } from "./components/molecules/organization-avatar"
 export type { OrganizationAvatarProps } from "./components/molecules/organization-avatar"
 export { initialsFromName } from "./lib/initials"
 export * from "./components/molecules/image-crop-modal"
 export { ImageViewerModal } from "./components/molecules/image-viewer-modal"
 export type { ImageViewerModalProps, ImageViewerModalLabels } from "./components/molecules/image-viewer-modal"
+export { EmailFrame } from "./components/molecules/email-frame"
+export type { EmailFrameProps } from "./components/molecules/email-frame"
 export { WhatsAppToken, WhatsAppPreview } from "./components/molecules/whats-app-preview"
 export type { WhatsAppPreviewProps, WhatsAppPreviewButton } from "./components/molecules/whats-app-preview"
 export { ErrorBoundary } from "./components/molecules/error-boundary"
@@ -493,6 +533,24 @@ export {
 export type { IntegrationState, IntegrationStatusLabels, IntegrationCardProps } from "./components/molecules/integrations"
 export { ServiceIcon } from "./components/molecules/service-icon"
 export type { ServiceIconProps, ServiceName } from "./components/molecules/service-icon"
+export { ReplyComposer, DEFAULT_REPLY_COMPOSER_LABELS } from "./components/molecules/reply-composer"
+export type { ReplyComposerProps, ReplyComposerLabels, ReplyMode } from "./components/molecules/reply-composer"
+export { DataList, DataRow } from "./components/molecules/data-list"
+export type { DataListProps, DataRowProps } from "./components/molecules/data-list"
+export { RecordColumns, DEFAULT_RECORD_COLUMNS_LABELS } from "./components/molecules/record-columns"
+export type { RecordColumnsProps, RecordColumnsLabels } from "./components/molecules/record-columns"
+export { RowNav, DEFAULT_ROW_NAV_LABELS } from "./components/molecules/row-nav"
+export type { RowNavProps, RowNavLabels } from "./components/molecules/row-nav"
+export { AudioPlayer, DEFAULT_AUDIO_PLAYER_LABELS } from "./components/molecules/audio-player"
+export type { AudioPlayerHandle, AudioPlayerLabels, AudioPlayerProps } from "./components/molecules/audio-player"
+export { CodeEditor } from "./components/molecules/code-editor"
+export type { CodeEditorProps, CodeEditorLanguage } from "./components/molecules/code-editor"
+export { CopyButton, DEFAULT_COPY_BUTTON_LABELS } from "./components/molecules/copy-button"
+export type { CopyButtonProps, CopyButtonLabels } from "./components/molecules/copy-button"
+export { useUnsavedChanges, DEFAULT_UNSAVED_CHANGES_LABELS } from "./components/molecules/unsaved-changes"
+export type { UnsavedChangesLabels } from "./components/molecules/unsaved-changes"
+export { StageTrack, DEFAULT_STAGE_TRACK_LABELS } from "./components/molecules/stage-track"
+export type { ProcessStage, StageTrackProps, StageTrackLabels } from "./components/molecules/stage-track"
 export { SafeMarkdown } from "./components/molecules/safe-markdown"
 export {
   MeetingRecordingCard, MeetingRecordingCardSkeleton, TranscriptView, groupTranscript,

@@ -23,35 +23,41 @@ import {
   TraceLine,
   TraceTitle,
 } from "../ui/trace";
-import { stepText, type StepText } from "../../lib/step-text";
+import { stepText, type Action, type StepText } from "../../lib/step-text";
 import type { AssistantStep } from "./types";
 
 /** Lo que se lee de un paso mientras lo da, cuando lo ha dado y si no ha podido. */
 export type AssistantStepText = StepText;
 
 /** De qué va una herramienta por las palabras de su nombre: gana la primera que coincide. */
-const TOPICS: [RegExp, Icon, AssistantStepText][] = [
-  [/\b(free|availability)\b/, UsersIcon, stepText("mirar quién está libre")],
-  [/\bhours\b/, ClockIcon, stepText("comprobar las horas")],
-  [/\b(stats|metrics|insights|trends|breakdown|summary|overview|counts|usage|consumption)\b/, ChartLineUpIcon, stepText("mirar las métricas")],
-  [/\b(schedule|sessions?|occurrences?|class(es)?)\b/, CalendarBlankIcon, stepText("mirar las clases")],
-  [/\b(workers?|team|people)\b/, UsersIcon, stepText("mirar el equipo")],
-  [/\bconversations?\b/, ChatCircleIcon, stepText("mirar las conversaciones")],
-  [/\bincidents?\b/, FlagIcon, stepText("mirar las incidencias")],
-  [/\bcontacts?\b/, UserIcon, stepText("buscar el contacto")],
-  [/\b(knowledge|kb|content)\b/, BookOpenIcon, stepText("consultar la información del centro")],
+const TOPICS: [RegExp, Icon, Action][] = [
+  [/\b(free|availability)\b/, UsersIcon, { es: "mirar quién está libre", ca: "mirar qui està lliure", en: "check who is free" }],
+  [/\bhours\b/, ClockIcon, { es: "comprobar las horas", ca: "comprovar les hores", en: "check the hours" }],
+  [
+    /\b(stats|metrics|insights|trends|breakdown|summary|overview|counts|usage|consumption)\b/, ChartLineUpIcon,
+    { es: "mirar las métricas", ca: "mirar les mètriques", en: "look at the metrics" },
+  ],
+  [/\b(schedule|sessions?|occurrences?|class(es)?)\b/, CalendarBlankIcon, { es: "mirar las clases", ca: "mirar les classes", en: "look at the classes" }],
+  [/\b(workers?|team|people)\b/, UsersIcon, { es: "mirar el equipo", ca: "mirar l’equip", en: "look at the team" }],
+  [/\bconversations?\b/, ChatCircleIcon, { es: "mirar las conversaciones", ca: "mirar les converses", en: "look at the conversations" }],
+  [/\bincidents?\b/, FlagIcon, { es: "mirar las incidencias", ca: "mirar les incidències", en: "look at the incidents" }],
+  [/\bcontacts?\b/, UserIcon, { es: "buscar el contacto", ca: "buscar el contacte", en: "look up the contact" }],
+  [
+    /\b(knowledge|kb|content)\b/, BookOpenIcon,
+    { es: "consultar la información del centro", ca: "consultar la informació del centre", en: "check the centre’s information" },
+  ],
 ];
-const OTHER = stepText("consultar datos");
+const OTHER = { es: "consultar datos", ca: "consultar dades", en: "look up the data" };
 const CHANGE = /\b(preview|create|update|add|move|cancel|restore|delete)\b/;
-const CHANGE_TEXT = stepText("preparar el cambio");
+const PREPARE_CHANGE = { es: "preparar el cambio", ca: "preparar el canvi", en: "prepare the change" };
 
 const words = (tool = "") => tool.toLowerCase().replace(/[^a-z]+/g, " ");
 const topic = (tool?: string) => TOPICS.find(([match]) => match.test(words(tool)));
 const isChange = (step: AssistantStep) => CHANGE.test(words(step.tool));
 
-/** Frase de cada herramienta en castellano; la app puede dar la suya con `labels.step`. */
+/** Frase de cada herramienta en el idioma de la app, que puede dar la suya con `labels.step`. */
 export function assistantStepText(tool: string): AssistantStepText {
-  return isChange({ tool }) ? CHANGE_TEXT : (topic(tool)?.[2] ?? OTHER);
+  return stepText(isChange({ tool }) ? PREPARE_CHANGE : (topic(tool)?.[2] ?? OTHER));
 }
 
 /** El icono de lo que cambia (una clase, un contacto…), según el paso que lo ha preparado. */

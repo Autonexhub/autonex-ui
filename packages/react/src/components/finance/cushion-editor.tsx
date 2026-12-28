@@ -10,6 +10,7 @@ export interface CushionEditorLabels {
   title: string;
   description: string;
   error: string;
+  saveError: string;
   cancel: string;
   save: string;
   saving: string;
@@ -19,6 +20,7 @@ export const DEFAULT_CUSHION_EDITOR_LABELS: CushionEditorLabels = {
   title: "Colchón mínimo de caja",
   description: "Si el saldo previsto baja de aquí, se marca. Vale para Tesorería, Resumen y Plan.",
   error: "Importe no válido (ej.: 5.000)",
+  saveError: "No se ha podido guardar. Inténtalo de nuevo.",
   cancel: "Cancelar",
   save: "Guardar",
   saving: "Guardando…",
@@ -34,6 +36,7 @@ export function CushionEditor({
   labels: labelsProp,
 }: {
   cushionCents: number;
+  /** Si falla, sigue abierto con lo escrito y lo dice. */
   onSave: (cents: number) => Promise<unknown> | void;
   /** Lo que lo abre: un botón con el importe o «Editar». */
   children: ReactNode;
@@ -47,17 +50,26 @@ export function CushionEditor({
   const setOpen = onOpenChange ?? setInner;
   const [text, setText] = useState(centsToEurosText(cushionCents));
   const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const write = (next: string) => {
+    setText(next);
+    setFailed(false);
+  };
   useEffect(() => {
-    if (isOpen) setText(centsToEurosText(cushionCents));
+    if (isOpen) write(centsToEurosText(cushionCents));
   }, [isOpen, cushionCents]);
   const cents = parseCushion(text);
+  const error = cents === null ? labels.error : failed ? labels.saveError : null;
 
   const save = async () => {
     if (cents === null) return;
     setSaving(true);
+    setFailed(false);
     try {
       await onSave(cents);
       setOpen(false);
+    } catch {
+      setFailed(true);
     } finally {
       setSaving(false);
     }
@@ -85,12 +97,12 @@ export function CushionEditor({
                 inputMode="decimal"
                 aria-label={labels.title}
                 value={text}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => write(e.target.value)}
                 aria-invalid={cents === null || undefined}
               />
               <InputGroupAddon align="inline-end">€</InputGroupAddon>
             </InputGroup>
-            {cents === null && <FieldError>{labels.error}</FieldError>}
+            {error && <FieldError>{error}</FieldError>}
           </Field>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" size="sm" onClick={() => setOpen(false)}>

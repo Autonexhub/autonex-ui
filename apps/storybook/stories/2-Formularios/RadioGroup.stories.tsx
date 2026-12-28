@@ -27,17 +27,17 @@ export const Default: Story = {
     <FieldSet className="max-w-xs">
       <FieldLegend variant="label">Canal de los avisos</FieldLegend>
       <RadioGroup defaultValue="email">
-        <Field orientation="horizontal">
-          <RadioGroupItem value="email" id="aviso-email" />
-          <FieldLabel htmlFor="aviso-email" className="font-normal">Correo</FieldLabel>
+        <Field orientation="horizontal" data-disabled>
+          <RadioGroupItem value="phone" id="aviso-telefono" disabled />
+          <FieldLabel htmlFor="aviso-telefono" className="font-normal">Teléfono</FieldLabel>
         </Field>
         <Field orientation="horizontal">
           <RadioGroupItem value="whatsapp" id="aviso-whatsapp" />
           <FieldLabel htmlFor="aviso-whatsapp" className="font-normal">WhatsApp</FieldLabel>
         </Field>
-        <Field orientation="horizontal" data-disabled>
-          <RadioGroupItem value="phone" id="aviso-telefono" disabled />
-          <FieldLabel htmlFor="aviso-telefono" className="font-normal">Teléfono</FieldLabel>
+        <Field orientation="horizontal">
+          <RadioGroupItem value="email" id="aviso-email" />
+          <FieldLabel htmlFor="aviso-email" className="font-normal">Correo</FieldLabel>
         </Field>
       </RadioGroup>
     </FieldSet>
@@ -48,7 +48,7 @@ export const Default: Story = {
 export const EnTarjetas: Story = {
   name: 'En tarjetas',
   render: () => (
-    <RadioGroup defaultValue="pro" className="max-w-sm">
+    <RadioGroup defaultValue="pro" aria-label="Plan" className="max-w-sm">
       {[
         { value: 'basico', title: 'Básico', text: '500 minutos al mes y un agente.' },
         { value: 'pro', title: 'Pro', text: '2.000 minutos al mes y tres agentes.' },

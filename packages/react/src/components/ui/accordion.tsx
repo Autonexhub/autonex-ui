@@ -43,6 +43,8 @@ function AccordionTrigger({
         data-slot="accordion-trigger"
         className={cn(
           "group/accordion-trigger relative flex flex-1 items-start justify-between gap-6 border border-transparent p-4 text-left text-sm font-medium transition-all outline-none hover:underline disabled:pointer-events-none disabled:opacity-50 **:data-[slot=accordion-trigger-icon]:ml-auto **:data-[slot=accordion-trigger-icon]:size-4 **:data-[slot=accordion-trigger-icon]:text-muted-foreground",
+          // Autonex: con el teclado se ve dónde estás, con el anillo de un botón. Por dentro, que el recuadro lo cortaría
+          "rounded-2xl focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:ring-inset",
           className
         )}
         {...props}
@@ -55,6 +57,8 @@ function AccordionTrigger({
   )
 }
 
+// Autonex: el `div` de dentro, sin `h-(--radix-accordion-content-height)`: Radix lo mide cerrado, 0, y al abrirse con ese
+// alto se quedaba en el relleno, con el texto cortado
 function AccordionContent({
   className,
   children,
@@ -68,7 +72,7 @@ function AccordionContent({
     >
       <div
         className={cn(
-          "h-(--radix-accordion-content-height) pt-0 pb-4 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
+          "pt-0 pb-4 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
           className
         )}
       >

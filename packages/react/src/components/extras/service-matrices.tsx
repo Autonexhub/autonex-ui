@@ -2,11 +2,11 @@ import { memo, useMemo, useState, type ReactNode } from "react"
 import { Buildings, Check, Tag, Warning } from "@phosphor-icons/react"
 import { formatMoney } from "../../lib/format"
 import { cn } from "../../lib/utils"
+import { EmptyState } from "../molecules/empty-state"
 import { RowToggle, TableCard, TableRowHead, stickyCell, stickyRow } from "../molecules/table-card"
 import { Badge } from "../ui/badge"
 import { Button } from "../ui/button"
 import { Checkbox } from "../ui/checkbox"
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty"
 import { Input } from "../ui/input"
 import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from "../ui/popover"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table"
@@ -586,7 +586,7 @@ function PriceRow({ service, columnas, index, defaultTariffId, confirmed, labels
       <TableRowHead className={cn(stickyCell, "min-w-64")}>
         <div className="flex items-center gap-2 pl-5">
           {service.name}
-          {!service.is_active && <Badge variant="outline">{labels.draft}</Badge>}
+          {!service.is_active && <Badge variant="secondary">{labels.draft}</Badge>}
         </div>
       </TableRowHead>
       {columnas.map((c, i) => (
@@ -669,14 +669,13 @@ export function ServicePriceMatrix({
   if (locations.length === 0 || tariffs.length === 0) {
     const noLocations = locations.length === 0
     return (
-      <Empty className="border">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">{noLocations ? <Buildings /> : <Tag />}</EmptyMedia>
-          <EmptyTitle>{noLocations ? l.noLocationsTitle : l.noTariffsTitle}</EmptyTitle>
-          <EmptyDescription>{noLocations ? l.noLocationsDescription : l.noTariffsDescription}</EmptyDescription>
-        </EmptyHeader>
-        {!noLocations && emptyAction && <EmptyContent>{emptyAction}</EmptyContent>}
-      </Empty>
+      <EmptyState
+        className="border"
+        icon={noLocations ? <Buildings /> : <Tag />}
+        title={noLocations ? l.noLocationsTitle : l.noTariffsTitle}
+        description={noLocations ? l.noLocationsDescription : l.noTariffsDescription}
+        action={!noLocations && emptyAction}
+      />
     )
   }
 
@@ -698,7 +697,7 @@ export function ServicePriceMatrix({
             <TableRow className="hover:bg-transparent">
               {columnas.map((c) => (
                 // La primera columna es la del servicio, que ocupa las dos filas.
-                <TableHead key={c.key} className={cn("pl-3! text-right font-normal text-muted-foreground", c.firstOfLocation && "border-l")}>
+                <TableHead key={c.key} className={cn("py-2 pl-3! text-right font-normal whitespace-normal text-muted-foreground", c.firstOfLocation && "border-l")}>
                   {tariffs.find((t) => t.id === c.tariffId)?.name}
                 </TableHead>
               ))}

@@ -155,11 +155,16 @@ function Sidebar({
   className,
   children,
   dir,
+  mobileTitle = "Menú",
+  mobileDescription = "Menú de la aplicación en el móvil.",
   ...props
 }: React.ComponentProps<"div"> & {
   side?: "left" | "right"
   variant?: "sidebar" | "floating" | "inset"
   collapsible?: "offcanvas" | "icon" | "none"
+  /** Autonex: `mobileTitle` y `mobileDescription`, los textos accesibles del panel del móvil. */
+  mobileTitle?: string
+  mobileDescription?: string
 }) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
 
@@ -195,8 +200,8 @@ function Sidebar({
           side={side}
         >
           <SheetHeader className="sr-only">
-            <SheetTitle>Menú</SheetTitle>
-            <SheetDescription>Menú de la aplicación en el móvil.</SheetDescription>
+            <SheetTitle>{mobileTitle}</SheetTitle>
+            <SheetDescription>{mobileDescription}</SheetDescription>
           </SheetHeader>
           <div className="flex h-full w-full flex-col">{children}</div>
         </SheetContent>
@@ -253,8 +258,12 @@ function Sidebar({
 function SidebarTrigger({
   className,
   onClick,
+  label = "Mostrar u ocultar el menú",
   ...props
-}: React.ComponentProps<typeof Button>) {
+}: React.ComponentProps<typeof Button> & {
+  /** Autonex: `label`, el texto accesible del botón que pliega el menú y el de su borde (`SidebarRail`). */
+  label?: string
+}) {
   const { toggleSidebar } = useSidebar()
 
   return (
@@ -271,22 +280,26 @@ function SidebarTrigger({
       {...props}
     >
       <SidebarIcon />
-      <span className="sr-only">Mostrar u ocultar el menú</span>
+      <span className="sr-only">{label}</span>
     </Button>
   )
 }
 
-function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
+function SidebarRail({
+  className,
+  label = "Mostrar u ocultar el menú",
+  ...props
+}: React.ComponentProps<"button"> & { label?: string }) {
   const { toggleSidebar } = useSidebar()
 
   return (
     <button
       data-sidebar="rail"
       data-slot="sidebar-rail"
-      aria-label="Mostrar u ocultar el menú"
+      aria-label={label}
       tabIndex={-1}
       onClick={toggleSidebar}
-      title="Mostrar u ocultar el menú"
+      title={label}
       className={cn(
         "absolute inset-y-0 z-20 hidden w-4 transition-all ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] hover:after:bg-sidebar-border sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2",
         "in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize",

@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { AgendaExceptions } from "./agenda-exceptions";
 import { GoogleCalendarCard, type GoogleCalendarEntry } from "./google-calendar-card";
+import { PeriodNav } from "./period-nav";
 
 describe("días especiales", () => {
   const items = [
@@ -54,5 +55,23 @@ describe("Google Calendar", () => {
     expect(props.onDisconnect).not.toHaveBeenCalled();
     fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Desconectar" }));
     expect(props.onDisconnect).toHaveBeenCalled();
+  });
+});
+
+describe("PeriodNav", () => {
+  it("atrás, hoy y adelante, junto a lo que se está viendo", () => {
+    const [onPrevious, onToday, onNext] = [vi.fn(), vi.fn(), vi.fn()];
+    render(<PeriodNav onPrevious={onPrevious} onToday={onToday} onNext={onNext}>22 – 28 dic</PeriodNav>);
+    expect(screen.getByText("22 – 28 dic")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Anterior" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hoy" }));
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
+    for (const fn of [onPrevious, onToday, onNext]) expect(fn).toHaveBeenCalledOnce();
+  });
+
+  it("sus textos se pueden cambiar", () => {
+    render(<PeriodNav onPrevious={vi.fn()} onToday={vi.fn()} onNext={vi.fn()} labels={{ today: "Avui" }}>desembre</PeriodNav>);
+    expect(screen.getByRole("button", { name: "Avui" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Anterior" })).toBeTruthy();
   });
 });

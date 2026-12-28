@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { useState } from 'react';
-import { FindingCard, TranscriptEvidence } from '@autonexhub/react';
+import { useMemo, useRef, useState } from 'react';
+import { AudioPlayer, FindingCard, TranscriptEvidence, type AudioPlayerHandle } from '@autonexhub/react';
+import { callAudio } from '../audio-mock';
 
 const meta: Meta<typeof TranscriptEvidence> = {
   title: 'Pantallas de Marta/FindingCard',
@@ -11,7 +12,8 @@ const meta: Meta<typeof TranscriptEvidence> = {
     docs: {
       description: {
         component:
-          'La transcripción de una llamada como una conversación. Los turnos con un hallazgo lo dicen junto al nombre; el elegido (`highlightIndex`) se marca y se lleva a la vista, y la hora de cada turno salta a ese segundo del audio (`onSeek`). Sobre `MessageScroller`, `Message` y `Bubble`.',
+          'La transcripción de una llamada como una conversación. Los turnos con un hallazgo lo dicen junto al nombre; el elegido (`highlightIndex`) se marca y se lleva a la vista, y la hora de cada turno salta a ese segundo del audio (`onSeek`). Con lo que duró (`duration`), se ve dónde empieza y dónde acaba. Sobre `MessageScroller`, `Message` y `Bubble`. ' +
+          'Encima va `AudioPlayer`, con la onda de la llamada: con `ref` se le lleva a un segundo (`playFrom`) y con `onTime` se sabe por dónde va. Empieza a 1,2x.',
       },
     },
   },
@@ -34,10 +36,17 @@ const FINDINGS = [
   { code: 'T01', label: 'Pasa a una persona', severity: 'low', quote: 'Hola, te atiende recepción.', turn: 8, t: 60.3 },
 ];
 
+/** El turno que suena. */
+const turnAt = (seconds: number) =>
+  TURNS.reduce((last, turn) => (turn.t !== undefined && turn.t <= seconds ? turn.index : last), 0);
+
+/** Al ir a un hallazgo o pulsar una hora suena desde ahí, y la transcripción sigue al audio. */
 export const TranscriptEvidenceConHallazgos: StoryObj<typeof TranscriptEvidence> = {
-  name: 'TranscriptEvidence',
+  name: 'AudioPlayer y TranscriptEvidence',
   render: function ConHallazgos() {
     const [active, setActive] = useState(5);
+    const audio = useRef<AudioPlayerHandle>(null);
+    const url = useMemo(() => callAudio(TURNS, 74), []);
     return (
       <div className="grid gap-6 md:grid-cols-2">
         <div className="flex flex-col gap-4">
@@ -50,11 +59,24 @@ export const TranscriptEvidenceConHallazgos: StoryObj<typeof TranscriptEvidence>
               quote={f.quote}
               tOffsetS={f.t}
               active={active === f.turn}
-              onGoTo={() => setActive(f.turn)}
+              onGoTo={() => {
+                setActive(f.turn);
+                audio.current?.playFrom(f.t);
+              }}
             />
           ))}
         </div>
-        <TranscriptEvidence turns={TURNS} highlightIndex={active} highlightIndexes={FINDINGS.map((f) => f.turn)} onSeek={() => {}} maxHeight={420} />
+        <div className="flex min-w-0 flex-col gap-4">
+          <AudioPlayer ref={audio} url={url} filename="llamada.wav" onTime={(seconds) => setActive(turnAt(seconds))} />
+          <TranscriptEvidence
+            turns={TURNS}
+            duration={74}
+            highlightIndex={active}
+            highlightIndexes={FINDINGS.map((f) => f.turn)}
+            onSeek={(seconds) => audio.current?.playFrom(seconds)}
+            maxHeight={420}
+          />
+        </div>
       </div>
     );
   },

@@ -16,6 +16,15 @@ describe("PropSelect", () => {
     expect(screen.queryByLabelText("Cambiar responsable")).toBeNull();
   });
 
+  it("sin caja, el texto que no cabe acaba en puntos suspensivos, se pueda cambiar o no", () => {
+    // El recorte va en el propio texto: en el botón, que coloca con flex, cortaría a secas.
+    const { rerender } = render(<PropSelect value={null} options={people} emptyLabel="Sin departamento" />);
+    expect(screen.getByText("Sin departamento").classList).toContain("truncate");
+    rerender(<PropSelect value={people[0]} options={people} onChange={() => {}} emptyLabel="Sin departamento" ariaLabel="Responsable" />);
+    expect(screen.getByLabelText("Responsable")).not.toBe(screen.getByText("Ana López"));
+    expect(screen.getByText("Ana López").classList).toContain("truncate");
+  });
+
   it("abre el menú, agrupa y elige", () => {
     const onChange = vi.fn();
     render(<PropSelect value={{ id: 1, label: "Ana López" }} options={people} onChange={onChange} emptyLabel="Sin responsable" ariaLabel="Cambiar responsable" />);
@@ -24,6 +33,33 @@ describe("PropSelect", () => {
     expect(screen.queryByPlaceholderText("Buscar…")).toBeNull();
     fireEvent.click(screen.getByText("Luis Gil"));
     expect(onChange).toHaveBeenCalledWith(2);
+  });
+
+  it("en el menú, una opción larga se lee en dos líneas", () => {
+    const long = "Monitor de actividades dirigidas y de sala, turno de tarde"
+    render(<PropSelect value={null} options={[{ id: 1, label: long }]} onChange={() => {}} emptyLabel="Sin puesto" ariaLabel="Puesto" />);
+    fireEvent.click(screen.getByLabelText("Puesto"));
+    expect(screen.getByText(long).classList).toContain("line-clamp-2");
+    expect(screen.getByText(long).classList).not.toContain("truncate");
+  });
+
+  it("una opción apagada no se elige y su motivo se lee sin apagar", () => {
+    const onChange = vi.fn();
+    const clients = [
+      { id: 1, label: "Gimnasio Norte", disabled: true, hint: "Le falta el NIF" },
+      { id: 2, label: "Clínica Azul" },
+    ];
+    render(<PropSelect value={null} options={clients} onChange={onChange} emptyLabel="Sin cliente" ariaLabel="Cliente" />);
+    fireEvent.click(screen.getByLabelText("Cliente"));
+    const off = screen.getByRole("option", { name: /Gimnasio Norte/ });
+    expect(off.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(off);
+    expect(onChange).not.toHaveBeenCalled();
+    // El original apaga la fila entera, motivo incluido: aquí solo el nombre.
+    expect(off.className).not.toContain("data-disabled:opacity-50");
+    expect(screen.getByText("Gimnasio Norte").closest(".opacity-50")).toBeTruthy();
+    expect(screen.getByText("Le falta el NIF").closest(".opacity-50")).toBeNull();
+    expect(screen.getByText("Clínica Azul").closest(".opacity-50")).toBeNull();
   });
 
   it("buscador con más de 7 opciones y acciones al pie", () => {

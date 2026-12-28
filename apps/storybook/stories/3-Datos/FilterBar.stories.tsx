@@ -6,6 +6,7 @@ import {
   applyLocalFilters,
   formatDayShort,
   groupItems,
+  type ConditionField,
   type FilterBarExtraChip,
   type FilterBarState,
   type FilterField,
@@ -19,6 +20,8 @@ import { opened } from '../open-story';
  * - Lo filtrado sale debajo como píldoras: el texto reabre su filtro, el aspa lo quita y «Limpiar todo» las quita todas.
  * - Los botones no se mueven al marcar: solo aparece un número en un hueco reservado, y el orden es fijo.
  * - Con `inlineLimit` una pantalla deja más filtros a la vista; si solo sobra uno, va en la fila.
+ * - Con `conditionFields` sale «Añadir filtro», para filtrar por cualquier dato con una condición: el dato, qué se le pide
+ *   y con qué se compara. Deja su píldora con las demás.
  * - Todos los menús son la lista de `FilterPopover`, con buscador solo a partir de 8 opciones.
  * - Los textos van por `labels`; con `disabled` se apaga entera.
  */
@@ -120,6 +123,38 @@ export const PinnedField: Story = {
     <Demo
       fields={[{ key: 'rate', label: 'Tarifa', multi: false, nullable: false, defaultValue: 'member', options: [{ value: 'member', label: 'Abonado' }, { value: 'guest', label: 'No abonado' }] }, status]}
       initial={{ values: {} }}
+    />
+  ),
+};
+
+const conditionFields: ConditionField[] = [
+  { key: 'city', label: 'Ciudad', kind: 'text' },
+  { key: 'visits', label: 'Visitas', kind: 'number' },
+  { key: 'last_visit', label: 'Última visita', kind: 'date' },
+  { key: 'goal', label: 'Objetivo', kind: 'select', options: ['Perder peso', 'Ganar fuerza', 'Recuperarse de una lesión'].map((goal) => ({ value: goal, label: goal })) },
+  { key: 'whatsapp', label: 'Acepta WhatsApp', kind: 'boolean' },
+  { key: 'tags', label: 'Etiquetas', kind: 'tags', values: ['Bono de 10', 'Prueba', 'VIP'] },
+];
+
+/** `conditionFields`. Pulsar una píldora la abre para cambiarla, junto a su botón. `applyLocalFilters` aplica también las condiciones. */
+export const Conditions: Story = {
+  ...opened('480px', 'Última visita'),
+  name: 'Con condiciones',
+  render: () => (
+    <Demo
+      fields={[center]}
+      sorts={undefined}
+      groupBys={undefined}
+      dateFields={undefined}
+      conditionFields={conditionFields}
+      initial={{
+        values: {},
+        conditions: [
+          { field: 'city', op: 'contains', value: 'Madrid' },
+          { field: 'tags', op: 'tags_any', value: ['Bono de 10', 'VIP'] },
+          { field: 'last_visit', op: 'before', value: '2026-11-03' },
+        ],
+      }}
     />
   ),
 };

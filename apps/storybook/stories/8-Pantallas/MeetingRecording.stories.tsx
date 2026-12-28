@@ -51,7 +51,7 @@ export const Completa: Story = {
   args: {
     service: 'fathom',
     title: 'Entrevista con Zoe Ejemplo',
-    meta: 'Lunes, 28 de diciembre de 2026, con Ana Ejemplo, 48 min',
+    meta: 'Lunes, 28 de diciembre de 2026, con Ana Ejemplo, 48 min',
     url: 'https://example.com/grabacion',
     summary,
     actions: [
@@ -63,6 +63,24 @@ export const Completa: Story = {
     className: 'max-w-2xl',
   },
   play: openTranscript,
+};
+
+/** Con `size="sm"`, para la columna de una ficha. `headingLevel` pone su título en el nivel que le toque en la página. */
+export const Pequena: Story = {
+  name: 'En pequeño',
+  args: {
+    service: 'fathom',
+    size: 'sm',
+    headingLevel: 2,
+    title: 'Entrevista con Zoe Ejemplo',
+    meta: 'Lunes, 28 de diciembre de 2026, con Ana Ejemplo, 48 min',
+    url: 'https://example.com/grabacion',
+    summary: 'Encaja con el puesto: cuatro años con React y una API en Node. Falta la prueba técnica.',
+    actions: [{ description: 'Enviar la prueba técnica', assignee: 'Ana Ejemplo' }],
+    loadTranscript: async () => lines,
+    labels: { open: 'Abrir en Fathom' },
+    className: 'max-w-md',
+  },
 };
 
 export const SinResumen: Story = {

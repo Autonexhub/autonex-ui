@@ -1,5 +1,8 @@
-import { afterEach, describe, expect, it } from "vitest"
-import { formatDate, formatDateRange, formatDay, formatDuration, formatMoney, formatMoneyCents, formatNumber, formatPercent } from "./format"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import {
+  formatDate, formatDateRange, formatDateTime, formatDay, formatDayHeading, formatDuration, formatFileSize, formatMoney, formatMoneyCents,
+  formatMonth, formatNumber, formatPercent, formatShortDate, formatTime, formatWeek, formatWeekday, formatWeekdayDate, weekdayNames,
+} from "./format"
 import { calendarLocale, getLocale, setLocale } from "./locale"
 
 const plain = (s: string) => s.replace(/\u00a0/g, " ")
@@ -84,5 +87,67 @@ describe("fechas", () => {
     expect(formatDateRange(uno, new Date(2026, 10, 1, 9))).toBe("01/11/2026")
     expect(formatDateRange(uno, undefined)).toBe("01/11/2026 – …")
     expect(formatDateRange(undefined, quince)).toBe("… – 15/11/2026")
+  })
+})
+
+describe("horas, semanas, meses y días de la semana", () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 10, 12, 10, 0))
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it("la hora, en 24 horas también en inglés", () => {
+    expect(formatTime(new Date(2026, 7, 29, 0, 12))).toBe("00:12")
+    setLocale("en-US")
+    expect(formatTime(new Date(2026, 7, 29, 16, 13))).toBe("16:13")
+  })
+  it("el año sale solo si no es el de ahora", () => {
+    expect(formatShortDate(new Date(2026, 7, 29))).toBe("29 ago")
+    expect(formatShortDate(new Date(2025, 7, 29))).toBe("29 ago 2025")
+    expect(formatDateTime(new Date(2026, 7, 29, 16, 13))).toBe("29 ago, 16:13")
+  })
+  it("una fecha rota es una raya", () => {
+    const rota = new Date("nada")
+    for (const format of [formatDate, formatTime, formatShortDate, formatDateTime, formatWeek]) expect(format(rota)).toBe("—")
+  })
+  it("el mes y el día de la semana abren con mayúscula", () => {
+    expect(formatMonth(new Date(2026, 10, 1))).toBe("Noviembre de 2026")
+    expect(formatWeekday(new Date(2026, 10, 12))).toBe("Jueves")
+    expect(formatWeekdayDate(new Date(2026, 10, 12))).toBe("jue, 12 nov")
+    expect(weekdayNames("short")[0]).toBe("Lun")
+    expect(weekdayNames()[6]).toBe("Domingo")
+  })
+  it("una semana repite el mes solo si cambia, y en cada idioma va en su orden", () => {
+    expect(formatWeek(new Date(2026, 10, 2))).toBe("2 – 8 nov")
+    expect(formatWeek(new Date(2026, 10, 30))).toBe("30 nov – 6 dic")
+    expect(formatWeek(new Date(2026, 11, 28))).toBe("28 dic 2026 – 3 ene 2027")
+    setLocale("en-US")
+    expect(formatWeek(new Date(2026, 10, 2))).toBe("Nov 2 – 8")
+  })
+  it("en una cronología: hoy, ayer, el día de la semana y, desde los siete días, la fecha", () => {
+    expect(formatDayHeading(new Date(2026, 10, 12, 1))).toBe("Hoy")
+    expect(formatDayHeading(new Date(2026, 10, 11, 23))).toBe("Ayer")
+    expect(formatDayHeading(new Date(2026, 10, 9))).toBe("Lunes")
+    expect(formatDayHeading(new Date(2026, 10, 5))).toBe("5 nov")
+    expect(formatDayHeading(new Date(2026, 10, 14))).toBe("14 nov")
+    expect(formatDayHeading(new Date(2026, 10, 12), { today: "Avui", yesterday: "Ahir" })).toBe("Avui")
+  })
+  it("en mitad de una frase no abre con mayúscula, salvo donde el idioma la lleva", () => {
+    const days = [new Date(2026, 10, 12), new Date(2026, 10, 11), new Date(2026, 10, 9), new Date(2026, 10, 5)]
+    expect(days.map((d) => formatDayHeading(d, { inline: true }))).toEqual(["hoy", "ayer", "lunes", "5 nov"])
+    setLocale("en-US")
+    expect(formatDayHeading(days[2], { inline: true, today: "today", yesterday: "yesterday" })).toBe("Monday")
+  })
+})
+
+describe("formatFileSize", () => {
+  it("lo que ocupa un archivo, en la unidad que toca y con el número en el idioma", () => {
+    expect(formatFileSize(0)).toBe("0 B")
+    expect(formatFileSize(2048)).toBe("2 KB")
+    expect(formatFileSize(1_258_291)).toBe("1,2 MB")
+    expect(formatFileSize(10 * 1024 ** 2)).toBe("10 MB")
+    setLocale("en-US")
+    expect(formatFileSize(1_258_291)).toBe("1.2 MB")
   })
 })

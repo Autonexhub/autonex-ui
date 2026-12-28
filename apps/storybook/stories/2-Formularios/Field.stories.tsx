@@ -17,6 +17,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  ServiceIcon,
   Textarea,
 } from '@autonexhub/react';
 
@@ -117,12 +118,12 @@ export const Formulario: Story = {
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="contacto-nombre">Nombre y apellidos</FieldLabel>
-          <Input id="contacto-nombre" autoComplete="off" />
+          <Input id="contacto-nombre" autoComplete="off" placeholder="Ej.: Marta Vidal" />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field>
             <FieldLabel htmlFor="contacto-telefono">Teléfono</FieldLabel>
-            <Input id="contacto-telefono" type="tel" placeholder="612 345 678" />
+            <Input id="contacto-telefono" type="tel" placeholder="Ej.: 612 345 678" />
           </Field>
           <Field>
             <FieldLabel htmlFor="contacto-centro">Centro</FieldLabel>
@@ -141,12 +142,37 @@ export const Formulario: Story = {
         </div>
         <Field>
           <FieldLabel htmlFor="contacto-notas">Notas</FieldLabel>
-          <Textarea id="contacto-notas" placeholder="Prefiere que le llamen por la tarde" />
+          <Textarea id="contacto-notas" placeholder="Ej.: prefiere que le llamen por la tarde" />
           <FieldDescription>Solo las ve el equipo.</FieldDescription>
         </Field>
         <Field orientation="horizontal" className="justify-end">
           <Button type="button" variant="outline">Cancelar</Button>
           <Button type="submit">Guardar</Button>
+        </Field>
+      </FieldGroup>
+    </form>
+  ),
+};
+
+/** `FieldSeparator` con un texto separa dos maneras de hacer lo mismo. */
+export const DosManeras: Story = {
+  name: 'Con dos maneras de hacerlo',
+  render: () => (
+    <form className="w-80" onSubmit={(e) => e.preventDefault()}>
+      <FieldGroup>
+        <Field>
+          <Button type="button" variant="outline">
+            <ServiceIcon service="google" size="sm" data-icon="inline-start" />
+            Entrar con Google
+          </Button>
+        </Field>
+        <FieldSeparator>o con tu correo</FieldSeparator>
+        <Field>
+          <FieldLabel htmlFor="correo">Correo electrónico</FieldLabel>
+          <Input id="correo" type="email" autoComplete="email" placeholder="Ej.: lucia@ejemplo.com" />
+        </Field>
+        <Field>
+          <Button type="submit">Continuar</Button>
         </Field>
       </FieldGroup>
     </form>

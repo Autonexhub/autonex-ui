@@ -1,10 +1,11 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createRef } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import {
   DimensionBars, FindingCard, GateBadge, GateRow, RapVerdictBadge, SeverityBadge, ToolCallTimeline,
   TranscriptEvidence, formatOffset, rapVerdictState, type TranscriptEvidenceHandle,
 } from "./index";
+import { setLocale } from "../../../lib/locale";
 
 describe("formatOffset", () => {
   it("m:ss, h:mm:ss y guion", () => {
@@ -156,6 +157,22 @@ describe("TranscriptEvidence", () => {
     expect(onSeek).toHaveBeenCalledWith(3, turns[1]);
   });
 
+  it("con lo que duró, dice dónde empieza y dónde acaba la llamada, cada uno con su icono", () => {
+    render(<TranscriptEvidence turns={turns} duration={90} />);
+    const [inicio, fin] = ["Inicio de la llamada", "Fin de la llamada, 1:30"].map((t) => screen.getByText(t).closest('[data-slot="marker"]')!);
+    for (const m of [inicio, fin]) {
+      expect(m.getAttribute("data-variant")).toBe("separator");
+      expect(m.querySelector('[data-slot="marker-icon"] svg')).toBeTruthy();
+    }
+    expect(inicio.compareDocumentPosition(turno(0))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(fin.compareDocumentPosition(turno(3))).toBe(Node.DOCUMENT_POSITION_PRECEDING);
+  });
+
+  it("sin saber lo que duró, no los pone", () => {
+    render(<TranscriptEvidence turns={turns} />);
+    expect(screen.queryByText(/de la llamada/)).toBeNull();
+  });
+
   it("vacía", () => {
     render(<TranscriptEvidence turns={[]} />);
     expect(screen.getByText("Sin transcripción")).toBeTruthy();
@@ -210,5 +227,43 @@ describe("ToolCallTimeline", () => {
     render(<ToolCallTimeline calls={[{ name: "reservar", output: "x".repeat(3000) }]} />);
     fireEvent.click(screen.getByRole("button", { name: /Ha reservado/ }));
     expect(screen.getByText(/^x+…$/).textContent!.length).toBe(2001);
+  });
+});
+
+describe("los textos del RAP en otro idioma", () => {
+  afterEach(() => setLocale("es-ES"));
+
+  it("salen en el de la app, y `labels` sigue mandando", () => {
+    setLocale("ca-ES");
+    const { rerender } = render(<RapVerdictBadge verdict="no_basis" />);
+    expect(document.body.textContent).toBe("Sense avaluarConversa massa curta");
+    rerender(<GateBadge state={false} />);
+    expect(document.body.textContent).toBe("Tancada");
+    rerender(<SeverityBadge severity="medium" />);
+    expect(document.body.textContent).toBe("Mitjana");
+    rerender(<SeverityBadge severity="medium" labels={{ medium: "Moderada" }} />);
+    expect(document.body.textContent).toBe("Moderada");
+    rerender(<DimensionBars values={{ ve: 80 }} showWeights />);
+    expect(screen.getByRole("meter", { name: "Veracitat" })).toBeTruthy();
+    expect(screen.getByText("pes 30")).toBeTruthy();
+    expect(screen.getAllByText("Sense avaluar")).toHaveLength(3);
+  });
+
+  it("también la cita, el hallazgo, la transcripción y los pasos", () => {
+    setLocale("en-US");
+    const { rerender } = render(<GateRow label="Transfer" state={null} evidence={[{ quote: "Bye", turnIndex: 4 }]} onSeek={() => {}} />);
+    expect(screen.getByText("Not measured")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Go to moment turn 4" })).toBeTruthy();
+    rerender(<FindingCard patternCode="VE-1" severity="high" dimension="ve" verdict="confirmed" confidence={0.9} penalty={-3} />);
+    for (const text of ["High", "Confirmed", "Truthfulness", "90% confidence", "−3 points"]) expect(screen.getByText(text)).toBeTruthy();
+    rerender(<TranscriptEvidence turns={[{ index: 0, role: "user", text: "Hi", t: 2 }]} duration={60} highlightIndexes={[0]} onSeek={() => {}} />);
+    for (const text of ["Customer", "Finding", "Start of the call", "End of the call, 1:00"]) expect(screen.getByText(text)).toBeTruthy();
+    rerender(<TranscriptEvidence turns={[]} />);
+    expect(document.body.textContent).toBe("No transcript");
+    rerender(<ToolCallTimeline calls={[]} />);
+    expect(document.body.textContent).toBe("No tools used");
+    rerender(<ToolCallTimeline calls={[{ name: "create_booking", error: "timeout" }]} />);
+    expect(screen.getByText("Tried to book")).toBeTruthy();
+    expect(screen.getByText("No response")).toBeTruthy();
   });
 });

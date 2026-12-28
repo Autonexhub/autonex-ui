@@ -5,12 +5,9 @@ import {
   Button,
   ChannelBadge,
   ColumnManager,
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
+  EmptyState,
   FilterBar,
+  Page,
   ResponsiveList,
   ScoreBadge,
   Separator,
@@ -129,14 +126,11 @@ export function ConversationsPage({ initialSelected = [] }: { initialSelected?: 
   });
 
   return (
-    <div className="flex flex-col gap-6 px-4 py-6 md:px-10">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Conversaciones</h1>
-        <p className="text-sm text-muted-foreground">Lo que han hablado hoy tus clientes con el agente.</p>
-      </div>
-
-      <Tabs value={channel} onValueChange={setChannel}>
-        <div className="scroll-fade-x scrollbar-none overflow-x-auto">
+    <Page
+      title="Conversaciones"
+      description="Lo que han hablado hoy tus clientes con el agente."
+      tabs={
+        <Tabs value={channel} onValueChange={setChannel}>
           <TabsList>
             {CHANNEL_TABS.map(([value, label]) => (
               <TabsTrigger key={value} value={value}>
@@ -144,9 +138,9 @@ export function ConversationsPage({ initialSelected = [] }: { initialSelected?: 
               </TabsTrigger>
             ))}
           </TabsList>
-        </div>
-      </Tabs>
-
+        </Tabs>
+      }
+    >
       <div className="flex flex-col gap-4">
         {selected.size > 0 ? (
           <div role="toolbar" aria-label="Acciones con las elegidas" className="flex min-h-9 flex-wrap items-center gap-2">
@@ -212,12 +206,10 @@ export function ConversationsPage({ initialSelected = [] }: { initialSelected?: 
             </div>
           )}
           empty={
-            <Empty>
-              <EmptyHeader>
-                <EmptyTitle>Ninguna conversación coincide</EmptyTitle>
-                <EmptyDescription>Prueba con otro canal o quita algún filtro.</EmptyDescription>
-              </EmptyHeader>
-              <EmptyContent>
+            <EmptyState
+              title="Ninguna conversación coincide"
+              description="Prueba con otro canal o quita algún filtro."
+              action={
                 <Button
                   variant="outline"
                   onClick={() => {
@@ -227,11 +219,11 @@ export function ConversationsPage({ initialSelected = [] }: { initialSelected?: 
                 >
                   Quitar filtros
                 </Button>
-              </EmptyContent>
-            </Empty>
+              }
+            />
           }
         />
       </div>
-    </div>
+    </Page>
   );
 }

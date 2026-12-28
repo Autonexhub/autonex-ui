@@ -31,14 +31,19 @@ export const PersonaYOrganizacion: Story = {
   ),
 };
 
+/** 24 px en una fila o en un menú, 32 de serie y 40 en una cabecera. Los dos grandes, 64 y 96, para la foto y el logo en su propia ficha. */
 export const Tamanos: Story = {
   name: 'Tamaños',
   render: () => (
-    <div className="flex items-center gap-4">
-      {(['sm', 'default', 'lg'] as const).map((size) => (
-        <Avatar key={size} size={size}>
-          <AvatarFallback>MR</AvatarFallback>
-        </Avatar>
+    <div className="flex flex-col gap-4">
+      {(['circle', 'square'] as const).map((shape) => (
+        <div key={shape} className="flex items-center gap-4">
+          {(['sm', 'default', 'lg', 'xl', '2xl'] as const).map((size) => (
+            <Avatar key={size} size={size} shape={shape}>
+              <AvatarFallback>{shape === 'circle' ? 'MR' : 'GN'}</AvatarFallback>
+            </Avatar>
+          ))}
+        </div>
       ))}
     </div>
   ),

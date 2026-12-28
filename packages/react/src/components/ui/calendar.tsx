@@ -104,8 +104,11 @@ function Calendar({
           "text-[0.8rem] text-muted-foreground select-none",
           defaultClassNames.week_number
         ),
+        // Autonex: sin los días de al lado (`showOutsideDays={false}`), el rango también acaba redondo en el último día
+        // del mes y empieza redondo en el primero, igual que en el borde de la semana
         day: cn(
           "group/day relative aspect-square h-full w-full rounded-(--cell-radius) p-0 text-center select-none [&:last-child[data-selected=true]_button]:rounded-r-(--cell-radius)",
+          "[&[data-selected=true]:has(+[data-hidden=true])_button]:rounded-r-(--cell-radius) [[data-hidden=true]+&[data-selected=true]_button]:rounded-l-(--cell-radius)",
           props.showWeekNumber
             ? "[&:nth-child(2)[data-selected=true]_button]:rounded-l-(--cell-radius)"
             : "[&:first-child[data-selected=true]_button]:rounded-l-(--cell-radius)",
@@ -114,12 +117,12 @@ function Calendar({
         // Autonex: la unión del primer y del último día de un rango con los del medio no se pinta en el borde de la
         // semana ni en un rango de un solo día: asomaba recta detrás del círculo
         range_start: cn(
-          "relative isolate z-0 rounded-l-(--cell-radius) bg-muted after:absolute after:inset-y-0 after:right-0 after:w-4 after:bg-muted last:after:hidden has-[[data-range-start=true][data-range-end=true]]:after:hidden",
+          "relative isolate z-0 rounded-l-(--cell-radius) bg-muted after:absolute after:inset-y-0 after:right-0 after:w-4 after:bg-muted last:after:hidden has-[+[data-hidden=true]]:after:hidden has-[[data-range-start=true][data-range-end=true]]:after:hidden",
           defaultClassNames.range_start
         ),
         range_middle: cn("rounded-none", defaultClassNames.range_middle),
         range_end: cn(
-          "relative isolate z-0 rounded-r-(--cell-radius) bg-muted after:absolute after:inset-y-0 after:left-0 after:w-4 after:bg-muted",
+          "relative isolate z-0 rounded-r-(--cell-radius) bg-muted after:absolute after:inset-y-0 after:left-0 after:w-4 after:bg-muted [[data-hidden=true]+&]:after:hidden",
           props.showWeekNumber ? "nth-2:after:hidden" : "first:after:hidden",
           defaultClassNames.range_end
         ),

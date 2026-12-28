@@ -1,19 +1,12 @@
 import { Fragment, type ComponentType, type ReactNode } from "react"
 import {
-  ArchiveIcon,
   DotsThreeVerticalIcon,
   DownloadSimpleIcon,
-  FileCodeIcon,
-  FileTextIcon,
   FolderIcon,
   FolderOpenIcon,
-  ImageIcon,
   LinkSimpleIcon,
-  MusicNoteIcon,
   PencilSimpleIcon,
   TrashIcon,
-  VideoCameraIcon,
-  type Icon,
 } from "@phosphor-icons/react"
 import {
   Attachment,
@@ -41,9 +34,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu"
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty"
-import { getLocale } from "../../lib/locale"
-import { formatNumber } from "../../lib/format"
+import { EmptyState } from "../molecules/empty-state"
+import { fileIcon } from "../../lib/file-icon"
+import { formatFileSize, formatShortDate } from "../../lib/format"
 
 /** Archivo del Drive. */
 export interface DriveFile {
@@ -104,32 +97,13 @@ export interface FileCardProps {
   labels?: Partial<FileCardLabels>
 }
 
-const MIME_ICONS: [RegExp, Icon][] = [
-  [/^image\//, ImageIcon],
-  [/^audio\//, MusicNoteIcon],
-  [/^video\//, VideoCameraIcon],
-  [/zip|rar|tar/, ArchiveIcon],
-  [/javascript|json|xml/, FileCodeIcon],
-]
-
-const formatFileSize = (bytes: number): string => {
-  const units = ["B", "KB", "MB", "GB"]
-  const i = bytes > 0 ? Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1) : 0
-  return `${formatNumber(bytes / 1024 ** i)} ${units[i]}`
-}
-
 const formatUpdated = (iso: string, l: FileCardLabels): string => {
   const date = new Date(iso)
-  const now = new Date()
-  const days = Math.floor((now.getTime() - date.getTime()) / 86_400_000)
+  const days = Math.floor((Date.now() - date.getTime()) / 86_400_000)
   if (days === 0) return l.today
   if (days === 1) return l.yesterday
   if (days < 7) return l.daysAgo(days)
-  return new Intl.DateTimeFormat(getLocale(), {
-    day: "numeric",
-    month: "short",
-    year: date.getFullYear() !== now.getFullYear() ? "numeric" : undefined,
-  }).format(date)
+  return formatShortDate(date)
 }
 
 interface FileAction {
@@ -172,7 +146,7 @@ export function FileCard({ item, type, onOpen, onDownload, onShare, onDelete, on
   const file = type === "file" ? (item as DriveFile) : null
   const count = file ? undefined : (item as DriveFolder).file_count
   const name = file ? file.original_name : (item as DriveFolder).name
-  const MediaIcon = file ? (MIME_ICONS.find(([mime]) => mime.test(file.mime_type ?? ""))?.[1] ?? FileTextIcon) : FolderIcon
+  const MediaIcon = file ? fileIcon(file.mime_type) : FolderIcon
   const detail = file ? formatFileSize(file.file_size) : count === undefined ? null : l.filesCount(count)
 
   const open: FileAction[] = [{ label: l.open, icon: <FolderOpenIcon />, run: () => onOpen(item) }]
@@ -202,7 +176,7 @@ export function FileCard({ item, type, onOpen, onDownload, onShare, onDelete, on
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <AttachmentAction variant="secondary" aria-label={l.actions(name)}>
-                  <DotsThreeVerticalIcon />
+                  <DotsThreeVerticalIcon weight="bold" />
                 </AttachmentAction>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
@@ -258,14 +232,7 @@ export function GridView({
 }: GridViewProps) {
   if (folders.length === 0 && files.length === 0) {
     return (
-      <Empty>
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <FolderOpenIcon />
-          </EmptyMedia>
-          <EmptyTitle>{labels?.emptyTitle ?? DEFAULT_GRID_VIEW_LABELS.emptyTitle}</EmptyTitle>
-        </EmptyHeader>
-      </Empty>
+      <EmptyState icon={<FolderOpenIcon />} title={labels?.emptyTitle ?? DEFAULT_GRID_VIEW_LABELS.emptyTitle} />
     )
   }
 

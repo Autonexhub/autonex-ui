@@ -52,7 +52,7 @@ export const DEFAULT_ALERTS_TABLE_LABELS: AlertsTableLabels = {
 };
 
 function Action({ action, renderLink }: { action: NonNullable<FinanceAlert["action"]>; renderLink: RenderLink }) {
-  const className = cn(buttonVariants({ variant: "link", size: "sm" }), "px-0");
+  const className = cn(buttonVariants({ variant: "link", size: "sm" }), "px-0 has-data-[icon=inline-end]:pr-0");
   return action.external || /^https?:\/\//.test(action.href) ? (
     <a href={action.href} target="_blank" rel="noreferrer" className={className}>
       {action.label}

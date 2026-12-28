@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { DotsThreeIcon, MagnifyingGlassIcon, PencilSimpleIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { cover } from "../../lib/cover";
 import { cn } from "../../lib/utils";
+import { EmptyState } from "../molecules/empty-state";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,7 +21,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "../ui/empty";
 import { Input } from "../ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "../ui/item";
@@ -46,6 +46,10 @@ export interface AssistantChatsPanelLabels {
   deleteTitle: string;
   deleteDescription: (title: string) => string;
   cancel: string;
+  close: string;
+  expand: string;
+  collapse: string;
+  resize: string;
 }
 
 export const DEFAULT_ASSISTANT_CHATS_PANEL_LABELS: AssistantChatsPanelLabels = {
@@ -65,6 +69,10 @@ export const DEFAULT_ASSISTANT_CHATS_PANEL_LABELS: AssistantChatsPanelLabels = {
   deleteTitle: "¿Borrar este chat?",
   deleteDescription: (title) => `Se borrará «${title}» para todo el equipo. No se puede deshacer.`,
   cancel: "Cancelar",
+  close: "Cerrar",
+  expand: "Ampliar",
+  collapse: "Reducir",
+  resize: "Ancho del panel",
 };
 
 type ChatId = string | number;
@@ -115,6 +123,10 @@ export function AssistantChatsPanel({
           side="right"
           inline
           container={container}
+          closeLabel={l.close}
+          expandLabel={l.expand}
+          collapseLabel={l.collapse}
+          resizeLabel={l.resize}
           // El foco, al panel: en el buscador abriría el teclado del móvil encima de la lista.
           onOpenAutoFocus={(e) => {
             e.preventDefault();
@@ -128,7 +140,7 @@ export function AssistantChatsPanel({
             <SheetDescription>{l.privacy}</SheetDescription>
           </SheetHeader>
 
-          <div className="px-6 pt-4 pb-2">
+          <div className="border-b px-6 py-4">
             <InputGroup>
               <InputGroupAddon>
                 <MagnifyingGlassIcon />
@@ -142,7 +154,7 @@ export function AssistantChatsPanel({
             </InputGroup>
           </div>
 
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2.5">
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-2.5">
             {loading && chats.length === 0 ? (
               <ItemGroup aria-hidden="true">
                 {["w-3/4", "w-1/2", "w-2/3"].map((width) => (
@@ -155,18 +167,17 @@ export function AssistantChatsPanel({
                 ))}
               </ItemGroup>
             ) : error || chats.length === 0 ? (
-              <Empty className="p-6">
-                <EmptyHeader>
-                  <EmptyTitle>{empty}</EmptyTitle>
-                </EmptyHeader>
-                {error && onRetry && (
-                  <EmptyContent>
+              <EmptyState
+                className="p-6"
+                title={empty}
+                action={
+                  error && onRetry && (
                     <Button variant="outline" size="sm" onClick={onRetry}>
                       {l.retry}
                     </Button>
-                  </EmptyContent>
-                )}
-              </Empty>
+                  )
+                }
+              />
             ) : (
               <ItemGroup>
                 {chats.map((chat) =>

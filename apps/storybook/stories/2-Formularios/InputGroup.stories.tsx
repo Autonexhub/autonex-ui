@@ -1,7 +1,10 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { Copy, MagnifyingGlass } from '@phosphor-icons/react';
+import { EyeIcon, EyeSlashIcon, MagnifyingGlass } from '@phosphor-icons/react';
 import {
+  CopyButton,
   Field,
+  FieldGroup,
   FieldLabel,
   InputGroup,
   InputGroupAddon,
@@ -10,6 +13,10 @@ import {
   InputGroupText,
   InputGroupTextarea,
   Kbd,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
 } from '@autonexhub/react';
 
 /** Un campo con algo dentro: un icono, un prefijo, un atajo o un botón. Al pulsar en lo que lleva, se escribe en el campo. */
@@ -52,19 +59,44 @@ export const InputGroupConUnidad: Story = {
   ),
 };
 
-export const InputGroupConBoton: Story = {
-  name: 'InputGroup: con un botón',
-  render: () => (
-    <InputGroup className="w-80">
-      <InputGroupInput readOnly value="https://reservas.ejemplo.com/centro" aria-label="Enlace para reservar" />
-      <InputGroupAddon align="inline-end">
-        <InputGroupButton size="icon-xs" aria-label="Copiar el enlace">
-          <Copy />
-        </InputGroupButton>
-      </InputGroupAddon>
-    </InputGroup>
-  ),
-};
+function LinkAndPassword() {
+  const [visible, setVisible] = useState(false);
+  const action = visible ? 'Ocultar la contraseña' : 'Ver la contraseña';
+  return (
+    <TooltipProvider>
+      <FieldGroup className="w-80">
+        <Field>
+          <FieldLabel htmlFor="enlace">Enlace para reservar</FieldLabel>
+          <InputGroup>
+            <InputGroupInput id="enlace" readOnly value="https://reservas.ejemplo.com" />
+            <InputGroupAddon align="inline-end">
+              <CopyButton size="icon-xs" value="https://reservas.ejemplo.com" label="Copiar el enlace" />
+            </InputGroupAddon>
+          </InputGroup>
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="clave">Contraseña nueva</FieldLabel>
+          <InputGroup>
+            <InputGroupInput id="clave" type={visible ? 'text' : 'password'} autoComplete="new-password" defaultValue="una de ejemplo" />
+            <InputGroupAddon align="inline-end">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <InputGroupButton size="icon-xs" aria-label={action} onClick={() => setVisible(!visible)}>
+                    {visible ? <EyeSlashIcon /> : <EyeIcon />}
+                  </InputGroupButton>
+                </TooltipTrigger>
+                <TooltipContent>{action}</TooltipContent>
+              </Tooltip>
+            </InputGroupAddon>
+          </InputGroup>
+        </Field>
+      </FieldGroup>
+    </TooltipProvider>
+  );
+}
+
+/** Lo que se lleva a otro sitio se lee, no se escribe, y el botón lo copia. En una contraseña, el ojo la enseña. */
+export const InputGroupConBoton: Story = { name: 'InputGroup: con un botón', render: () => <LinkAndPassword /> };
 
 /** Con `align="block-end"`, lo que lleva va debajo del texto. */
 export const InputGroupTextoLargo: Story = {

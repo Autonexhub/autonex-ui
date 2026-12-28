@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { TableSkeleton } from "./skeletons";
+import { TableSkeleton, TimeGridSkeleton } from "./skeletons";
 
 afterEach(cleanup);
 
@@ -19,5 +19,13 @@ describe("TableSkeleton", () => {
   it("sin títulos conocidos, la cabecera también espera", () => {
     render(<TableSkeleton rows={1} columns={3} />);
     expect(screen.getAllByRole("columnheader").map((h) => h.querySelector('[data-slot="skeleton"]') !== null)).toEqual([true, true, true]);
+  });
+});
+
+describe("TimeGridSkeleton", () => {
+  it("un hueco por día, y dice que está cargando", () => {
+    render(<TimeGridSkeleton columns={5} />);
+    const grid = screen.getByRole("status", { name: "Cargando" });
+    expect(grid.children).toHaveLength(5);
   });
 });

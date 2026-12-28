@@ -116,8 +116,12 @@ export function SidebarNavItem({
         asChild
         isActive={active}
         aria-current={current}
-        // El sitio de lo que lleva a la derecha.
-        className={cn(!Icon && "pl-9", badge && "pr-12 max-md:pr-16!", bookmarkable && children && "pr-14!")}
+        // El sitio justo de lo que lleva a la derecha: con el del original, «Base de conocimientos» no cabe.
+        className={cn(
+          !Icon && "pl-9",
+          badge ? "pr-12 max-md:pr-16!" : bookmarkable && "pr-7!",
+          bookmarkable && children && "pr-14!",
+        )}
       >
         {link}
       </SidebarMenuButton>

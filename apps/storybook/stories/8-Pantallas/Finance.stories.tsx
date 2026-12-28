@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import {
   AlertsTable,
@@ -43,6 +43,7 @@ import {
   type PlanScenarioKey,
   type RecurringCost,
 } from '@autonexhub/react';
+import { Behind } from '../behind';
 import { plan, pnl, results, resultsLastYear, simulation, treasuryByMonth } from '../finance-mocks';
 
 const meta: Meta = {
@@ -53,17 +54,21 @@ const meta: Meta = {
     docs: {
       description: {
         component:
-          'Las tablas, tarjetas y ventanas de Finanzas. Solo pintan: los datos y las llamadas los pone la página, y todos los textos se cambian en `labels`. ' +
+          'Las tablas, tarjetas y paneles de Finanzas. Solo pintan: los datos y las llamadas los pone la página, y todos los textos se cambian en `labels`. ' +
           'Las cabeceras con flecha ordenan (de menor a mayor, de mayor a menor y como venía). Las cifras sueltas son `StatCard` y las gráficas están en FinanceCharts.',
       },
     },
   },
   decorators: [
-    (Story) => (
+    (Story, { parameters }) => (
       <TooltipProvider>
-        <div className="flex w-full max-w-6xl flex-col gap-4 p-6">
+        {parameters.page ? (
           <Story />
-        </div>
+        ) : (
+          <div className="flex w-full max-w-6xl flex-col gap-4 p-6">
+            <Story />
+          </div>
+        )}
       </TooltipProvider>
     ),
   ],
@@ -75,13 +80,14 @@ type Story = StoryObj;
 
 const ALERTS: FinanceAlert[] = [
   { id: '1', severity: 'high', type: 'Cobro', title: 'Zamora Fitness: factura vencida hace 40 días', amount_cents: 42000, action: { label: 'Ver', href: '#' } },
-  { id: '2', severity: 'medium', type: 'Banco', title: 'Ávila Spa: movimiento sin conciliar', amount_cents: 9900, action: { label: 'Conciliar', href: '#' } },
+  { id: '2', severity: 'medium', type: 'Banco', title: 'Ávila Spa: movimiento sin conciliar', amount_cents: 9900, action: { label: 'Conciliar', href: 'https://app.holded.com' } },
   { id: '3', severity: 'low', type: 'IVA', title: 'Ávila Dental: revisar IVA', amount_cents: null },
   { id: '4', severity: 'high', type: 'Cobro', title: 'Barcelona Gafas: recibo devuelto', amount_cents: 120000 },
   { id: '5', severity: 'medium', type: 'Coste', title: 'Coste fijo sin categoría', amount_cents: 3000 },
   { id: '6', severity: 'low', type: 'Banco', title: 'Comisión de Stripe sin asignar', amount_cents: 105 },
 ];
 
+/** Una acción que lleva fuera, como conciliar en Holded, va con su flecha y se abre en otra pestaña. */
 export const Alertas: Story = { render: () => <AlertsTable alerts={ALERTS} /> };
 export const SinAlertas: Story = { name: 'Alertas, ninguna', render: () => <AlertsTable alerts={[]} total={0} /> };
 
@@ -350,67 +356,77 @@ const costs = [
   cost(5, 'Asesoría', 'general', 24_000, 12),
 ];
 
-export const CostesFijos: Story = {
-  name: 'Costes fijos',
-  render: () => (
-    <FixedCosts
-      fixedCosts={{
-        monthly_total_cents: 2_345_000,
-        annual_total_cents: 28_140_000,
-        items: costs,
-        by_category: [
-          { category: 'personal', label: 'Personal', monthly_cents: 1_850_000 },
-          { category: 'comercial', label: 'Ventas y marketing', monthly_cents: 320_000 },
-          { category: 'cogs_saas', label: 'Coste de servir (SaaS)', monthly_cents: 41_000 },
-          { category: 'general', label: 'Generales y administración', monthly_cents: 134_000 },
-        ],
-      }}
-      suggestions={plan.suggestions}
-      onAdd={() => undefined}
-      onEdit={() => undefined}
-      onDelete={() => undefined}
-      onAddSuggestion={() => undefined}
-      onAddSuggestions={() => undefined}
-    />
-  ),
-};
+const FixedCostsList = ({ onAdd = () => undefined, onEdit = () => undefined }: { onAdd?: () => void; onEdit?: (cost: RecurringCost) => void }) => (
+  <FixedCosts
+    fixedCosts={{
+      monthly_total_cents: 2_345_000,
+      annual_total_cents: 28_140_000,
+      items: costs,
+      by_category: [
+        { category: 'personal', label: 'Personal', monthly_cents: 1_850_000 },
+        { category: 'comercial', label: 'Ventas y marketing', monthly_cents: 320_000 },
+        { category: 'cogs_saas', label: 'Coste de servir (SaaS)', monthly_cents: 41_000 },
+        { category: 'general', label: 'Generales y administración', monthly_cents: 134_000 },
+      ],
+    }}
+    suggestions={plan.suggestions}
+    onAdd={onAdd}
+    onEdit={onEdit}
+    onDelete={() => undefined}
+    onAddSuggestion={() => undefined}
+    onAddSuggestions={() => undefined}
+  />
+);
 
-/** Una ventana abierta desde el principio, con su botón para volver a abrirla. */
-function OpenWindow({ button, children }: { button: string; children: (open: boolean, setOpen: (open: boolean) => void) => ReactNode }) {
+export const CostesFijos: Story = { name: 'Costes fijos', render: () => <FixedCostsList /> };
+
+const panel = { page: true, docs: { story: { inline: false, height: '760px' } } };
+
+function EditCost() {
   const [open, setOpen] = useState(true);
+  const [cost, setCost] = useState<RecurringCost | null>({ ...costs[0], notes: 'Sube un 3 % en enero' });
+  const edit = (next: RecurringCost | null) => {
+    setCost(next);
+    setOpen(true);
+  };
   return (
-    <div className="min-h-[34rem]">
-      <Button onClick={() => setOpen(true)}>{button}</Button>
-      {children(open, setOpen)}
-    </div>
+    <Behind title="Previsión" description="Lo que se cuenta cada mes para saber cuánta caja quedará.">
+      <FixedCostsList onAdd={() => edit(null)} onEdit={edit} />
+      <RecurringCostDialog open={open} onOpenChange={setOpen} cost={cost} onSubmit={async () => undefined} />
+    </Behind>
   );
 }
 
-export const CosteFijo: Story = {
-  name: 'Ventana de un coste fijo',
-  parameters: { docs: { story: { inline: false, height: '620px' } } },
-  render: () => (
-    <OpenWindow button="Editar coste">
-      {(open, setOpen) => <RecurringCostDialog open={open} onOpenChange={setOpen} cost={{ ...costs[0], notes: 'Sube un 3 % en enero' }} onSubmit={async () => undefined} />}
-    </OpenWindow>
-  ),
-};
+/** Al salir con algo cambiado pregunta. Si no se puede guardar, sigue abierto con lo escrito y lo dice encima de los botones. */
+export const CosteFijo: Story = { name: 'Costes fijos, editar uno', parameters: panel, render: () => <EditCost /> };
 
-export const Hitos: Story = {
-  name: 'Ventana de hitos',
-  parameters: { docs: { story: { inline: false, height: '620px' } } },
-  render: () => (
-    <OpenWindow button="Editar hitos">
-      {(open, setOpen) => <MilestonesDialog open={open} onOpenChange={setOpen} milestones={milestones} onSubmit={async () => undefined} />}
-    </OpenWindow>
-  ),
-};
+function EditMilestones() {
+  const [open, setOpen] = useState(true);
+  return (
+    <Behind
+      title="Previsión"
+      description="Lo que se cuenta cada mes para saber cuánta caja quedará."
+      actions={
+        <Button variant="outline" onClick={() => setOpen(true)}>
+          Editar hitos
+        </Button>
+      }
+    >
+      <MilestoneProgress milestone={nextMilestone} />
+      <MilestonesDialog open={open} onOpenChange={setOpen} milestones={milestones} onSubmit={async () => undefined} />
+    </Behind>
+  );
+}
+
+export const Hitos: Story = { name: 'Hitos, editarlos', parameters: panel, render: () => <EditMilestones /> };
+
+const nextMilestone = { month: '2026-12', arr_cents: 35_000_000, arr_now_cents: 32_400_000, progress_bp: 9257, required_new_mrr_cents: 216_667 };
 
 export const SiguienteHito: Story = {
   name: 'Siguiente hito',
   render: () => (
     <div className="flex max-w-xl flex-col gap-8">
-      <MilestoneProgress milestone={{ month: '2026-12', arr_cents: 35_000_000, arr_now_cents: 32_400_000, progress_bp: 9257, required_new_mrr_cents: 216_667 }} />
+      <MilestoneProgress milestone={nextMilestone} />
       <MilestoneProgress milestone={null} />
     </div>
   ),

@@ -1,5 +1,14 @@
 # @autonexhub/tokens
 
+## 12.1.0
+
+### Minor Changes
+
+- Va con `@autonexhub/react` 12.1.0.
+- La barra de desplazamiento es fina y sin carril en toda la aplicación. Quien ya la pintaba así en su CSS puede quitarlo.
+- `ease-enter`: el ritmo de lo que entra encima de la página.
+- El azul de la letra (`--brand-text`, en claro) y el fondo rojo suave (`--destructive-soft`, en oscuro) cambian un punto, para llegar a 4,5 de contraste también sobre gris.
+
 ## 12.0.1
 
 ### Patch Changes

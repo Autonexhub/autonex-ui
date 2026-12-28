@@ -20,8 +20,8 @@ import {
   ItemDescription,
   ItemGroup,
   ItemTitle,
+  useUnsavedChanges,
 } from '@autonexhub/react';
-import { useUnsavedChanges } from '../unsaved-changes';
 
 const meta: Meta<typeof Dialog> = {
   title: 'Avisos y ventanas/Dialog',
@@ -105,7 +105,10 @@ const CHANGES = [
   ['Reservas por WhatsApp', 'Se confirman al momento'],
 ];
 
-/** Si el contenido no cabe, se desplaza solo el centro: el título y los botones siguen a la vista. */
+/**
+ * Si el contenido no cabe, se desplaza solo el centro: el título y los botones siguen a la vista. Una ventana no tiene
+ * línea hasta la que llegar, así que el borde se desvanece (`scroll-fade-y`).
+ */
 export const ContenidoLargo: Story = {
   name: 'Contenido largo',
   render: () => (
@@ -118,7 +121,7 @@ export const ContenidoLargo: Story = {
           <DialogTitle>Cambios sin publicar</DialogTitle>
           <DialogDescription>Los agentes los usarán en cuanto los publiques.</DialogDescription>
         </DialogHeader>
-        <div className="-mx-6 no-scrollbar max-h-[50vh] overflow-y-auto px-6">
+        <div className="-mx-6 no-scrollbar max-h-[50vh] scroll-fade-y scroll-fade-6 overflow-y-auto px-6">
           <ItemGroup>
             {CHANGES.map(([title, description]) => (
               <Item key={title} role="listitem" size="xs" className="px-0">

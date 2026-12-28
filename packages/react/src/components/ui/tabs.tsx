@@ -22,7 +22,7 @@ function Tabs({
   )
 }
 
-// Autonex: una sola forma, la redondeada; fuera la variante `line` y `tabsListVariants`
+// Autonex: una sola forma, la redondeada (`default`); fuera la variante `line` y `tabsListVariants`
 function TabsList({
   className,
   ...props
@@ -30,6 +30,7 @@ function TabsList({
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
+      data-variant="default"
       className={cn(
         "group/tabs-list inline-flex w-fit items-center justify-center rounded-full bg-muted p-1 text-muted-foreground group-data-horizontal/tabs:h-9 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col group-data-vertical/tabs:rounded-2xl",
         className

@@ -4,7 +4,7 @@ import { actionBelow } from "../../lib/action-below";
 import { cn } from "../../lib/utils";
 import { sortRows, useSort } from "../molecules/sort-rows";
 import { SortableTableHead } from "../molecules/sortable-table-head";
-import { TableRowHead, flushTable } from "../molecules/table-card";
+import { TableRowHead, flushTable, flushTableRoom } from "../molecules/table-card";
 import { Alert, AlertDescription } from "../ui/alert";
 import {
   AlertDialog,
@@ -188,7 +188,7 @@ export function FixedCosts({
       <CardContent className="flex flex-col gap-6">
         {notices.length > 0 && (
           <Alert variant="warning">
-            <Warning />
+            <Warning weight="fill" />
             <AlertDescription>
               {notices.map((text, i) => (
                 <p key={i}>{text}</p>
@@ -200,55 +200,57 @@ export function FixedCosts({
         {items.length === 0 ? (
           <p className="text-muted-foreground">{labels.fixedEmpty}</p>
         ) : (
-          <Table className={cn("tabular-nums", flushTable)}>
-            <TableCaption className="sr-only">{labels.fixedTitle}</TableCaption>
-            <TableHeader>
-              <TableRow>
-                <SortableTableHead k="name" sort={sort} onToggle={onToggle}>{labels.costHeader}</SortableTableHead>
-                <SortableTableHead k="day" sort={sort} onToggle={onToggle} className="max-sm:hidden">{labels.dayHeader}</SortableTableHead>
-                <SortableTableHead k="amount" sort={sort} onToggle={onToggle} className="text-right">{labels.amountHeader}</SortableTableHead>
-                <TableHead className="w-0">
-                  <span className="sr-only">{labels.actionHeader}</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            {cats.map((cat) => {
-              const name = totals.get(cat)?.label ?? labels.categories[cat];
-              return (
-                <TableBody key={cat} className="border-b last:border-b-0">
-                  <TableRow>
-                    <TableHead scope="rowgroup" className="py-2 whitespace-normal">{name}</TableHead>
-                    <TableCell className="max-sm:hidden">{share.has(cat) && <Progress value={share.get(cat)} aria-label={labels.share(name)} className="max-w-40" />}</TableCell>
-                    <TableCell className="text-right font-medium">{formatCentsRound(totals.get(cat)?.monthly_cents ?? 0)}</TableCell>
-                    <TableCell />
-                  </TableRow>
-                  {sortRows(items.filter((i) => i.category === cat), sort, { name: (c) => c.name, day: (c) => c.day_of_month, amount: monthly }).map((c) => (
-                    <TableRow key={c.id} className={c.active ? undefined : "text-muted-foreground"}>
-                      <TableRowHead className={cn("whitespace-normal", !c.active && "text-muted-foreground")}>
-                        <p>{c.name}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {labels.frequencies[c.frequency]}
-                          <span className="sm:hidden">, {labels.onDay(c.day_of_month)}</span>
-                          {c.end_month && `, ${labels.until(formatMonthAxis(c.end_month))}`}
-                          {!c.active && `, ${labels.paused}`}
-                        </p>
-                      </TableRowHead>
-                      <TableCell className="max-sm:hidden">{c.day_of_month}</TableCell>
-                      <TableCell className="text-right">{formatCentsRound(monthly(c))}</TableCell>
-                      <TableCell className="py-0">
-                        <Button variant="ghost" size="icon-sm" onClick={() => onEdit(c)} aria-label={labels.editCost(c.name)}>
-                          <PencilSimple />
-                        </Button>
-                        <Button variant="ghost" size="icon-sm" onClick={() => onDelete(c)} aria-label={labels.deleteCost(c.name)}>
-                          <Trash />
-                        </Button>
-                      </TableCell>
+          <div className={flushTableRoom}>
+            <Table className={cn("tabular-nums", flushTable)}>
+              <TableCaption className="sr-only">{labels.fixedTitle}</TableCaption>
+              <TableHeader>
+                <TableRow>
+                  <SortableTableHead k="name" sort={sort} onToggle={onToggle}>{labels.costHeader}</SortableTableHead>
+                  <SortableTableHead k="day" sort={sort} onToggle={onToggle} className="max-sm:hidden">{labels.dayHeader}</SortableTableHead>
+                  <SortableTableHead k="amount" sort={sort} onToggle={onToggle} className="text-right">{labels.amountHeader}</SortableTableHead>
+                  <TableHead className="w-0">
+                    <span className="sr-only">{labels.actionHeader}</span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              {cats.map((cat) => {
+                const name = totals.get(cat)?.label ?? labels.categories[cat];
+                return (
+                  <TableBody key={cat} className="border-b last:border-b-0">
+                    <TableRow>
+                      <TableHead scope="rowgroup" className="py-2 whitespace-normal">{name}</TableHead>
+                      <TableCell className="max-sm:hidden">{share.has(cat) && <Progress value={share.get(cat)} aria-label={labels.share(name)} className="max-w-40" />}</TableCell>
+                      <TableCell className="text-right font-medium">{formatCentsRound(totals.get(cat)?.monthly_cents ?? 0)}</TableCell>
+                      <TableCell />
                     </TableRow>
-                  ))}
-                </TableBody>
-              );
-            })}
-          </Table>
+                    {sortRows(items.filter((i) => i.category === cat), sort, { name: (c) => c.name, day: (c) => c.day_of_month, amount: monthly }).map((c) => (
+                      <TableRow key={c.id} className={c.active ? undefined : "text-muted-foreground"}>
+                        <TableRowHead className={cn("whitespace-normal", !c.active && "text-muted-foreground")}>
+                          <p>{c.name}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {labels.frequencies[c.frequency]}
+                            <span className="sm:hidden">, {labels.onDay(c.day_of_month)}</span>
+                            {c.end_month && `, ${labels.until(formatMonthAxis(c.end_month))}`}
+                            {!c.active && `, ${labels.paused}`}
+                          </p>
+                        </TableRowHead>
+                        <TableCell className="max-sm:hidden">{c.day_of_month}</TableCell>
+                        <TableCell className="text-right">{formatCentsRound(monthly(c))}</TableCell>
+                        <TableCell className="py-0">
+                          <Button variant="ghost" size="icon-sm" onClick={() => onEdit(c)} aria-label={labels.editCost(c.name)}>
+                            <PencilSimple />
+                          </Button>
+                          <Button variant="ghost" size="icon-sm" onClick={() => onDelete(c)} aria-label={labels.deleteCost(c.name)}>
+                            <Trash />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                );
+              })}
+            </Table>
+          </div>
         )}
 
         {suggestions.length > 0 && (

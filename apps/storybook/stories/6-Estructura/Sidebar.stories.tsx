@@ -114,7 +114,7 @@ function Ejemplo({ open = true }: { open?: boolean }) {
                     <span>Métricas</span>
                   </SidebarMenuButton>
                   <SidebarMenuAction aria-label="Más opciones de Métricas" showOnHover>
-                    <DotsThreeIcon />
+                    <DotsThreeIcon weight="bold" />
                   </SidebarMenuAction>
                 </SidebarMenuItem>
               </SidebarMenu>

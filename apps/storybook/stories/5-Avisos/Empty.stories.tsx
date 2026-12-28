@@ -1,14 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import {
-  Button,
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@autonexhub/react';
-import { ChartBar, ChatCircle, Plus } from '@phosphor-icons/react';
+import { ChartEmpty, Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@autonexhub/react';
 
 const meta: Meta<typeof Empty> = {
   title: 'Avisos y ventanas/Empty',
@@ -20,7 +11,8 @@ const meta: Meta<typeof Empty> = {
       description: {
         component:
           'Lo que se ve cuando no hay nada: una lista vacía, una búsqueda sin resultados o una gráfica sin datos. ' +
-          'Título corto, una frase que diga qué hacer y, si lo hay, un solo botón. Si no hay nada por culpa de un filtro, el botón es «Quitar filtros».\n\n' +
+          'Título corto, una frase que diga qué hacer y, si lo hay, un solo botón. Si no hay nada por culpa de un filtro, el botón es «Quitar filtros». ' +
+          'Casi siempre basta con `EmptyState`, que ya trae las partes en su sitio.\n\n' +
           '```\nEmpty\n├── EmptyHeader\n│   ├── EmptyMedia\n│   ├── EmptyTitle\n│   └── EmptyDescription\n└── EmptyContent\n```',
       },
     },
@@ -28,22 +20,6 @@ const meta: Meta<typeof Empty> = {
 };
 export default meta;
 type Story = StoryObj<typeof Empty>;
-
-export const Default: Story = {
-  name: 'Con acción',
-  render: () => (
-    <Empty>
-      <EmptyHeader>
-        <EmptyMedia variant="icon"><ChatCircle /></EmptyMedia>
-        <EmptyTitle>Aún no hay conversaciones</EmptyTitle>
-        <EmptyDescription>Conecta un canal y aparecerán aquí en cuanto escriba el primer cliente.</EmptyDescription>
-      </EmptyHeader>
-      <EmptyContent>
-        <Button><Plus data-icon="inline-start" /> Conectar canal</Button>
-      </EmptyContent>
-    </Empty>
-  ),
-};
 
 export const ConBorde: Story = {
   name: 'Con borde',
@@ -58,14 +34,8 @@ export const ConBorde: Story = {
 };
 
 export const GraficaSinDatos: Story = {
-  name: 'Gráfica sin datos',
+  name: 'ChartEmpty: gráfica sin datos',
   render: () => (
-    <Empty className="h-64 p-6">
-      <EmptyHeader>
-        <EmptyMedia variant="icon"><ChartBar /></EmptyMedia>
-        <EmptyTitle>Sin datos en este periodo</EmptyTitle>
-        <EmptyDescription>Amplía las fechas para ver la gráfica.</EmptyDescription>
-      </EmptyHeader>
-    </Empty>
+    <ChartEmpty title="Sin datos en este periodo" description="Amplía las fechas para ver la gráfica." />
   ),
 };

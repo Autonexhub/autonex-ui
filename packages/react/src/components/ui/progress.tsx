@@ -7,8 +7,11 @@ import { Progress as ProgressPrimitive } from "radix-ui"
 function Progress({
   className,
   value,
+  mark,
   ...props
-}: React.ComponentProps<typeof ProgressPrimitive.Root>) {
+}: React.ComponentProps<typeof ProgressPrimitive.Root> & {
+  mark?: number
+}) {
   return (
     <ProgressPrimitive.Root
       data-slot="progress"
@@ -25,6 +28,14 @@ function Progress({
         className="size-full flex-1 bg-primary transition-all"
         style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
       />
+      {/* Autonex: con `mark`, de 0 a 100, una raya en ese punto: lo que tocaría llevar hoy, el mínimo… Qué es se escribe al lado */}
+      {mark !== undefined && (
+        <span
+          data-slot="progress-mark"
+          className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-foreground ring-2 ring-background"
+          style={{ left: `${mark}%` }}
+        />
+      )}
     </ProgressPrimitive.Root>
   )
 }

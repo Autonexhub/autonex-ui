@@ -1,5 +1,5 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
-import { ArrowDown, ArrowUp, DotsThree, DownloadSimple, Link, Plus, Star, Trash } from '@phosphor-icons/react';
+import { Fragment, useState, type FormEvent, type ReactNode } from 'react';
+import { DotsThree, DownloadSimple, Link, PhoneDisconnectIcon, PhoneIcon, Plus, Star, Trash, WrenchIcon } from '@phosphor-icons/react';
 import type { Meta, StoryObj } from '@storybook/react';
 import {
   Badge,
@@ -7,6 +7,9 @@ import {
   BubbleContent,
   Button,
   ChannelBadge,
+  DataList,
+  DataRow,
+  DatePicker,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
@@ -26,17 +29,26 @@ import {
   Item,
   ItemActions,
   ItemContent,
-  ItemDescription,
   ItemGroup,
   ItemTitle,
   LocationMultiSelect,
   Marker,
   MarkerContent,
+  MarkerIcon,
   Message,
   MessageContent,
   MessageFooter,
+  MessageScroller,
+  MessageScrollerButton,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerProvider,
+  MessageScrollerViewport,
   PersonAvatar,
+  PropSelect,
+  ReplyComposer,
   ResponsiveList,
+  RowNav,
   ScoreBadge,
   Select,
   SelectContent,
@@ -56,9 +68,12 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
+  formatTime,
+  useUnsavedChanges,
   type ChannelType,
+  type ReplyMode,
 } from '@autonexhub/react';
-import { useUnsavedChanges } from '../unsaved-changes';
+import { Behind } from '../behind';
 
 const meta: Meta<typeof Sheet> = {
   title: 'Avisos y ventanas/Sheet',
@@ -70,7 +85,7 @@ const meta: Meta<typeof Sheet> = {
       story: { inline: false, height: '760px' },
       description: {
         component:
-          'El panel de la derecha: `<Sheet modal={false}>` y `<SheetContent inline>`. Flota sobre la página sin taparla, para ver el detalle de una fila o rellenar algo de más de 4 campos con la lista a la vista. Mide 440 px para rellenar y 560 px (`size="lg"`) para leer; en el móvil ocupa toda la pantalla. Se amplía hasta 960 px con el botón de al lado de la equis, arrastrando su borde o con las flechas, y recuerda el último ancho; un doble clic en el borde lo devuelve al suyo. La cabecera y los botones no se mueven: se desplaza lo del medio, con `min-h-0 flex-1 overflow-y-auto`. **¿Ventana o panel?** Está en [Ventanas y menús](?path=/docs/normas-ventanas-y-menús--docs). Sin `inline` es el menú de la aplicación en el móvil.',
+          'El panel de la derecha: `<Sheet modal={false}>` y `<SheetContent inline>`. Flota sobre la página sin taparla, para ver el detalle de una fila o rellenar algo de más de 4 campos con la lista a la vista. Mide 440 px para rellenar y 560 px (`size="lg"`) para leer; en el móvil ocupa toda la pantalla. Se amplía hasta 960 px con el botón de al lado de la equis, arrastrando su borde o con las flechas, y recuerda el último ancho; un doble clic en el borde lo devuelve al suyo. La cabecera, las pestañas y los botones no se mueven y acaban en una línea: lo del medio se desplaza hasta ella, con `min-h-0 flex-1 overflow-y-auto` y su margen dentro. **¿Ventana o panel?** Está en [Ventanas y menús](?path=/docs/normas-ventanas-y-menús--docs). Sin `inline` es el menú de la aplicación en el móvil.',
       },
     },
   },
@@ -78,26 +93,6 @@ const meta: Meta<typeof Sheet> = {
 
 export default meta;
 type Story = StoryObj<typeof Sheet>;
-
-/** La página de detrás. `AppShell` ya marca su tarjeta con `data-shell-panel-host`: aquí se hace a mano. */
-function Page({ title, description, action, children }: { title: string; description: string; action?: ReactNode; children: ReactNode }) {
-  return (
-    <div className="h-svh bg-sidebar p-2">
-      <div data-shell-panel-host className="relative h-full overflow-hidden rounded-2xl bg-background shadow-sm">
-        <div className="flex h-full flex-col gap-6 overflow-y-auto px-4 py-6 md:px-10">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex flex-col gap-1">
-              <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-              <p className="text-sm text-muted-foreground">{description}</p>
-            </div>
-            {action}
-          </div>
-          {children}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 const TwoLines = ({ title, detail }: { title: string; detail: string }) => (
   <>
@@ -144,10 +139,10 @@ function AddPerson() {
   };
 
   return (
-    <Page
+    <Behind
       title="Equipo"
       description="Quién trabaja aquí y qué puede hacer."
-      action={
+      actions={
         <Button onClick={() => setOpen(true)}>
           <Plus data-icon="inline-start" /> Añadir
         </Button>
@@ -287,7 +282,7 @@ function AddPerson() {
         </SheetContent>
       </Sheet>
       {question}
-    </Page>
+    </Behind>
   );
 }
 
@@ -306,11 +301,15 @@ interface Conversation {
   score: number;
   start: string;
   length: string;
+  /** Lo que ha hecho el agente. */
+  step: string;
+  /** Lo que alguien del equipo dejó apuntado. */
+  note?: { text: string; at: string };
 }
 const CONVERSATIONS: Conversation[] = [
-  { id: 1, name: 'Anna Puig', topic: 'Quiere cambiar la clase del jueves', channel: 'whatsapp', done: false, score: 72, start: '10:42', length: '4 min' },
-  { id: 2, name: 'Marc Vidal', topic: 'Pregunta el precio del bono', channel: 'voice', done: true, score: 90, start: '10:15', length: '2 min' },
-  { id: 3, name: 'Laia Serra', topic: 'Confirma la reserva de las 18:00', channel: 'instagram', done: true, score: 85, start: '9:58', length: '1 min' },
+  { id: 1, name: 'Anna Puig', topic: 'Quiere cambiar la clase del jueves', channel: 'whatsapp', done: false, score: 72, start: '10:42', length: '4:10', step: 'Ha mirado los huecos libres', note: { text: 'Prefiere el turno de tarde.', at: '10:50' } },
+  { id: 2, name: 'Marc Vidal', topic: 'Pregunta el precio del bono', channel: 'voice', done: true, score: 90, start: '10:15', length: '1:30', step: 'Ha consultado los precios', note: { text: 'Le mando las tarifas por correo.', at: '11:20' } },
+  { id: 3, name: 'Laia Serra', topic: 'Confirma la reserva de las 18:00', channel: 'instagram', done: true, score: 85, start: '9:58', length: '0:52', step: 'Ha consultado la reserva' },
 ];
 
 const Status = ({ done }: { done: boolean }) => <Badge variant={done ? 'success' : 'warning'}>{done ? 'Resuelta' : 'Pendiente'}</Badge>;
@@ -348,14 +347,17 @@ const keepOnList = (e: { target: EventTarget | null; preventDefault: () => void 
   if ((e.target as HTMLElement).closest('[data-list]')) e.preventDefault();
 };
 
-function Detail({ conversation: c }: { conversation: Conversation }) {
-  const data: [string, ReactNode][] = [
-    ['Canal', <ChannelBadge channel={c.channel} />],
-    ['Empezó', c.start],
-    ['Duró', c.length],
-    ['RAP Score', <ScoreBadge score={c.score} />],
-    ['Centro', 'Centro Norte'],
-  ];
+const DEPARTMENTS = [
+  { id: 'recepcion', label: 'Recepción' },
+  { id: 'administracion', label: 'Administración' },
+];
+
+/** Lo dicho, con las notas del equipo entre medias, y la caja para seguir. En una llamada, solo se deja una nota. */
+function Messages({ conversation: c }: { conversation: Conversation }) {
+  const call = c.channel === 'voice';
+  const [mode, setMode] = useState<ReplyMode>(call ? 'note' : 'reply');
+  const [text, setText] = useState('');
+  const [ours, setOurs] = useState(c.note ? [{ ...c.note, mode: 'note' as ReplyMode }] : []);
   const talk = [
     { us: true, text: 'Hola, soy el agente de Gimnasio Norte. ¿En qué te ayudo?' },
     { us: false, text: `${c.topic}. ¿Me lo miras?` },
@@ -364,8 +366,103 @@ function Detail({ conversation: c }: { conversation: Conversation }) {
     { us: true, text: 'Apuntado. ¿Necesitas algo más?' },
   ];
   return (
+    <>
+      <MessageScrollerProvider autoScroll defaultScrollPosition={call ? 'start' : 'end'}>
+        <MessageScroller className="h-auto flex-1">
+          <MessageScrollerViewport>
+            <MessageScrollerContent className="gap-5 p-6">
+              <MessageScrollerItem messageId="inicio">
+                <Marker variant="separator">
+                  {call && (
+                    <MarkerIcon>
+                      <PhoneIcon />
+                    </MarkerIcon>
+                  )}
+                  <MarkerContent>{call ? `Inicio de la llamada, hoy a las ${c.start}` : `Hoy, ${c.start}`}</MarkerContent>
+                </Marker>
+              </MessageScrollerItem>
+              {talk.map(({ us, text }, i) => (
+                <Fragment key={text}>
+                  <MessageScrollerItem messageId={`dicho-${i}`}>
+                    <Message align={us ? 'end' : 'start'}>
+                      <MessageContent>
+                        <Bubble variant={us ? 'agent' : 'muted'}>
+                          <BubbleContent>{text}</BubbleContent>
+                        </Bubble>
+                        {(i === 0 || i === 1) && <MessageFooter>{us ? 'Agente IA' : c.name}</MessageFooter>}
+                      </MessageContent>
+                    </Message>
+                  </MessageScrollerItem>
+                  {i === 2 && (
+                    <MessageScrollerItem messageId="hecho">
+                      <Marker className="justify-end">
+                        <Badge variant="outline">
+                          <WrenchIcon data-icon="inline-start" /> {c.step}
+                        </Badge>
+                      </Marker>
+                    </MessageScrollerItem>
+                  )}
+                </Fragment>
+              ))}
+              <MessageScrollerItem messageId="fin">
+                <Marker variant="separator">
+                  {call && (
+                    <MarkerIcon>
+                      <PhoneDisconnectIcon />
+                    </MarkerIcon>
+                  )}
+                  <MarkerContent>{call ? `Fin de la llamada, ${c.length}` : c.done ? 'Conversación terminada' : 'Espera a una persona'}</MarkerContent>
+                </Marker>
+              </MessageScrollerItem>
+              {ours.map((m, i) => (
+                <MessageScrollerItem key={i} messageId={`equipo-${i}`}>
+                  <Message align="end">
+                    <MessageContent>
+                      <Bubble variant={m.mode === 'note' ? 'note' : 'tinted'}>
+                        <BubbleContent>{m.text}</BubbleContent>
+                      </Bubble>
+                      <MessageFooter>{m.mode === 'note' ? `Nota de Lucía, ${m.at}` : `Lucía, ${m.at}`}</MessageFooter>
+                    </MessageContent>
+                  </Message>
+                </MessageScrollerItem>
+              ))}
+            </MessageScrollerContent>
+          </MessageScrollerViewport>
+          <MessageScrollerButton />
+        </MessageScroller>
+      </MessageScrollerProvider>
+      <div className="border-t px-6 py-4">
+        <ReplyComposer
+          value={text}
+          onValueChange={setText}
+          mode={mode}
+          onModeChange={call ? undefined : setMode}
+          onSend={(sent) => {
+            setOurs((all) => [...all, { text: sent, mode, at: formatTime(new Date()) }]);
+            setText('');
+          }}
+          hint={`Le llega a ${c.name.split(' ')[0]} por ${c.channel === 'whatsapp' ? 'WhatsApp' : 'Instagram'}`}
+        />
+      </div>
+    </>
+  );
+}
+
+function Detail({ conversation: c }: { conversation: Conversation }) {
+  const [department, setDepartment] = useState<(typeof DEPARTMENTS)[number] | null>(null);
+  const [callback, setCallback] = useState<string | null>(null);
+  const data: [string, ReactNode][] = [
+    ['Canal', <ChannelBadge channel={c.channel} />],
+    ['Empezó', c.start],
+    ['Duró', c.length],
+    ['RAP Score', <ScoreBadge score={c.score} />],
+    ['Centro', 'Centro Norte'],
+    ['Departamento', <PropSelect value={department} options={DEPARTMENTS} emptyLabel="Sin departamento" ariaLabel="Cambiar departamento" onChange={(id) => setDepartment(DEPARTMENTS.find((d) => d.id === id) ?? null)} align="end" />],
+    ['Volver a llamar', <DatePicker value={callback} onChange={setCallback} placeholder="Sin fecha" aria-label="Cambiar el día de volver a llamar" align="end" />],
+  ];
+  return (
     <Tabs defaultValue="mensajes" className="min-h-0 flex-1 gap-0">
-      <div className="flex items-center justify-between gap-2 px-6 py-4">
+      <div className="flex items-center justify-between gap-2 border-b px-6 py-4">
         <TabsList>
           <TabsTrigger value="mensajes">Mensajes</TabsTrigger>
           <TabsTrigger value="resumen">Resumen</TabsTrigger>
@@ -398,38 +495,20 @@ function Detail({ conversation: c }: { conversation: Conversation }) {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <TabsContent value="mensajes" className="flex min-h-0 flex-col gap-5 overflow-y-auto px-6 pb-6">
-        <Marker variant="separator">
-          <MarkerContent>Hoy, {c.start}</MarkerContent>
-        </Marker>
-        {talk.map(({ us, text }, i) => (
-          <Message key={text} align={us ? 'end' : 'start'}>
-            <MessageContent>
-              <Bubble variant={us ? 'agent' : 'muted'}>
-                <BubbleContent>{text}</BubbleContent>
-              </Bubble>
-              {(i === 0 || i === 1) && <MessageFooter>{us ? 'Agente IA' : c.name}</MessageFooter>}
-            </MessageContent>
-          </Message>
-        ))}
-        <Marker variant="separator">
-          <MarkerContent>{c.done ? 'Conversación terminada' : 'Espera a una persona'}</MarkerContent>
-        </Marker>
+      <TabsContent value="mensajes" className="flex min-h-0 flex-col">
+        <Messages conversation={c} />
       </TabsContent>
-      <TabsContent value="resumen" className="overflow-y-auto px-6 pb-6">
+      <TabsContent value="resumen" className="overflow-y-auto p-6">
         <p>{c.topic}. El agente lo ha mirado y le ha preguntado si necesita algo más.</p>
       </TabsContent>
-      <TabsContent value="datos" className="overflow-y-auto px-3 pb-6">
-        <ItemGroup className="gap-0">
+      <TabsContent value="datos" className="overflow-y-auto px-6 py-2">
+        <DataList>
           {data.map(([label, value]) => (
-            <Item key={label} role="listitem" size="xs">
-              <ItemContent>
-                <ItemDescription>{label}</ItemDescription>
-              </ItemContent>
-              <ItemActions>{value}</ItemActions>
-            </Item>
+            <DataRow key={label} label={label}>
+              {value}
+            </DataRow>
           ))}
-        </ItemGroup>
+        </DataList>
       </TabsContent>
     </Tabs>
   );
@@ -439,8 +518,12 @@ function ConversationDetail() {
   const [selected, setSelected] = useState<number | null>(1);
   const index = CONVERSATIONS.findIndex((c) => c.id === selected);
   const c = CONVERSATIONS[index];
+  const beside = (step: number) => {
+    const row = CONVERSATIONS[index + step];
+    return row && (() => setSelected(row.id));
+  };
   return (
-    <Page title="Conversaciones" description="Lo que han hablado hoy tus clientes con el agente.">
+    <Behind title="Conversaciones" description="Lo que han hablado hoy tus clientes con el agente.">
       <Conversations selected={selected} onSelect={setSelected} />
       <Sheet open={c !== undefined} onOpenChange={(open) => !open && setSelected(null)} modal={false}>
         <SheetContent inline size="lg" onOpenAutoFocus={(e) => e.preventDefault()} onPointerDownOutside={keepOnList}>
@@ -455,35 +538,28 @@ function ConversationDetail() {
               </SheetHeader>
               <Detail key={c.id} conversation={c} />
               <SheetFooter>
-                <div className="mr-auto flex items-center gap-1">
-                  <Button variant="ghost" size="icon-sm" aria-label="Anterior" disabled={index === 0} onClick={() => setSelected(CONVERSATIONS[index - 1].id)}>
-                    <ArrowUp />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label="Siguiente"
-                    disabled={index === CONVERSATIONS.length - 1}
-                    onClick={() => setSelected(CONVERSATIONS[index + 1].id)}
-                  >
-                    <ArrowDown />
-                  </Button>
-                  <span className="hidden text-muted-foreground tabular-nums sm:inline">
-                    {index + 1} de {CONVERSATIONS.length}
-                  </span>
-                </div>
+                <RowNav
+                  index={index + 1}
+                  total={CONVERSATIONS.length}
+                  onPrevious={beside(-1)}
+                  onNext={beside(1)}
+                  className="mr-auto"
+                />
                 <Button variant="outline">Ver el contacto</Button>
-                {!c.done && <Button>Responder</Button>}
+                {!c.done && <Button>Resolver</Button>}
               </SheetFooter>
             </>
           )}
         </SheetContent>
       </Sheet>
-    </Page>
+    </Behind>
   );
 }
 
-/** La fila abierta queda marcada. Pulsar otra, o las flechas de abajo, cambia el panel sin cerrarlo. */
+/**
+ * La fila abierta queda marcada. Pulsar otra, las flechas de abajo (`RowNav`) o las teclas J y K cambia el panel sin
+ * cerrarlo. Debajo de los mensajes se responde o se deja una nota; en la llamada de Marc, solo una nota.
+ */
 export const Detalle: Story = { name: 'Detalle de una fila', render: () => <ConversationDetail /> };
 
 /** El panel se abre al momento con lo que ya sabe la fila; lo demás llega después, con su misma forma. */
@@ -492,7 +568,7 @@ export const Cargando: Story = {
     const [open, setOpen] = useState(true);
     const c = CONVERSATIONS[0];
     return (
-      <Page title="Conversaciones" description="Lo que han hablado hoy tus clientes con el agente.">
+      <Behind title="Conversaciones" description="Lo que han hablado hoy tus clientes con el agente.">
         <Conversations selected={open ? c.id : null} onSelect={() => setOpen(true)} />
         <Sheet open={open} onOpenChange={setOpen} modal={false}>
           <SheetContent inline size="lg" onOpenAutoFocus={(e) => e.preventDefault()} onPointerDownOutside={keepOnList}>
@@ -509,7 +585,7 @@ export const Cargando: Story = {
             </div>
           </SheetContent>
         </Sheet>
-      </Page>
+      </Behind>
     );
   },
 };

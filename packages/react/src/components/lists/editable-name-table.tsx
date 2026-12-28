@@ -36,6 +36,7 @@ export interface EditableNameTableLabels {
   cancel: string;
   save: string;
   delete: string;
+  close: string;
 }
 
 export const DEFAULT_EDITABLE_NAME_TABLE_LABELS: EditableNameTableLabels = {
@@ -50,6 +51,7 @@ export const DEFAULT_EDITABLE_NAME_TABLE_LABELS: EditableNameTableLabels = {
   cancel: 'Cancelar',
   save: 'Guardar',
   delete: 'Eliminar',
+  close: 'Cerrar',
 };
 
 export interface EditableNameTableProps<T extends NamedItem> {
@@ -191,7 +193,7 @@ export function EditableNameTable<T extends NamedItem>({
       />
 
       <Dialog open={abierto} onOpenChange={(o) => { if (!o) cerrar(); }}>
-        <DialogContent>
+        <DialogContent closeLabel={labels.close}>
           <DialogHeader>
             <DialogTitle>{editando ? labels.editItem(noun) : labels.newItem(noun)}</DialogTitle>
           </DialogHeader>

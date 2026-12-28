@@ -85,7 +85,15 @@ describe('MeetingRecordingCard', () => {
     expect(within(first!).getByRole('img', { name: 'Hecha' })).toBeTruthy();
     expect(within(second!).getByRole('img', { name: 'Pendiente' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Ver transcripción' }));
-    expect((await screen.findByRole('alert')).textContent).toContain('No se pudo cargar la transcripción.');
+    expect((await screen.findByRole('alert')).textContent).toContain('No se ha podido cargar la transcripciónReintentar');
+  });
+  it('su título y los de dentro siguen el nivel de la página', () => {
+    const { rerender } = render(<MeetingRecordingCard title="Entrevista" summary="Encaja." headingLevel={2} />);
+    expect(screen.getByRole('heading', { level: 2, name: 'Entrevista' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 3, name: 'Resumen' })).toBeTruthy();
+    rerender(<MeetingRecordingCard title="Entrevista" summary="Encaja." />);
+    expect(screen.getByRole('heading', { level: 4, name: 'Entrevista' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 5, name: 'Resumen' })).toBeTruthy();
   });
   it('las tareas del resumen usan los mismos textos', () => {
     render(<MeetingRecordingCard title="Interview" summary="- [x] Send the test" labels={{ done: 'Done' }} />);

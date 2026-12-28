@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import type { ReactNode } from 'react';
 import {
   Badge,
+  BadgeWithDetail,
   BillingStatusBadge,
   ChannelBadge,
   DEFAULT_BILLING_STATUS_BADGE_LABELS,
@@ -31,7 +32,7 @@ const meta: Meta<typeof Badge> = {
   argTypes: {
     variant: {
       control: 'select',
-      options: ['default', 'secondary', 'destructive', 'outline', 'ghost', 'link', 'success', 'warning', 'info'],
+      options: ['default', 'secondary', 'destructive', 'outline', 'ghost', 'link', 'success', 'warning', 'info', 'critical'],
       description: 'Estilo visual del badge',
     },
   },
@@ -41,7 +42,7 @@ const meta: Meta<typeof Badge> = {
         component:
           'La única pieza para estados y etiquetas. ' +
           'Los estados de cada módulo (Cobros, integraciones, canales, calidad…) no tienen diseño propio: solo eligen la variante y el texto. ' +
-          'Verde = bien, azul = en curso, ámbar = pendiente, rojo = error, gris = neutro o cerrado.',
+          'Verde = bien, azul = en curso, ámbar = pendiente, rojo = error, rojo lleno = crítico, gris = neutro o cerrado.',
       },
     },
   },
@@ -75,6 +76,7 @@ export const Variantes: Story = {
         <Badge variant="success">Success</Badge>
         <Badge variant="warning">Warning</Badge>
         <Badge variant="info">Info</Badge>
+        <Badge variant="critical">Critical</Badge>
       </Grupo>
     </div>
   ),
@@ -87,6 +89,21 @@ export const ConIcono: Story = {
       <Badge variant="success"><CheckCircle data-icon="inline-start" /> Activa</Badge>
       <Badge variant="warning"><WarningCircle data-icon="inline-start" /> Pendiente</Badge>
       <Badge variant="destructive"><XCircle data-icon="inline-start" /> Error</Badge>
+    </div>
+  ),
+};
+
+/** `BadgeWithDetail`: el motivo va en gris, debajo en una tabla y al lado en una ficha (`layout="inline"`). */
+export const ConMotivo: Story = {
+  name: 'Con su motivo',
+  render: () => (
+    <div className="flex flex-wrap items-start gap-10">
+      <BadgeWithDetail variant="destructive" detail="Hace 40 días">
+        Vencida
+      </BadgeWithDetail>
+      <BadgeWithDetail variant="warning" layout="inline" detail="Falta el visto bueno de Recepción">
+        Pendiente
+      </BadgeWithDetail>
     </div>
   ),
 };
@@ -200,7 +217,7 @@ const CANALES = ['voice', 'whatsapp', 'web', 'instagram', 'facebook', 'manual'] 
 
 export const Canales: Story = {
   parameters: {
-    docs: { description: { story: '`ChannelBadge`: punto del color del canal y su nombre. Sin texto se pinta el icono, con el nombre al pasar el ratón.' } },
+    docs: { description: { story: '`ChannelBadge`: punto del color del canal y su nombre, que se cambia con `labels`. Sin texto se pinta el icono, con el nombre al pasar el ratón.' } },
   },
   render: () => (
     <div className="flex flex-col gap-6">

@@ -1,6 +1,7 @@
 import * as React from "react"
 import { cn } from "cn"
 import { Popover as PopoverPrimitive } from "radix-ui"
+import { useNameByTrigger } from "../../lib/name-by-trigger"
 
 function Popover({
   ...props
@@ -18,11 +19,15 @@ function PopoverContent({
   className,
   align = "center",
   sideOffset = 4,
+  ref,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Content>) {
+  // Autonex: se llama como su botón o su título; en el original, un lector de pantalla solo lee «diálogo»
+  const nameRef = useNameByTrigger(ref)
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
+        ref={nameRef}
         data-slot="popover-content"
         align={align}
         sideOffset={sideOffset}

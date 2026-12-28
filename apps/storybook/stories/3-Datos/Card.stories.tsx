@@ -13,7 +13,7 @@ const meta: Meta<typeof Card> = {
       description: {
         component:
           'La tarjeta de shadcn/ui, sin cambios. Título y descripción van en `CardHeader`, el botón o la etiqueta de la esquina en `CardAction`, lo demás en `CardContent` y los botones en `CardFooter`. ' +
-          'El margen lo ponen esas piezas, no la tarjeta. Una cifra suelta es `StatCard` y una tabla con marco, `TableCard`.',
+          'El margen lo ponen esas piezas, no la tarjeta. Una cifra suelta es `StatCard`; una gráfica, `ChartCard`, y una tabla con marco, `TableCard`.',
       },
     },
   },

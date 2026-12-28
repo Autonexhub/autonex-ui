@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { BirdIcon } from "@phosphor-icons/react"
+import { BirdIcon, EyeIcon } from "@phosphor-icons/react"
 import { defaultRenderLink, type RenderLink } from "../../lib/render-link"
 import { cn } from "../../lib/utils"
 import {
@@ -12,21 +12,44 @@ import {
 } from "../ui/breadcrumb"
 import { Button } from "../ui/button"
 import { Separator } from "../ui/separator"
-import { SidebarInset, SidebarProvider, SidebarTrigger, useSidebar } from "../ui/sidebar"
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "../ui/sidebar"
+import { ShellScreen } from "./shell-screen"
 
 export interface AppShellLabels {
+  /** El botón que abre las barras en el móvil. */
   toggleSidebar: string
+  /** La miga, para quien usa lector de pantalla. */
+  breadcrumb: string
   assistant: string
+  /** La barra de arriba, al ver el panel de otra organización. */
+  viewing: (name: string) => string
+  exitViewing: string
 }
 
 export const DEFAULT_APP_SHELL_LABELS: AppShellLabels = {
   toggleSidebar: "Mostrar u ocultar el menú",
+  breadcrumb: "Dónde estás",
   assistant: "Rambo IA",
+  viewing: (name) => `Estás viendo el panel de ${name}`,
+  exitViewing: "Salir",
+}
+
+export interface AppShellViewing {
+  /** De quién es el panel que se está viendo. */
+  name: string
+  onExit: () => void
+  /** Saliendo: el botón espera. */
+  exiting?: boolean
 }
 
 export interface AppShellProps {
   /** La página. Se desplaza dentro de su tarjeta. */
   children: ReactNode
+  /**
+   * La dirección de la pantalla (`location.pathname`). Al cambiar de pantalla se vuelve arriba. Las que están dentro de
+   * una página del menú (`pageHref`), como una ficha o un editor, entran subiendo sobre ella y se van al volver.
+   */
+  path?: string
   /** Las dos barras (`AppSidebar`). */
   sidebar?: ReactNode
   /** Rambo (`AssistantSidePanel`), a la derecha. En el móvil no sale. */
@@ -36,16 +59,19 @@ export interface AppShellProps {
   /** Fuera de la tarjeta: buscador, ventanas… */
   overlays?: ReactNode
 
-  /** La segunda barra está abierta. Sin esto, lo lleva `AppShell`. */
+  /**
+   * La segunda barra está fijada y la página le hace sitio. La app lo guarda: quien la suelta la encuentra suelta al
+   * volver. Sin esto, lo lleva `AppShell`.
+   */
   open?: boolean
   onOpenChange?: (open: boolean) => void
-  /** Hay una barra de aviso de 40 px arriba («Estás viendo como…»). */
-  impersonating?: boolean
+  /** Se está viendo el panel de otra organización: lo dice una barra arriba, con «Salir». Con `true` solo se le hace sitio. */
+  impersonating?: boolean | AppShellViewing
 
   /** La miga: la sección, la página y, en una ficha, su nombre. La sección puede ser un selector, como el de agente. */
   sectionLabel?: ReactNode
   pageLabel?: string
-  /** La lista a la que se vuelve desde una ficha. */
+  /** La dirección de la página del menú: a ella se vuelve desde una ficha. */
   pageHref?: string
   entityLabel?: string
   renderLink?: RenderLink
@@ -61,25 +87,13 @@ export interface AppShellProps {
   className?: string
 }
 
-/** Abre la segunda barra. En escritorio solo sale si está plegada, y si la sección tiene una. */
-function OpenPages({ label }: { label: string }) {
-  const { isMobile, open } = useSidebar()
-  if (open && !isMobile) return null
-  return (
-    <SidebarTrigger
-      className="-ml-1 md:hidden md:group-has-data-pages/sidebar-wrapper:inline-flex"
-      aria-label={label}
-      title={label}
-    />
-  )
-}
-
 /**
  * El armazón de la app, sobre el `Sidebar` original: las dos barras y Rambo se apoyan en el gris, y la página es la única
  * tarjeta blanca, con la miga y sus acciones arriba. No sabe de rutas ni de permisos.
  */
 export function AppShell({
   children,
+  path,
   sidebar,
   assistantPanel,
   cardOverlay,
@@ -101,6 +115,7 @@ export function AppShell({
 }: AppShellProps) {
   const l = { ...DEFAULT_APP_SHELL_LABELS, ...labels }
   const showPanel = assistantPanelOpen && !!assistantPanel
+  const viewing = typeof impersonating === "object" && impersonating
   // En una pantalla estrecha solo cabe un tramo: el último o, si la sección es un selector (el agente), ese.
   const wide = "hidden @xl/header:block"
   const pickable = !!sectionLabel && typeof sectionLabel !== "string"
@@ -110,13 +125,30 @@ export function AppShell({
     <SidebarProvider
       open={open}
       onOpenChange={onOpenChange}
-      className={cn("h-svh overflow-hidden bg-sidebar", impersonating && "pt-10", className)}
+      className={cn("relative h-svh overflow-hidden bg-sidebar", impersonating && "pt-10", className)}
     >
+      {viewing && (
+        <div className="absolute inset-x-0 top-0 flex h-10 items-center justify-center gap-3 bg-warning-soft px-4">
+          <div className="flex min-w-0 items-center gap-2 text-sm text-warning">
+            <EyeIcon weight="fill" className="size-4 shrink-0" />
+            <p role="status" className="truncate">
+              {l.viewing(viewing.name)}
+            </p>
+          </div>
+          <Button variant="outline" size="xs" onClick={viewing.onExit} disabled={viewing.exiting}>
+            {l.exitViewing}
+          </Button>
+        </div>
+      )}
       {sidebar}
-      <SidebarInset data-shell-panel-host="" className="m-2 min-w-0 overflow-hidden rounded-2xl ring-1 ring-sidebar-border md:ml-0">
+      {/* `isolate`: lo que la página ponga por encima de lo suyo (casillas, columnas fijas) no tapa la barra suelta. */}
+      <SidebarInset
+        data-shell-panel-host=""
+        className="isolate m-2 min-w-0 overflow-hidden rounded-2xl ring-1 ring-sidebar-border md:ml-0"
+      >
         <header className="@container/header flex h-12 shrink-0 items-center gap-2 border-b px-4">
-          <OpenPages label={l.toggleSidebar} />
-          <Breadcrumb className="min-w-0 flex-1">
+          <SidebarTrigger className="-ml-1 md:hidden" label={l.toggleSidebar} title={l.toggleSidebar} />
+          <Breadcrumb aria-label={l.breadcrumb} className="min-w-0 flex-1">
             <BreadcrumbList className="flex-nowrap">
               {sectionLabel && here !== sectionLabel && (
                 <>
@@ -153,7 +185,9 @@ export function AppShell({
             </Button>
           )}
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+        <ShellScreen path={path} page={pageHref}>
+          {children}
+        </ShellScreen>
         {cardOverlay}
       </SidebarInset>
       {showPanel && (

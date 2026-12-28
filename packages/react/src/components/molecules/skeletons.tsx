@@ -86,15 +86,17 @@ export const TableRowSkeleton = ({ columns, rows = 6 }: { columns: number; rows?
 
 /** El reproductor de audio mientras se descarga: atrás, play, adelante, tiempo, onda, duración, velocidad y descargar. */
 export const AudioPlayerSkeleton = ({ className }: { className?: string }) => (
-  <div className={cn("flex items-center gap-3", className)}>
-    <Skeleton className="size-8 shrink-0 rounded-full" />
-    <Skeleton className="size-10 shrink-0 rounded-full" />
-    <Skeleton className="size-8 shrink-0 rounded-full" />
-    <Skeleton className="h-4 w-10 shrink-0 rounded-full" />
-    <Skeleton className="h-3 flex-1 rounded-full" />
-    <Skeleton className="h-4 w-10 shrink-0 rounded-full" />
-    <Skeleton className="h-6 w-10 shrink-0 rounded-full" />
-    <Skeleton className="size-8 shrink-0 rounded-full" />
+  <div className={cn("@container/audio", className)}>
+    <div className="flex flex-wrap items-center gap-3 @md/audio:flex-nowrap">
+      <Skeleton className="size-8 shrink-0 rounded-full" />
+      <Skeleton className="size-10 shrink-0 rounded-full" />
+      <Skeleton className="size-8 shrink-0 rounded-full" />
+      <Skeleton className="h-4 w-10 shrink-0 rounded-full" />
+      <Skeleton className="order-first my-3.5 h-3 basis-full rounded-full @md/audio:order-none @md/audio:my-0 @md/audio:flex-1 @md/audio:basis-0" />
+      <Skeleton className="ml-auto h-4 w-10 shrink-0 rounded-full @md/audio:ml-0" />
+      <Skeleton className="h-6 w-10 shrink-0 rounded-full" />
+      <Skeleton className="size-8 shrink-0 rounded-full" />
+    </div>
   </div>
 );
 
@@ -139,4 +141,16 @@ export const ListSkeleton = ({ count = 5 }: { count?: number }) => (
       </Item>
     ))}
   </ItemGroup>
+);
+
+/** Un `TimeGrid` mientras carga: los días arriba y sus columnas, con el sitio de las horas a la izquierda. */
+export const TimeGridSkeleton = ({ columns = 7, label = "Cargando" }: { columns?: number; label?: string }) => (
+  <div role="status" aria-label={label} className="flex gap-2 pl-12">
+    {Array.from({ length: columns }, (_, i) => (
+      <div key={i} className="flex min-w-0 flex-1 flex-col gap-2">
+        <Skeleton className="mx-auto h-8 w-20 max-w-full" />
+        <Skeleton className="h-140 w-full" />
+      </div>
+    ))}
+  </div>
 );

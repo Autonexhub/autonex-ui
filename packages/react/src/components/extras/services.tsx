@@ -85,7 +85,7 @@ export function ServicePriceEditor({
           <TableRow>
             <TableHead>{l.servedIn}</TableHead>
             {columns.map((c) => (
-              <TableHead key={c.id} className="text-right">
+              <TableHead key={c.id} className="py-2 text-right whitespace-normal">
                 {c.name}
               </TableHead>
             ))}
@@ -203,7 +203,7 @@ export function ServicePriceIssues({ issues, currency, onConfirm, labels }: Serv
 
   return (
     <Alert variant="warning">
-      <Warning />
+      <Warning weight="fill" />
       <AlertTitle>{l.title(issues.length)}</AlertTitle>
       <AlertDescription>
         <p>{l.hint}</p>
@@ -262,7 +262,7 @@ export function ServiceReviewBadges({ issues, labels }: ServiceReviewBadgesProps
   if (issues.length === 0) return null
   return (
     <div className="mt-1 flex flex-wrap items-center gap-2">
-      {draft && <Badge variant="outline">{draft.label}</Badge>}
+      {draft && <Badge variant="secondary">{draft.label}</Badge>}
       {notices.length > 0 && (
         <BadgeWithDetail
           variant="warning"

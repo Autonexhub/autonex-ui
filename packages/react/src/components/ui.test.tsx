@@ -1,13 +1,23 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./ui/accordion"
 import { Alert, AlertAction, AlertTitle } from "./ui/alert"
+import { Badge } from "./ui/badge"
+import { BubbleContent } from "./ui/bubble"
+import { Breadcrumb } from "./ui/breadcrumb"
 import { Calendar } from "./ui/calendar"
+import { ChannelBadge } from "./molecules/channel-badge"
 import { DatePicker } from "./molecules/date-picker"
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "./ui/dialog"
-import { PaginationNext, PaginationPrevious } from "./ui/pagination"
+import { Command, CommandDescription, CommandGroup, CommandItem, CommandList } from "./ui/command"
+import { Item } from "./ui/item"
+import { Progress } from "./ui/progress"
+import { Pagination, PaginationNext, PaginationPrevious } from "./ui/pagination"
 import { Toaster, toast } from "./ui/sonner"
 import { Sheet, SheetContent, SheetTitle } from "./ui/sheet"
+import { Sidebar, SidebarProvider, SidebarRail, SidebarTrigger } from "./ui/sidebar"
 import { Spinner } from "./ui/spinner"
+import { Tabs, TabsList } from "./ui/tabs"
 
 afterEach(cleanup)
 
@@ -30,6 +40,56 @@ describe("textos de serie en español", () => {
     expect(screen.getByLabelText("Ir a la página anterior").textContent).toBe("Anterior")
     expect(screen.getByLabelText("Ir a la página siguiente").textContent).toBe("Siguiente")
     expect(screen.getByLabelText("Cargando")).toBeTruthy()
+  })
+
+  it("todos se cambian desde fuera, para los demás idiomas", () => {
+    render(
+      <>
+        <Dialog open>
+          <DialogContent aria-describedby={undefined} closeLabel="Tanca">
+            <DialogTitle>Títol</DialogTitle>
+            <DialogFooter showCloseButton closeLabel="Tanca" />
+          </DialogContent>
+        </Dialog>
+        <Breadcrumb aria-label="On ets" />
+        <Pagination aria-label="Paginació">
+          <PaginationPrevious aria-label="Ves a la pàgina anterior" text="Anterior (ca)" />
+          <PaginationNext aria-label="Ves a la pàgina següent" text="Següent" />
+        </Pagination>
+        <ChannelBadge channel="voice" labels={{ voice: "Telèfon" }} />
+        <ChannelBadge channel="voice" labels={{ voice: "Telèfon" }} showLabel={false} />
+        <ChannelBadge channel="web" labels={{ voice: "Telèfon" }} />
+      </>,
+    )
+    expect(screen.getAllByText("Tanca")).toHaveLength(2)
+    expect(screen.queryByText("Cerrar")).toBeNull()
+    for (const name of ["On ets", "Paginació", "Ves a la pàgina anterior", "Ves a la pàgina següent"]) expect(screen.getByLabelText(name)).toBeTruthy()
+    expect(screen.getByText("Següent")).toBeTruthy()
+    expect(screen.getByText("Telèfon")).toBeTruthy()
+    expect(screen.getByLabelText("Telèfon")).toBeTruthy()
+    expect(screen.getByText("Web")).toBeTruthy()
+  })
+
+  it("y los del menú, también en el móvil", () => {
+    const menu = (
+      <SidebarProvider>
+        <Sidebar mobileTitle="Menú de l'app" mobileDescription="Les seccions">
+          <SidebarRail label="Mostra o amaga el menú" />
+        </Sidebar>
+        <SidebarTrigger label="Obre el menú" />
+      </SidebarProvider>
+    )
+    window.innerWidth = 1280
+    render(menu)
+    expect(screen.getByRole("button", { name: "Obre el menú" }).textContent).toBe("Obre el menú")
+    expect(screen.getByTitle("Mostra o amaga el menú").getAttribute("aria-label")).toBe("Mostra o amaga el menú")
+    cleanup()
+    window.innerWidth = 390
+    render(menu)
+    fireEvent.click(screen.getByRole("button", { name: "Obre el menú" }))
+    expect(screen.getByRole("dialog", { name: "Menú de l'app" })).toBeTruthy()
+    expect(screen.getByText("Les seccions")).toBeTruthy()
+    window.innerWidth = 1280
   })
 
   it("calendario, con la semana de lunes a domingo", () => {
@@ -74,6 +134,62 @@ describe("esquinas del calendario", () => {
   })
 })
 
+describe("la variante que se ve está escrita en el HTML, como en los originales", () => {
+  it("avisos, pestañas y paneles", () => {
+    render(
+      <>
+        <Alert>uno</Alert>
+        <Alert variant="warning">dos</Alert>
+        <Tabs>
+          <TabsList />
+        </Tabs>
+        <Sheet open>
+          <SheetContent size="lg" aria-describedby={undefined}>
+            <SheetTitle>Título</SheetTitle>
+          </SheetContent>
+        </Sheet>
+      </>,
+    )
+    expect([...document.querySelectorAll<HTMLElement>("[data-slot=alert]")].map((a) => a.dataset.variant)).toEqual(["default", "warning"])
+    expect(document.querySelector<HTMLElement>("[data-slot=tabs-list]")!.dataset.variant).toBe("default")
+    expect(document.querySelector<HTMLElement>("[data-slot=sheet-content]")!.dataset.size).toBe("lg")
+  })
+})
+
+describe("Badge", () => {
+  it("`critical` es el rojo lleno: no se confunde con `destructive`, que es el suave", () => {
+    render(<Badge variant="critical">Crítico</Badge>)
+    const badge = screen.getByText("Crítico")
+    expect(badge.dataset.variant).toBe("critical")
+    expect(badge.className.split(" ")).toEqual(expect.arrayContaining(["bg-destructive", "text-destructive-foreground"]))
+  })
+})
+
+describe("Accordion", () => {
+  it("el bloque que se abre no fija su alto con el que medía cerrado: se quedaría en el relleno, con el texto cortado", () => {
+    render(
+      <Accordion type="single" defaultValue="a">
+        <AccordionItem value="a">
+          <AccordionTrigger>¿Cómo se paga?</AccordionTrigger>
+          <AccordionContent>En recepción</AccordionContent>
+        </AccordionItem>
+      </Accordion>,
+    );
+    expect(screen.getByText("En recepción").className).not.toContain("accordion-content-height");
+  });
+});
+
+describe("Item", () => {
+  it("se nota al pasar por encima también cuando es un botón, y su texto va a la izquierda", () => {
+    render(
+      <Item asChild>
+        <button type="button">Abrir</button>
+      </Item>,
+    )
+    expect(screen.getByRole("button").className.split(" ")).toEqual(expect.arrayContaining(["[a]:hover:bg-muted", "[button]:hover:bg-muted", "[button]:text-left"]))
+  })
+})
+
 describe("Alert", () => {
   it.each([
     ["sin icono", null, "has-data-[slot=alert-action]:grid-cols-[1fr_auto]", "col-start-2"],
@@ -94,6 +210,11 @@ describe("Alert", () => {
 })
 
 describe("Toaster", () => {
+  it("su zona tiene el nombre en español", () => {
+    render(<Toaster />)
+    expect(screen.getByRole("region", { name: /^Avisos/ })).toBeTruthy()
+  })
+
   it("es un `Alert` que flota: sus esquinas, entero de su color suave y sin borde", async () => {
     render(<Toaster />)
     act(() => void toast.success("Cambios guardados"))
@@ -118,7 +239,7 @@ describe("DatePicker", () => {
   it("de campo escribe la fecha en dd/mm/aaaa y se puede quitar", () => {
     const onChange = vi.fn()
     render(<DatePicker size="field" value="2026-11-01" onChange={onChange} clearable />)
-    expect(screen.getByRole("button", { name: /01\/11\/2026/ })).toBeTruthy()
+    expect(screen.getByRole("combobox", { name: "Elegir fecha" }).textContent).toBe("01/11/2026")
     fireEvent.click(screen.getByLabelText("Quitar fecha"))
     expect(onChange).toHaveBeenCalledWith(null)
   })
@@ -179,5 +300,37 @@ describe("panel sin velo", () => {
   it("no tapa la página", () => {
     panel()
     expect(document.querySelector("[data-slot=sheet-overlay]")).toBeNull()
+  })
+})
+
+describe("lo que añadimos a un original", () => {
+  it("`Progress` enseña la marca en su punto, y sin ella nada", () => {
+    const { container, rerender } = render(<Progress value={41} mark={52} />)
+    expect(container.querySelector<HTMLElement>('[data-slot="progress-mark"]')!.style.left).toBe("52%")
+    rerender(<Progress value={41} />)
+    expect(container.querySelector('[data-slot="progress-mark"]')).toBeNull()
+  })
+
+  it("`BubbleContent` marca la que está sonando", () => {
+    const { rerender } = render(<BubbleContent active>Hola</BubbleContent>)
+    expect(screen.getByText("Hola").className).toContain("border-ring")
+    rerender(<BubbleContent>Hola</BubbleContent>)
+    expect(screen.getByText("Hola").className).not.toMatch(/(^| )border-ring/)
+  })
+
+  it("`CommandDescription` va con su resultado, y al leerlo se oyen los dos", () => {
+    render(
+      <Command label="Buscar">
+        <CommandList>
+          <CommandGroup>
+            <CommandItem>
+              <span>Clara Soler</span>
+              <CommandDescription>Gimnasio Norte</CommandDescription>
+            </CommandItem>
+          </CommandGroup>
+        </CommandList>
+      </Command>,
+    )
+    expect(screen.getByRole("option", { name: "Clara Soler Gimnasio Norte" })).toBeTruthy()
   })
 })

@@ -19,11 +19,14 @@ import { MagnifyingGlassIcon, CheckIcon } from "@phosphor-icons/react"
 
 function Command({
   className,
+  // Autonex: su buscador se llama así para un lector de pantalla; en el original no tiene nombre
+  label = "Buscar",
   ...props
 }: React.ComponentProps<typeof CommandPrimitive>) {
   return (
     <CommandPrimitive
       data-slot="command"
+      label={label}
       className={cn(
         "flex size-full flex-col overflow-hidden rounded-4xl bg-popover p-1 text-popover-foreground",
         className
@@ -182,6 +185,23 @@ function CommandShortcut({
   )
 }
 
+// Autonex: añadido `CommandDescription`: en gris, al lado de un resultado, de quién es o dónde está
+function CommandDescription({
+  className,
+  ...props
+}: React.ComponentProps<"span">) {
+  return (
+    <span
+      data-slot="command-description"
+      className={cn(
+        "max-w-1/2 shrink-0 truncate font-normal text-muted-foreground group-data-selected/command-item:text-foreground",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
 export {
   Command,
   CommandDialog,
@@ -190,6 +210,7 @@ export {
   CommandEmpty,
   CommandGroup,
   CommandItem,
+  CommandDescription,
   CommandShortcut,
   CommandSeparator,
 }

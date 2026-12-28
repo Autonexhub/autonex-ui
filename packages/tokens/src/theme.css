@@ -82,6 +82,9 @@
   --shadow-lg: 0 0 0 1px var(--shadow-line), 0 4px 12px -2px rgb(0 0 0 / 0.08);
   --shadow-xl: 0 4px 12px -2px rgb(0 0 0 / 0.08);
   --shadow-elev: 0 1px 2px rgba(34, 34, 34, 0.04), 0 2px 8px rgba(34, 34, 34, 0.04);
+
+  /* Lo que entra encima de la página: arranca rápido y frena. */
+  --ease-enter: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 /* Texto escrito por alguien (`prose`): colores del tema en lugar de los grises azulados del plugin, en claro y oscuro. */
@@ -127,6 +130,32 @@
   body {
     /* Sin `antialiased`, un Mac engorda la letra y un 500 parece negrita. La web de shadcn/ui también lo lleva. */
     @apply bg-background text-foreground antialiased;
+  }
+  /* La barra de desplazamiento, fina y sin carril. Donde el sistema las enseña siempre, un Mac pinta un carril gris y ancho en
+     cada zona que se desplaza. */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--border);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--muted-foreground);
+  }
+  /* Firefox no tiene lo de arriba, y Chrome dejaría de hacerle caso si viera también estas propiedades. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
   }
   /* Quien pide menos movimiento en su sistema no ve animaciones: ni las de shadcn ni las nuestras. */
   @media (prefers-reduced-motion: reduce) {

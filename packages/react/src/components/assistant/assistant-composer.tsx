@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { ArrowUpIcon, MicrophoneIcon } from "@phosphor-icons/react";
 import {
   InputGroup,
@@ -7,6 +7,7 @@ import {
   InputGroupText,
   InputGroupTextarea,
 } from "../ui/input-group";
+import { useAutoHeight } from "../../lib/use-auto-height";
 import { cn } from "../../lib/utils";
 import {
   AssistantVoiceBar,
@@ -138,13 +139,7 @@ export const AssistantComposer = forwardRef<AssistantComposerHandle, AssistantCo
     modeRef.current = mode;
     useEffect(() => () => { if (modeRef.current !== "idle") voice?.cancel(); }, [voice]);
 
-    // `field-sizing: content`, el de shadcn, no llega a todos los navegadores: el alto se pone a mano, con tope en el CSS.
-    useLayoutEffect(() => {
-      const el = textareaRef.current;
-      if (!el) return;
-      el.style.height = "auto";
-      el.style.height = `${el.scrollHeight}px`;
-    }, [value]);
+    useAutoHeight(textareaRef, value);
 
     const canSend = value.trim().length > 0 && !disabled;
 

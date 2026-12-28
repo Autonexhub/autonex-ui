@@ -1,5 +1,102 @@
 # @autonexhub/react
 
+## 12.1.0
+
+### Minor Changes
+
+#### Componentes nuevos
+
+- `FileUpload`: subir archivos, arrastrándolos o eligiéndolos. Una zona, una fila para un formulario (`size="sm"`) o encima de una página entera (`children`). Mira el tipo y lo que pesa, y enseña cómo va cada archivo.
+- `DateRangePicker`: de qué día a qué día, con días futuros y atajos (hoy, mañana, resto de la semana, próxima semana, próximo mes). Para filtrar lo que ya ha pasado sigue `DateRangeFilter`.
+- `Page`: el título, las acciones y los márgenes de una página, y una línea con las pestañas (`tabs`) y los filtros sueltos a su derecha (`filters`). Con `fill`, ocupa el alto de la ventana.
+- `EmptyState`, `LoadError` y `ChartCard`: `Empty`, `Alert` y `Card` ya montados para cuando no hay nada, cuando algo no ha cargado y para una gráfica.
+- `SearchField`: `Combobox` ya montado para un formulario.
+- `EmailFrame`: un correo entero dentro de la app, sobre blanco también en oscuro. Lo que traiga no se ejecuta, sus enlaces se abren en otra pestaña y, si es más ancho que su sitio, se reduce hasta caber. Mide lo que mida el correo, o `height`.
+- `ConditionGroups`: quién entra solo en una lista o en una campaña, con las condiciones de `FilterBar`: hay que cumplir cada bloque, y dentro de un bloque basta con una. `describeConditions` las escribe en una frase.
+- `ListPagination`: el pie de una lista que llega por páginas («101–125 de 1.240»).
+- `PeriodNav`: pasar de una semana o de un mes a otro, y volver a hoy.
+- `TimeGridSkeleton`: `TimeGrid` mientras carga.
+- `MonthGrid`: un mes entero, junto a la semana de `TimeGrid`, con lo que hay cada día. En un sitio estrecho, un punto en los días que tienen algo. Con el tabulador se entra una vez y dentro se va con las flechas.
+- `ReplyComposer`: la caja para responder a un cliente o dejar una nota al equipo. La nota va en ámbar y dice que solo la ve el equipo. En una llamada, solo nota (`mode="note"` sin `onModeChange`); si ahora no se puede responder, enseña por qué (`blocked`).
+- `StageTrack`: por qué etapa va un proceso, como una candidatura o un negocio: las hechas, la actual con su nombre y las que faltan, unidas por una línea y con el día en que se entró en cada una. Si se cierra antes de acabar, dice cómo y cuándo (`closed`).
+- `SortableList` y `SortableRow`: una lista que se ordena arrastrando, la que `ColumnManager` ya usaba por dentro. Y `SortableGroups`, `SortableGroup`, `SortableItem` y `SortableHandle`, para llevar una tarjeta de una columna de `Kanban` a otra o una fila de un grupo a otro. Con el ratón se coge de cualquier parte; con el dedo, del asa o manteniendo pulsada la tarjeta; con el teclado, espacio la coge, las flechas la llevan y espacio la suelta. Al soltarla, `onMove` dice en qué grupo queda y delante de cuál.
+- `RecordColumns`: las tres columnas de una ficha, con los márgenes de la página. Cada una se desplaza por su lado, su ancho se cambia arrastrando la línea que las separa y se recuerda con `storageKey`. Si no caben las tres, la tercera baja debajo de la primera; en el móvil van una debajo de otra (`centerFirst`, para que lo del centro vaya antes). Nada se vuelve a montar al cambiar de sitio.
+- `DataList` y `DataRow`: los datos de algo, uno por línea, con su nombre en gris y el valor a la derecha. Un valor largo baja y se lee entero, y sin valor sale una raya. Para un panel, una ficha o una factura.
+- `RowNav`: las flechas y «3 de 13», para pasar de una fila a la de al lado sin volver a la lista. También con las teclas J y K, menos mientras se escribe o si hay una ventana encima.
+- `CopyButton`: copia un dato y dice «Copiado» en el mismo sitio, o que no se ha podido. Solo el icono con su globo, dentro de un campo (`size="icon-xs"`) o con el texto a la vista. Rambo ya copia con él.
+- `AudioPlayer`: el audio de una llamada, con su onda. Retrocede 5 segundos, avanza 10, cambia de velocidad (empieza a 1,2x) y se descarga. Con `playFrom` se le lleva a un segundo y con `onTime` se sabe por dónde va, para que la transcripción lo siga. Donde no cabe en una línea, la onda va encima. Usa wavesurfer.js, que se baja con el primer audio.
+- `MomentButton`: el botón que lleva a un momento de la llamada («0:41»), el que ya usaban `TranscriptEvidence` y los hallazgos por dentro.
+- `ChartEmpty`: una gráfica sin datos, con el alto que tendría y, si hace falta, qué hacer para verla.
+- `CommandDescription`: en el buscador, un texto en gris al lado de cada resultado, como de quién es.
+- `CodeEditor`: escribir código dentro de un `CodeBlock`, con números de línea y los colores de su lenguaje (`cpp`, `java`, `javascript`, `php`, `python` y `typescript`). Se ve igual que `CodeBlockContent`, y sin `onChange` solo se lee. Usa CodeMirror, que se baja con el primer editor. Con `extensions`, la app le añade lo suyo, como escribir entre varios.
+- `useUnsavedChanges`: al cerrar una ventana o un panel con algo escrito, pregunta «¿Salir sin guardar?».
+- `AutonexLogo`: el logotipo entero, isotipo y nombre, junto a `AutonexIsotipo`. Toma el color del texto, y su dibujo llega hasta los bordes.
+- `BadgeWithDetail`: una etiqueta con su motivo en gris, debajo o al lado. Ya la usaban los estados de Cobros y de las integraciones por dentro.
+- `formatFileSize`: lo que ocupa un archivo («1,2 MB»).
+- `formatTime`, `formatShortDate`, `formatDateTime`, `formatWeekdayDate`, `formatDayHeading`, `formatWeek`, `formatMonth`, `formatWeekday` y `weekdayNames`: la hora, el día, la semana y el mes en el idioma de `setLocale`.
+
+#### Opciones nuevas
+
+- `AppSidebar`: la segunda barra se fija y se suelta. Fijada, la página le hace sitio, como hasta ahora. Suelta, sale encima al pasar por una sección, con el ratón o con el teclado, y se va al salir. Cada sección trae sus páginas en `pages` y su nombre completo en `title`; `title` y `children` de la barra siguen valiendo para la abierta. Entre las dos barras hay una línea, y en escritorio ya no sale el botón junto a la miga.
+- `AppSidebar`: con `loading`, siluetas en las dos barras hasta que se sabe qué secciones tiene quien entra.
+- `AppShell`: con `path`, la dirección de la pantalla, una ficha o un editor sube sobre su página al entrar y se va al volver. Al cambiar de pantalla se vuelve arriba. `pageHref`, la dirección de la página del menú, se pasa siempre: con ella sabe qué pantallas están dentro.
+- `AppShell`: `impersonating` admite de quién es el panel que se está viendo (`name`) y cómo salir (`onExit`), y lo dice en una barra arriba. Con `true` sigue haciéndole sitio y nada más.
+- `FilterBar`: con `conditionFields` sale «Añadir filtro», para filtrar por cualquier dato con una condición («Ciudad: contiene Madrid»). Van en `conditions`, dejan su píldora con las demás y se cambian pulsándola. `applyLocalFilters` también las aplica: las fechas, por días, y los números, como números.
+- `DateRangeFilter`: `align`, como en `FilterPopover`, para que se abra hacia dentro cuando está a la derecha. `ColumnManager` ya se abre así, y en el móvil ningún menú de un filtro se pega al borde de la ventana.
+- `TranscriptEvidence`: con `duration`, la transcripción dice dónde empieza la llamada y dónde acaba, con su icono y lo que duró.
+- `formatDayHeading`: con `inline`, el día va en mitad de una frase («hoy», «martes»).
+- `Avatar` y `OrganizationAvatar`: tamaños `xl` (64 px) y `2xl` (96 px), con las iniciales a su escala.
+- `Badge`: variante `critical`, el rojo lleno, por encima de `destructive`.
+- `Bubble`: variante `note`, en ámbar, para una nota del equipo que el cliente no ve. `BubbleContent` lleva `active`, el borde de la que se está oyendo en el audio.
+- `PropSelect`: `disabled` en cada opción. Se apaga y su motivo (`hint`) se lee entero. En el menú, un nombre largo se lee en dos líneas.
+- `ServiceIcon`: el icono de Google (`google`), para entrar con su cuenta.
+- `Item`: también se nota al pasar por encima cuando es un botón.
+- `Progress`: `mark`, una raya donde se debería estar, como lo que tocaría llevar hoy.
+- `KanbanCard`: con `onClick`, se llega a ella con el teclado y se abre con Intro o con espacio.
+- `MeetingRecordingCard`: `size="sm"`, para la columna de una ficha, y `headingLevel`, el nivel de su título en la página.
+- `TimeGrid`: `isCancelled` pone una clase en gris, con la hora tachada y sin poder arrastrarla. `renderItem` recibe la hora ya escrita (`time`), que se queda en la de empezar cuando no cabe entera. A un bloque también se llega con el teclado: se lee entero, y con Intro se abre.
+- `TimeGrid`: `kind` en cada franja de `areasOf`. Con `available`, lo que se puede reservar queda en blanco y el resto en gris, como en cualquier calendario; con `blocked`, en gris.
+- `DatePicker`: `disabled`, `aria-label`, `aria-invalid` y `aria-describedby`. Si hoy no se puede elegir, se abre por el primer día que sí.
+- `RecurringCostDialog` y `MilestonesDialog` son ahora un panel, para ver la previsión mientras se rellenan. Preguntan antes de salir con algo escrito y, si no se puede guardar, siguen abiertos y lo dicen.
+- `stickyRow` y `stickyCell`: la primera columna quieta en una tabla ancha, como ya hacían las de Finanzas.
+- Los textos del RAP (`GateRow`, `RapVerdictBadge`, `SeverityBadge`, `FindingCard`, `DimensionBars`, `TranscriptEvidence` y `ToolCallTimeline`) y las frases de lo que hace el agente o Rambo salen en catalán y en inglés, según `setLocale`. Sus props siguen mandando. `toolStepText` da la frase de una herramienta («Ha consultado disponibilidad»), y `assistantStepText`, la de un paso de Rambo.
+- `Alert`, `TabsList` y `SheetContent` escriben su variante o su tamaño en el HTML (`data-variant`, `data-size`).
+
+#### Arreglos
+
+- `Accordion`: el bloque que se abre ya no se queda en 16 px con el texto cortado. Era del original con la última versión de Radix.
+- `Accordion`: con el teclado se ve en qué pregunta estás, con el anillo de un botón.
+- Lo que se abre desde un botón (`Popover`, `Select`, `Combobox`, `PropSelect`, `DatePicker` y los filtros) se llama como ese botón para un lector de pantalla. Las opciones en tarjetas, como el texto de su tarjeta. También tienen nombre el buscador de `Command`, la flecha y las aspas de `Combobox`, y `ViewToggle`.
+- `DatePicker` y `DateRangePicker`: un lector de pantalla lee qué fecha es y cuál lleva puesta, como en un `Select`. Quitar la fecha es un botón aparte, al que se llega con el tabulador. Su papel es ahora `combobox`: una prueba que lo busque como `button` tiene que cambiar.
+- `PropSelect` y `DatePicker` sin caja: dentro de algo que se ajusta a su contenido, como `ItemActions`, el texto ya no pierde las últimas letras. Lo que no cabe acaba en puntos suspensivos.
+- `Select`: un valor largo acaba en puntos suspensivos, en vez de cortarse a media palabra. `PropSelect` en un formulario abre una lista tan ancha como su campo.
+- `Combobox` de varios valores: el texto de ejemplo va en el gris de los demás campos.
+- `ServicePriceEditor` y `ServicePriceMatrix`: el nombre largo de una tarifa va en varias líneas, y la tabla no se ensancha por él.
+- `ContactRecordSkeleton`: va en las columnas de `RecordColumns`, con sus márgenes y, con `storageKey`, con el ancho que se les haya dado. Quien le ponía los márgenes por fuera tiene que quitarlos. Sus medidas son las de una ficha cargada.
+- `AudioPlayerSkeleton`: en un sitio estrecho, la onda va encima, como en `AudioPlayer`.
+- `ProfileSkeleton`: donde hay una casilla, dibuja una casilla.
+- `AppShell`: lo que una página pone por encima de lo suyo, como las casillas de una tabla o una columna fija, ya no tapa la segunda barra suelta.
+- `SidebarNavItem`: con chincheta, el nombre tiene más sitio. «Base de conocimientos» se lee entero.
+- Lo que se desplaza ya no se corta a secas: llega a una línea debajo del título de una `KanbanColumn` y del buscador de `AssistantChatsPanel`, y se desvanece también arriba en `AssistantSidePanel`, `TranscriptEvidence` y `QuotaCard`.
+- `KanbanColumn`: con más tarjetas de las que caben, se desplazan en vez de aplastarse.
+- `CushionEditor`: si no se puede guardar, sigue abierto con lo escrito y lo dice.
+- `ReceivablesPanel`: si la tabla no cabe, se corta el nombre del cliente y no el último botón. `ScenarioCards` ya no parte «Caja mínima» en dos líneas.
+- Gráficas con objetivo: su nombre ya no pisa lo que se lee al final de una línea, ni su raya cruza el texto.
+- La serie apagada en la leyenda de una gráfica sale tachada, en vez de casi transparente: ahora se lee.
+- `CashPeriodDetail`: su tabla ya no se desplaza 8 px hacia el lado. Al pasar por la cabecera de una columna, el fondo de su botón se ve entero, también en `FixedCosts`.
+- El icono de los avisos de reservas, servicios y costes fijos va relleno, y los tres puntos de un archivo, en negrita, como en el resto.
+- `WorkspaceSwitcher`: mientras carga, su silueta se ve sobre el gris de la barra.
+- `FreshnessLine`: sin margen propio.
+- Ordenar columnas o marcadores: Escape deja la fila donde estaba y ya no cierra la ventana, y una fila más alta que otra no se deforma al moverla.
+
+#### Textos que ya se pueden cambiar
+
+- `clearLabel` y `triggerLabel` en `ComboboxInput`, `removeLabel` en `ComboboxChip`, `label` en `Command` y en `ViewToggle`, `closeLabel` en `DialogContent` y `DialogFooter`, `label` en `SidebarTrigger` y `SidebarRail`, `mobileTitle` y `mobileDescription` en `Sidebar`, y `labels` en `ChannelBadge`.
+- `sortLabels` en `ColumnManager` y `SidebarBookmarksItem`: lo que se oye al mover una fila con el teclado.
+- La zona de `Toaster` se llama «Avisos» para quien no ve la pantalla. Se cambia con `containerAriaLabel`.
+- `startLabel` y `endLabel` en `TranscriptEvidence`: «Inicio de la llamada» y «Fin de la llamada».
+- Textos nuevos en `labels`: `conditions` en `FilterBar` (los mismos de `ConditionGroups`, de serie en `DEFAULT_CONDITION_LABELS`); `copyFailed` en Rambo; `cancelled` en `TimeGrid`; `viewing` y `exitViewing` en `AppShell`; `saveError` en `CushionEditor`; `saveError`, `unsaved` y los tres apartados (`what`, `howMuch` y `when`) en `RecurringCostDialog`; `unsaved` en `MilestonesDialog`; `pin` en `AppSidebar`, donde `collapse` es ahora «Dejar de fijar la lista»; `breadcrumb` en `AppShell`; `close` en `SidebarBookmarksItem`, `ImageViewerModal`, `ImageCropModal`, `EditableNameTable`, `RecurringCostDialog` y `MilestonesDialog`; `close`, `expand`, `collapse` y `resize` en `AssistantChatsPanel`; y `closeLabel` en el `create` de `PropSelect`.
+
 ## 12.0.1
 
 ### Patch Changes

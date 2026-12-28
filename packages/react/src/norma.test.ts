@@ -22,7 +22,8 @@ const find = (files: typeof all, breaks: (line: string) => boolean): string[] =>
 
 describe("textos", () => {
   it("sin punto medio: coma dentro de una frase, espacio entre datos sueltos u otra línea", () => {
-    expect(find(all, (l) => l.includes("\u00b7"))).toEqual([])
+    // En catalán «l·l» es una letra: «cancel·lar».
+    expect(find(all, (l) => /(?<!l)\u00b7|\u00b7(?!l)/.test(l))).toEqual([])
   })
   it("sin mayúsculas sostenidas", () => {
     expect(find(own, (l) => /(?<!first-letter:)\buppercase\b/.test(l))).toEqual([])
@@ -57,15 +58,17 @@ describe("esquinas", () => {
     "priority.tsx": "rounded-[5px] rounded-lg", // la casilla de `Checkbox`, y el botón a 2 px de ella
     "skeletons.tsx": "rounded-[5px]", // la casilla de `Checkbox`
     "responsive-list.tsx": "rounded-[5px]", // la casilla de `Checkbox`
+    "profile-skeleton.tsx": "rounded-[5px]", // la casilla de `Checkbox`
     "prose.ts": "rounded-md rounded-xl", // código dentro de un texto
     "service-icon.tsx": "rounded-md rounded-xl", // el icono de un servicio, como la imagen de `Item`, y el de dentro de un botón
     "integrations.tsx": "rounded-xl", // el hueco de ese icono mientras carga
-    "meeting-recording.tsx": "rounded-sm rounded-xl", // la palabra buscada, dentro de una frase, y el hueco del icono
+    "meeting-recording.tsx": "rounded-sm rounded-md rounded-xl", // la palabra buscada, dentro de una frase, y el hueco del icono
     "time-grid.tsx": "rounded-md rounded-xl", // la hora, y las citas: la más corta mide 22 px de alto
     "tooltip.ts": "rounded-[2px]", // la muestra de color, como en `ChartTooltip`
     "theme.ts": "rounded-xl", // el globo de una gráfica, como `Tooltip`
     "ImageCropModal.stories.tsx": "rounded-lg", // una imagen pequeña
     "tokens.tsx": "rounded-lg rounded-md", // la propia escala
+    "code-editor.tsx": "rounded-[inherit]", // la del `CodeBlock` en el que va
     "Espacio.mdx": "rounded-md rounded-lg rounded-xl",
   }
   const corner = /(?<![\w-])rounded(?:-(?!(?:[trbl]{1,2}-)?(?:2xl|3xl|4xl|full|none)\b)[\w[\]().%-]+|(?![\w-]))/g
@@ -102,7 +105,7 @@ describe.each(["claro", "oscuro"])("contraste del tema %s", (theme) => {
   const toLinear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
   const fromLinear = (v: number) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055)
 
-  /** Un color del tema, de 0 a 1: «#B3392E», «rgba(179, 57, 46, 0.22)» o un gris, «oklch(0.205 0 0)». */
+  /** Un color del tema, de 0 a 1: «#B3392E», «rgba(179, 57, 46, 0.21)» o un gris, «oklch(0.205 0 0)». */
   const color = (name: string): { rgb: number[]; alpha: number } => {
     const value = new RegExp(`--${name}: ([^;]+);`).exec(rules)?.[1] ?? "no está"
     const hex = /^#(..)(..)(..)$/.exec(value)
@@ -128,6 +131,14 @@ describe.each(["claro", "oscuro"])("contraste del tema %s", (theme) => {
   // Una etiqueta también sale en la fila elegida, que es gris.
   const surfaces = ["background", "card", "muted"]
   const tint = theme === "claro" ? 10 : 20
+  const contrast = (text: string, background: string, on = surfaces) => {
+    return Math.min(
+      ...on.map((surface) => {
+        const [hi, lo] = [luminance(color(text).rgb), luminance(painted(background, surface))].sort((x, y) => y - x)
+        return (hi + 0.05) / (lo + 0.05)
+      }),
+    )
+  }
   it.each(
     [
       ["foreground", ...surfaces, "brand-soft", "warning-soft"],
@@ -137,14 +148,14 @@ describe.each(["claro", "oscuro"])("contraste del tema %s", (theme) => {
       ["brand-text", ...surfaces, "brand-soft", `brand/${tint}`],
       ["warning-text", ...surfaces, "warning-soft"],
       ["ai", ...surfaces, "ai-soft"],
+      ["destructive-foreground", "destructive"],
     ].flatMap(([text, ...backgrounds]) => backgrounds.map((background) => [text, background])),
   )("%s sobre %s se lee (4,5 o más)", (text, background) => {
-    const worst = Math.min(
-      ...surfaces.map((surface) => {
-        const [hi, lo] = [luminance(color(text).rgb), luminance(painted(background, surface))].sort((x, y) => y - x)
-        return (hi + 0.05) / (lo + 0.05)
-      }),
-    )
-    expect(Math.round(worst * 10) / 10).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(text, background)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  // La caja de una nota va en la página, en una tarjeta o en un panel, nunca en una fila elegida.
+  it("lo gris de la caja de una nota se lee (4,5 o más)", () => {
+    expect(contrast("muted-foreground", "warning-soft", ["background", "card"])).toBeGreaterThanOrEqual(4.5)
   })
 })

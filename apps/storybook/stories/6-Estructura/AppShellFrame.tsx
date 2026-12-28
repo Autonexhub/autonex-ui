@@ -1,4 +1,4 @@
-import { useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { Fragment, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import {
   AddressBookIcon,
   ArrowLeftIcon,
@@ -53,8 +53,10 @@ import {
   AppShell,
   AppSidebar,
   Button,
+  Page,
   PropSelect,
   QuotaCard,
+  ResponsiveList,
   SidebarBookmarksItem,
   SidebarGroup,
   SidebarGroupLabel,
@@ -74,10 +76,11 @@ import {
   type UserMenuTheme,
   type WorkspaceOrganization,
 } from '@autonexhub/react';
+import { ClientRecord, ContactRecord, DealRecord } from './RecordPage';
 
 const noop = () => {};
 
-interface Page {
+interface MenuPage {
   label: string;
   /** Con grupos, el icono va en el grupo y las páginas no llevan. */
   icon?: SidebarIcon;
@@ -90,10 +93,10 @@ interface Section {
   icon: SidebarIcon;
   badge?: string;
   /** Con menos de tres páginas no hay segunda barra. */
-  groups: Array<{ label?: string; icon?: SidebarIcon; pages: Page[] }>;
+  groups: Array<{ label?: string; icon?: SidebarIcon; pages: MenuPage[] }>;
 }
 
-const pages = (...labels: string[]): Page[] => labels.map((label) => ({ label }));
+const pages = (...labels: string[]): MenuPage[] => labels.map((label) => ({ label }));
 const RamboIcon: SidebarIcon = () => <BirdIcon className="text-ai" />;
 
 export type SectionId =
@@ -273,6 +276,8 @@ const hasPages = (id: SectionId) => pagesOf(id).length > 2;
 
 const COMMON: SectionId[] = ['rambo', 'conversations', 'incidents', 'clients', 'agents'];
 const SOLUTIONS: SectionId[] = ['technicians', 'campaigns'];
+/** Los espacios de trabajo del equipo: se entra desde el selector de organización. */
+const SPACES: SectionId[] = ['admin', 'finance', 'devops'];
 
 export const ORGANIZATIONS: WorkspaceOrganization[] = [
   { id: '1', name: 'Gimnasio Norte' },
@@ -288,7 +293,7 @@ export function DemoOrganization({ onSpace = noop }: { onSpace?: (id: SectionId)
       organizations={ORGANIZATIONS}
       current={current}
       onSelect={setCurrent}
-      actions={(['admin', 'finance', 'devops'] as const).map((id) => {
+      actions={SPACES.map((id) => {
         const { label, icon: Icon } = SECTIONS[id];
         return { label, icon: <Icon />, onSelect: () => onSpace(id) };
       })}
@@ -387,7 +392,7 @@ function DemoPages({
     );
   const toggle = (label: string) => setBookmarks((all) => (all.includes(label) ? all.filter((b) => b !== label) : [...all, label]));
   const settings = section === 'settings';
-  const found = (p: Page) => p.label.toLowerCase().includes(search.trim().toLowerCase());
+  const found = (p: MenuPage) => p.label.toLowerCase().includes(search.trim().toLowerCase());
 
   return (
     <>
@@ -462,60 +467,121 @@ const HeaderAction = ({ label, children }: { label: string; children: ReactNode 
   </Tooltip>
 );
 
+interface RecordList {
+  /** Lo que se cuenta de cada una, a la derecha. */
+  column: string;
+  rows: Array<{ name: string; detail: string; value: string }>;
+  record: (name: string) => ReactNode;
+}
+
+/** Las páginas con fichas: su lista y la ficha de cada una. */
+const RECORDS: Record<string, RecordList> = {
+  Contactos: {
+    column: 'Última conversación',
+    rows: [
+      { name: 'Lucía Ferrer', detail: '600 00 01 12', value: 'Hoy' },
+      { name: 'Marc Vidal', detail: '600 00 02 34', value: 'Ayer' },
+      { name: 'Nuria Costa', detail: '600 00 03 56', value: 'El lunes' },
+    ],
+    record: (name) => <ContactRecord name={name} />,
+  },
+  Negocios: {
+    column: 'Etapa',
+    rows: [
+      { name: 'Bono anual', detail: 'Lucía Ferrer', value: 'Propuesta' },
+      { name: 'Clases para empresa', detail: 'Marc Vidal', value: 'Visita' },
+    ],
+    record: (name) => <DealRecord name={name} />,
+  },
+  Organizaciones: {
+    column: 'Plan',
+    rows: [
+      { name: 'Gimnasio Norte', detail: 'Cliente desde marzo de 2025', value: 'Pack Pro' },
+      { name: 'Piscinas Levante', detail: 'Cliente desde junio de 2025', value: 'Pack Básico' },
+    ],
+    record: (name) => <ClientRecord name={name} />,
+  },
+};
+
 export interface AppShellFrameProps {
   /** Lo que se ve en la página con la que se entra. */
   children?: ReactNode;
   /** La página abierta: de ella salen la sección, lo marcado en las barras y la miga. */
   page?: string;
-  /** El nombre de una ficha: el último tramo de la miga. */
+  /** La ficha con la que se entra. Se vuelve a su lista con la miga, y de la lista se entra en otra. */
   entity?: string;
-  /** La segunda barra está abierta. */
+  /** La segunda barra está fijada. */
   open?: boolean;
   /** Con varios agentes, el de ahora se cambia en la miga. */
   agents?: boolean;
+  /** Todavía no se sabe qué secciones tiene. */
+  loading?: boolean;
+  /** Se entra viendo el panel de otra organización. */
+  viewing?: string;
   assistantOpen?: boolean;
   assistantPanel?: (close: () => void) => ReactNode;
 }
 
-/** `AppShell` montado como en la app, con datos de ejemplo: se puede navegar, plegar y abrir Rambo. */
+/** `AppShell` montado como en la app, con datos de ejemplo: se puede navegar, soltar la segunda barra y abrir Rambo. */
 export function AppShellFrame({
   children,
   page: initialPage = 'Conversaciones',
   entity,
   open: initialOpen = true,
   agents = false,
+  loading = false,
+  viewing,
   assistantOpen = false,
   assistantPanel,
 }: AppShellFrameProps) {
+  const [viewed, setViewed] = useState(viewing);
   const [page, setPage] = useState(initialPage);
+  const [record, setRecord] = useState(entity);
   const [back, setBack] = useState('Conversaciones');
   const [open, setOpen] = useState(initialOpen);
   const [bookmarks, setBookmarks] = useState(['Contactos', 'Casos pendientes', 'Base de conocimientos']);
   const [rambo, setRambo] = useState(assistantOpen);
+  const [chosen, setChosen] = useState(new Set<string>());
   const section = sectionOf(page) ?? 'conversations';
   const { label } = SECTIONS[section];
   const first = page === initialPage;
+  const list = RECORDS[page];
 
   const goTo = (next: string) => {
     if (sectionOf(next) === 'settings' && section !== 'settings') setBack(page);
     setPage(next);
+    setRecord(undefined);
   };
+  // Entrar en una sección fija su lista, si tiene. Con Rambo abierto no: no cabrían los dos.
   const enter = (id: SectionId) => {
-    goTo(pagesOf(id)[0].label);
-    setOpen(!rambo);
+    if (id !== section) goTo(pagesOf(id)[0].label);
+    if (hasPages(id) && !rambo) setOpen(true);
   };
   const entry = (id: SectionId): AppSidebarSection => ({
     id,
     label: SECTIONS[id].short ?? SECTIONS[id].label,
+    title: SECTIONS[id].label,
     icon: SECTIONS[id].icon,
     badge: SECTIONS[id].badge,
     active: id === section,
-    onSelect: () => (id === section ? setOpen(true) : enter(id)),
+    onSelect: () => enter(id),
+    pages: hasPages(id) && (
+      <DemoPages
+        section={id}
+        active={page}
+        onPick={goTo}
+        back={section === 'settings' ? back : page}
+        bookmarks={bookmarks}
+        setBookmarks={setBookmarks}
+      />
+    ),
   });
-  // Rambo hace sitio plegando la segunda barra, y al cerrarse la devuelve.
+  // Rambo hace sitio soltando la segunda barra, y al cerrarse la deja como estaba.
+  const pinnedBefore = useRef(open);
   const toggleRambo = (next: boolean) => {
     setRambo(next);
-    setOpen(!next);
+    if (next) pinnedBefore.current = open;
+    setOpen(!next && (open || pinnedBefore.current));
   };
 
   return (
@@ -523,10 +589,22 @@ export function AppShellFrame({
       <AppShell
         open={open}
         onOpenChange={setOpen}
-        sectionLabel={agents && section === 'agents' ? <DemoAgent /> : label}
-        pageLabel={page}
-        pageHref="#"
-        entityLabel={first ? entity : undefined}
+        path={record ? `/${page}/${record}` : `/${page}`}
+        impersonating={viewed ? { name: viewed, onExit: () => setViewed(undefined) } : false}
+        sectionLabel={loading ? undefined : agents && section === 'agents' ? <DemoAgent /> : label}
+        pageLabel={loading ? undefined : page}
+        pageHref={`/${page}`}
+        entityLabel={record}
+        renderLink={({ onClick, ...props }) => (
+          <a
+            {...props}
+            onClick={(e) => {
+              e.preventDefault();
+              onClick?.(e);
+              setRecord(undefined);
+            }}
+          />
+        )}
         actions={
           <>
             <HeaderAction label="Buscar">
@@ -546,35 +624,46 @@ export function AppShellFrame({
         onAssistantClick={() => (assistantPanel ? toggleRambo(true) : enter('rambo'))}
         sidebar={
           <AppSidebar
-            sections={[COMMON.map(entry), SOLUTIONS.map(entry)]}
+            loading={loading}
+            sections={[COMMON, SOLUTIONS, SPACES.filter((id) => id === section)].map((group) => group.map(entry))}
             footerSections={[entry('settings')]}
             account={<DemoUser />}
-            workspace={<DemoOrganization onSpace={enter} />}
-            title={label}
-            scrollKey={section}
-            footer={section !== 'settings' && <QuotaCard view={QUOTA} today={TODAY} />}
-          >
-            {hasPages(section) && (
-              <DemoPages
-                key={section}
-                section={section}
-                active={page}
-                onPick={goTo}
-                back={back}
-                bookmarks={bookmarks}
-                setBookmarks={setBookmarks}
-              />
-            )}
-          </AppSidebar>
+            workspace={!loading && <DemoOrganization onSpace={enter} />}
+            footer={!loading && section !== 'settings' && <QuotaCard view={QUOTA} today={TODAY} />}
+          />
         }
       >
         {first && children ? (
           children
+        ) : record && list ? (
+          <Fragment key={record}>{list.record(record)}</Fragment>
         ) : (
-          <div className="flex flex-col gap-1 px-4 py-6 md:px-10">
-            <h1 className="text-2xl font-semibold tracking-tight">{(first && entity) || page}</h1>
-            <p className="text-sm text-muted-foreground">Aquí va la página.</p>
-          </div>
+          <Page key={page} title={page} description={list ? 'Pulsa en una fila para entrar en su ficha.' : 'Aquí va la página.'}>
+            {list && (
+              <ResponsiveList
+                ariaLabel={page}
+                items={list.rows}
+                columns={[
+                  {
+                    key: 'name',
+                    header: 'Nombre',
+                    cell: (row) => (
+                      <>
+                        <p className="font-medium">{row.name}</p>
+                        <p className="text-muted-foreground tabular-nums">{row.detail}</p>
+                      </>
+                    ),
+                  },
+                  { key: 'value', header: list.column, align: 'right', cell: (row) => <span className="text-muted-foreground">{row.value}</span> },
+                ]}
+                getKey={(row) => row.name}
+                getRowLabel={(row) => row.name}
+                selection={{ selected: chosen, onChange: setChosen }}
+                onItemClick={(row) => setRecord(row.name)}
+                renderCard={(row) => <p className="font-medium">{row.name}</p>}
+              />
+            )}
+          </Page>
         )}
       </AppShell>
     </TooltipProvider>

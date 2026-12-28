@@ -1,7 +1,8 @@
 import * as React from "react";
+import { PhoneDisconnectIcon, PhoneIcon } from "@phosphor-icons/react";
 import { Badge } from "../../ui/badge";
 import { Bubble, BubbleContent } from "../../ui/bubble";
-import { Marker, MarkerContent } from "../../ui/marker";
+import { Marker, MarkerContent, MarkerIcon } from "../../ui/marker";
 import { Message, MessageContent, MessageHeader } from "../../ui/message";
 import {
   MessageScroller,
@@ -15,6 +16,7 @@ import {
 import { cn } from "../../../lib/utils";
 import { MomentButton } from "./evidence";
 import { formatOffset } from "./format";
+import { RAP_TEXTS, rapTexts } from "./texts";
 
 export interface TranscriptTurn {
   index: number;
@@ -30,6 +32,8 @@ export interface TranscriptEvidenceHandle {
 
 export interface TranscriptEvidenceProps {
   turns: TranscriptTurn[];
+  /** Segundos que duró la llamada: con ellos se ve dónde empieza y dónde acaba. */
+  duration?: number | null;
   /** El turno de la cita elegida: se marca y se lleva a la vista. */
   highlightIndex?: number | null;
   /** Turnos con un hallazgo: lo dicen junto al nombre. */
@@ -40,16 +44,12 @@ export interface TranscriptEvidenceProps {
   emptyLabel?: string;
   evidenceLabel?: string;
   goToLabel?: string;
+  startLabel?: string;
+  endLabel?: string;
   className?: string;
 }
 
-export const DEFAULT_TRANSCRIPT_ROLE_LABELS: Record<string, string> = {
-  user: "Cliente",
-  contact: "Cliente",
-  assistant: "Agente",
-  bot: "Agente",
-  agent: "Persona",
-};
+export const DEFAULT_TRANSCRIPT_ROLE_LABELS: Record<string, string> = RAP_TEXTS.es.transcript.roles;
 
 /** Cada cual con su globo: el cliente a la izquierda; el agente y la persona del centro, a la derecha. */
 const SPEAKERS: Record<string, { align: "start" | "end"; variant: "muted" | "agent" | "tinted" }> = {
@@ -62,7 +62,7 @@ const SPEAKERS: Record<string, { align: "start" | "end"; variant: "muted" | "age
 
 /** La transcripción de una llamada como una conversación, con los turnos que tienen un hallazgo y el salto a cada segundo. */
 export const TranscriptEvidence = React.forwardRef<TranscriptEvidenceHandle, TranscriptEvidenceProps>(function TranscriptEvidence(
-  { emptyLabel = "Sin transcripción", className, ...props },
+  { emptyLabel = rapTexts().transcript.empty, className, ...props },
   ref,
 ) {
   if (!props.turns.length) return <p className={cn("text-sm text-muted-foreground", className)}>{emptyLabel}</p>;
@@ -74,7 +74,20 @@ export const TranscriptEvidence = React.forwardRef<TranscriptEvidenceHandle, Tra
 });
 
 const Turns = React.forwardRef<TranscriptEvidenceHandle, Omit<TranscriptEvidenceProps, "emptyLabel">>(function Turns(
-  { turns, highlightIndex, highlightIndexes, onSeek, roleLabels, maxHeight = 480, evidenceLabel = "Hallazgo", goToLabel, className },
+  {
+    turns,
+    duration,
+    highlightIndex,
+    highlightIndexes,
+    onSeek,
+    roleLabels,
+    maxHeight = 480,
+    evidenceLabel = rapTexts().transcript.evidence,
+    goToLabel,
+    startLabel = rapTexts().transcript.start,
+    endLabel = rapTexts().transcript.end,
+    className,
+  },
   ref,
 ) {
   const { scrollToMessage } = useMessageScroller();
@@ -89,12 +102,21 @@ const Turns = React.forwardRef<TranscriptEvidenceHandle, Omit<TranscriptEvidence
 
   return (
     <MessageScroller className={cn("h-auto", className)} style={{ maxHeight }}>
-      <MessageScrollerViewport>
+      {/* Sin línea hasta la que llegar, se desvanece también arriba. El original solo lo hace abajo. */}
+      <MessageScrollerViewport className="scroll-fade-y! [--scroll-fade-mask:initial]!">
         <MessageScrollerContent className="gap-4 p-1">
+          {duration != null && (
+            <Marker variant="separator">
+              <MarkerIcon>
+                <PhoneIcon />
+              </MarkerIcon>
+              <MarkerContent>{startLabel}</MarkerContent>
+            </Marker>
+          )}
           {turns.map((turn) => {
             const active = highlightIndex === turn.index;
             const speaker = SPEAKERS[turn.role];
-            const name = roleLabels?.[turn.role] ?? DEFAULT_TRANSCRIPT_ROLE_LABELS[turn.role] ?? turn.role;
+            const name = roleLabels?.[turn.role] ?? rapTexts().transcript.roles[turn.role] ?? turn.role;
             return (
               <MessageScrollerItem
                 key={turn.index}
@@ -116,7 +138,7 @@ const Turns = React.forwardRef<TranscriptEvidenceHandle, Omit<TranscriptEvidence
                           ))}
                       </MessageHeader>
                       <Bubble variant={speaker.variant} align={speaker.align}>
-                        <BubbleContent className={cn("whitespace-pre-wrap", active && "border-ring")}>{turn.text}</BubbleContent>
+                        <BubbleContent active={active} className="whitespace-pre-wrap">{turn.text}</BubbleContent>
                       </Bubble>
                     </MessageContent>
                   </Message>
@@ -128,6 +150,14 @@ const Turns = React.forwardRef<TranscriptEvidenceHandle, Omit<TranscriptEvidence
               </MessageScrollerItem>
             );
           })}
+          {duration != null && (
+            <Marker variant="separator">
+              <MarkerIcon>
+                <PhoneDisconnectIcon />
+              </MarkerIcon>
+              <MarkerContent>{`${endLabel}, ${formatOffset(duration)}`}</MarkerContent>
+            </Marker>
+          )}
         </MessageScrollerContent>
       </MessageScrollerViewport>
       <MessageScrollerButton />

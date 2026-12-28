@@ -22,7 +22,6 @@ import {
   DialogTitle,
   DialogTrigger,
   Field,
-  FieldGroup,
   FieldLabel,
   useComboboxAnchor,
 } from '@autonexhub/react';
@@ -35,7 +34,7 @@ const meta: Meta = {
     docs: {
       description: {
         component:
-          'Elegir de una lista larga escribiendo. Busca sin distinguir acentos ni mayúsculas. Es la base de todos los selectores con búsqueda: TimeSelect, PropSelect, PrioritySelect, LocationMultiSelect y WorkspaceSwitcher. Con pocas opciones fijas se usa Select; para abrir la lista desde un botón, `PropSelect`.\n\n' +
+          'Elegir de una lista larga escribiendo. Busca sin distinguir acentos ni mayúsculas. Es la base de todos los selectores con búsqueda: SearchField, TimeSelect, PropSelect, PrioritySelect, LocationMultiSelect y WorkspaceSwitcher. En un formulario, `SearchField` ya lo trae montado; con pocas opciones fijas se usa Select; para abrir la lista desde un botón, `PropSelect`.\n\n' +
           '```\nCombobox\n├── ComboboxInput\n└── ComboboxContent\n    ├── ComboboxEmpty\n    └── ComboboxList\n        └── ComboboxItem\n```',
       },
     },
@@ -156,27 +155,4 @@ export const EnDialogo: Story = {
   name: 'Dentro de una ventana',
   parameters: { layout: 'padded', docs: { story: { inline: false, height: '320px' } } },
   render: () => <DentroDeDialogo />,
-};
-
-/** Con `showClear` se puede quitar lo elegido. */
-export const ConValor: Story = {
-  name: 'Con valor',
-  render: () => (
-    <FieldGroup className="w-64">
-      <Field>
-        <FieldLabel htmlFor="quien">Quién lo lleva</FieldLabel>
-        <Combobox items={TECNICOS} defaultValue={TECNICOS[2]}>
-          <ComboboxInput id="quien" showClear />
-          <Opciones />
-        </Combobox>
-      </Field>
-      <Field data-disabled>
-        <FieldLabel htmlFor="abrio">Quién lo abrió</FieldLabel>
-        <Combobox items={TECNICOS} defaultValue={TECNICOS[0]} disabled>
-          <ComboboxInput id="abrio" disabled />
-          <Opciones />
-        </Combobox>
-      </Field>
-    </FieldGroup>
-  ),
 };

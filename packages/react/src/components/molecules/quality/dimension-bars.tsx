@@ -2,6 +2,7 @@ import { Field, FieldTitle } from "../../ui/field";
 import { Progress } from "../../ui/progress";
 import { formatNumber } from "../../../lib/format";
 import { cn } from "../../../lib/utils";
+import { RAP_TEXTS, rapTexts } from "./texts";
 
 export type DimensionKey = "ve" | "pr" | "co" | "te";
 
@@ -14,10 +15,10 @@ export interface RapDimension {
 
 /** Dimensiones RAP y sus pesos (config/rap-weights.yaml; los pesos están pendientes de calibrar). */
 export const RAP_DIMENSIONS: RapDimension[] = [
-  { key: "ve", code: "VE", label: "Veracidad", weight: 32 },
-  { key: "pr", code: "PR", label: "Proceso", weight: 30 },
-  { key: "co", code: "CO", label: "Conducción", weight: 22 },
-  { key: "te", code: "TE", label: "Técnica", weight: 16 },
+  { key: "ve", code: "VE", label: RAP_TEXTS.es.dimensions.ve, weight: 32 },
+  { key: "pr", code: "PR", label: RAP_TEXTS.es.dimensions.pr, weight: 30 },
+  { key: "co", code: "CO", label: RAP_TEXTS.es.dimensions.co, weight: 22 },
+  { key: "te", code: "TE", label: RAP_TEXTS.es.dimensions.te, weight: 16 },
 ];
 
 export interface DimensionBarsProps {
@@ -41,11 +42,11 @@ const tone = (value: number, threshold: number) =>
 /** Nota de cada dimensión, de 0 a 100. Una sin nota dice «Sin evaluar»: nunca es un 0. */
 export function DimensionBars({
   values,
-  dimensions = RAP_DIMENSIONS,
+  dimensions = RAP_DIMENSIONS.map((d) => ({ ...d, label: rapTexts().dimensions[d.key] })),
   threshold = 70,
   showWeights,
-  unevaluatedLabel = "Sin evaluar",
-  weightLabel = (w) => `peso ${w}`,
+  unevaluatedLabel = rapTexts().unevaluated,
+  weightLabel = rapTexts().weight,
   className,
 }: DimensionBarsProps) {
   return (

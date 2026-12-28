@@ -1,7 +1,6 @@
 import { Fragment, useState, type ReactNode } from "react";
 import { ArrowSquareOut } from "@phosphor-icons/react";
-import { formatDay } from "../../lib/format";
-import { getLocale } from "../../lib/locale";
+import { formatDay, formatShortDate } from "../../lib/format";
 import { cn } from "../../lib/utils";
 import { sortRows, useSort } from "../molecules/sort-rows";
 import { SortableTableHead } from "../molecules/sortable-table-head";
@@ -160,10 +159,7 @@ export function depositedNoteText(aging: Pick<FinanceAging, "deposited_cents">, 
 /** Fecha de calendario `yyyy-MM-dd` → «18 oct» (con el año si no es el actual). */
 const defaultFormatDate = (ymd: string | null | undefined): string => {
   const m = ymd ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd) : null;
-  if (!m) return "—";
-  const date = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-  const sameYear = Number(m[1]) === new Date().getFullYear();
-  return new Intl.DateTimeFormat(getLocale(), sameYear ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" }).format(date);
+  return m ? formatShortDate(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) : "—";
 };
 
 /**
@@ -325,7 +321,7 @@ export function ReceivablesPanel({
       </StatCardGrid>
       <section className="flex flex-col gap-3">
         <div>
-          <h3 className="text-base font-medium">{labels.byAge}</h3>
+          <h2 className="text-base font-medium">{labels.byAge}</h2>
           <p className="text-sm text-muted-foreground">{labels.byAgeNote}</p>
         </div>
         <StatCardGrid>
@@ -353,7 +349,7 @@ export function ReceivablesPanel({
             <TableCaption className="sr-only">{k.caption}</TableCaption>
             <TableHeader>
               <TableRow>
-                <SortableTableHead k="contact" sort={sort} onToggle={onToggle}>{k.contact}</SortableTableHead>
+                <SortableTableHead k="contact" sort={sort} onToggle={onToggle} className="w-full">{k.contact}</SortableTableHead>
                 <SortableTableHead k="pending" sort={sort} onToggle={onToggle} className="text-right">{labels.col.pending}</SortableTableHead>
                 <SortableTableHead k="overdue" sort={sort} onToggle={onToggle} className="text-right">{labels.col.overdue}</SortableTableHead>
                 <SortableTableHead k="oldest" sort={sort} onToggle={onToggle}>{labels.col.oldest}</SortableTableHead>
@@ -370,11 +366,12 @@ export function ReceivablesPanel({
                 return (
                   <Fragment key={r.contact_id}>
                     <TableRow>
-                      <TableRowHead>
-                        <RowToggle open={isOpen} onClick={() => setOpen(isOpen ? null : r.contact_id)}>
-                          <span className="max-w-64 truncate">{r.contact_name}</span>
-                          <span className="font-normal text-muted-foreground">{labels.docs(r.count)}</span>
+                      {/* Se queda con el ancho que sobra: antes de que la tabla se salga, se corta el nombre. */}
+                      <TableRowHead className="max-w-0 min-w-48">
+                        <RowToggle open={isOpen} onClick={() => setOpen(isOpen ? null : r.contact_id)} className="max-w-[calc(100%+--spacing(2))]">
+                          <span className="min-w-0 truncate" title={r.contact_name}>{r.contact_name}</span>
                         </RowToggle>
+                        <p className="pl-5 text-xs text-muted-foreground">{labels.docs(r.count)}</p>
                       </TableRowHead>
                       <TableCell className="text-right">{formatAccounting(r.pending_cents)}</TableCell>
                       <TableCell className={cn("text-right", r.overdue_cents > 0 ? "font-medium text-destructive" : "text-muted-foreground")}>

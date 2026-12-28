@@ -2,6 +2,7 @@ import { Suspense, use, useEffect, useLayoutEffect, useRef, useState, useSyncExt
 import type { EChartsOption } from "echarts"
 import type { EChartsType } from "echarts/core"
 import { cn } from "../../lib/utils"
+import { currentTheme, watchTheme } from "../../lib/watch-theme"
 import { Skeleton } from "../ui/skeleton"
 import { loadECharts } from "./echarts"
 import { chartTheme, paintIn } from "./theme"
@@ -27,16 +28,6 @@ interface ChartBoxProps extends EChartProps {
   onSelect?: (index: number) => void
   /** Los datos en una tabla, para quien no ve el dibujo. */
   children?: ReactNode
-}
-
-const watchTheme = (changed: () => void) => {
-  const observer = new MutationObserver(changed)
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme"] })
-  return () => observer.disconnect()
-}
-const currentTheme = () => {
-  const { className, dataset, style } = document.documentElement
-  return [className, dataset.theme, style.cssText].join("|")
 }
 
 /** A qué punto lleva cada tecla. */

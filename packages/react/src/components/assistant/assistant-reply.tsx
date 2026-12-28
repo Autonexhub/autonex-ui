@@ -1,17 +1,16 @@
-import { useEffect, useState, type ComponentProps } from "react";
+import { useState, type ComponentProps } from "react";
 import {
   ArrowCounterClockwiseIcon,
   BirdIcon,
   ChartLineUpIcon,
   ChatCircleIcon,
   CheckCircleIcon,
-  CheckIcon,
-  CopyIcon,
   ProhibitIcon,
   ThumbsDownIcon,
   ThumbsUpIcon,
 } from "@phosphor-icons/react";
 import { cn } from "../../lib/utils";
+import { CopyButton } from "../molecules/copy-button";
 import { Button } from "../ui/button";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "../ui/item";
 import { Message, MessageContent, MessageFooter, MessageHeader } from "../ui/message";
@@ -48,6 +47,7 @@ export interface AssistantReplyLabels extends AssistantStepsLabels {
   retry: string;
   copy?: string;
   copied?: string;
+  copyFailed?: string;
   like?: string;
   dislike?: string;
   confirm?: string;
@@ -64,6 +64,7 @@ export const DEFAULT_ASSISTANT_REPLY_LABELS: Required<AssistantReplyLabels> = {
   retry: "Reintentar",
   copy: "Copiar",
   copied: "Copiado",
+  copyFailed: "No se ha podido copiar",
   like: "Buena respuesta",
   dislike: "Mala respuesta",
   confirm: "Confirmar",
@@ -234,19 +235,10 @@ function Choices({ choices }: { choices: { label: string; onClick: () => void }[
   );
 }
 
-const COPIED_MS = 2000;
-
 function Actions({ message, onRetry, onFeedback, labels: l }: Pick<AnswerProps, "message" | "onFeedback" | "labels"> & {
   onRetry?: () => void;
 }) {
-  const [copied, setCopied] = useState(false);
   const [feedback, setFeedback] = useState(message.feedback ?? null);
-
-  useEffect(() => {
-    if (!copied) return;
-    const id = window.setTimeout(() => setCopied(false), COPIED_MS);
-    return () => window.clearTimeout(id);
-  }, [copied]);
 
   const rate = (value: AssistantFeedback) => {
     const next = feedback === value ? null : value;
@@ -256,12 +248,7 @@ function Actions({ message, onRetry, onFeedback, labels: l }: Pick<AnswerProps, 
 
   return (
     <MessageFooter className="-ml-2 px-0">
-      <Action
-        label={copied ? l.copied : l.copy}
-        onClick={() => void navigator.clipboard.writeText(message.content).then(() => setCopied(true))}
-      >
-        {copied ? <CheckIcon /> : <CopyIcon />}
-      </Action>
+      <CopyButton value={message.content} labels={{ copy: l.copy, copied: l.copied, failed: l.copyFailed }} />
       {onFeedback && (
         <>
           <Action label={l.like} aria-pressed={feedback === "like"} onClick={() => rate("like")}>

@@ -4,7 +4,8 @@ import { CheckCircle, Info, Warning, XCircle } from '@phosphor-icons/react';
 
 /**
  * Aviso en banda, entero en el color suave de lo que pasa y sin borde: icono y título en el color, explicación en el
- * color del texto. El icono va como primer hijo; `AlertAction` es el hueco del botón, arriba a la derecha.
+ * color del texto. El icono va como primer hijo y relleno; `AlertAction` es el hueco del botón, arriba a la derecha. Si algo no ha
+ * cargado, `LoadError`.
  */
 const meta: Meta<typeof Alert> = {
   title: 'Avisos y ventanas/Alert',

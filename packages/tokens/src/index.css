@@ -38,7 +38,7 @@
   --brand: #2F75FF;
   --brand-soft: #E4EEFF;
   --brand-foreground: #ffffff;
-  --brand-text: #2461DB;
+  --brand-text: #2460DA;
 
   /* Warning */
   --warning: #B4741A;
@@ -111,7 +111,7 @@
   --accent-foreground: oklch(0.985 0 0);
   --destructive: #db2627;
   --destructive-foreground: oklch(0.985 0 0);
-  --destructive-soft: rgba(179, 57, 46, 0.22);
+  --destructive-soft: rgba(179, 57, 46, 0.21);
   --destructive-text: #FF6467;
   --brand: #4C87F0;
   --brand-soft: rgba(76, 135, 240, 0.18);
