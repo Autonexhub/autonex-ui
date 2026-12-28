@@ -85,8 +85,8 @@ describe("ServicePriceMatrix", () => {
   it("los demás se editan en la propia celda y guardan al pulsar Intro", () => {
     const onEditPrice = setup()
     fireEvent.click(within(row("Masaje relajante")).getByRole("button", { name: /Retiro/ }))
-    const input = screen.getByRole("spinbutton")
-    fireEvent.change(input, { target: { value: "48.5" } })
+    const input = screen.getByRole("textbox")
+    fireEvent.change(input, { target: { value: "48,50" } })
     fireEvent.keyDown(input, { key: "Enter" })
     expect(onEditPrice).toHaveBeenCalledWith({ serviceId: 1, locationId: 1, tariffId: 1, price: 48.5 })
   })

@@ -78,6 +78,7 @@ Una etiqueta (`Badge`) dice en qué punto está algo. El motivo va al lado o deb
 - Las pestañas (`Tabs`) son iguales en todas partes: en una página, en una tarjeta y en un panel.
 - Los márgenes los pone `Page`: `px-4 py-6 md:px-10` por fuera y `gap-6` entre bloques. Ningún componente trae margen propio.
 - Lo que se desplaza llega hasta la línea de lo que tiene encima, con su margen dentro (`p-6` en lo que se desplaza, no por fuera). Lo que se queda fijo, como las pestañas de un panel o el buscador de una lista, acaba en una línea (`border-b`). Donde no hay línea, como en una ventana, en un recuadro o sobre el gris, el borde se desvanece con `scroll-fade-y`.
+- Lo que se ve sin haber entrado va en `PublicPage`, con el logotipo arriba y lo demás en el centro: entrar, una invitación, una reserva, un enlace compartido o uno caducado.
 - Lo que va junto va en una `Card`, y una gráfica, en `ChartCard`. No se mete una tarjeta dentro de otra.
 
 ## Listados
@@ -104,8 +105,8 @@ La página de una sola cosa: un contacto, un negocio, un candidato. Se monta con
 | A la derecha | Lo que cuelga de ella, una tarjeta por cosa: negocios, tareas, listas |
 
 - Las tarjetas son `Card` con `size="sm"`. El botón de cada una, en su esquina (`CardAction`): `outline` con texto para añadir y `ghost` con icono para lo demás. Si está vacía, lo dice en una línea gris.
-- Los datos, aquí y en un panel, uno por línea con `DataList`: el nombre en gris y el valor a la derecha. Lo que no se sabe, «—». Se cambian ahí mismo, con `PropSelect` o `DatePicker`, sin abrir un formulario. El que lleva a otro sitio, como el teléfono o el correo, va en un `DataLink`.
-- Lo que ha ido cambiando, con `HistoryList`: lo más nuevo primero, por días, con quién lo hizo y por qué.
+- Los datos, aquí y en un panel, uno por línea con `DataList`: el nombre en gris y el valor a la derecha. Lo que no se sabe, «—». Se cambian ahí mismo, sin abrir un formulario: lo que se elige, con `PropSelect` o `DatePicker`, y lo que se escribe, con `EditableText`, también el nombre del título. El que lleva a otro sitio, como el teléfono o el correo, va en un `DataLink` y se cambia con el lápiz de al lado (`pencil`).
+- Lo que ha ido cambiando, con `HistoryList`: lo más nuevo primero, por días, con quién lo hizo y por qué. Qué ha cambiado en un texto, con `TextDiff`: lo quitado, tachado en rojo; lo nuevo, en verde.
 - Si se ha entrado desde una lista, `RowNav` en la primera tarjeta del centro pasa a la siguiente sin volver atrás.
 - Con más apartados de los que caben, como un cliente o una campaña, `Page` con sus acciones y sus pestañas.
 - Mientras carga, la silueta va en las mismas columnas (`ContactRecordSkeleton`).
@@ -117,7 +118,7 @@ La página de una sola cosa: un contacto, un negocio, un candidato. Se monta con
 - Ningún campo sin pista: un ejemplo («Ej.: Horarios de verano») o una línea de ayuda.
 - La unidad, dentro del campo con `InputGroup`: €, %, días.
 - El error sale debajo de su campo y dice cómo arreglarlo.
-- Con pocas opciones, `Select`. Si hay que buscar, `SearchField`. Varios correos, `EmailsField`. Los archivos, `FileUpload`. Un texto con datos que se rellenan solos («Hola, {'{{nombre}}'}»), `VariableField`. El código, `CodeEditor` dentro de un `CodeBlock`.
+- Con pocas opciones, `Select`. Si hay que buscar, `SearchField`. Varios correos, `EmailsField`. Un color, `ColorField`. Los archivos, `FileUpload`. Un texto con datos que se rellenan solos («Hola, {'{{nombre}}'}»), `VariableField`. El código, `CodeEditor` dentro de un `CodeBlock`.
 - Una fecha, `DatePicker`. De un día a otro, `DateRangePicker`.
 - La opción que hoy no se puede elegir se queda en la lista, apagada y con su motivo (`disabled` y `hint` en `PropSelect`).
 - Un periodo se elige siempre de la misma lista: «Hoy», «Últimos 7 días», «Este mes»… (`DateRangeFilter` o la fecha de `FilterBar`).

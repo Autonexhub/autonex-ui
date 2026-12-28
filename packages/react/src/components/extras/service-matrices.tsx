@@ -1,6 +1,6 @@
 import { memo, useMemo, useState, type ReactNode } from "react"
 import { Buildings, Check, Tag, Warning } from "@phosphor-icons/react"
-import { formatMoney } from "../../lib/format"
+import { formatMoney, formatNumber, parseNumber } from "../../lib/format"
 import { cn } from "../../lib/utils"
 import { EmptyState } from "../molecules/empty-state"
 import { TableCard, TableGroup, TableRowHead, stickyCell, stickyRow } from "../molecules/table-card"
@@ -407,7 +407,7 @@ function PriceCellView({
 
   const empezar = () => {
     if (!onCommit) return
-    setDraft(cell.kind === "precio" && cell.price != null ? String(cell.price) : "")
+    setDraft(cell.kind === "precio" && cell.price != null ? formatNumber(cell.price, { maximumFractionDigits: 2 }) : "")
     setEditing(true)
   }
 
@@ -415,8 +415,8 @@ function PriceCellView({
     setEditing(false)
     if (!guardar || !onCommit) return
     const texto = draft.trim()
-    const escrito = texto === "" ? null : Number(texto)
-    if (escrito !== null && !Number.isFinite(escrito)) return
+    const escrito = parseNumber(texto)
+    if (texto !== "" && (escrito === null || escrito < 0)) return
     const numero = escrito === null ? null : Math.round(escrito * 100) / 100
     const actual = cell.kind === "precio" ? cell.price : null
     if (numero !== actual) void onCommit(numero)
@@ -426,10 +426,8 @@ function PriceCellView({
     return (
       <Input
         autoFocus
-        type="number"
+        // De texto: el de números lee la coma según el idioma del navegador, y en inglés «48,5» serían 485.
         inputMode="decimal"
-        step="0.05"
-        min="0"
         className="w-24 text-right"
         value={draft}
         aria-label={label}

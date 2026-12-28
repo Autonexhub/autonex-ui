@@ -7,6 +7,16 @@ export const formatNumber = (n: number, options: Intl.NumberFormatOptions = {}):
     .format(n)
     .replace("-", "−")
 
+/** Lo escrito a mano: «1.250,50», «1250,5» y «1250.5» son 1250.5. `null` si no es un número. */
+export function parseNumber(text: string): number | null {
+  const [group, decimal] = formatNumber(12345.6).replace(/\d/g, "")
+  const typed = text.replace(/\s/g, "").replace("−", "-")
+  // «1.250» son mil doscientos cincuenta; «2.5», dos y medio.
+  const grouped = new RegExp(`^-?[1-9]\\d{0,2}(\\${group}\\d{3})+(\\${decimal}\\d*)?$`).test(typed)
+  const plain = (grouped ? typed.split(group).join("") : typed).replace(",", ".")
+  return /^-?(\d+\.?\d*|\.\d+)$/.test(plain) ? Number(plain) : null
+}
+
 /** 1234.5 → «1.234,50 €». */
 export const formatMoney = (value: number, currency = "EUR", options: Intl.NumberFormatOptions = {}): string =>
   formatNumber(value, { style: "currency", currency, maximumFractionDigits: 2, ...options })

@@ -4,7 +4,7 @@ export type { BadgeProps, ButtonProps, CalendarProps, TextareaProps } from "./li
 export { getLocale, setLocale } from "./lib/locale"
 export {
   formatDate, formatDateRange, formatDateTime, formatDay, formatDayHeading, formatDuration, formatFileSize, formatMoney, formatMoneyCents,
-  formatMonth, formatNumber, formatPercent, formatShortDate, formatTime, formatWeek, formatWeekday, formatWeekdayDate, weekdayNames,
+  formatMonth, formatNumber, formatPercent, formatShortDate, formatTime, formatWeek, formatWeekday, formatWeekdayDate, parseNumber, weekdayNames,
 } from "./lib/format"
 export { defaultRenderLink } from "./lib/render-link"
 export type { RenderLink, RenderLinkProps } from "./lib/render-link"
@@ -421,6 +421,7 @@ export {
 
 // Molecules
 export { Page, type PageProps } from "./components/molecules/page"
+export { PublicPage, type PublicPageProps } from "./components/molecules/public-page"
 export { LoadError, DEFAULT_LOAD_ERROR_LABELS, type LoadErrorLabels, type LoadErrorProps } from "./components/molecules/load-error"
 export { EmptyState, type EmptyStateProps } from "./components/molecules/empty-state"
 export { SearchField, type SearchFieldOption, type SearchFieldProps } from "./components/molecules/search-field"
@@ -503,6 +504,8 @@ export { LocationMultiSelect } from "./components/molecules/location-multi-selec
 export type { LocationMultiSelectProps, LocationMultiSelectLabels } from "./components/molecules/location-multi-select"
 export { EmailsField, DEFAULT_EMAILS_FIELD_LABELS } from "./components/molecules/emails-field"
 export type { EmailsFieldProps, EmailsFieldLabels, EmailsFieldOption } from "./components/molecules/emails-field"
+export { ColorField, DEFAULT_COLOR_FIELD_LABELS } from "./components/molecules/color-field"
+export type { ColorFieldLabels, ColorFieldProps } from "./components/molecules/color-field"
 export { VariableField, DEFAULT_VARIABLE_FIELD_LABELS } from "./components/molecules/variable-field"
 export type { VariableFieldProps, VariableFieldLabels, VariableOption } from "./components/molecules/variable-field"
 export { ResponsiveList, DEFAULT_RESPONSIVE_LIST_LABELS } from "./components/molecules/responsive-list"
@@ -543,8 +546,12 @@ export type { ReplyComposerProps, ReplyComposerLabels, ReplyMode } from "./compo
 export { DataList, DataRow } from "./components/molecules/data-list"
 export type { DataListProps, DataRowProps } from "./components/molecules/data-list"
 export { DataLink, type DataLinkProps } from "./components/molecules/data-link"
+export { EditableText, DEFAULT_EDITABLE_TEXT_LABELS } from "./components/molecules/editable-text"
+export type { EditableTextLabels, EditableTextProps } from "./components/molecules/editable-text"
 export { HistoryList, DEFAULT_HISTORY_LIST_LABELS } from "./components/molecules/history-list"
 export type { HistoryEvent, HistoryListLabels, HistoryListProps } from "./components/molecules/history-list"
+export { TextDiff, DEFAULT_TEXT_DIFF_LABELS } from "./components/molecules/text-diff"
+export type { TextDiffLabels, TextDiffProps } from "./components/molecules/text-diff"
 export { RecordColumns, DEFAULT_RECORD_COLUMNS_LABELS } from "./components/molecules/record-columns"
 export type { RecordColumnsProps, RecordColumnsLabels } from "./components/molecules/record-columns"
 export { RowNav, DEFAULT_ROW_NAV_LABELS } from "./components/molecules/row-nav"
