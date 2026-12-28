@@ -35,6 +35,7 @@ El menú va por uso: se busca lo que se quiere hacer, no cómo se llama.
 
 - El texto es lo que hace: «Enviar factura», nunca «Aceptar».
 - El icono, solo donde ayuda: crear, añadir, exportar. Un botón de solo icono lleva `aria-label` y `Tooltip`. Los tres puntos de un menú van en negrita (`weight="bold"`).
+- Todo lo que se pulsa lleva la manita, y lo que ahora no se puede pulsar, la flecha. Lo pone el tema: ninguna página lo repite.
 - Para copiar un enlace, una clave o un correo, `CopyButton` junto al dato: dice «Copiado» en el mismo sitio, sin aviso abajo.
 - Mientras trabaja se apaga y lo dice: «Guardando…».
 
@@ -61,7 +62,7 @@ Una etiqueta (`Badge`) dice en qué punto está algo. El motivo va al lado o deb
 
 - Dos barras (`AppSidebar`): la primera elige la sección y la segunda enseña sus páginas. Las dos, sobre el gris, con una línea entre ellas.
 - La primera empieza por el logo del cliente, que es el selector de organización. El de Autonex no sale.
-- Cada sección lleva siempre su nombre debajo del icono, en una palabra corta. Primero, lo común; bajo la línea, las soluciones del cliente; al pie, Ajustes.
+- Cada sección lleva siempre su nombre debajo del icono, en una palabra corta. En la que se está, el fondo va solo detrás del icono, y el nombre, en negrita. Primero, lo común; bajo la línea, las soluciones del cliente; al pie, Ajustes.
 - Los espacios del equipo (Admin, Finanzas, DevOps) se abren desde el selector de organización. Mientras se está en uno, sale en la primera barra, en su propio grupo.
 - La segunda sale con tres páginas o más. Fijada, la página le hace sitio. Suelta, sale encima al pasar por la sección, con el ratón o con el teclado, y se va al salir: sus páginas no pasan a pestañas.
 - Pulsar una sección la abre y fija su lista. La app recuerda si cada uno la dejó fijada o suelta.
@@ -135,7 +136,7 @@ La página de una sola cosa: un contacto, un negocio, un candidato. Se monta con
 
 - El cliente, a la izquierda en gris. El agente, a la derecha en azul claro. El equipo, a la derecha en gris más oscuro.
 - Una nota del equipo, que el cliente no ve, va a la derecha en ámbar claro. Lleva siempre quién la dejó y a qué hora: «Nota de Lucía, 10:50».
-- Se responde y se dejan notas en la misma caja, `ReplyComposer`, fija debajo de los mensajes y detrás de una línea. En una llamada, solo notas. Si ahora no se puede responder, dice por qué en el sitio de la caja, y la nota sigue a mano.
+- Se responde y se dejan notas en la misma caja, `ReplyComposer`, fija debajo de los mensajes y detrás de una línea. Arriba, dentro de ella, se elige «Responder» o «Nota», y al lado pone quién lo va a leer: a quién le llega y por dónde (`to`), o solo el equipo. En una llamada, solo notas. Si ahora no se puede responder, dice por qué en el sitio de la caja, y la nota sigue a mano.
 - Quién habla se escribe solo cuando cambia.
 - Los canales, siempre en este orden: Teléfono, WhatsApp, Web, Instagram, Facebook y Manual.
 - Una conversación empieza con su día: «Hoy, 10:42». Una llamada, con `PhoneIcon` y «Inicio de la llamada, hoy a las 10:15», y acaba con `PhoneDisconnectIcon` y lo que duró: «Fin de la llamada, 1:30». Si acabó en una persona, `PhoneTransferIcon` y «Pasada a una persona, 1:30». Todo, en un `Marker` de separación.

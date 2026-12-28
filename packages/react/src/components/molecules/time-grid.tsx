@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { cn } from '../../lib/utils';
 
 /**
@@ -7,7 +7,7 @@ import { cn } from '../../lib/utils';
  * story «Pantallas de Marta/TimeGrid».
  *
  *  - Los bloques que se solapan se reparten en carriles dentro de la columna; al pasar el ratón o al llegar con el
- *    teclado, el bloque crece hacia abajo y hasta el borde de la columna para leerse entero.
+ *    teclado, el bloque crece poco a poco hacia abajo y hasta el borde de la columna para leerse entero.
  *  - Arrastrar un bloque a otra columna/hora: `onDropAt` (con una línea que marca la hora, cada 5 min).
  *  - Opcional: franjas de fondo por columna (`areasOf`: horas disponibles o bloqueadas) y seleccionar un rango
  *    arrastrando sobre el hueco vacío (`onSelectRange`, cada 15 min).
@@ -95,6 +95,64 @@ export interface TimeGridProps<T> {
   onSelectRange?: (columnKey: string, startMin: number, endMin: number) => void;
   labels?: Partial<TimeGridLabels>;
   className?: string;
+}
+
+interface Box { left: number; width: number; height: number }
+
+/** Lo que ocupa un bloque en su columna, también a mitad de un movimiento. */
+const boxOf = (block: HTMLElement): Box => {
+  const { left, width, height } = block.getBoundingClientRect();
+  return { left: left - block.parentElement!.getBoundingClientRect().left, width, height };
+};
+
+const frame = ({ left, width, height }: Box): Keyframe => ({
+  left: `${left}px`, right: 'auto', width: `${width}px`, minWidth: 0, height: `${height}px`, overflow: 'hidden', zIndex: 30,
+});
+
+// Al ampliarse espera un momento: así, al cruzar la rejilla con el ratón, no se mueven todos.
+const EXPAND: KeyframeAnimationOptions = { duration: 180, delay: 80, easing: 'ease-out', fill: 'backwards' };
+const COLLAPSE: KeyframeAnimationOptions = { duration: 150, easing: 'ease-out' };
+
+interface BlockProps extends ComponentProps<'div'> {
+  expanded: boolean;
+  onExpandedChange: (expanded: boolean) => void;
+}
+
+/** Un bloque. Con el ratón encima o con el teclado se amplía, y va poco a poco de lo que medía a lo que pasa a medir. */
+function Block({ expanded, onExpandedChange, ...props }: BlockProps) {
+  const block = useRef<HTMLDivElement>(null);
+  const before = useRef<Box | null>(null);
+  const moves = useRef<Animation[]>([]);
+  const change = (next: boolean) => {
+    before.current = boxOf(block.current!);
+    onExpandedChange(next);
+  };
+  useLayoutEffect(() => {
+    const [el, from] = [block.current!, before.current];
+    if (!from) return;
+    moves.current.forEach((move) => move.cancel());
+    moves.current = [];
+    const to = boxOf(el);
+    before.current = to;
+    if (typeof el.animate !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Lo de dentro se coloca ya como va a quedar, para que las líneas no salten mientras crece.
+    const inside = expanded ? [...el.children].filter((child) => !child.hasAttribute('aria-hidden')) : [];
+    const widths = inside.map((child) => `${child.getBoundingClientRect().width}px`);
+    moves.current = [
+      el.animate([frame(from), frame(to)], expanded ? EXPAND : COLLAPSE),
+      ...inside.map((child, i) => child.animate([{ width: widths[i] }, { width: widths[i] }], EXPAND)),
+    ];
+  }, [expanded]);
+  return (
+    <div
+      ref={block}
+      onMouseEnter={() => change(true)}
+      onMouseLeave={() => change(false)}
+      onFocus={(e) => e.target.matches(':focus-visible') && change(true)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && change(false)}
+      {...props}
+    />
+  );
 }
 
 export function TimeGrid<T>({
@@ -217,11 +275,14 @@ export function TimeGrid<T>({
                     );
                     // On hover or keyboard focus, grow down (auto height) and rightward to the column edge, raise above neighbours.
                     return (
-                      <div
+                      <Block
                         key={s.id}
-                        className={cn('@container/block absolute rounded-xl border border-border bg-card px-1.5 py-0.5 text-xs leading-tight outline-none',
+                        expanded={hovered}
+                        onExpandedChange={(next) => setHoveredId((id) => (next ? s.id : id === s.id ? null : id))}
+                        className={cn('@container/block absolute rounded-xl border border-border bg-card px-1.5 py-0.5 text-xs leading-tight transition-shadow outline-none',
+                          'focus-visible:ring-3 focus-visible:ring-ring/30',
                           onSelect ? 'cursor-pointer' : draggable ? 'cursor-grab' : 'cursor-default', color && 'pl-3', cancelled && 'text-muted-foreground',
-                          itemClassName?.(item), hovered ? 'z-30 overflow-visible ring-1 ring-primary' : 'overflow-hidden')}
+                          itemClassName?.(item), hovered ? 'z-30 overflow-visible ring-1 ring-foreground/20' : 'overflow-hidden')}
                         style={{
                           top,
                           height: hovered ? 'auto' : h,
@@ -241,17 +302,13 @@ export function TimeGrid<T>({
                           e.preventDefault();
                           onSelect(item, col.key);
                         }}
-                        onMouseEnter={() => setHoveredId(s.id)}
-                        onMouseLeave={() => setHoveredId(null)}
-                        onFocus={(e) => e.target.matches(':focus-visible') && setHoveredId(s.id)}
-                        onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setHoveredId((id) => (id === s.id ? null : id))}
                       >
                         {color && (
                           <span aria-hidden className={cn('absolute inset-y-1 left-1 w-1 rounded-full', cancelled && 'bg-muted-foreground/40')}
                             style={cancelled ? undefined : { background: color }} />
                         )}
                         {renderItem(item, { time, hovered, height: h })}
-                      </div>
+                      </Block>
                     );
                   })}
                   {selecting && (

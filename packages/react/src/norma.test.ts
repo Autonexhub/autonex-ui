@@ -17,8 +17,8 @@ const all = [...filesIn(join(repo, "packages/react/src")), ...filesIn(join(repo,
 /** Los originales de shadcn/ui se dejan como vienen. */
 const own = all.filter((f) => !f.name.startsWith("packages/react/src/components/ui/"))
 
-const find = (files: typeof all, breaks: (line: string) => boolean): string[] =>
-  files.flatMap((f) => f.lines.flatMap((line, i) => (breaks(line) ? [`${f.name}:${i + 1}: ${line.trim().slice(0, 140)}`] : [])))
+const find = (files: typeof all, breaks: (line: string, file: string) => boolean): string[] =>
+  files.flatMap((f) => f.lines.flatMap((line, i) => (breaks(line, f.name) ? [`${f.name}:${i + 1}: ${line.trim().slice(0, 140)}`] : [])))
 
 describe("textos", () => {
   it("sin punto medio: coma dentro de una frase, espacio entre datos sueltos u otra línea", () => {
@@ -45,7 +45,9 @@ describe("letra", () => {
   })
   it("tres pesos: 600 solo en cifras grandes y títulos de página, 500 en títulos y nombres, 400 en el resto", () => {
     const bigOrWritten = /\btext-(lg|xl|[2-9]xl)\b|\bprose-/
-    expect(find(own, (l) => /\bfont-(semibold|bold|extrabold|black)\b/.test(l) && !bigOrWritten.test(l))).toEqual([])
+    // En la barra principal, el nombre de donde se está: el fondo va solo detrás del icono, y sin él no se vería.
+    const here = (line: string, file: string) => file.endsWith("/app-sidebar.tsx") && line.includes("data-active:font-semibold")
+    expect(find(own, (l, f) => /\bfont-(semibold|bold|extrabold|black)\b/.test(l) && !bigOrWritten.test(l) && !here(l, f))).toEqual([])
     expect(find(own, (l) => /\bfont-(\[\d+\]|light|thin|extralight)/.test(l))).toEqual([])
   })
 })
@@ -70,6 +72,8 @@ describe("esquinas", () => {
     "service-icon.tsx": "rounded-md rounded-xl", // el icono de un servicio, como la imagen de `Item`, y el de dentro de un botón
     "integrations.tsx": "rounded-xl", // el hueco de ese icono mientras carga
     "meeting-recording.tsx": "rounded-sm rounded-md rounded-xl", // la palabra buscada, dentro de una frase, y el hueco del icono
+    "panel-blocks.tsx": "rounded-xl", // el cuadro de 36 px de un icono
+    "app-sidebar.tsx": "rounded-lg", // el fondo de 32 px detrás de un icono de la barra principal
     "time-grid.tsx": "rounded-md rounded-xl", // la hora, y las citas: la más corta mide 22 px de alto
     "tooltip.ts": "rounded-[2px]", // la muestra de color, como en `ChartTooltip`
     "theme.ts": "rounded-xl", // el globo de una gráfica, como `Tooltip`

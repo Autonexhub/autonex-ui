@@ -42,7 +42,7 @@ export const ReplyComposerRespuestaONota: Story = {
   name: 'ReplyComposer: respuesta o nota',
   render: () => (
     <Box
-      hint="Le llega a Anna por WhatsApp"
+      to={{ name: 'Anna Puig', channel: 'whatsapp', from: '930 000 100' }}
       tools={
         <>
           <InputGroupButton size="sm">
@@ -68,6 +68,7 @@ export const ReplyComposerSinPoderResponder: Story = {
   name: 'ReplyComposer: ahora no se puede responder',
   render: () => (
     <Box
+      to={{ name: 'Anna Puig', channel: 'whatsapp' }}
       blocked={
         <Alert variant="warning">
           <ClockIcon weight="fill" />

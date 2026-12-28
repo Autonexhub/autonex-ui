@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactElement, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
 import { Plus } from "@phosphor-icons/react";
 import { cn } from "../../lib/utils";
@@ -100,7 +100,7 @@ export interface PropSelectProps<Id extends PropOptionId = PropOptionId> {
   /** Texto con la lista de opciones vacía. */
   noOptionsLabel?: string;
   /** Adónde va el foco al cerrarse, si no es a su botón: al campo donde mete lo elegido. */
-  finalFocus?: RefObject<HTMLElement | null>;
+  finalFocus?: ComponentProps<typeof ComboboxContent>["finalFocus"];
   className?: string;
 }
 

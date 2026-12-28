@@ -11,6 +11,7 @@ export type { RenderLink, RenderLinkProps } from "./lib/render-link"
 
 // Hooks
 export { useIsMobile } from "./hooks/use-mobile"
+export { useWideEnough } from "./hooks/use-wide-enough"
 
 // Core Components
 export { Button, buttonVariants } from "./components/ui/button"
@@ -543,6 +544,15 @@ export {
 export type { IntegrationState, IntegrationStatusLabels, IntegrationCardProps } from "./components/molecules/integrations"
 export { ServiceIcon } from "./components/molecules/service-icon"
 export type { ServiceIconProps, ServiceName } from "./components/molecules/service-icon"
+export {
+  PanelBlock,
+  PanelBlocks,
+  PanelRow,
+  PanelRows,
+  DEFAULT_PANEL_BLOCK_LABELS,
+  DEFAULT_PANEL_ROW_LABELS,
+} from "./components/molecules/panel-blocks"
+export type { PanelBlockLabels, PanelBlockProps, PanelBlocksProps, PanelRowLabels, PanelRowProps } from "./components/molecules/panel-blocks"
 export { ReplyComposer, DEFAULT_REPLY_COMPOSER_LABELS } from "./components/molecules/reply-composer"
 export type { ReplyComposerProps, ReplyComposerLabels, ReplyMode } from "./components/molecules/reply-composer"
 export { DataList, DataRow } from "./components/molecules/data-list"

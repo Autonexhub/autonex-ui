@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { ReplyComposer, type ReplyComposerProps, type ReplyMode } from "./reply-composer"
 
@@ -12,6 +12,13 @@ function Box({ start = "reply", text = "", ...props }: Partial<ReplyComposerProp
   return <ReplyComposer value={value} onValueChange={setValue} mode={mode} onModeChange={setMode} onSend={() => undefined} {...props} />
 }
 const box = () => screen.getByRole("textbox") as HTMLTextAreaElement
+const picker = () => screen.getByRole("combobox")
+const choose = (name: RegExp) => {
+  fireEvent.click(picker())
+  fireEvent.click(screen.getByRole("option", { name }))
+}
+/** Lo que dice al lado del selector, que el campo también lleva para quien no ve la pantalla. */
+const reader = () => document.getElementById(box().getAttribute("aria-describedby") ?? "")?.textContent
 
 describe("ReplyComposer", () => {
   it("de respuesta pasa a nota sin perder lo escrito, y se ve que es otra cosa", () => {
@@ -19,27 +26,38 @@ describe("ReplyComposer", () => {
     expect(screen.getByRole("textbox", { name: "Respuesta" })).toBeTruthy()
     expect(screen.getByRole("button", { name: "Enviar" })).toBeTruthy()
 
-    fireEvent.click(screen.getByRole("radio", { name: "Nota" }))
+    choose(/^Nota/)
     expect((screen.getByRole("textbox", { name: "Nota" }) as HTMLTextAreaElement).value).toBe("Viene con su hija")
     expect(screen.getByRole("button", { name: "Añadir nota" })).toBeTruthy()
     expect(container.querySelector("[data-mode=note]")).toBeTruthy()
   })
 
-  it("al elegir el modo, el cursor va a la caja", () => {
+  it("al elegir el modo, el cursor va a la caja", async () => {
     render(<Box />)
-    fireEvent.click(screen.getByRole("radio", { name: "Nota" }))
-    expect(document.activeElement).toBe(box())
+    choose(/^Nota/)
+    await waitFor(() => expect(document.activeElement).toBe(box()))
   })
 
-  it("pulsar el modo que ya está no lo quita", () => {
+  it("si el menú se cierra sin elegir, el foco vuelve a su botón, también después de haber elegido", async () => {
     render(<Box />)
-    fireEvent.click(screen.getByRole("radio", { name: "Responder" }))
-    expect(screen.getByRole("radio", { name: "Responder" }).getAttribute("aria-checked")).toBe("true")
+    choose(/^Nota/)
+    await waitFor(() => expect(document.activeElement).toBe(box()))
+    fireEvent.click(picker())
+    fireEvent.keyDown(screen.getByRole("option", { name: /^Nota/ }), { key: "Escape" })
+    await waitFor(() => expect(document.activeElement).toBe(picker()))
+  })
+
+  it("elegir el modo que ya está no cambia nada", () => {
+    const onModeChange = vi.fn()
+    render(<Box onModeChange={onModeChange} />)
+    choose(/^Responder/)
+    expect(onModeChange).not.toHaveBeenCalled()
+    expect(picker().getAttribute("aria-label")).toBe("Qué escribes: Responder")
   })
 
   it("sin otro modo, como en una llamada, solo se puede dejar una nota", () => {
     render(<ReplyComposer mode="note" value="" onValueChange={() => undefined} onSend={() => undefined} />)
-    expect(screen.queryByRole("radio")).toBeNull()
+    expect(screen.queryByRole("combobox")).toBeNull()
     expect(screen.getByRole("textbox", { name: "Nota" })).toBeTruthy()
     expect(screen.getByText("Solo la ve el equipo")).toBeTruthy()
   })
@@ -71,29 +89,49 @@ describe("ReplyComposer", () => {
     expect(onSend).not.toHaveBeenCalled()
   })
 
-  it("dice a quién le llega, y el campo lo lleva para quien no ve la pantalla", () => {
-    render(<Box hint="Le llega a Anna por WhatsApp" />)
-    const id = box().getAttribute("aria-describedby")
-    expect(document.getElementById(id ?? "")?.textContent).toBe("Le llega a Anna por WhatsApp")
+  it("dice a quién le llega y por dónde, y la caja, a quién se escribe", () => {
+    render(<Box to={{ name: "Anna Puig", channel: "whatsapp", from: "93 123 45 67" }} />)
+    expect(reader()).toBe("a Anna Puig por WhatsApp desde el 93 123 45 67")
+    expect(box().placeholder).toBe("Escribe a Anna…")
 
-    fireEvent.click(screen.getByRole("radio", { name: "Nota" }))
-    expect(document.getElementById(box().getAttribute("aria-describedby") ?? "")?.textContent).toBe("Solo la ve el equipo")
+    choose(/^Nota/)
+    expect(reader()).toBe("Solo la ve el equipo")
+    expect(box().placeholder).toBe("Escribe una nota…")
   })
 
-  it("si ahora no se puede responder, dice por qué, y la nota sigue a mano", () => {
+  it("sin nombre, al cliente", () => {
+    render(<Box to={{ name: " ", channel: "whatsapp" }} />)
+    expect(reader()).toBe("al cliente por WhatsApp ")
+    expect(box().placeholder).toBe("Escribe al cliente…")
+  })
+
+  it("con otra cosa que decir, `hint`", () => {
+    render(<Box hint="Le llega a todo el grupo" />)
+    expect(reader()).toBe("Le llega a todo el grupo")
+  })
+
+  it("si no hay a quién responder, «Responder» sale apagado con su motivo", () => {
+    render(<Box start="note" noReply="No tiene teléfono" />)
+    fireEvent.click(picker())
+    const reply = screen.getByRole("option", { name: /^Responder/ })
+    expect(reply.textContent).toContain("No tiene teléfono")
+    expect(reply.getAttribute("aria-disabled")).toBe("true")
+  })
+
+  it("si ahora no se puede responder, dice por qué, y la nota sigue a mano", async () => {
     render(<Box blocked={<p>Han pasado 24 horas</p>} tools={<button>Sugerir con IA</button>} />)
     expect(screen.getByText("Han pasado 24 horas")).toBeTruthy()
     expect(screen.queryByRole("textbox")).toBeNull()
 
-    fireEvent.click(screen.getByRole("radio", { name: "Nota" }))
+    choose(/^Nota/)
     expect(screen.queryByText("Han pasado 24 horas")).toBeNull()
-    expect(document.activeElement).toBe(box())
+    await waitFor(() => expect(document.activeElement).toBe(box()))
   })
 
   it("las ayudas para responder no salen en una nota", () => {
     render(<Box tools={<button>Sugerir con IA</button>} />)
     expect(screen.getByRole("button", { name: "Sugerir con IA" })).toBeTruthy()
-    fireEvent.click(screen.getByRole("radio", { name: "Nota" }))
+    choose(/^Nota/)
     expect(screen.queryByRole("button", { name: "Sugerir con IA" })).toBeNull()
   })
 })

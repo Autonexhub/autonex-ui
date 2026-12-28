@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { TimeGrid, layoutLanes, type TimeGridSpan } from "./time-grid";
 
 type Ev = { id: string; start: string; end: string; title: string };
@@ -115,5 +115,53 @@ describe("TimeGrid", () => {
     render(<TimeGrid columns={cols} itemsOf={() => [] as Ev[]} span={span} startMin={480} endMin={720} renderItem={() => null}
       areasOf={() => [{ start: "09:00", end: "10:00", kind: "blocked", title: "Bloqueado" }]} />);
     expect(document.querySelector("[data-column]")!.classList).not.toContain("bg-muted");
+  });
+});
+
+describe("una cita se amplía y se recoge poco a poco", () => {
+  const REST = { left: 110, width: 50, height: 39 };
+  const OPEN = { left: 110, width: 90, height: 70 };
+  const own = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "animate");
+  /** La columna empieza en 100. Ampliada, la cita mide más: el navegador de las pruebas no coloca nada. */
+  const setUp = () => {
+    const moves: Array<{ el: Element; frames: Keyframe[]; options: KeyframeAnimationOptions }> = [];
+    HTMLElement.prototype.animate = function (frames, options) {
+      moves.push({ el: this, frames: frames as Keyframe[], options: options as KeyframeAnimationOptions });
+      return { cancel: () => undefined } as Animation;
+    };
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const box = this.dataset.column ? { left: 100, width: 100, height: 312 } : this.style.height === "auto" ? OPEN : REST;
+      return box as DOMRect;
+    });
+    render(<TimeGrid columns={[{ key: "mon", label: "Lun" }]} itemsOf={() => [ev("a", "09:00", "09:30")]} span={span} startMin={480} endMin={720} onSelect={() => undefined}
+      renderItem={(e) => <span>{e.title}</span>} />);
+    const block = screen.getByRole("button", { name: /^Ta/ });
+    return { block, ofBlock: () => moves.filter((m) => m.el === block).map((m) => ({ from: m.frames[0], to: m.frames[1], ...m.options })) };
+  };
+  afterEach(() => {
+    vi.restoreAllMocks();
+    if (own) Object.defineProperty(HTMLElement.prototype, "animate", own);
+    else delete (HTMLElement.prototype as Partial<HTMLElement>).animate;
+  });
+
+  it("de lo que medía a lo que pasa a medir, y a la vuelta al revés", () => {
+    const { block, ofBlock } = setUp();
+    expect(ofBlock()).toEqual([]);
+
+    fireEvent.mouseEnter(block);
+    expect(ofBlock()).toHaveLength(1);
+    expect(ofBlock()[0]).toMatchObject({ from: { left: "10px", width: "50px", height: "39px" }, to: { left: "10px", width: "90px", height: "70px" }, duration: 180, delay: 80 });
+
+    fireEvent.mouseLeave(block);
+    expect(ofBlock()).toHaveLength(2);
+    expect(ofBlock()[1]).toMatchObject({ from: { width: "90px", height: "70px" }, to: { width: "50px", height: "39px" }, duration: 150 });
+  });
+
+  it("si el sistema pide menos movimiento, de golpe", () => {
+    const { block, ofBlock } = setUp();
+    vi.spyOn(window, "matchMedia").mockImplementation((query) => ({ matches: query.includes("reduced-motion") }) as MediaQueryList);
+    fireEvent.mouseEnter(block);
+    expect(block.style.height).toBe("auto");
+    expect(ofBlock()).toEqual([]);
   });
 });

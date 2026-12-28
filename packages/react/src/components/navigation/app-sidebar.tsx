@@ -83,8 +83,8 @@ export interface AppSidebarProps {
 
 /** Una sección mientras carga, con el alto de una de verdad. */
 const SectionSkeleton = () => (
-  <div className="flex flex-col items-center gap-1 py-1.5">
-    <Skeleton className="size-5 bg-sidebar-accent" />
+  <div className="flex flex-col items-center gap-1 py-0.5">
+    <Skeleton className="m-1.5 size-5 bg-sidebar-accent" />
     <div className="flex h-4 items-center">
       <Skeleton className="h-3 w-12 bg-sidebar-accent" />
     </div>
@@ -217,13 +217,18 @@ export function AppSidebar({
                 flushSync(() => setPeek(id))
                 pagesBar.current?.querySelector<HTMLElement>("[data-visible=true] :is(a, button, input)")?.focus()
               }}
-              // El icono con su nombre debajo. Con su lista a la vista, la sección sigue marcada.
-              className="h-auto flex-col gap-1 px-0 py-1.5 text-xs aria-expanded:bg-sidebar-accent aria-expanded:text-sidebar-accent-foreground [&_svg]:size-5"
+              // El icono con su nombre debajo. El fondo va solo detrás del icono, y lo elegido lleva el nombre en negrita. Con su
+              // lista a la vista, la sección sigue marcada.
+              className={cn(
+                "h-auto flex-col gap-1 bg-transparent! px-0 py-0.5 text-xs aria-expanded:text-sidebar-accent-foreground data-active:font-semibold",
+                "[&>svg]:box-content [&>svg]:size-5 [&>svg]:rounded-lg [&>svg]:p-1.5",
+                "hover:[&>svg]:bg-sidebar-accent active:[&>svg]:bg-sidebar-accent aria-expanded:[&>svg]:bg-sidebar-accent data-active:[&>svg]:bg-sidebar-accent",
+              )}
             >
               <Icon />
               <span className="max-w-full">{label}</span>
             </SidebarMenuButton>
-            {badge && <Badge className="pointer-events-none absolute top-0.5 left-1/2 ml-1.5 min-w-5 px-1 tabular-nums">{badge}</Badge>}
+            {badge && <Badge className="pointer-events-none absolute top-1 left-1/2 ml-1.5 min-w-5 px-1 tabular-nums">{badge}</Badge>}
           </SidebarMenuItem>
         )
       })}

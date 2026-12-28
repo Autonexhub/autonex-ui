@@ -11,6 +11,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
+  Avatar,
+  AvatarFallback,
   Badge,
   Bubble,
   BubbleContent,
@@ -38,7 +40,9 @@ import {
   Item,
   ItemActions,
   ItemContent,
+  ItemDescription,
   ItemGroup,
+  ItemMedia,
   ItemTitle,
   LocationMultiSelect,
   Marker,
@@ -65,6 +69,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Separator,
   Sheet,
   SheetContent,
   SheetDescription,
@@ -78,7 +83,9 @@ import {
   TabsList,
   TabsTrigger,
   formatTime,
+  initialsFromName,
   useUnsavedChanges,
+  useWideEnough,
   type ChannelType,
   type ReplyMode,
 } from '@autonexhub/react';
@@ -94,7 +101,7 @@ const meta: Meta<typeof Sheet> = {
       story: { inline: false, height: '760px' },
       description: {
         component:
-          'El panel de la derecha: `<Sheet modal={false}>` y `<SheetContent inline>`. Flota sobre la página sin taparla, para ver el detalle de una fila o rellenar algo de más de 4 campos con la lista a la vista. Mide 440 px para rellenar y 560 px (`size="lg"`) para leer; en el móvil ocupa toda la pantalla. Se amplía hasta 960 px con el botón de al lado de la equis, arrastrando su borde o con las flechas, y recuerda el último ancho; un doble clic en el borde lo devuelve al suyo. La cabecera, las pestañas y los botones no se mueven y acaban en una línea: lo del medio se desplaza hasta ella, con `relative min-h-0 flex-1 overflow-y-auto` y su margen dentro. **¿Ventana o panel?** Está en [Ventanas y menús](?path=/docs/normas-ventanas-y-menús--docs). Sin `inline` es el menú de la aplicación en el móvil.',
+          'El panel de la derecha: `<Sheet modal={false}>` y `<SheetContent inline>`. Flota sobre la página sin taparla, para ver el detalle de una fila o rellenar algo de más de 4 campos con la lista a la vista. Mide 440 px para rellenar, 560 px (`size="lg"`) para leer y 900 px (`size="xl"`) si al lado de lo que se lee van sus datos; en el móvil ocupa toda la pantalla. Se amplía con el botón de al lado de la equis, arrastrando su borde o con las flechas, y recuerda el último ancho; un doble clic en el borde lo devuelve al suyo. La cabecera, las pestañas y los botones no se mueven y acaban en una línea: lo del medio se desplaza hasta ella, con `relative min-h-0 flex-1 overflow-y-auto` y su margen dentro. **¿Ventana o panel?** Está en [Ventanas y menús](?path=/docs/normas-ventanas-y-menús--docs). Sin `inline` es el menú de la aplicación en el móvil.',
       },
     },
   },
@@ -360,6 +367,7 @@ export const FormularioParaCambiar: Story = { name: 'Formulario para cambiar', r
 interface Conversation {
   id: number;
   name: string;
+  phone: string;
   topic: string;
   channel: ChannelType;
   done: boolean;
@@ -372,9 +380,9 @@ interface Conversation {
   note?: { text: string; at: string };
 }
 const CONVERSATIONS: Conversation[] = [
-  { id: 1, name: 'Anna Puig', topic: 'Quiere cambiar la clase del jueves', channel: 'whatsapp', done: false, score: 72, start: '10:42', length: '4:10', step: 'Ha mirado los huecos libres', note: { text: 'Prefiere el turno de tarde.', at: '10:50' } },
-  { id: 2, name: 'Marc Vidal', topic: 'Pregunta el precio del bono', channel: 'voice', done: true, score: 90, start: '10:15', length: '1:30', step: 'Ha consultado los precios', note: { text: 'Le mando las tarifas por correo.', at: '11:20' } },
-  { id: 3, name: 'Laia Serra', topic: 'Confirma la reserva de las 18:00', channel: 'instagram', done: true, score: 85, start: '9:58', length: '0:52', step: 'Ha consultado la reserva' },
+  { id: 1, name: 'Anna Puig', phone: '600 00 01 12', topic: 'Quiere cambiar la clase del jueves', channel: 'whatsapp', done: false, score: 72, start: '10:42', length: '4:10', step: 'Ha mirado los huecos libres', note: { text: 'Prefiere el turno de tarde.', at: '10:50' } },
+  { id: 2, name: 'Marc Vidal', phone: '600 00 01 48', topic: 'Pregunta el precio del bono', channel: 'voice', done: true, score: 90, start: '10:15', length: '1:30', step: 'Ha consultado los precios', note: { text: 'Le mando las tarifas por correo.', at: '11:20' } },
+  { id: 3, name: 'Laia Serra', phone: '600 00 01 73', topic: 'Confirma la reserva de las 18:00', channel: 'instagram', done: true, score: 85, start: '9:58', length: '0:52', step: 'Ha consultado la reserva' },
 ];
 
 const Status = ({ done }: { done: boolean }) => <Badge variant={done ? 'success' : 'warning'}>{done ? 'Resuelta' : 'Pendiente'}</Badge>;
@@ -506,76 +514,112 @@ function Messages({ conversation: c }: { conversation: Conversation }) {
             setOurs((all) => [...all, { text: sent, mode, at: formatTime(new Date()) }]);
             setText('');
           }}
-          hint={`Le llega a ${c.name.split(' ')[0]} por ${c.channel === 'whatsapp' ? 'WhatsApp' : 'Instagram'}`}
+          to={{ name: c.name, channel: c.channel }}
         />
       </div>
     </>
   );
 }
 
+/** Lo que hace falta, en rem, para poner los datos al lado: 26 de conversación y 20 de datos. */
+const TWO_COLUMNS = 46;
+
 function Detail({ conversation: c }: { conversation: Conversation }) {
   const [department, setDepartment] = useState<(typeof DEPARTMENTS)[number] | null>(null);
   const [callback, setCallback] = useState<string | null>(null);
-  const data: [string, ReactNode][] = [
-    ['Canal', <ChannelBadge channel={c.channel} />],
-    ['Empezó', c.start],
-    ['Duró', c.length],
-    ['RAP Score', <ScoreBadge score={c.score} />],
-    ['Centro', 'Centro Norte'],
-    ['Departamento', <PropSelect value={department} options={DEPARTMENTS} emptyLabel="Sin departamento" ariaLabel="Cambiar departamento" onChange={(id) => setDepartment(DEPARTMENTS.find((d) => d.id === id) ?? null)} align="end" />],
-    ['Volver a llamar', <DatePicker value={callback} onChange={setCallback} placeholder="Sin fecha" aria-label="Cambiar el día de volver a llamar" align="end" />],
-  ];
+  const [body, wide] = useWideEnough(TWO_COLUMNS);
+  const [picked, setPicked] = useState('mensajes');
+  const rows = (data: [string, ReactNode][]) => (
+    <DataList>
+      {data.map(([label, value]) => (
+        <DataRow key={label} label={label}>
+          {value}
+        </DataRow>
+      ))}
+    </DataList>
+  );
+  const details = (
+    <>
+      <Item className="flex-nowrap p-0">
+        <ItemMedia>
+          <Avatar size="lg">
+            <AvatarFallback>{initialsFromName(c.name)}</AvatarFallback>
+          </Avatar>
+        </ItemMedia>
+        <ItemContent>
+          <ItemTitle className="text-base">{c.name}</ItemTitle>
+          <ItemDescription className="tabular-nums">{c.phone}</ItemDescription>
+        </ItemContent>
+      </Item>
+      <Separator />
+      {rows([
+        ['Centro', 'Centro Norte'],
+        ['Departamento', <PropSelect value={department} options={DEPARTMENTS} emptyLabel="Sin departamento" ariaLabel="Cambiar departamento" onChange={(id) => setDepartment(DEPARTMENTS.find((d) => d.id === id) ?? null)} align="end" />],
+        ['Volver a llamar', <DatePicker value={callback} onChange={setCallback} placeholder="Sin fecha" aria-label="Cambiar el día de volver a llamar" align="end" />],
+      ])}
+      <Separator />
+      {rows([
+        ['Canal', <ChannelBadge channel={c.channel} />],
+        ['Duró', c.length],
+        ['RAP Score', <ScoreBadge score={c.score} />],
+      ])}
+    </>
+  );
   return (
-    <Tabs defaultValue="mensajes" className="min-h-0 flex-1 gap-0">
-      <div className="flex items-center justify-between gap-2 border-b px-6 py-4">
-        <TabsList>
-          <TabsTrigger value="mensajes">Mensajes</TabsTrigger>
-          <TabsTrigger value="resumen">Resumen</TabsTrigger>
-          <TabsTrigger value="datos">Datos</TabsTrigger>
-        </TabsList>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon-sm" aria-label={`Acciones de la conversación de ${c.name}`}>
-              <DotsThree weight="bold" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <Star /> Destacar
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <Link /> Copiar enlace
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <DownloadSimple /> Descargar
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuItem variant="destructive">
-                <Trash /> Eliminar
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-      <TabsContent value="mensajes" className="flex min-h-0 flex-col">
-        <Messages conversation={c} />
-      </TabsContent>
-      <TabsContent value="resumen" className="relative overflow-y-auto p-6">
-        <p>{c.topic}. El agente lo ha mirado y le ha preguntado si necesita algo más.</p>
-      </TabsContent>
-      <TabsContent value="datos" className="relative overflow-y-auto px-6 py-2">
-        <DataList>
-          {data.map(([label, value]) => (
-            <DataRow key={label} label={label}>
-              {value}
-            </DataRow>
-          ))}
-        </DataList>
-      </TabsContent>
-    </Tabs>
+    <div ref={body} className="flex min-h-0 flex-1">
+      {/* Con los datos al lado no hace falta su pestaña. */}
+      <Tabs value={wide && picked === 'datos' ? 'mensajes' : picked} onValueChange={setPicked} className="min-h-0 min-w-0 flex-1 gap-0">
+        <div className="flex items-center justify-between gap-2 border-b px-6 py-4">
+          <TabsList>
+            <TabsTrigger value="mensajes">Mensajes</TabsTrigger>
+            <TabsTrigger value="resumen">Resumen</TabsTrigger>
+            {!wide && <TabsTrigger value="datos">Datos</TabsTrigger>}
+          </TabsList>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon-sm" aria-label={`Acciones de la conversación de ${c.name}`}>
+                <DotsThree weight="bold" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuGroup>
+                <DropdownMenuItem>
+                  <Star /> Destacar
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <Link /> Copiar enlace
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <DownloadSimple /> Descargar
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                <DropdownMenuItem variant="destructive">
+                  <Trash /> Eliminar
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+        <TabsContent value="mensajes" className="flex min-h-0 flex-col">
+          <Messages conversation={c} />
+        </TabsContent>
+        <TabsContent value="resumen" className="relative overflow-y-auto p-6">
+          <p>{c.topic}. El agente lo ha mirado y le ha preguntado si necesita algo más.</p>
+        </TabsContent>
+        {!wide && (
+          <TabsContent value="datos" className="relative flex flex-col gap-3 overflow-y-auto p-6">
+            {details}
+          </TabsContent>
+        )}
+      </Tabs>
+      {wide && (
+        <aside aria-label="Datos" className="relative flex w-80 shrink-0 flex-col gap-3 overflow-y-auto border-l p-6">
+          {details}
+        </aside>
+      )}
+    </div>
   );
 }
 
@@ -591,15 +635,15 @@ function ConversationDetail() {
     <Behind title="Conversaciones" description="Lo que han hablado hoy tus clientes con el agente.">
       <Conversations selected={selected} onSelect={setSelected} />
       <Sheet open={c !== undefined} onOpenChange={(open) => !open && setSelected(null)} modal={false}>
-        <SheetContent inline size="lg" onOpenAutoFocus={(e) => e.preventDefault()} onPointerDownOutside={keepOnList}>
+        <SheetContent inline size="xl" onOpenAutoFocus={(e) => e.preventDefault()} onPointerDownOutside={keepOnList}>
           {c && (
             <>
               <SheetHeader>
                 <div className="flex items-center gap-2">
-                  <SheetTitle>{c.name}</SheetTitle>
+                  <SheetTitle>{c.topic}</SheetTitle>
                   <Status done={c.done} />
                 </div>
-                <SheetDescription>{c.topic}</SheetDescription>
+                <SheetDescription>Hoy a las {c.start}</SheetDescription>
               </SheetHeader>
               <Detail key={c.id} conversation={c} />
               <SheetFooter>
@@ -622,8 +666,9 @@ function ConversationDetail() {
 }
 
 /**
- * La fila abierta queda marcada. Pulsar otra, las flechas de abajo (`RowNav`) o las teclas J y K cambia el panel sin
- * cerrarlo. Debajo de los mensajes se responde o se deja una nota; en la llamada de Marc, solo una nota.
+ * Con `size="xl"`, la conversación a la izquierda y sus datos a la derecha. Si no caben las dos, como al estrecharlo o en
+ * el móvil, los datos son otra pestaña (`useWideEnough`). Pulsar otra fila, las flechas de abajo (`RowNav`) o las teclas J y
+ * K cambia el panel sin cerrarlo. En la llamada de Marc solo se puede dejar una nota.
  */
 export const Detalle: Story = { name: 'Detalle de una fila', render: () => <ConversationDetail /> };
 
@@ -636,17 +681,26 @@ export const Cargando: Story = {
       <Behind title="Conversaciones" description="Lo que han hablado hoy tus clientes con el agente.">
         <Conversations selected={open ? c.id : null} onSelect={() => setOpen(true)} />
         <Sheet open={open} onOpenChange={setOpen} modal={false}>
-          <SheetContent inline size="lg" onOpenAutoFocus={(e) => e.preventDefault()} onPointerDownOutside={keepOnList}>
+          <SheetContent inline size="xl" onOpenAutoFocus={(e) => e.preventDefault()} onPointerDownOutside={keepOnList}>
             <SheetHeader>
-              <SheetTitle>{c.name}</SheetTitle>
-              <SheetDescription>{c.topic}</SheetDescription>
+              <SheetTitle>{c.topic}</SheetTitle>
+              <SheetDescription>Hoy a las {c.start}</SheetDescription>
             </SheetHeader>
-            <div role="status" aria-label="Cargando la conversación" className="flex flex-col gap-5 p-6">
-              <Skeleton className="h-9 w-64" />
-              <Skeleton className="ml-auto h-14 w-3/4" />
-              <Skeleton className="h-10 w-1/2" />
-              <Skeleton className="ml-auto h-10 w-2/3" />
-              <Skeleton className="h-14 w-3/5" />
+            <div role="status" aria-label="Cargando la conversación" className="@container flex min-h-0 flex-1">
+              <div className="flex min-w-0 flex-1 flex-col gap-5 p-6">
+                <Skeleton className="h-9 w-64" />
+                <Skeleton className="ml-auto h-14 w-3/4" />
+                <Skeleton className="h-10 w-1/2" />
+                <Skeleton className="ml-auto h-10 w-2/3" />
+                <Skeleton className="h-14 w-3/5" />
+              </div>
+              <div className="hidden w-80 shrink-0 flex-col gap-3 border-l p-6 @min-[46rem]:flex">
+                <Skeleton className="h-10 w-44" />
+                <Separator />
+                {[1, 2, 3, 4].map((row) => (
+                  <Skeleton key={row} className="my-1.5 h-5" />
+                ))}
+              </div>
             </div>
           </SheetContent>
         </Sheet>

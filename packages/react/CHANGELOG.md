@@ -1,5 +1,23 @@
 # @autonexhub/react
 
+## 12.4.0
+
+### Minor Changes
+
+- Va con `@autonexhub/tokens` 12.2.0.
+- `PanelBlocks`: un panel largo, por bloques que se abren, con `PanelBlock`. `variant="steps"` une con una línea los que pasan uno detrás de otro, y `variant="topics"` deja sueltos los que no tienen orden. Cerrado, un bloque dice lo que lleva puesto o lo que falta; abierto, para qué es. Una lista dentro de un bloque va en `PanelRow`, y los campos de cada fila se abren en ella.
+- `SheetContent`: con `size="xl"`, un panel de 900 px, para poner los datos al lado de lo que se lee. `useWideEnough` dice si caben las dos columnas.
+- `ReplyComposer`: «Responder» o «Nota» se elige dentro de la caja, y al lado pone a quién le llega y por dónde. Se le dice con `to`; `hint` queda para otra frase. Con `noReply`, «Responder» sale apagado con su motivo.
+- `TimeGrid`: la cita que tiene el ratón encima lleva el borde en gris, y se amplía y se recoge poco a poco.
+- `AppSidebar`: en la barra principal, el fondo va solo detrás del icono, y el nombre de la sección en la que se está, en negrita.
+- `Collapsible` se abre y se cierra poco a poco, como `Accordion`, y la flecha de `Accordion` gira.
+- `Table`: las filas y la cabecera son más bajas, para ver más de una vez.
+- `PropSelect`: `finalFocus` puede ser una función, para decidirlo al cerrarse.
+
+### Patch Changes
+
+- `SortableList` y `SortableGroups`: con el teclado, una fila mucho más alta que las demás, como una abierta, ya no hace que se salte un puesto.
+
 ## 12.3.0
 
 ### Minor Changes

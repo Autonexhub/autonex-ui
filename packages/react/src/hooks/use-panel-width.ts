@@ -1,7 +1,7 @@
 import { useState, type KeyboardEvent, type PointerEvent } from "react"
 
-/** El ancho al que llega un panel ampliado, en px. Nunca pasa de lo que mide la página. */
-const MAX = 960
+/** El ancho al que llega un panel ampliado, en px: 960, o 400 más si ya parte de mucho. Nunca pasa de lo que mide la página. */
+const maxOf = (min: number) => Math.max(960, min + 400)
 const STEP = 40
 
 /**
@@ -10,6 +10,7 @@ const STEP = 40
  */
 export function usePanelWidth(name: string, min: number, side: string) {
   const key = `autonex-panel-${name}`
+  const max = maxOf(min)
   const [width, setWidth] = useState(() => {
     try {
       return clamp(Number(localStorage.getItem(key)), min)
@@ -34,14 +35,14 @@ export function usePanelWidth(name: string, min: number, side: string) {
   return {
     width,
     expanded: width > min,
-    toggle: () => change(width > min ? min : MAX),
+    toggle: () => change(width > min ? min : max),
     handleProps: {
       role: "separator",
       tabIndex: 0,
       "aria-orientation": "vertical",
       "aria-valuenow": width,
       "aria-valuemin": min,
-      "aria-valuemax": MAX,
+      "aria-valuemax": max,
       onPointerDown: (e: PointerEvent<HTMLElement>) => {
         if (e.button !== 0) return
         e.preventDefault()
@@ -64,7 +65,7 @@ export function usePanelWidth(name: string, min: number, side: string) {
           ArrowLeft: from - STEP * outwards,
           ArrowRight: from + STEP * outwards,
           Home: min,
-          End: MAX,
+          End: max,
         }[e.key]
         if (next === undefined) return
         e.preventDefault()
@@ -74,4 +75,4 @@ export function usePanelWidth(name: string, min: number, side: string) {
   }
 }
 
-const clamp = (width: number, min: number) => Math.round(Math.min(MAX, Math.max(min, width || min)))
+const clamp = (width: number, min: number) => Math.round(Math.min(maxOf(min), Math.max(min, width || min)))
