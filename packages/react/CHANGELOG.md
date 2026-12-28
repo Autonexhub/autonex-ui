@@ -30,6 +30,7 @@
 - `CommandDescription`: en el buscador, un texto en gris al lado de cada resultado, como de quién es.
 - `CodeEditor`: escribir código dentro de un `CodeBlock`, con números de línea y los colores de su lenguaje (`cpp`, `java`, `javascript`, `php`, `python` y `typescript`). Se ve igual que `CodeBlockContent`, y sin `onChange` solo se lee. Usa CodeMirror, que se baja con el primer editor. Con `extensions`, la app le añade lo suyo, como escribir entre varios.
 - `useUnsavedChanges`: al cerrar una ventana o un panel con algo escrito, pregunta «¿Salir sin guardar?».
+- `AutonexLogo`: el logotipo entero, isotipo y nombre, junto a `AutonexIsotipo`. Toma el color del texto, y su dibujo llega hasta los bordes.
 - `BadgeWithDetail`: una etiqueta con su motivo en gris, debajo o al lado. Ya la usaban los estados de Cobros y de las integraciones por dentro.
 - `formatFileSize`: lo que ocupa un archivo («1,2 MB»).
 - `formatTime`, `formatShortDate`, `formatDateTime`, `formatWeekdayDate`, `formatDayHeading`, `formatWeek`, `formatMonth`, `formatWeekday` y `weekdayNames`: la hora, el día, la semana y el mes en el idioma de `setLocale`.
@@ -46,7 +47,8 @@
 - `Avatar` y `OrganizationAvatar`: tamaños `xl` (64 px) y `2xl` (96 px), con las iniciales a su escala.
 - `Badge`: variante `critical`, el rojo lleno, por encima de `destructive`.
 - `Bubble`: variante `note`, en ámbar, para una nota del equipo que el cliente no ve. `BubbleContent` lleva `active`, el borde de la que se está oyendo en el audio.
-- `PropSelect`: `disabled` en cada opción. Se apaga y su motivo (`hint`) se lee entero.
+- `PropSelect`: `disabled` en cada opción. Se apaga y su motivo (`hint`) se lee entero. En el menú, un nombre largo se lee en dos líneas.
+- `ServiceIcon`: el icono de Google (`google`), para entrar con su cuenta.
 - `Item`: también se nota al pasar por encima cuando es un botón.
 - `Progress`: `mark`, una raya donde se debería estar, como lo que tocaría llevar hoy.
 - `KanbanCard`: con `onClick`, se llega a ella con el teclado y se abre con Intro o con espacio.

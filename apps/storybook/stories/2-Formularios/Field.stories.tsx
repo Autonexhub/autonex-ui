@@ -17,6 +17,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  ServiceIcon,
   Textarea,
 } from '@autonexhub/react';
 
@@ -147,6 +148,31 @@ export const Formulario: Story = {
         <Field orientation="horizontal" className="justify-end">
           <Button type="button" variant="outline">Cancelar</Button>
           <Button type="submit">Guardar</Button>
+        </Field>
+      </FieldGroup>
+    </form>
+  ),
+};
+
+/** `FieldSeparator` con un texto separa dos maneras de hacer lo mismo. */
+export const DosManeras: Story = {
+  name: 'Con dos maneras de hacerlo',
+  render: () => (
+    <form className="w-80" onSubmit={(e) => e.preventDefault()}>
+      <FieldGroup>
+        <Field>
+          <Button type="button" variant="outline">
+            <ServiceIcon service="google" size="sm" data-icon="inline-start" />
+            Entrar con Google
+          </Button>
+        </Field>
+        <FieldSeparator>o con tu correo</FieldSeparator>
+        <Field>
+          <FieldLabel htmlFor="correo">Correo electrónico</FieldLabel>
+          <Input id="correo" type="email" autoComplete="email" placeholder="Ej.: lucia@ejemplo.com" />
+        </Field>
+        <Field>
+          <Button type="submit">Continuar</Button>
         </Field>
       </FieldGroup>
     </form>

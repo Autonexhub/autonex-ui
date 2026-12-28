@@ -1,4 +1,4 @@
-import { AutonexIsotipo } from '@autonexhub/react';
+import { AutonexIsotipo, AutonexLogo } from '@autonexhub/react';
 import { Meta } from '@storybook/blocks';
 import { Colors } from './tokens';
 
@@ -6,9 +6,12 @@ import { Colors } from './tokens';
 
 # Marca y colores
 
-<AutonexIsotipo className="size-16 text-foreground" />
+<div className="flex flex-wrap items-center gap-x-12 gap-y-6">
+  <AutonexIsotipo className="size-16 text-foreground" />
+  <AutonexLogo className="h-8 text-foreground" />
+</div>
 
-El isotipo es `AutonexIsotipo`. Va en plano: toma el color del texto y el tamaño de sus clases (`size-8`).
+El isotipo es `AutonexIsotipo`, y el logotipo entero, `AutonexLogo`. Van en plano: toman el color del texto y el tamaño de sus clases (`size-8`, `h-5`). El logotipo va donde alguien de fuera no sabe todavía dónde está: al entrar y en las páginas públicas. Dentro de la app, el logo es el del cliente.
 
 ## Colores
 

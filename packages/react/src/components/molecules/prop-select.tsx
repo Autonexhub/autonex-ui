@@ -197,7 +197,7 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
                       {row.color && <span className={cn("size-2 shrink-0 rounded-full", off)} style={{ background: row.color }} aria-hidden />}
                       {row.icon && <span className={cn("contents", off && "*:opacity-50")}>{row.icon}</span>}
                       <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2.5">
-                        <span className={cn("max-w-full truncate", row.id === null && "text-muted-foreground", off)}>{row.label}</span>
+                        <span className={cn("line-clamp-2 max-w-full wrap-break-word", row.id === null && "text-muted-foreground", off)}>{row.label}</span>
                         {row.hint && <span className="text-xs font-normal text-muted-foreground">{row.hint}</span>}
                       </span>
                     </ComboboxItem>

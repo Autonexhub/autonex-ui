@@ -6,6 +6,7 @@ import { SidebarProvider } from "../ui/sidebar"
 import { TooltipProvider } from "../ui/tooltip"
 import { AppShell } from "./app-shell"
 import { AppSidebar, type AppSidebarSection } from "./app-sidebar"
+import { AutonexLogo } from "./autonex-logo"
 import { SidebarBookmarksItem } from "./sidebar-bookmarks"
 import { SidebarNavItem } from "./sidebar-nav-item"
 import { UserMenu } from "./user-menu"
@@ -551,5 +552,15 @@ describe("UserMenu", () => {
     expect(option("Idioma", "Español").getAttribute("aria-checked")).toBe("true")
     fireEvent.click(option("Idioma", "Català"))
     expect(onLanguageChange).toHaveBeenCalledWith("ca")
+  })
+})
+
+describe("AutonexLogo", () => {
+  it("se lee «Autonex» y toma el color del texto, en claro y en oscuro", () => {
+    render(<AutonexLogo className="h-6" />)
+    const logo = screen.getByRole("img", { name: "Autonex" })
+    expect(logo.getAttribute("fill")).toBe("currentColor")
+    expect(logo.querySelectorAll("path").length).toBeGreaterThan(0)
+    expect(logo.querySelector("[fill], [style], [class]")).toBeNull()
   })
 })

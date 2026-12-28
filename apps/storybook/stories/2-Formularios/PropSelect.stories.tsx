@@ -64,12 +64,12 @@ export const EnFormulario: Story = {
 
 const clients: PropOption<number>[] = [
   { id: 1, label: 'Clínica Azul', hint: 'Domiciliado, 4821' },
-  { id: 2, label: 'Gimnasio Norte', hint: 'Por transferencia' },
+  { id: 2, label: 'Centro deportivo Norte, piscina y sala', hint: 'Por transferencia' },
   { id: 3, label: 'Box Sur', hint: 'Sin NIF', disabled: true },
   { id: 4, label: 'Residencia Los Olivos', hint: 'Falta su contacto en Holded', disabled: true },
 ];
 
-/** La que no se puede elegir se apaga y dice por qué en `hint`. Van al final de la lista. */
+/** La que no se puede elegir se apaga y dice por qué en `hint`. Van al final de la lista. Un nombre largo se lee en dos líneas. */
 export const ConOpcionesApagadas: Story = {
   ...opened('300px'),
   name: 'Con opciones que no se pueden elegir',

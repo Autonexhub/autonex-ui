@@ -35,6 +35,14 @@ describe("PropSelect", () => {
     expect(onChange).toHaveBeenCalledWith(2);
   });
 
+  it("en el menú, una opción larga se lee en dos líneas", () => {
+    const long = "Monitor de actividades dirigidas y de sala, turno de tarde"
+    render(<PropSelect value={null} options={[{ id: 1, label: long }]} onChange={() => {}} emptyLabel="Sin puesto" ariaLabel="Puesto" />);
+    fireEvent.click(screen.getByLabelText("Puesto"));
+    expect(screen.getByText(long).classList).toContain("line-clamp-2");
+    expect(screen.getByText(long).classList).not.toContain("truncate");
+  });
+
   it("una opción apagada no se elige y su motivo se lee sin apagar", () => {
     const onChange = vi.fn();
     const clients = [

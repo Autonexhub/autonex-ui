@@ -57,6 +57,7 @@ export const AvisoParaConectar: Story = {
 };
 
 const SERVICIOS: Record<ServiceName, string> = {
+  google: 'Google',
   'google-calendar': 'Google Calendar',
   'google-drive': 'Google Drive',
   fathom: 'Fathom',
