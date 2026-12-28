@@ -59,6 +59,11 @@ describe("Google Calendar", () => {
 });
 
 describe("PeriodNav", () => {
+  it("sin `onToday` ya se está en hoy: su botón se apaga", () => {
+    render(<PeriodNav onPrevious={vi.fn()} onNext={vi.fn()}>22 – 28 dic</PeriodNav>);
+    expect((screen.getByRole("button", { name: "Hoy" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it("atrás, hoy y adelante, junto a lo que se está viendo", () => {
     const [onPrevious, onToday, onNext] = [vi.fn(), vi.fn(), vi.fn()];
     render(<PeriodNav onPrevious={onPrevious} onToday={onToday} onNext={onNext}>22 – 28 dic</PeriodNav>);

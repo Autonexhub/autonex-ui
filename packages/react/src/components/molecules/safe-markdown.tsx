@@ -89,6 +89,9 @@ function renderToken(token: Token, labels: TaskLabels): ReactNode {
       return <code>{plain(token.text)}</code>;
     case "br":
       return <br />;
+    // El único salto de línea que cabe en la celda de una tabla. El resto del HTML sale como texto.
+    case "html":
+      return /^<br\s*\/?>$/i.test(token.raw.trim()) ? <br /> : plain(token.raw);
     case "link": {
       const href = safeHref((token as Tokens.Link).href);
       const text = render(token.tokens);

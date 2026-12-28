@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, type ComponentProps } from "react"
 import { Check, Warning } from "@phosphor-icons/react"
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert"
 import { Badge } from "../ui/badge"
@@ -8,7 +8,7 @@ import { Input } from "../ui/input"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "../ui/item"
 import { Label } from "../ui/label"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table"
-import { formatMoney } from "../../lib/format"
+import { formatMoney, formatNumber, parseNumber } from "../../lib/format"
 import { BadgeWithDetail } from "../molecules/badge-with-detail"
 import { TableCard, TableRowHead } from "../molecules/table-card"
 import { inheritedPrice, priceKey, type ReviewIssue } from "./service-prices"
@@ -50,6 +50,36 @@ export interface ServicePriceEditorProps {
   onToggleLocation: (locationId: number, checked: boolean) => void
   onChangePrice: (locationId: number, tariffId: number, value: string) => void
   labels?: Partial<ServicePriceEditorLabels>
+}
+
+const fromText = (text: string) => String(parseNumber(text) ?? "")
+const toText = (value: string) => {
+  const price = Number(value)
+  return value === "" || isNaN(price) ? value : formatNumber(price, { minimumFractionDigits: Number.isInteger(price) ? 0 : 2, maximumFractionDigits: 2 })
+}
+
+/**
+ * Un precio, que la app guarda como «48.5». Es un campo de texto: el de números lee la coma según el idioma del
+ * navegador, y en inglés «48,5» serían 485.
+ */
+function PriceInput({ value, onChange, ...props }: Omit<ComponentProps<typeof Input>, "value" | "onChange"> & { value: string; onChange: (value: string) => void }) {
+  const [text, setText] = useState(() => toText(value))
+  // Mientras se escribe manda lo escrito: «48,» es 48, pero sin quitarle la coma.
+  const shown = fromText(text) === value ? text : toText(value)
+  return (
+    <Input
+      inputMode="decimal"
+      value={shown}
+      onChange={(e) => {
+        const typed = e.target.value.replace(/[^\d.,\s]/g, "")
+        setText(typed)
+        onChange(fromText(typed))
+      }}
+      onBlur={() => fromText(shown) !== "" && setText(toText(value))}
+      aria-invalid={(shown.trim() !== "" && fromText(shown) === "") || undefined}
+      {...props}
+    />
+  )
 }
 
 /**
@@ -112,15 +142,11 @@ export function ServicePriceEditor({
                     const heredado = inheritedPrice({ basePrice, tariffId: c.id, defaultTariffId, defaultText: textoPorDefecto })
                     return (
                       <TableCell key={c.id} className="py-1.5 text-right">
-                        <Input
-                          type="number"
-                          inputMode="decimal"
-                          step="0.01"
-                          min="0"
+                        <PriceInput
                           placeholder={heredado === null ? "—" : formatMoney(heredado, currency)}
                           className="w-28 text-right"
                           value={inputs.get(priceKey(loc.id, c.id)) ?? ""}
-                          onChange={(e) => onChangePrice(loc.id, c.id, e.target.value)}
+                          onChange={(value) => onChangePrice(loc.id, c.id, value)}
                           aria-label={variasTarifas ? l.priceAria(c.name, loc.name) : l.ownPriceAria(loc.name)}
                         />
                       </TableCell>

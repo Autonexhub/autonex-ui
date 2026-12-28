@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { addMonths } from 'date-fns';
+import { addMonths, isSameMonth } from 'date-fns';
 import { Badge, MonthGrid, PeriodNav, formatMonth, fromDateKey } from '@autonexhub/react';
 
 /**
@@ -25,7 +25,11 @@ export const MonthGridClases: Story = {
     const [day, setDay] = useState<string | null>(null);
     return (
       <div className="flex flex-col gap-4">
-        <PeriodNav onPrevious={() => setMonth(addMonths(month, -1))} onToday={() => setMonth(new Date())} onNext={() => setMonth(addMonths(month, 1))}>
+        <PeriodNav
+          onPrevious={() => setMonth(addMonths(month, -1))}
+          onToday={isSameMonth(month, new Date()) ? undefined : () => setMonth(new Date())}
+          onNext={() => setMonth(addMonths(month, 1))}
+        >
           {formatMonth(month)}
         </PeriodNav>
         <MonthGrid

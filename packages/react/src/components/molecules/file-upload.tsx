@@ -72,11 +72,18 @@ export const DEFAULT_FILE_UPLOAD_LABELS: FileUploadLabels = {
   tooBig: (max) => `Pesa más de ${max}`,
 }
 
+export interface RejectedFile {
+  file: File
+  reason: string
+}
+
 export interface FileUploadProps<F extends UploadFile = UploadFile> {
   /** Los que valen, elegidos o soltados encima. Subirlos es cosa de la app. */
   onFiles: (files: File[]) => void
   /** Los que no, con su motivo. En la zona ya salen en rojo; con `children` hay que avisar. */
-  onReject?: (rejected: { file: File; reason: string }[]) => void
+  onReject?: (rejected: RejectedFile[]) => void
+  /** Los que no valen y siguen a la vista, también al quitar uno. Con alguno, no se guarda como si estuviera subido. */
+  onRejectedChange?: (rejected: RejectedFile[]) => void
   /** Lo que ya hay: subiendo, subido o con su error. */
   files?: F[]
   onRemove?: (file: F) => void
@@ -123,6 +130,7 @@ const fieldState =
 export function FileUpload<F extends UploadFile = UploadFile>({
   onFiles,
   onReject,
+  onRejectedChange,
   files = [],
   onRemove,
   onRetry,
@@ -145,7 +153,12 @@ export function FileUpload<F extends UploadFile = UploadFile>({
   const ownId = useId()
   const hintId = useId()
   const [dragging, setDragging] = useState(false)
-  const [rejected, setRejected] = useState<UploadFile[]>([])
+  const [rejected, setRejected] = useState<RejectedFile[]>([])
+  const changeRejected = (next: RejectedFile[]) => {
+    if (next.length === 0 && rejected.length === 0) return
+    setRejected(next)
+    onRejectedChange?.(next)
+  }
 
   // Soltarlo fuera por error abriría el archivo en lugar de la página, y se perdería lo escrito.
   useEffect(() => {
@@ -173,7 +186,7 @@ export function FileUpload<F extends UploadFile = UploadFile>({
       const reason = reasonOf(file)
       return reason ? [{ file, reason }] : []
     })
-    setRejected(bad.map(({ file, reason }) => ({ name: file.name, state: "error", error: reason })))
+    changeRejected(bad)
     if (bad.length > 0) onReject?.(bad)
     const good = chosen.filter((file) => !reasonOf(file))
     if (good.length > 0) onFiles(good)
@@ -205,7 +218,10 @@ export function FileUpload<F extends UploadFile = UploadFile>({
     ? []
     : [
         ...files.map((file) => ({ file, remove: onRemove && (() => onRemove(file)), retry: onRetry && (() => onRetry(file)) })),
-        ...rejected.map((file) => ({ file, remove: () => setRejected((rest) => rest.filter((r) => r !== file)) })),
+        ...rejected.map((one) => ({
+          file: { name: one.file.name, state: "error" as const, error: one.reason },
+          remove: () => changeRejected(rejected.filter((other) => other !== one)),
+        })),
       ]
   const zone = !children && (multiple || all.length === 0)
 

@@ -22,7 +22,16 @@ export function BadgeWithDetail({ detail, layout = "stack", title, className, ..
     <div className={cn("flex", layout === "inline" ? "flex-wrap items-center gap-2" : "flex-col items-start gap-1", className)}>
       <Badge {...badge} />
       {detail && layout !== "none" ? (
-        <span title={title} className="max-w-xs min-w-0 text-xs wrap-anywhere whitespace-normal text-muted-foreground tabular-nums">{detail}</span>
+        <span
+          title={title}
+          className={cn(
+            "max-w-xs min-w-0 text-xs wrap-anywhere whitespace-normal text-muted-foreground tabular-nums",
+            // Una fecha se lee en una línea: sin esto, en una tabla con poco sitio la columna se queda en lo que mide la etiqueta.
+            typeof detail === "string" && detail.length <= 28 && "whitespace-nowrap",
+          )}
+        >
+          {detail}
+        </span>
       ) : null}
     </div>
   );

@@ -335,7 +335,7 @@ export {
 } from "./components/molecules/date-picker"
 export { PickerTrigger, type PickerTriggerProps } from "./components/molecules/picker-trigger"
 export { FileUpload, DEFAULT_FILE_UPLOAD_LABELS } from "./components/molecules/file-upload"
-export type { FileUploadProps, FileUploadLabels, UploadFile } from "./components/molecules/file-upload"
+export type { FileUploadProps, FileUploadLabels, RejectedFile, UploadFile } from "./components/molecules/file-upload"
 
 export {
   Field,
