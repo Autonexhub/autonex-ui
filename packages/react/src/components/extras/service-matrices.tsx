@@ -697,7 +697,7 @@ export function ServicePriceMatrix({
             <TableRow className="hover:bg-transparent">
               {columnas.map((c) => (
                 // La primera columna es la del servicio, que ocupa las dos filas.
-                <TableHead key={c.key} className={cn("pl-3! text-right font-normal text-muted-foreground", c.firstOfLocation && "border-l")}>
+                <TableHead key={c.key} className={cn("py-2 pl-3! text-right font-normal whitespace-normal text-muted-foreground", c.firstOfLocation && "border-l")}>
                   {tariffs.find((t) => t.id === c.tariffId)?.name}
                 </TableHead>
               ))}

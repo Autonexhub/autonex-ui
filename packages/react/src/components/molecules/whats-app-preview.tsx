@@ -51,7 +51,7 @@ export function WhatsAppPreview({
   const visibleButtons = buttons.filter((b) => b.text.trim());
   const hasBody = body !== undefined && body !== null && body !== '';
   return (
-    <div className={`rounded-lg bg-[#e5ddd5] p-3 dark:bg-[#0b141a] ${className ?? ''}`} style={{ minHeight }}>
+    <div data-slot="whatsapp-preview" className={`rounded-lg bg-[#e5ddd5] p-3 dark:bg-[#0b141a] ${className ?? ''}`} style={{ minHeight }}>
       <div className="max-w-full rounded-lg rounded-tl-none bg-white p-2 shadow-xs dark:bg-[#202c33]">
         {header && (
           <p className="text-[13px] font-medium text-[#111b21] dark:text-[#e9edef]">{header}</p>

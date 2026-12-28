@@ -40,6 +40,7 @@
 - `AppSidebar`: la segunda barra se fija y se suelta. Fijada, la página le hace sitio, como hasta ahora. Suelta, sale encima al pasar por una sección, con el ratón o con el teclado, y se va al salir. Cada sección trae sus páginas en `pages` y su nombre completo en `title`; `title` y `children` de la barra siguen valiendo para la abierta. Entre las dos barras hay una línea, y en escritorio ya no sale el botón junto a la miga.
 - `AppSidebar`: con `loading`, siluetas en las dos barras hasta que se sabe qué secciones tiene quien entra.
 - `AppShell`: con `path`, la dirección de la pantalla, una ficha o un editor sube sobre su página al entrar y se va al volver. Al cambiar de pantalla se vuelve arriba. `pageHref`, la dirección de la página del menú, se pasa siempre: con ella sabe qué pantallas están dentro.
+- `AppShell`: `impersonating` admite de quién es el panel que se está viendo (`name`) y cómo salir (`onExit`), y lo dice en una barra arriba. Con `true` sigue haciéndole sitio y nada más.
 - `FilterBar`: con `conditionFields` sale «Añadir filtro», para filtrar por cualquier dato con una condición («Ciudad: contiene Madrid»). Van en `conditions`, dejan su píldora con las demás y se cambian pulsándola. `applyLocalFilters` también las aplica: las fechas, por días, y los números, como números.
 - `DateRangeFilter`: `align`, como en `FilterPopover`, para que se abra hacia dentro cuando está a la derecha. `ColumnManager` ya se abre así, y en el móvil ningún menú de un filtro se pega al borde de la ventana.
 - `TranscriptEvidence`: con `duration`, la transcripción dice dónde empieza la llamada y dónde acaba, con su icono y lo que duró.
@@ -54,6 +55,7 @@
 - `KanbanCard`: con `onClick`, se llega a ella con el teclado y se abre con Intro o con espacio.
 - `MeetingRecordingCard`: `size="sm"`, para la columna de una ficha, y `headingLevel`, el nivel de su título en la página.
 - `TimeGrid`: `isCancelled` pone una clase en gris, con la hora tachada y sin poder arrastrarla. `renderItem` recibe la hora ya escrita (`time`), que se queda en la de empezar cuando no cabe entera. A un bloque también se llega con el teclado: se lee entero, y con Intro se abre.
+- `TimeGrid`: `kind` en cada franja de `areasOf`. Con `available`, lo que se puede reservar queda en blanco y el resto en gris, como en cualquier calendario; con `blocked`, en gris.
 - `DatePicker`: `disabled`, `aria-label`, `aria-invalid` y `aria-describedby`. Si hoy no se puede elegir, se abre por el primer día que sí.
 - `RecurringCostDialog` y `MilestonesDialog` son ahora un panel, para ver la previsión mientras se rellenan. Preguntan antes de salir con algo escrito y, si no se puede guardar, siguen abiertos y lo dicen.
 - `stickyRow` y `stickyCell`: la primera columna quieta en una tabla ancha, como ya hacían las de Finanzas.
@@ -67,6 +69,9 @@
 - Lo que se abre desde un botón (`Popover`, `Select`, `Combobox`, `PropSelect`, `DatePicker` y los filtros) se llama como ese botón para un lector de pantalla. Las opciones en tarjetas, como el texto de su tarjeta. También tienen nombre el buscador de `Command`, la flecha y las aspas de `Combobox`, y `ViewToggle`.
 - `DatePicker` y `DateRangePicker`: un lector de pantalla lee qué fecha es y cuál lleva puesta, como en un `Select`. Quitar la fecha es un botón aparte, al que se llega con el tabulador. Su papel es ahora `combobox`: una prueba que lo busque como `button` tiene que cambiar.
 - `PropSelect` y `DatePicker` sin caja: dentro de algo que se ajusta a su contenido, como `ItemActions`, el texto ya no pierde las últimas letras. Lo que no cabe acaba en puntos suspensivos.
+- `Select`: un valor largo acaba en puntos suspensivos, en vez de cortarse a media palabra. `PropSelect` en un formulario abre una lista tan ancha como su campo.
+- `Combobox` de varios valores: el texto de ejemplo va en el gris de los demás campos.
+- `ServicePriceEditor` y `ServicePriceMatrix`: el nombre largo de una tarifa va en varias líneas, y la tabla no se ensancha por él.
 - `ContactRecordSkeleton`: va en las columnas de `RecordColumns`, con sus márgenes y, con `storageKey`, con el ancho que se les haya dado. Quien le ponía los márgenes por fuera tiene que quitarlos. Sus medidas son las de una ficha cargada.
 - `AudioPlayerSkeleton`: en un sitio estrecho, la onda va encima, como en `AudioPlayer`.
 - `ProfileSkeleton`: donde hay una casilla, dibuja una casilla.
@@ -90,7 +95,7 @@
 - `sortLabels` en `ColumnManager` y `SidebarBookmarksItem`: lo que se oye al mover una fila con el teclado.
 - La zona de `Toaster` se llama «Avisos» para quien no ve la pantalla. Se cambia con `containerAriaLabel`.
 - `startLabel` y `endLabel` en `TranscriptEvidence`: «Inicio de la llamada» y «Fin de la llamada».
-- Textos nuevos en `labels`: `conditions` en `FilterBar` (los mismos de `ConditionGroups`, de serie en `DEFAULT_CONDITION_LABELS`); `copyFailed` en Rambo; `cancelled` en `TimeGrid`; `saveError` en `CushionEditor`; `saveError`, `unsaved` y los tres apartados (`what`, `howMuch` y `when`) en `RecurringCostDialog`; `unsaved` en `MilestonesDialog`; `pin` en `AppSidebar`, donde `collapse` es ahora «Dejar de fijar la lista»; `breadcrumb` en `AppShell`; `close` en `SidebarBookmarksItem`, `ImageViewerModal`, `ImageCropModal`, `EditableNameTable`, `RecurringCostDialog` y `MilestonesDialog`; `close`, `expand`, `collapse` y `resize` en `AssistantChatsPanel`; y `closeLabel` en el `create` de `PropSelect`.
+- Textos nuevos en `labels`: `conditions` en `FilterBar` (los mismos de `ConditionGroups`, de serie en `DEFAULT_CONDITION_LABELS`); `copyFailed` en Rambo; `cancelled` en `TimeGrid`; `viewing` y `exitViewing` en `AppShell`; `saveError` en `CushionEditor`; `saveError`, `unsaved` y los tres apartados (`what`, `howMuch` y `when`) en `RecurringCostDialog`; `unsaved` en `MilestonesDialog`; `pin` en `AppSidebar`, donde `collapse` es ahora «Dejar de fijar la lista»; `breadcrumb` en `AppShell`; `close` en `SidebarBookmarksItem`, `ImageViewerModal`, `ImageCropModal`, `EditableNameTable`, `RecurringCostDialog` y `MilestonesDialog`; `close`, `expand`, `collapse` y `resize` en `AssistantChatsPanel`; y `closeLabel` en el `create` de `PropSelect`.
 
 ## 12.0.1
 

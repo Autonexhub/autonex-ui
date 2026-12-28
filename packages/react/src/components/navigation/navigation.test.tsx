@@ -71,6 +71,25 @@ describe("AppShell", () => {
   })
 })
 
+describe("AppShell, al ver el panel de otra organización", () => {
+  it("lo dice arriba, con su nombre, y deja salir", () => {
+    const onExit = vi.fn()
+    const { rerender } = render(<AppShell impersonating={{ name: "Gimnasio Norte", onExit }}>x</AppShell>)
+    expect(screen.getByRole("status").textContent).toBe("Estás viendo el panel de Gimnasio Norte")
+    fireEvent.click(screen.getByRole("button", { name: "Salir" }))
+    expect(onExit).toHaveBeenCalledTimes(1)
+    rerender(<AppShell impersonating={{ name: "Gimnasio Norte", onExit, exiting: true }}>x</AppShell>)
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Salir" }).disabled).toBe(true)
+  })
+
+  it("con `true` solo le hace sitio, y sin nada no hay barra", () => {
+    const { rerender } = render(<AppShell impersonating>x</AppShell>)
+    expect(screen.queryByRole("status")).toBeNull()
+    rerender(<AppShell>x</AppShell>)
+    expect(screen.queryByRole("status")).toBeNull()
+  })
+})
+
 describe("AppShell, al cambiar de pantalla", () => {
   // happy-dom no anima: se le dice que sí y se avisa a mano de que ha acabado.
   beforeEach(() => {

@@ -85,7 +85,7 @@ export function ServicePriceEditor({
           <TableRow>
             <TableHead>{l.servedIn}</TableHead>
             {columns.map((c) => (
-              <TableHead key={c.id} className="text-right">
+              <TableHead key={c.id} className="py-2 text-right whitespace-normal">
                 {c.name}
               </TableHead>
             ))}

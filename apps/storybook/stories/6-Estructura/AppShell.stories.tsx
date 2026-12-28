@@ -64,6 +64,12 @@ export const VariosAgentes: Story = {
   args: { page: 'Base de conocimientos', agents: true, children: undefined },
 };
 
+/** Con `impersonating`, quien entra a ver el panel de un cliente lo tiene siempre a la vista, y sale desde ahí. */
+export const PanelDeOtra: Story = {
+  name: 'Al ver el panel de otra organización',
+  args: { viewing: 'Gimnasio Norte' },
+};
+
 export const ConRambo: Story = {
   name: 'Con Rambo abierto',
   args: {

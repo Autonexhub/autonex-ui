@@ -9,7 +9,7 @@ import { cn } from '../../lib/utils';
  *  - Los bloques que se solapan se reparten en carriles dentro de la columna; al pasar el ratón o al llegar con el
  *    teclado, el bloque crece hacia abajo y hasta el borde de la columna para leerse entero.
  *  - Arrastrar un bloque a otra columna/hora: `onDropAt` (con una línea que marca la hora, cada 5 min).
- *  - Opcional: franjas de fondo por columna (`areasOf`, p. ej. horas disponibles o bloqueadas) y seleccionar un rango
+ *  - Opcional: franjas de fondo por columna (`areasOf`: horas disponibles o bloqueadas) y seleccionar un rango
  *    arrastrando sobre el hueco vacío (`onSelectRange`, cada 15 min).
  *  - Solo presentación: qué pinta cada bloque lo decide la página (`renderItem`), que recibe la hora ya escrita.
  */
@@ -22,8 +22,11 @@ const SELECT_STEP = 15;
 export interface TimeGridColumn { key: string; label: string; sub?: string; highlight?: boolean }
 /** Where an item sits: 'HH:MM' (or 'HH:MM:SS') start and end within the day. */
 export interface TimeGridSpan { id: string; start: string; end: string }
-/** A background band in a column (available hours, a blocked range…). */
-export interface TimeGridArea { start: string; end: string; className?: string; title?: string }
+/**
+ * Una franja de fondo. Con `available` en alguna columna, en blanco va lo que se puede reservar y en gris todo lo demás. Con
+ * `blocked`, en gris: es lo que sale si no se dice.
+ */
+export interface TimeGridArea { start: string; end: string; kind?: 'available' | 'blocked'; className?: string; title?: string }
 
 export const timeToMin = (t: string) => { const [h, m] = t.split(':'); return Number(h) * 60 + Number(m); };
 /** Un bloque llega con la hora de la base de datos, que trae segundos. */
@@ -106,6 +109,8 @@ export function TimeGrid<T>({
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [range, setRange] = useState<{ col: string; from: number; to: number } | null>(null);
   const rangeRef = useRef<{ col: string; from: number; to: number } | null>(null);
+  const areasByColumn = Object.fromEntries(columns.map((c) => [c.key, areasOf?.(c.key) ?? []]));
+  const marksAvailable = Object.values(areasByColumn).some((areas) => areas.some((a) => a.kind === 'available'));
 
   const minAt = (el: HTMLElement, clientY: number, step: number) => {
     const rect = el.getBoundingClientRect();
@@ -132,7 +137,7 @@ export function TimeGrid<T>({
         <div className="flex flex-1">
           {columns.map((col) => {
             const placed = layoutLanes(itemsOf(col.key), span);
-            const areas = areasOf?.(col.key) ?? [];
+            const areas = areasByColumn[col.key]!;
             const selecting = range?.col === col.key ? range : null;
             return (
               <div key={col.key} className="min-w-34 flex-1 border-l border-border">
@@ -142,7 +147,7 @@ export function TimeGrid<T>({
                 </div>
                 <div
                   data-column={col.key}
-                  className={cn('relative transition-colors', indicator?.col === col.key && 'bg-primary/5', onSelectRange && 'cursor-crosshair select-none')}
+                  className={cn('relative transition-colors', marksAvailable && 'bg-muted', indicator?.col === col.key && 'bg-primary/5', onSelectRange && 'cursor-crosshair select-none')}
                   style={{ height }}
                   onDragOver={(e) => {
                     if (!onDropAt) return;
@@ -189,7 +194,7 @@ export function TimeGrid<T>({
                   }}
                 >
                   {areas.map((a) => (
-                    <div key={`${a.start}-${a.end}`} title={a.title} className={cn('pointer-events-none absolute left-0 right-0', a.className ?? 'bg-muted')}
+                    <div key={`${a.start}-${a.end}`} title={a.title} className={cn('pointer-events-none absolute left-0 right-0', a.className ?? (a.kind === 'available' ? 'bg-background' : 'bg-muted'))}
                       style={{ top: (timeToMin(a.start) - startMin) * PX_PER_MIN, height: (timeToMin(a.end) - timeToMin(a.start)) * PX_PER_MIN }} />
                   ))}
                   {hours.map((m) => (

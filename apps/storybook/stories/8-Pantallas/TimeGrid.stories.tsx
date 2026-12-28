@@ -60,12 +60,12 @@ export const Clases: StoryObj = {
 };
 
 type Block = { id: string; col: string; start: string; end: string; kind: 'interview' | 'busy'; title: string };
-const AVAILABLE: TimeGridArea[] = [{ start: '09:00', end: '14:00', className: 'bg-primary/5' }, { start: '15:00', end: '18:00', className: 'bg-primary/5' }];
+const AVAILABLE: TimeGridArea[] = [{ start: '09:00', end: '14:00', kind: 'available' }, { start: '15:00', end: '18:00', kind: 'available' }];
 
-/** Lo disponible va sombreado. Arrastrando en lo vacío se bloquea un rato. */
+/** En blanco, lo que se puede reservar, y en gris, el resto. Arrastrando en lo vacío se bloquea un rato. */
 export const Agenda: StoryObj = {
   render: function Agenda() {
-    const [blocked, setBlocked] = useState<Record<string, TimeGridArea[]>>({ '3': [{ start: '11:00', end: '12:00', className: 'bg-muted', title: 'Bloqueado' }] });
+    const [blocked, setBlocked] = useState<Record<string, TimeGridArea[]>>({ '3': [{ start: '11:00', end: '12:00', kind: 'blocked', title: 'Bloqueado' }] });
     const items: Block[] = [
       { id: 'i1', col: '0', start: '10:00', end: '10:30', kind: 'interview', title: 'Laura Vidal, Account Executive' },
       { id: 'b1', col: '1', start: '12:00', end: '13:00', kind: 'busy', title: 'Ocupado' },
@@ -81,7 +81,7 @@ export const Agenda: StoryObj = {
         areasOf={(k) => [...AVAILABLE, ...(blocked[k] ?? [])]}
         onSelectRange={(col, from, to) => {
           const hm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-          setBlocked((all) => ({ ...all, [col]: [...(all[col] ?? []), { start: hm(from), end: hm(to), className: 'bg-muted', title: 'Bloqueado' }] }));
+          setBlocked((all) => ({ ...all, [col]: [...(all[col] ?? []), { start: hm(from), end: hm(to), kind: 'blocked', title: 'Bloqueado' }] }));
         }}
         itemClassName={(b) => (b.kind === 'busy' ? 'bg-muted text-muted-foreground' : '')}
         itemColor={(b) => (b.kind === 'interview' ? 'var(--primary)' : undefined)}

@@ -173,7 +173,12 @@ export function PropSelect<Id extends PropOptionId = PropOptionId>({
           )
         }
       />
-      <ComboboxContent align={align} className="w-64" onClick={(e) => e.stopPropagation()}>
+      <ComboboxContent
+        align={align}
+        // En un formulario, lo que mida su campo. El original mide 28 px más: cuenta con la flecha de un campo de escribir.
+        className={size === "field" ? "min-w-56" : "w-64"}
+        onClick={(e) => e.stopPropagation()}
+      >
         {options.length > searchThreshold ? (
           <ComboboxInput showTrigger={false} placeholder={searchPlaceholder} />
         ) : (

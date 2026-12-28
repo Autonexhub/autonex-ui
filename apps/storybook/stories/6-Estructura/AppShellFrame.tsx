@@ -516,6 +516,8 @@ export interface AppShellFrameProps {
   agents?: boolean;
   /** Todavía no se sabe qué secciones tiene. */
   loading?: boolean;
+  /** Se entra viendo el panel de otra organización. */
+  viewing?: string;
   assistantOpen?: boolean;
   assistantPanel?: (close: () => void) => ReactNode;
 }
@@ -528,9 +530,11 @@ export function AppShellFrame({
   open: initialOpen = true,
   agents = false,
   loading = false,
+  viewing,
   assistantOpen = false,
   assistantPanel,
 }: AppShellFrameProps) {
+  const [viewed, setViewed] = useState(viewing);
   const [page, setPage] = useState(initialPage);
   const [record, setRecord] = useState(entity);
   const [back, setBack] = useState('Conversaciones');
@@ -586,6 +590,7 @@ export function AppShellFrame({
         open={open}
         onOpenChange={setOpen}
         path={record ? `/${page}/${record}` : `/${page}`}
+        impersonating={viewed ? { name: viewed, onExit: () => setViewed(undefined) } : false}
         sectionLabel={loading ? undefined : agents && section === 'agents' ? <DemoAgent /> : label}
         pageLabel={loading ? undefined : page}
         pageHref={`/${page}`}

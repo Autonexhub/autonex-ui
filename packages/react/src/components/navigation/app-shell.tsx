@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { BirdIcon } from "@phosphor-icons/react"
+import { BirdIcon, EyeIcon } from "@phosphor-icons/react"
 import { defaultRenderLink, type RenderLink } from "../../lib/render-link"
 import { cn } from "../../lib/utils"
 import {
@@ -21,12 +21,25 @@ export interface AppShellLabels {
   /** La miga, para quien usa lector de pantalla. */
   breadcrumb: string
   assistant: string
+  /** La barra de arriba, al ver el panel de otra organización. */
+  viewing: (name: string) => string
+  exitViewing: string
 }
 
 export const DEFAULT_APP_SHELL_LABELS: AppShellLabels = {
   toggleSidebar: "Mostrar u ocultar el menú",
   breadcrumb: "Dónde estás",
   assistant: "Rambo IA",
+  viewing: (name) => `Estás viendo el panel de ${name}`,
+  exitViewing: "Salir",
+}
+
+export interface AppShellViewing {
+  /** De quién es el panel que se está viendo. */
+  name: string
+  onExit: () => void
+  /** Saliendo: el botón espera. */
+  exiting?: boolean
 }
 
 export interface AppShellProps {
@@ -52,8 +65,8 @@ export interface AppShellProps {
    */
   open?: boolean
   onOpenChange?: (open: boolean) => void
-  /** Hay una barra de aviso de 40 px arriba («Estás viendo como…»). */
-  impersonating?: boolean
+  /** Se está viendo el panel de otra organización: lo dice una barra arriba, con «Salir». Con `true` solo se le hace sitio. */
+  impersonating?: boolean | AppShellViewing
 
   /** La miga: la sección, la página y, en una ficha, su nombre. La sección puede ser un selector, como el de agente. */
   sectionLabel?: ReactNode
@@ -102,6 +115,7 @@ export function AppShell({
 }: AppShellProps) {
   const l = { ...DEFAULT_APP_SHELL_LABELS, ...labels }
   const showPanel = assistantPanelOpen && !!assistantPanel
+  const viewing = typeof impersonating === "object" && impersonating
   // En una pantalla estrecha solo cabe un tramo: el último o, si la sección es un selector (el agente), ese.
   const wide = "hidden @xl/header:block"
   const pickable = !!sectionLabel && typeof sectionLabel !== "string"
@@ -111,8 +125,21 @@ export function AppShell({
     <SidebarProvider
       open={open}
       onOpenChange={onOpenChange}
-      className={cn("h-svh overflow-hidden bg-sidebar", impersonating && "pt-10", className)}
+      className={cn("relative h-svh overflow-hidden bg-sidebar", impersonating && "pt-10", className)}
     >
+      {viewing && (
+        <div className="absolute inset-x-0 top-0 flex h-10 items-center justify-center gap-3 bg-warning-soft px-4">
+          <div className="flex min-w-0 items-center gap-2 text-sm text-warning">
+            <EyeIcon weight="fill" className="size-4 shrink-0" />
+            <p role="status" className="truncate">
+              {l.viewing(viewing.name)}
+            </p>
+          </div>
+          <Button variant="outline" size="xs" onClick={viewing.onExit} disabled={viewing.exiting}>
+            {l.exitViewing}
+          </Button>
+        </div>
+      )}
       {sidebar}
       {/* `isolate`: lo que la página ponga por encima de lo suyo (casillas, columnas fijas) no tapa la barra suelta. */}
       <SidebarInset

@@ -310,7 +310,8 @@ function ComboboxChipsInput({
   return (
     <ComboboxPrimitive.Input
       data-slot="combobox-chip-input"
-      className={cn("min-w-16 flex-1 outline-none", className)}
+      // Autonex: el texto de ejemplo, en el gris de los demás campos; en el original toma el del navegador
+      className={cn("min-w-16 flex-1 outline-none placeholder:text-muted-foreground", className)}
       {...props}
     />
   )

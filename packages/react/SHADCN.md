@@ -21,7 +21,7 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 | checkbox | Con cambios | sin marcar, con borde en lugar de fondo gris, para que se vea; a medias, con el fondo de marcada y un guion (el original pinta la misma marca, sin fondo) |
 | code-block | Idéntico |  |
 | collapsible | Idéntico |  |
-| combobox | Con cambios | el aspa y la flecha dicen qué hacen; en el original, un lector de pantalla solo lee «botón»; dentro de un Dialog o un Sheet la lista se monta en él; fuera, Radix no la deja pulsar ni desplazar; con la lista abierta, Escape cierra la lista y no el diálogo; el menú y su lista se llaman como su campo; en el original no tienen nombre para un lector de pantalla; dice qué quita; en el original, un lector de pantalla solo lee «botón» |
+| combobox | Con cambios | el aspa y la flecha dicen qué hacen; en el original, un lector de pantalla solo lee «botón»; dentro de un Dialog o un Sheet la lista se monta en él; fuera, Radix no la deja pulsar ni desplazar; con la lista abierta, Escape cierra la lista y no el diálogo; el menú y su lista se llaman como su campo; en el original no tienen nombre para un lector de pantalla; dice qué quita; en el original, un lector de pantalla solo lee «botón»; el texto de ejemplo, en el gris de los demás campos; en el original toma el del navegador |
 | command | Con cambios | su buscador se llama así para un lector de pantalla; en el original no tiene nombre; añadido `CommandDescription`: en gris, al lado de un resultado, de quién es o dónde está |
 | context-menu | Idéntico |  |
 | dialog | Con cambios | `closeLabel`, el texto del botón de cerrar, el de la equis y el del pie |
@@ -42,7 +42,7 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 | radio-group | Con cambios | sin marcar, con borde en lugar de fondo gris, igual que `Checkbox` |
 | resizable | Idéntico |  |
 | scroll-area | Idéntico |  |
-| select | Con cambios | la lista se llama como su campo; en el original no tiene nombre para un lector de pantalla |
+| select | Con cambios | un valor de solo texto que no cabe acaba en puntos suspensivos; el original lo corta a secas, por ser `flex`; la lista se llama como su campo; en el original no tiene nombre para un lector de pantalla |
 | separator | Idéntico |  |
 | sheet | Con cambios | `closeLabel`, el texto accesible del botón de cerrar; `inline`, un panel que no tapa la página, para ver un elemento con su lista viva detrás. Va con `<Sheet modal={false}>` y se cierra con la equis, Esc o un clic fuera. Se monta en la tarjeta de `AppShell`, o en `container`. La cabecera y los botones quedan fijos, y en el móvil ocupa toda la pantalla; `size`, el ancho con `inline`: 440 px para rellenar y, con `lg`, 560 px para leer; `expandLabel`, `collapseLabel` y `resizeLabel`, los textos para ampliar un panel con `inline`: con el botón de al lado de la equis, arrastrando su borde o con las flechas, hasta 960 px. Se recuerda el último ancho |
 | sidebar | Con cambios | `mobileTitle` y `mobileDescription`, los textos accesibles del panel del móvil; `label`, el texto accesible del botón que pliega el menú y el de su borde (`SidebarRail`); el hueco de carga va en `bg-sidebar-accent`, porque nuestra barra es del mismo gris que `Skeleton` |

@@ -101,4 +101,19 @@ describe("TimeGrid", () => {
     rerender(<TimeGrid columns={cols} itemsOf={(k) => items[k] ?? []} span={span} startMin={480} endMin={720} renderItem={(e) => e.title} />);
     expect(screen.queryByRole("button")).toBeNull();
   });
+
+  it("donde se puede reservar va en blanco, y el resto en gris, también el día que no tiene horas", () => {
+    render(<TimeGrid columns={cols} itemsOf={() => [] as Ev[]} span={span} startMin={480} endMin={720} renderItem={() => null}
+      areasOf={(k) => (k === "mon" ? [{ start: "09:00", end: "11:00", kind: "available", title: "Disponible" }, { start: "10:00", end: "10:30", kind: "blocked", title: "Bloqueado" }] : [])} />);
+    const columns = [...document.querySelectorAll("[data-column]")];
+    expect(columns.map((c) => c.classList.contains("bg-muted"))).toEqual([true, true]);
+    expect(screen.getByTitle("Disponible").classList).toContain("bg-background");
+    expect(screen.getByTitle("Bloqueado").classList).toContain("bg-muted");
+  });
+
+  it("si nadie dice qué horas están libres, las columnas no van en gris", () => {
+    render(<TimeGrid columns={cols} itemsOf={() => [] as Ev[]} span={span} startMin={480} endMin={720} renderItem={() => null}
+      areasOf={() => [{ start: "09:00", end: "10:00", kind: "blocked", title: "Bloqueado" }]} />);
+    expect(document.querySelector("[data-column]")!.classList).not.toContain("bg-muted");
+  });
 });
