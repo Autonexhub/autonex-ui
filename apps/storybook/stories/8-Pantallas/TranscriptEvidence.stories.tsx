@@ -37,7 +37,8 @@ const FINDINGS = [
 ];
 
 /** El turno que suena. */
-const turnAt = (seconds: number) => TURNS.findLast((turn) => turn.t !== undefined && turn.t <= seconds)?.index ?? 0;
+const turnAt = (seconds: number) =>
+  TURNS.reduce((last, turn) => (turn.t !== undefined && turn.t <= seconds ? turn.index : last), 0);
 
 /** Al ir a un hallazgo o pulsar una hora suena desde ahí, y la transcripción sigue al audio. */
 export const TranscriptEvidenceConHallazgos: StoryObj<typeof TranscriptEvidence> = {
