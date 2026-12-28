@@ -154,7 +154,7 @@ export function AssistantChatsPanel({
             </InputGroup>
           </div>
 
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-2.5">
+          <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto p-2.5">
             {loading && chats.length === 0 ? (
               <ItemGroup aria-hidden="true">
                 {["w-3/4", "w-1/2", "w-2/3"].map((width) => (

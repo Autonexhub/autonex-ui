@@ -87,6 +87,10 @@ describe("esquinas", () => {
 })
 
 describe("montaje", () => {
+  it("lo que se desplaza lleva `relative`: sin él, el campo escondido de una casilla o de un selector alarga lo de detrás", () => {
+    const scrolls = /(?<![\w-])overflow(-y)?-auto\b/
+    expect(find(own, (l) => scrolls.test(l) && !/\b(relative|absolute|fixed|sticky)\b/.test(l))).toEqual([])
+  })
   it("cada opción de una lista o de un menú, dentro de su grupo: suelta sale pegada al borde", () => {
     const list = "Select|DropdownMenu|ContextMenu|Command"
     const group = new RegExp(`<((?:${list})(?:Radio)?Group)\\b(?:(?!<\\1\\b)[^])*?</\\1>`, "g")

@@ -1,5 +1,5 @@
 export { AppShell, DEFAULT_APP_SHELL_LABELS } from "./app-shell"
-export type { AppShellProps, AppShellLabels } from "./app-shell"
+export type { AppShellProps, AppShellLabels, AppShellViewing } from "./app-shell"
 export { AppSidebar, DEFAULT_APP_SIDEBAR_LABELS } from "./app-sidebar"
 export type { AppSidebarLabels, AppSidebarProps, AppSidebarSection } from "./app-sidebar"
 export { AutonexIsotipo } from "./autonex-isotipo"

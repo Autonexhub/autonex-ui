@@ -43,6 +43,27 @@ describe("PropSelect", () => {
     expect(screen.getByText(long).classList).not.toContain("truncate");
   });
 
+  it("sin ninguna opción lo dice una vez", async () => {
+    render(<PropSelect value={null} options={[]} onChange={() => {}} allowEmpty={false} emptyLabel="Elige un centro" ariaLabel="Centro" />);
+    fireEvent.click(screen.getByLabelText("Centro"));
+    await waitFor(() => expect(screen.getByRole("status").textContent).toBe("No hay opciones"));
+    expect(screen.getAllByText("No hay opciones")).toHaveLength(1);
+  });
+
+  it("en un formulario, su etiqueta lo abre y se puede marcar como no válido", () => {
+    render(
+      <>
+        <label htmlFor="centro">Centro</label>
+        <PropSelect id="centro" size="field" value={null} options={people} onChange={() => {}} emptyLabel="Elige un centro" ariaLabel="Centro" aria-invalid aria-describedby="falta" />
+        <p id="falta">Elige uno</p>
+      </>,
+    );
+    const field = screen.getByRole("combobox", { name: "Centro" });
+    expect(field.id).toBe("centro");
+    expect(field.getAttribute("aria-invalid")).toBe("true");
+    expect(field.getAttribute("aria-describedby")).toBe("falta");
+  });
+
   it("una opción apagada no se elige y su motivo se lee sin apagar", () => {
     const onChange = vi.fn();
     const clients = [

@@ -9,7 +9,7 @@ import { Calendar } from "./ui/calendar"
 import { ChannelBadge } from "./molecules/channel-badge"
 import { DatePicker } from "./molecules/date-picker"
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "./ui/dialog"
-import { Command, CommandDescription, CommandGroup, CommandItem, CommandList } from "./ui/command"
+import { Command, CommandDescription, CommandGroup, CommandInput, CommandItem, CommandList } from "./ui/command"
 import { Item } from "./ui/item"
 import { Progress } from "./ui/progress"
 import { Pagination, PaginationNext, PaginationPrevious } from "./ui/pagination"
@@ -316,6 +316,25 @@ describe("lo que añadimos a un original", () => {
     expect(screen.getByText("Hola").className).toContain("border-ring")
     rerender(<BubbleContent>Hola</BubbleContent>)
     expect(screen.getByText("Hola").className).not.toMatch(/(^| )border-ring/)
+  })
+
+  it("el buscador de `Command` encuentra sin tildes", () => {
+    render(
+      <Command>
+        <CommandInput placeholder="Buscar un centro" />
+        <CommandList>
+          <CommandGroup>
+            <CommandItem>Málaga</CommandItem>
+            <CommandItem>Sevilla</CommandItem>
+          </CommandGroup>
+        </CommandList>
+      </Command>,
+    )
+    const search = (value: string) => fireEvent.change(screen.getByPlaceholderText("Buscar un centro"), { target: { value } })
+    search("malaga")
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Málaga"])
+    search("SEVÍ")
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Sevilla"])
   })
 
   it("`CommandDescription` va con su resultado, y al leerlo se oyen los dos", () => {

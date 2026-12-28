@@ -104,7 +104,7 @@ export function StatCard({
               {hint}
             </p>
           )}
-          {children && <div>{children}</div>}
+          {children && <div className="has-data-[slot=sparkline]:mt-1.5">{children}</div>}
         </CardContent>
       )}
     </Card>

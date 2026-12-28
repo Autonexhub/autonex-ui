@@ -85,7 +85,7 @@ const meta: Meta<typeof Sheet> = {
       story: { inline: false, height: '760px' },
       description: {
         component:
-          'El panel de la derecha: `<Sheet modal={false}>` y `<SheetContent inline>`. Flota sobre la página sin taparla, para ver el detalle de una fila o rellenar algo de más de 4 campos con la lista a la vista. Mide 440 px para rellenar y 560 px (`size="lg"`) para leer; en el móvil ocupa toda la pantalla. Se amplía hasta 960 px con el botón de al lado de la equis, arrastrando su borde o con las flechas, y recuerda el último ancho; un doble clic en el borde lo devuelve al suyo. La cabecera, las pestañas y los botones no se mueven y acaban en una línea: lo del medio se desplaza hasta ella, con `min-h-0 flex-1 overflow-y-auto` y su margen dentro. **¿Ventana o panel?** Está en [Ventanas y menús](?path=/docs/normas-ventanas-y-menús--docs). Sin `inline` es el menú de la aplicación en el móvil.',
+          'El panel de la derecha: `<Sheet modal={false}>` y `<SheetContent inline>`. Flota sobre la página sin taparla, para ver el detalle de una fila o rellenar algo de más de 4 campos con la lista a la vista. Mide 440 px para rellenar y 560 px (`size="lg"`) para leer; en el móvil ocupa toda la pantalla. Se amplía hasta 960 px con el botón de al lado de la equis, arrastrando su borde o con las flechas, y recuerda el último ancho; un doble clic en el borde lo devuelve al suyo. La cabecera, las pestañas y los botones no se mueven y acaban en una línea: lo del medio se desplaza hasta ella, con `relative min-h-0 flex-1 overflow-y-auto` y su margen dentro. **¿Ventana o panel?** Está en [Ventanas y menús](?path=/docs/normas-ventanas-y-menús--docs). Sin `inline` es el menú de la aplicación en el móvil.',
       },
     },
   },
@@ -181,7 +181,7 @@ function AddPerson() {
             <SheetDescription>Le llega un correo para entrar.</SheetDescription>
           </SheetHeader>
           <form noValidate onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
-            <FieldGroup className="min-h-0 flex-1 overflow-y-auto p-6">
+            <FieldGroup className="relative min-h-0 flex-1 overflow-y-auto p-6">
               <FieldSet>
                 <FieldLegend>Quién es</FieldLegend>
                 <FieldGroup>
@@ -498,10 +498,10 @@ function Detail({ conversation: c }: { conversation: Conversation }) {
       <TabsContent value="mensajes" className="flex min-h-0 flex-col">
         <Messages conversation={c} />
       </TabsContent>
-      <TabsContent value="resumen" className="overflow-y-auto p-6">
+      <TabsContent value="resumen" className="relative overflow-y-auto p-6">
         <p>{c.topic}. El agente lo ha mirado y le ha preguntado si necesita algo más.</p>
       </TabsContent>
-      <TabsContent value="datos" className="overflow-y-auto px-6 py-2">
+      <TabsContent value="datos" className="relative overflow-y-auto px-6 py-2">
         <DataList>
           {data.map(([label, value]) => (
             <DataRow key={label} label={label}>

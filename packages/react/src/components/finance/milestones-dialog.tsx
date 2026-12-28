@@ -142,7 +142,7 @@ export function MilestonesDialog({
               void submit();
             }}
           >
-            <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6">
+            <div className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6">
               <FieldGroup className="gap-4">
                 {rows.map((r, i) => (
                   // Si no cabe todo en una línea, el importe baja a la suya.

@@ -1,5 +1,16 @@
 # @autonexhub/react
 
+## 12.1.1
+
+### Patch Changes
+
+- `AppShell` ya no deja en negro las esquinas de abajo de la página.
+- `applyLocalFilters`, las condiciones de un filtro y el buscador de `Command` no distinguen las tildes: «malaga» encuentra «Málaga».
+- `PropSelect` admite `id`, `aria-invalid` y `aria-describedby`, como los demás campos. Sin ninguna opción lo dice una sola vez.
+- `StatCard` separa la minigráfica de la frase que lleva encima.
+- Lo que se desplaza en la página, en un panel o en una ventana lleva `relative`, para que las casillas y los selectores de dentro no alarguen lo de detrás. En un panel montado a mano, ponlo también en su cuerpo.
+- Se exporta el tipo `AppShellViewing`.
+
 ## 12.1.0
 
 ### Minor Changes

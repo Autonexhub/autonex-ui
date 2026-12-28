@@ -126,4 +126,4 @@ export function DateRangePanel({
 
 /** El popover de los dos: tan ancho como pida el panel y sin salirse de la pantalla. */
 export const dateRangePopoverClass =
-  "max-h-(--radix-popover-content-available-height) w-auto max-w-(--radix-popover-content-available-width) gap-0 overflow-y-auto p-0";
+  "relative max-h-(--radix-popover-content-available-height) w-auto max-w-(--radix-popover-content-available-width) gap-0 overflow-y-auto p-0";

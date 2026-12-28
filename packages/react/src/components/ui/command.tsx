@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Command as CommandPrimitive } from "cmdk"
+import { Command as CommandPrimitive, defaultFilter } from "cmdk"
 import { cn } from "cn"
 
 import {
@@ -16,9 +16,13 @@ import {
   InputGroupAddon,
 } from "@/components/ui/input-group"
 import { MagnifyingGlassIcon, CheckIcon } from "@phosphor-icons/react"
+import { foldText } from "../../lib/fold"
 
 function Command({
   className,
+  // Autonex: se busca sin tildes, «malaga» encuentra «Málaga»; el original las distingue
+  filter = (value, search, keywords) =>
+    defaultFilter(foldText(value), foldText(search), keywords?.map(foldText)),
   // Autonex: su buscador se llama así para un lector de pantalla; en el original no tiene nombre
   label = "Buscar",
   ...props
@@ -27,6 +31,7 @@ function Command({
     <CommandPrimitive
       data-slot="command"
       label={label}
+      filter={filter}
       className={cn(
         "flex size-full flex-col overflow-hidden rounded-4xl bg-popover p-1 text-popover-foreground",
         className

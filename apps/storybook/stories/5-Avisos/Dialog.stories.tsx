@@ -121,7 +121,7 @@ export const ContenidoLargo: Story = {
           <DialogTitle>Cambios sin publicar</DialogTitle>
           <DialogDescription>Los agentes los usarán en cuanto los publiques.</DialogDescription>
         </DialogHeader>
-        <div className="-mx-6 no-scrollbar max-h-[50vh] scroll-fade-y scroll-fade-6 overflow-y-auto px-6">
+        <div className="relative -mx-6 no-scrollbar max-h-[50vh] scroll-fade-y scroll-fade-6 overflow-y-auto px-6">
           <ItemGroup>
             {CHANGES.map(([title, description]) => (
               <Item key={title} role="listitem" size="xs" className="px-0">

@@ -1,3 +1,4 @@
+import { foldText } from "./fold"
 import { formatNumber, formatShortDate } from "./format"
 
 /** De qué es un dato: decide qué se le puede pedir y con qué campo se compara. */
@@ -167,11 +168,11 @@ export const describeConditions = (groups: ConditionGroup[], fields: ConditionFi
 
 const isEmpty = (raw: unknown): boolean => raw === null || raw === undefined || raw === "" || (Array.isArray(raw) && raw.length === 0)
 
-/** Lo que se compara: un número, un día o un texto sin mayúsculas. */
+/** Lo que se compara: un número, un día o un texto sin tildes ni mayúsculas. */
 const comparable = (value: unknown, kind: ConditionKind): string | number => {
   if (kind === "number") return isEmpty(value) ? Number.NaN : Number(value)
   const text = Array.isArray(value) ? value.join(" ") : String(value ?? "")
-  return kind === "date" ? text.slice(0, 10) : text.toLocaleLowerCase()
+  return kind === "date" ? text.slice(0, 10) : foldText(text)
 }
 
 const meets = (raw: unknown, { op, value, all }: Condition, kind: ConditionKind): boolean => {

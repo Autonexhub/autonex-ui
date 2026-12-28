@@ -6,6 +6,7 @@ import {
   VideoCameraIcon,
 } from "@phosphor-icons/react";
 import { actionBelow } from "../../lib/action-below";
+import { foldText } from "../../lib/fold";
 import { cn } from "../../lib/utils";
 import { Bubble, BubbleContent } from "../ui/bubble";
 import { Button } from "../ui/button";
@@ -62,7 +63,7 @@ export function groupTranscript(lines: TranscriptLine[]): TranscriptLine[] {
 }
 
 /** Sin tildes ni mayúsculas, carácter a carácter: las posiciones coinciden con el texto original. */
-const foldChar = (c: string) => c.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().slice(0, 1) || c;
+const foldChar = (c: string) => foldText(c).slice(0, 1) || c;
 const fold = (s: string) => Array.from(s, foldChar).join("");
 
 function Highlight({ text, query }: { text: string; query: string }) {
@@ -124,7 +125,7 @@ export function TranscriptView({ lines, labels, className }: TranscriptViewProps
           <ol
             tabIndex={0}
             aria-label={l.list}
-            className="flex max-h-96 scroll-fade-y scroll-fade-6 flex-col gap-4 overflow-y-auto outline-none"
+            className="relative flex max-h-96 scroll-fade-y scroll-fade-6 flex-col gap-4 overflow-y-auto outline-none"
           >
             {shown.map((turn, i) => (
               <li key={i}>

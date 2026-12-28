@@ -146,7 +146,7 @@ export const ImageCropModal = ({
           <DialogTitle>{labels.title}</DialogTitle>
           <DialogDescription>{labels.description}</DialogDescription>
         </DialogHeader>
-        <div className="flex max-h-[400px] justify-center overflow-auto">
+        <div className="relative flex max-h-[400px] justify-center overflow-auto">
           <ReactCrop
             crop={crop}
             onChange={(_, percentCrop) => setCrop(percentCrop)}

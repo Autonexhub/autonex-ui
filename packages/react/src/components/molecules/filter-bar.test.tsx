@@ -204,6 +204,13 @@ describe("applyLocalFilters / groupItems", () => {
     expect(ids({ values: {}, query: "MAR" })).toEqual([3]);
     expect(ids({ values: {}, dateField: "at", dateRange: { preset: "custom", from: "2026-11-01", to: "2026-11-30" } })).toEqual([1]);
   });
+  it("se busca sin tildes ni mayúsculas, estén en lo escrito o en la lista", () => {
+    const names = ["José García", "Jose Garcia", "Begoña Núñez"];
+    const found = (query: string) => applyLocalFilters(names, { values: {}, query }, { getFieldValue: () => null, search: (n) => n });
+    expect(found("garcia")).toEqual(["José García", "Jose Garcia"]);
+    expect(found("JOSÉ")).toEqual(["José García", "Jose Garcia"]);
+    expect(found("nunez")).toEqual(["Begoña Núñez"]);
+  });
   it("agrupa en orden de aparición", () => {
     const g = groupItems(items, "status", (i) => ({ key: i.status ?? "none", label: i.status ?? "—" }));
     expect(g.map((x) => [x.key, x.items.length])).toEqual([["open", 1], ["none", 1], ["closed", 1]]);

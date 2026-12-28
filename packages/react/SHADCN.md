@@ -22,7 +22,7 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 | code-block | Idéntico |  |
 | collapsible | Idéntico |  |
 | combobox | Con cambios | el aspa y la flecha dicen qué hacen; en el original, un lector de pantalla solo lee «botón»; dentro de un Dialog o un Sheet la lista se monta en él; fuera, Radix no la deja pulsar ni desplazar; con la lista abierta, Escape cierra la lista y no el diálogo; el menú y su lista se llaman como su campo; en el original no tienen nombre para un lector de pantalla; dice qué quita; en el original, un lector de pantalla solo lee «botón»; el texto de ejemplo, en el gris de los demás campos; en el original toma el del navegador |
-| command | Con cambios | su buscador se llama así para un lector de pantalla; en el original no tiene nombre; añadido `CommandDescription`: en gris, al lado de un resultado, de quién es o dónde está |
+| command | Con cambios | se busca sin tildes, «malaga» encuentra «Málaga»; el original las distingue; su buscador se llama así para un lector de pantalla; en el original no tiene nombre; añadido `CommandDescription`: en gris, al lado de un resultado, de quién es o dónde está |
 | context-menu | Idéntico |  |
 | dialog | Con cambios | `closeLabel`, el texto del botón de cerrar, el de la equis y el del pie |
 | dropdown-menu | Idéntico |  |

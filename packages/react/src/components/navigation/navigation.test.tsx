@@ -128,6 +128,15 @@ describe("AppShell, al cambiar de pantalla", () => {
     expect(live().className).not.toContain("animate-in")
   })
 
+  it("lleva fondo solo mientras sube: fijo, deja en negro las esquinas de abajo", () => {
+    const { rerender } = render(shell("/contactos", list))
+    expect(live().className).not.toContain("bg-background")
+    rerender(shell("/contactos/12", record))
+    expect(live().className).toContain("bg-background")
+    fireEvent.animationEnd(live())
+    expect(live().className).not.toContain("bg-background")
+  })
+
   it("al volver, la que se deja baja y se va, y la lista ya está debajo", () => {
     const { rerender } = render(shell("/contactos/12", record))
     rerender(shell("/contactos", list))
