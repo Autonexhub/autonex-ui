@@ -11,10 +11,12 @@
 - `Page`: el título, las acciones y los márgenes de una página, y una línea con las pestañas (`tabs`) y los filtros sueltos a su derecha (`filters`). Con `fill`, ocupa el alto de la ventana.
 - `EmptyState`, `LoadError` y `ChartCard`: `Empty`, `Alert` y `Card` ya montados para cuando no hay nada, cuando algo no ha cargado y para una gráfica.
 - `SearchField`: `Combobox` ya montado para un formulario.
+- `EmailFrame`: un correo entero dentro de la app, sobre blanco también en oscuro. Lo que traiga no se ejecuta, sus enlaces se abren en otra pestaña y, si es más ancho que su sitio, se reduce hasta caber. Mide lo que mida el correo, o `height`.
 - `ConditionGroups`: quién entra solo en una lista o en una campaña, con las condiciones de `FilterBar`: hay que cumplir cada bloque, y dentro de un bloque basta con una. `describeConditions` las escribe en una frase.
 - `ListPagination`: el pie de una lista que llega por páginas («101–125 de 1.240»).
 - `PeriodNav`: pasar de una semana o de un mes a otro, y volver a hoy.
 - `TimeGridSkeleton`: `TimeGrid` mientras carga.
+- `MonthGrid`: un mes entero, junto a la semana de `TimeGrid`, con lo que hay cada día. En un sitio estrecho, un punto en los días que tienen algo. Con el tabulador se entra una vez y dentro se va con las flechas.
 - `ReplyComposer`: la caja para responder a un cliente o dejar una nota al equipo. La nota va en ámbar y dice que solo la ve el equipo. En una llamada, solo nota (`mode="note"` sin `onModeChange`); si ahora no se puede responder, enseña por qué (`blocked`).
 - `StageTrack`: por qué etapa va un proceso, como una candidatura o un negocio: las hechas, la actual con su nombre y las que faltan, unidas por una línea y con el día en que se entró en cada una. Si se cierra antes de acabar, dice cómo y cuándo (`closed`).
 - `SortableList` y `SortableRow`: una lista que se ordena arrastrando, la que `ColumnManager` ya usaba por dentro. Y `SortableGroups`, `SortableGroup`, `SortableItem` y `SortableHandle`, para llevar una tarjeta de una columna de `Kanban` a otra o una fila de un grupo a otro. Con el ratón se coge de cualquier parte; con el dedo, del asa o manteniendo pulsada la tarjeta; con el teclado, espacio la coge, las flechas la llevan y espacio la suelta. Al soltarla, `onMove` dice en qué grupo queda y delante de cuál.
