@@ -60,7 +60,7 @@ const tipos = () => {
 };
 
 const acciones = () => {
-  toast('Contacto borrado', { action: { label: 'Deshacer', onClick: () => toast.success('Contacto recuperado') } });
+  toast('Contacto eliminado', { action: { label: 'Deshacer', onClick: () => toast.success('Contacto recuperado') } });
   toast.error('No se ha podido conectar', {
     description: 'HubSpot no responde.',
     action: { label: 'Reintentar', onClick: () => toast.success('Conectado') },

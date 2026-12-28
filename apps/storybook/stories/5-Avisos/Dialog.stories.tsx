@@ -33,7 +33,7 @@ const meta: Meta<typeof Dialog> = {
       story: { inline: false, height: '520px' },
       description: {
         component:
-          'La ventana del centro, para un formulario de hasta 4 campos. Con más, o para el detalle de una fila, `Sheet`; para preguntar antes de borrar, `AlertDialog`. **¿Ventana o panel?** Está en [Ventanas y menús](?path=/docs/normas-ventanas-y-menús--docs). `DialogClose` convierte cualquier botón en el de cerrar; con `showCloseButton={false}` en `DialogContent` se quita la equis.',
+          'La ventana del centro, para un formulario de hasta 4 campos. Con más, o para el detalle de una fila, `Sheet`; para preguntar antes de eliminar, `AlertDialog`. **¿Ventana o panel?** Está en [Ventanas y menús](?path=/docs/normas-ventanas-y-menús--docs). `DialogClose` convierte cualquier botón en el de cerrar; con `showCloseButton={false}` en `DialogContent` se quita la equis.',
       },
     },
   },

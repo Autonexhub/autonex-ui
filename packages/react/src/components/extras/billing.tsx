@@ -1,8 +1,8 @@
 import type { ReactNode } from "react"
 import { formatMoneyCents, formatPercent } from "../../lib/format"
-import { getLocale } from "../../lib/locale"
 import { cn } from "../../lib/utils"
 import { BadgeWithDetail, type BadgeDetail } from "../molecules/badge-with-detail"
+import { DEFAULT_HISTORY_LIST_LABELS, HistoryList, type HistoryListLabels } from "../molecules/history-list"
 import { Table, TableBody, TableCell, TableFooter, TableRow } from "../ui/table"
 
 // ---------------------------------------------------------------------- tipos
@@ -327,7 +327,7 @@ export function InvoiceBreakdown({ lines, subtotalCents, taxCents, totalCents, t
 
 // -------------------------------------------------------------- InvoiceTimeline
 
-/** Evento del historial de una factura. */
+/** @deprecated Es `HistoryEvent`. */
 export interface InvoiceTimelineEvent {
   id: number
   label: string
@@ -337,76 +337,28 @@ export interface InvoiceTimelineEvent {
   actor: { id?: number; name: string | null } | null
 }
 
-export interface InvoiceTimelineLabels {
-  empty: string
-  /** "18 oct 2026, 11:12, por Javier" */
-  eventBy: (date: string, actor: string) => string
-  /** "18 oct 2026, 07:00, automático" */
-  eventAuto: (date: string) => string
-  /** Nombre cuando el actor no tiene. */
-  someone: string
-}
+/** @deprecated Es `HistoryListLabels`. */
+export type InvoiceTimelineLabels = Pick<HistoryListLabels, "empty" | "eventBy" | "eventAuto" | "someone">
 
+/** @deprecated Es `DEFAULT_HISTORY_LIST_LABELS`. */
 export const DEFAULT_INVOICE_TIMELINE_LABELS: InvoiceTimelineLabels = {
   empty: "Todavía no hay movimientos.",
-  eventBy: (date, actor) => `${date}, por ${actor}`,
-  eventAuto: (date) => `${date}, automático`,
-  someone: "un usuario",
+  eventBy: DEFAULT_HISTORY_LIST_LABELS.eventBy,
+  eventAuto: DEFAULT_HISTORY_LIST_LABELS.eventAuto,
+  someone: DEFAULT_HISTORY_LIST_LABELS.someone,
 }
 
+/** @deprecated Es `HistoryListProps`. */
 export interface InvoiceTimelineProps {
   /** De más antiguo a más reciente, como llegan de la API; se pinta al revés. */
   events: InvoiceTimelineEvent[]
   className?: string
   labels?: Partial<InvoiceTimelineLabels>
-  /** Escribe la fecha ISO de un evento (por defecto, en hora de Madrid). */
+  /** Ya no se usa: el día va de título y la hora es la de Madrid. */
   formatDate?: (iso: string) => string
 }
 
-const timelineDate = (iso: string): string => {
-  const date = new Date(iso)
-  if (isNaN(date.getTime())) return "—"
-  return new Intl.DateTimeFormat(getLocale(), {
-    timeZone: "Europe/Madrid",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(date)
-}
-
-/**
- * Historial de una factura, del más reciente al más antiguo: la frase que da la API, la fecha y hora
- * en Madrid y quién lo hizo (sin actor = automático).
- */
-export function InvoiceTimeline({ events, className, labels, formatDate = timelineDate }: InvoiceTimelineProps) {
-  const l = { ...DEFAULT_INVOICE_TIMELINE_LABELS, ...labels }
-
-  if (events.length === 0) {
-    return <p className={cn("text-sm text-muted-foreground", className)}>{l.empty}</p>
-  }
-
-  const newestFirst = [...events].reverse()
-  return (
-    <ol className={cn("flex flex-col", className)} data-testid="invoice-timeline">
-      {newestFirst.map((event, i) => {
-        const date = formatDate(event.at)
-        const actor = event.actor?.name?.trim()
-        return (
-          <li key={event.id} className="relative flex gap-3 pb-4 last:pb-0">
-            {i < newestFirst.length - 1 && <span aria-hidden className="absolute left-[3px] top-3 h-full w-px bg-border" />}
-            <span aria-hidden className={cn("mt-1.5 size-[7px] shrink-0 rounded-full", i === 0 ? "bg-foreground" : "bg-border")} />
-            <div className="min-w-0 text-sm">
-              <div className="text-foreground">{event.label}</div>
-              <div className="mt-0.5 text-xs text-muted-foreground">
-                <time dateTime={event.at}>{event.actor ? l.eventBy(date, actor || l.someone) : l.eventAuto(date)}</time>
-              </div>
-            </div>
-          </li>
-        )
-      })}
-    </ol>
-  )
-}
+/** @deprecated Es `HistoryList`, con lo más nuevo primero. Admite también icono y motivo. */
+export const InvoiceTimeline = ({ events, labels, className }: InvoiceTimelineProps) => (
+  <HistoryList events={[...events].reverse()} labels={{ ...DEFAULT_INVOICE_TIMELINE_LABELS, ...labels }} className={className} />
+)

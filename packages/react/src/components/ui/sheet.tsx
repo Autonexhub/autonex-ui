@@ -5,6 +5,7 @@ import { Dialog as SheetPrimitive } from "radix-ui"
 import { Button } from "@/components/ui/button"
 import { ArrowsInSimpleIcon, ArrowsOutSimpleIcon, XIcon } from "@phosphor-icons/react"
 import { usePanelWidth } from "@/hooks/use-panel-width"
+import { useReturnFocus } from "@/hooks/use-return-focus"
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />
@@ -84,6 +85,8 @@ function SheetContent({
 }) {
   const panel = usePanelWidth(size, size === "lg" ? 560 : 440, side)
   const [host, setHost] = React.useState<HTMLElement | null>(null)
+  // Autonex: al cerrar, el foco vuelve a donde estaba aunque se abra desde el código; desde un menú, tampoco se le escapa.
+  const returnFocus = useReturnFocus(props)
 
   React.useLayoutEffect(() => {
     if (!inline) return
@@ -124,6 +127,7 @@ function SheetContent({
           if (inline) event.preventDefault()
         }}
         {...props}
+        {...returnFocus}
       >
         {children}
         {inline && (

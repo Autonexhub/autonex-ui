@@ -28,6 +28,7 @@ import {
   CardTitle,
   Checkbox,
   CopyButton,
+  DataLink,
   DataList,
   DataRow,
   DropdownMenu,
@@ -38,6 +39,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  EditableText,
   FilterPopover,
   Item,
   ItemActions,
@@ -237,7 +239,10 @@ function Tasks() {
 }
 
 /** Un contacto. Quién es, qué se ha hablado con él y lo que tiene: sus negocios, sus tareas y sus listas. */
-export function ContactRecord({ name = 'Lucía Ferrer' }: { name?: string }) {
+export function ContactRecord({ name: start = 'Lucía Ferrer' }: { name?: string }) {
+  const [name, setName] = useState(start);
+  const [phone, setPhone] = useState<string | null>('600 00 01 12');
+  const [email, setEmail] = useState<string | null>('lucia@ejemplo.com');
   return (
     <RecordColumns
       storageKey="demo-contact"
@@ -258,19 +263,25 @@ export function ContactRecord({ name = 'Lucía Ferrer' }: { name?: string }) {
                 </Avatar>
               </ItemMedia>
               <ItemContent className="min-w-0 items-start">
-                <h1 className="text-lg leading-tight font-semibold">{name}</h1>
+                <h1 className="max-w-full text-lg leading-tight font-semibold">
+                  <EditableText value={name} onSave={(next) => setName(next!)} required ariaLabel="Cambiar el nombre" />
+                </h1>
                 <Badge variant="secondary">Cliente</Badge>
               </ItemContent>
             </Item>
             <Separator />
             <DataList>
               <DataRow label="Teléfono">
-                600 00 01 12
-                <CopyButton value="600000112" label="Copiar el teléfono" />
+                <EditableText value={phone} onSave={setPhone} pencil type="tel" ariaLabel="Cambiar el teléfono">
+                  <DataLink href={`tel:${phone}`}>{phone}</DataLink>
+                  <CopyButton value={phone ?? ''} label="Copiar el teléfono" />
+                </EditableText>
               </DataRow>
               <DataRow label="Correo">
-                lucia@ejemplo.com
-                <CopyButton value="lucia@ejemplo.com" label="Copiar el correo" />
+                <EditableText value={email} onSave={setEmail} pencil type="email" ariaLabel="Cambiar el correo">
+                  <DataLink href={`mailto:${email}`}>{email}</DataLink>
+                  <CopyButton value={email ?? ''} label="Copiar el correo" />
+                </EditableText>
               </DataRow>
               <DataRow label="Responsable">
                 <Owner />
@@ -424,7 +435,9 @@ const SERVICES = [
 ];
 
 /** Un negocio. En el centro, por qué etapa va; a la derecha, de quién es. */
-export function DealRecord({ name = 'Bono anual' }: { name?: string }) {
+export function DealRecord({ name: start = 'Bono anual' }: { name?: string }) {
+  const [name, setName] = useState(start);
+  const [amount, setAmount] = useState<string | null>('540');
   return (
     <RecordColumns
       storageKey="demo-deal"
@@ -439,12 +452,18 @@ export function DealRecord({ name = 'Bono anual' }: { name?: string }) {
           <Separator />
           <CardContent className="flex flex-col gap-4">
             <div className="flex flex-col items-start gap-1">
-              <h1 className="text-lg leading-tight font-semibold">{name}</h1>
+              <h1 className="max-w-full text-lg leading-tight font-semibold">
+                <EditableText value={name} onSave={(next) => setName(next!)} required ariaLabel="Cambiar el nombre" />
+              </h1>
               <Badge variant="info">Propuesta</Badge>
             </div>
             <Separator />
             <DataList>
-              <DataRow label="Importe">{formatMoney(540, 'EUR')}</DataRow>
+              <DataRow label="Importe">
+                <EditableText value={amount} onSave={setAmount} type="number" ariaLabel="Cambiar el importe">
+                  {formatMoney(Number(amount), 'EUR')}
+                </EditableText>
+              </DataRow>
               <DataRow label="Responsable">
                 <Owner />
               </DataRow>

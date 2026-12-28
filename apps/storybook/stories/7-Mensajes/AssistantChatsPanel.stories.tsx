@@ -12,7 +12,7 @@ const meta: Meta<typeof AssistantChatsPanel> = {
       story: { inline: false, height: '620px' },
       description: {
         component:
-          'Los chats guardados de Rambo, en un panel a la derecha. Se pulsa una fila para abrir el chat; en sus tres puntos se cambia el nombre (en la misma fila) o se borra. La app trae la lista ya filtrada con `query`. Sobre `Sheet`, `Item`, `InputGroup` y `DropdownMenu`.',
+          'Los chats guardados de Rambo, en un panel a la derecha. Se pulsa una fila para abrir el chat; en sus tres puntos se cambia el nombre (en la misma fila) o se elimina. La app trae la lista ya filtrada con `query`. Sobre `Sheet`, `Item`, `InputGroup` y `DropdownMenu`.',
       },
     },
   },

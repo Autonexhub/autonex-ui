@@ -141,34 +141,71 @@ describe("PropSelect en un formulario (size=\"field\")", () => {
 })
 
 describe("PropSelect que deja crear", () => {
-  const open = (onCreate: (name: string) => Promise<number>) => {
+  const open = (onCreate: (name: string) => Promise<number> = async () => 7, create = {}, typed = "") => {
     const onChange = vi.fn()
     const outer = vi.fn((e: React.FormEvent) => e.preventDefault())
+    const row = vi.fn()
     render(
-      <form onSubmit={outer}>
+      <form onSubmit={outer} onClick={row}>
         <PropSelect<number> value={null} options={[{ id: 1, label: "Piscina" }]} onChange={onChange} emptyLabel="Sin familia" ariaLabel="Familia" size="field"
-          create={{ label: "Crear familia…", title: "Nueva familia", submitLabel: "Crear familia", onCreate }} />
+          create={{ label: "Crear familia…", title: "Nueva familia", submitLabel: "Crear familia", onCreate, ...create }} />
       </form>,
     )
     fireEvent.click(screen.getByLabelText("Familia"))
+    if (typed) fireEvent.input(screen.getByRole("combobox", { name: "Buscar…" }), { target: { value: typed }, inputType: "insertText" })
     fireEvent.click(screen.getByText("Crear familia…"))
     const submit = screen.getByRole("button", { name: "Crear familia" }) as HTMLButtonElement
-    return { onChange, outer, submit, name: screen.getByLabelText("Nombre") as HTMLInputElement }
+    return { onChange, outer, row, submit, name: screen.getByRole("textbox") as HTMLInputElement }
   }
 
-  it("pide el nombre, la crea y la deja elegida, sin enviar el formulario de fuera", async () => {
+  it("pide el nombre en el mismo menú, sin otra ventana y con el cursor puesto", () => {
+    const { name } = open()
+    expect(screen.queryByRole("listbox")).toBeNull()
+    expect(document.querySelector("[data-slot=dialog-content]")).toBeNull()
+    expect(name.closest("[data-slot=combobox-content]")).not.toBeNull()
+    expect(name.labels![0]!.textContent).toBe("Nueva familia")
+    expect(document.activeElement).toBe(name)
+  })
+
+  it("con `nameLabel`, el campo dice qué se escribe", () => {
+    const { name } = open(undefined, { nameLabel: "Correo electrónico" })
+    expect(name.labels![0]!.textContent).toBe("Correo electrónico")
+    expect(screen.getByText("Nueva familia")).toBeTruthy()
+  })
+
+  it("la crea y la deja elegida, sin enviar el formulario de fuera ni pulsar la fila", async () => {
     const onCreate = vi.fn(async () => 7)
-    const { onChange, outer, submit, name } = open(onCreate)
+    const { onChange, outer, row, submit, name } = open(onCreate)
     expect(submit.disabled).toBe(true)
     fireEvent.change(name, { target: { value: " Pádel " } })
+    fireEvent.click(name)
     fireEvent.submit(name.form!)
     await waitFor(() => expect(onChange).toHaveBeenCalledWith(7))
     expect(onCreate).toHaveBeenCalledWith("Pádel")
     expect(outer).not.toHaveBeenCalled()
+    expect(row).not.toHaveBeenCalled()
     await waitFor(() => expect(screen.queryByText("Nueva familia")).toBeNull())
+    expect(screen.getByLabelText("Familia").getAttribute("aria-expanded")).toBe("false")
   })
 
-  it("si falla, la ventana sigue abierta con lo escrito", async () => {
+  it("empieza con lo que se buscaba", () => {
+    const { name, submit } = open(undefined, {}, "Pádel")
+    expect(name.value).toBe("Pádel")
+    expect(submit.disabled).toBe(false)
+  })
+
+  it.each([
+    ["Cancelar", () => fireEvent.click(screen.getByRole("button", { name: "Cancelar" }))],
+    ["Escape", () => fireEvent.keyDown(screen.getByRole("textbox"), { key: "Escape" })],
+  ])("%s vuelve a la lista, con su teclado", async (_, back) => {
+    const { onChange } = open()
+    back()
+    expect(await screen.findByRole("option", { name: "Piscina" })).toBeTruthy()
+    expect(document.activeElement).toBe(screen.getByRole("combobox", { name: "Buscar…" }))
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("si falla, sigue abierto con lo escrito", async () => {
     const { onChange, submit, name } = open(async () => { throw new Error("no") })
     fireEvent.change(name, { target: { value: "Pádel" } })
     fireEvent.submit(name.form!)

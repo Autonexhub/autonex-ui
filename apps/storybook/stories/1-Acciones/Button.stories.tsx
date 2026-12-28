@@ -4,7 +4,7 @@ import { DownloadSimple, Plus, Trash } from '@phosphor-icons/react';
 
 /**
  * Un solo botón negro (`default`) por bloque: la acción principal. El resto, `outline` o `ghost`; `destructive`, solo para
- * borrar. El texto es un verbo: «Guardar», «Borrar», nunca «Aceptar».
+ * eliminar. El texto es un verbo: «Guardar», «Eliminar», nunca «Aceptar».
  */
 const meta: Meta<typeof Button> = {
   title: 'Acciones/Button',
@@ -26,7 +26,7 @@ export const Variantes: Story = {
       <Button variant="outline">Cancelar</Button>
       <Button variant="secondary">Duplicar</Button>
       <Button variant="ghost">Más opciones</Button>
-      <Button variant="destructive">Borrar</Button>
+      <Button variant="destructive">Eliminar</Button>
       <Button variant="link">Ver la ayuda</Button>
     </div>
   ),
@@ -62,7 +62,7 @@ export const ConIcono: Story = {
         <DownloadSimple data-icon="inline-start" /> Exportar
       </Button>
       <Button variant="destructive">
-        <Trash data-icon="inline-start" /> Borrar
+        <Trash data-icon="inline-start" /> Eliminar
       </Button>
       <Button disabled>
         <Spinner aria-hidden data-icon="inline-start" /> Guardando

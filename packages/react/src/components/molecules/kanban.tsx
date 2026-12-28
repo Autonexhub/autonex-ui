@@ -27,15 +27,18 @@ export function KanbanBoard({ children, className }: KanbanBoardProps) {
   );
 }
 
-/** Título de columna: estado/fase como Badge. `variant` para estados canónicos; `dotClassName` para fases con color propio. */
-export function KanbanColumnTitle({ label, variant = 'secondary', dotClassName }: {
+/** Título de columna: estado/fase como Badge. `variant` para estados canónicos; `color` para fases con color propio. */
+export function KanbanColumnTitle({ label, variant = 'secondary', color, dotClassName }: {
   label: ReactNode;
   variant?: 'secondary' | 'warning' | 'info' | 'success' | 'destructive';
+  /** El color del punto, como en `PropSelect`: el que elige cada empresa. */
+  color?: string;
+  /** El color del punto con una clase, si es del tema: `bg-ai`. */
   dotClassName?: string;
 }) {
   return (
     <Badge variant={variant} className="min-w-0 shrink">
-      {dotClassName && <span className={cn('size-1.5 shrink-0 rounded-full', dotClassName)} aria-hidden />}
+      {(color || dotClassName) && <span className={cn('size-1.5 shrink-0 rounded-full', dotClassName)} style={{ background: color }} aria-hidden />}
       <span className="truncate">{label}</span>
     </Badge>
   );

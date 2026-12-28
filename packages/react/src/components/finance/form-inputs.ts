@@ -1,3 +1,6 @@
+import { groupThousands } from "../../lib/retype";
+import { parseEurosToCents } from "./format";
+
 /** Hoy en Madrid como fecha de calendario `yyyy-MM-dd`. */
 export const todayInSpain = (): string => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
@@ -23,11 +26,17 @@ export function bpToPercentText(bp: number): string {
   return frac ? `${whole},${frac}` : String(whole);
 }
 
-/** 125050 → «1250,50» (para rellenar el campo al editar; lo vuelve a leer `parseEurosToCents`). */
+/** 125050 → «1.250,50» (para rellenar el campo al editar; lo vuelve a leer `parseEurosToCents`). */
 export function centsToEurosText(cents: number): string {
   const whole = Math.trunc(cents / 100);
   const frac = String(Math.abs(cents % 100)).padStart(2, '0');
-  return frac === '00' ? String(whole) : `${whole},${frac}`;
+  return groupThousands(frac === '00' ? String(whole) : `${whole},${frac}`);
+}
+
+/** Lo escrito, como se lee al salir del campo: «1250,5» → «1.250,50». Si no es un importe, se queda como está. */
+export function tidyEuros(text: string): string {
+  const { cents } = parseEurosToCents(text);
+  return cents === null ? text : centsToEurosText(cents);
 }
 
 /** Entero en [min, max] escrito a mano, o null. */

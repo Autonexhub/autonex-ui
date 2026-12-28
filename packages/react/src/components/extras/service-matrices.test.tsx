@@ -85,10 +85,21 @@ describe("ServicePriceMatrix", () => {
   it("los demás se editan en la propia celda y guardan al pulsar Intro", () => {
     const onEditPrice = setup()
     fireEvent.click(within(row("Masaje relajante")).getByRole("button", { name: /Retiro/ }))
-    const input = screen.getByRole("spinbutton")
-    fireEvent.change(input, { target: { value: "48.5" } })
+    const input = screen.getByRole("textbox")
+    fireEvent.change(input, { target: { value: "48,50" } })
     fireEvent.keyDown(input, { key: "Enter" })
     expect(onEditPrice).toHaveBeenCalledWith({ serviceId: 1, locationId: 1, tariffId: 1, price: 48.5 })
+  })
+
+  it("al quitar una cifra, los puntos de los miles se recolocan: «1.250» no pasa a 1,25 €", () => {
+    const onEditPrice = setup()
+    fireEvent.click(within(row("Masaje relajante")).getByRole("button", { name: /Retiro/ }))
+    const input = screen.getByRole("textbox") as HTMLInputElement
+    fireEvent.change(input, { target: { value: "1250" } })
+    expect(input.value).toBe("1.250")
+    fireEvent.change(input, { target: { value: "1.25" } })
+    fireEvent.keyDown(input, { key: "Enter" })
+    expect(onEditPrice).toHaveBeenCalledWith({ serviceId: 1, locationId: 1, tariffId: 1, price: 125 })
   })
 
   it("sin `onEditPrice` es de solo lectura", () => {

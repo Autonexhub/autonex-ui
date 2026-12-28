@@ -2,6 +2,7 @@ import { Fragment, useState, type ReactNode } from "react";
 import { ArrowSquareOut } from "@phosphor-icons/react";
 import { formatDay, formatShortDate } from "../../lib/format";
 import { cn } from "../../lib/utils";
+import { DataLink } from "../molecules/data-link";
 import { sortRows, useSort } from "../molecules/sort-rows";
 import { SortableTableHead } from "../molecules/sortable-table-head";
 import { StatCard, StatCardGrid } from "../molecules/stat-card";
@@ -246,9 +247,9 @@ export function ReceivablesPanel({
         <TableRow>
           <TableCell>
             <div className="pl-5">
-              <a href={holdedDocumentUrl(d, kind)} target="_blank" rel="noreferrer" className="underline-offset-4 hover:underline">
+              <DataLink href={holdedDocumentUrl(d, kind)} target="_blank" rel="noreferrer">
                 {d.number}
-              </a>
+              </DataLink>
               <p className="text-xs text-muted-foreground">{formatDate(d.date)}</p>
             </div>
           </TableCell>

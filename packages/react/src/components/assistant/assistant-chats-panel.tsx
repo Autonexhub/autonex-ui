@@ -54,7 +54,7 @@ export interface AssistantChatsPanelLabels {
 
 export const DEFAULT_ASSISTANT_CHATS_PANEL_LABELS: AssistantChatsPanelLabels = {
   title: "Chats",
-  privacy: "Los ve todo tu equipo y se borran a los 30 días.",
+  privacy: "Los ve tu equipo y se eliminan a los 30 días.",
   searchPlaceholder: "Buscar en los chats…",
   newChat: "Nueva conversación",
   error: "No se han podido cargar los chats",
@@ -64,10 +64,10 @@ export const DEFAULT_ASSISTANT_CHATS_PANEL_LABELS: AssistantChatsPanelLabels = {
   options: (title) => `Opciones de ${title}`,
   rename: "Cambiar el nombre",
   nameAria: "Nombre del chat",
-  delete: "Borrar",
+  delete: "Eliminar",
   unknownAuthor: "Alguien del equipo",
-  deleteTitle: "¿Borrar este chat?",
-  deleteDescription: (title) => `Se borrará «${title}» para todo el equipo. No se puede deshacer.`,
+  deleteTitle: "¿Eliminar este chat?",
+  deleteDescription: (title) => `Se eliminará «${title}» para todo el equipo. No se puede deshacer.`,
   cancel: "Cancelar",
   close: "Cerrar",
   expand: "Ampliar",
@@ -99,7 +99,7 @@ export interface AssistantChatsPanelProps {
   labels?: Partial<AssistantChatsPanelLabels>;
 }
 
-/** Los chats guardados del asistente, en un panel a la derecha: buscar, abrir, cambiar el nombre y borrar. */
+/** Los chats guardados del asistente, en un panel a la derecha: buscar, abrir, cambiar el nombre y eliminar. */
 export function AssistantChatsPanel({
   open, onOpenChange, chats, loading = false, error = false, onRetry, query, onQueryChange, onRename, onDelete, activeChatId,
   onSelect, onNewChat, container, labels,

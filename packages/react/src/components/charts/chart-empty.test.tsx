@@ -24,6 +24,12 @@ describe("SeriesLegend", () => {
     const off = screen.getByRole("button", { name: "Pagos", pressed: false })
     expect(off.className).toContain("aria-[pressed=false]:line-through")
     expect(off.className).not.toContain("opacity")
+    // La única que queda encendida no se puede apagar, y lo dice.
+    const last = screen.getByRole("button", { name: "Cobros", pressed: true })
+    expect(last.getAttribute("aria-disabled")).toBe("true")
+    fireEvent.click(last)
+    expect(onHiddenChange).not.toHaveBeenCalled()
+    expect(off.getAttribute("aria-disabled")).toBeNull()
     fireEvent.click(off)
     expect(onHiddenChange).toHaveBeenCalledWith([])
   })

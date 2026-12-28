@@ -49,6 +49,20 @@ describe("FileUpload", () => {
     expect(screen.queryByText("largo.pdf")).toBeNull()
   })
 
+  it("la app sabe qué rechazados siguen a la vista, también al quitar uno: con alguno, no guarda como si estuviera", () => {
+    const onRejectedChange = vi.fn()
+    const left = () => onRejectedChange.mock.lastCall![0].map((r: { file: File; reason: string }) => r.file.name)
+    render(<FileUpload multiple accept=".pdf" onFiles={() => {}} onRejectedChange={onRejectedChange} />)
+    pick(file("bueno.pdf"))
+    expect(onRejectedChange).not.toHaveBeenCalled()
+    pick(file("a.txt", "text/plain"), file("b.txt", "text/plain"))
+    expect(left()).toEqual(["a.txt", "b.txt"])
+    fireEvent.click(screen.getByRole("button", { name: "Quitar a.txt" }))
+    expect(left()).toEqual(["b.txt"])
+    pick(file("otro.pdf"))
+    expect(left()).toEqual([])
+  })
+
   it("si nada vale, no se llama a `onFiles`", () => {
     const onFiles = vi.fn()
     render(<FileUpload accept=".pdf" onFiles={onFiles} />)

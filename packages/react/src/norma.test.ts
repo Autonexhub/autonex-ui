@@ -25,6 +25,13 @@ describe("textos", () => {
     // En catalán «l·l» es una letra: «cancel·lar».
     expect(find(all, (l) => /(?<!l)\u00b7|\u00b7(?!l)/.test(l))).toEqual([])
   })
+  it("«Eliminar», nunca «Borrar»: lo mismo no se llama de dos maneras", () => {
+    const deletes = /\bborr(ar|a|an|ad[oa]s?|ará|e|en)(l[aeo]s?)?\b/i
+    const [stories, library] = [all.filter((f) => f.name.startsWith("apps/")), all.filter((f) => f.name.startsWith("packages/"))]
+    expect(find(stories, (l) => deletes.test(l))).toEqual([])
+    // En un comentario puede ser otra cosa: vaciar un campo.
+    expect(find(library, (l) => deletes.test(l) && !/^\s*(\/?\*|\/\/)/.test(l))).toEqual([])
+  })
   it("sin mayúsculas sostenidas", () => {
     expect(find(own, (l) => /(?<!first-letter:)\buppercase\b/.test(l))).toEqual([])
   })

@@ -1,6 +1,7 @@
 import { ArrowSquareOut, X } from "@phosphor-icons/react";
 import { defaultRenderLink, type RenderLink } from "../../lib/render-link";
 import { cn } from "../../lib/utils";
+import { DataLink } from "../molecules/data-link";
 import { sortRows, useSort } from "../molecules/sort-rows";
 import { SortableTableHead, type SortState } from "../molecules/sortable-table-head";
 import { TableRowHead, flushTable, flushTableRoom } from "../molecules/table-card";
@@ -49,8 +50,6 @@ export const DEFAULT_CASH_PERIOD_DETAIL_LABELS: CashPeriodDetailLabels = {
   },
 };
 
-const LINK = "underline-offset-4 hover:underline";
-
 type LineSortKey = "label" | "date" | "amount";
 
 const LINE_SORT = {
@@ -82,11 +81,11 @@ function Lines({
     !l.href ? (
       l.label
     ) : /^https?:\/\//.test(l.href) ? (
-      <a href={l.href} target="_blank" rel="noreferrer" className={LINK}>
+      <DataLink href={l.href} target="_blank" rel="noreferrer">
         {l.label} <ArrowSquareOut className="inline size-3.5 text-muted-foreground" />
-      </a>
+      </DataLink>
     ) : (
-      renderLink({ href: l.href, className: LINK, children: l.label })
+      <DataLink asChild>{renderLink({ href: l.href, className: "", children: l.label })}</DataLink>
     );
   return (
     <section className="min-w-0">

@@ -15,7 +15,8 @@ export interface PeriodNavProps {
   /** Lo que se está viendo: «22 – 28 dic» (`formatWeek`) o «Diciembre de 2026» (`formatMonth`). */
   children: ReactNode;
   onPrevious: () => void;
-  onToday: () => void;
+  /** Sin él, ya se está viendo hoy y su botón se apaga. */
+  onToday?: () => void;
   onNext: () => void;
   labels?: Partial<PeriodNavLabels>;
 }
@@ -29,7 +30,7 @@ export function PeriodNav({ children, onPrevious, onToday, onNext, labels }: Per
         <Button variant="outline" size="icon" aria-label={l.previous} onClick={onPrevious}>
           <CaretLeft />
         </Button>
-        <Button variant="outline" onClick={onToday}>
+        <Button variant="outline" disabled={!onToday} onClick={onToday}>
           {l.today}
         </Button>
         <Button variant="outline" size="icon" aria-label={l.next} onClick={onNext}>

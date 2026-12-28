@@ -4,7 +4,8 @@ import { Field, FieldError } from "../ui/field";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from "../ui/popover";
 import { parseCushion } from "./finance-data";
-import { centsToEurosText } from "./form-inputs";
+import { retype } from "../../lib/retype";
+import { centsToEurosText, tidyEuros } from "./form-inputs";
 
 export interface CushionEditorLabels {
   title: string;
@@ -18,7 +19,7 @@ export interface CushionEditorLabels {
 
 export const DEFAULT_CUSHION_EDITOR_LABELS: CushionEditorLabels = {
   title: "Colchón mínimo de caja",
-  description: "Si el saldo previsto baja de aquí, se marca. Vale para Tesorería, Resumen y Plan.",
+  description: "Si el saldo previsto baja de aquí, se marca. Vale para Tesorería, Resumen y Previsión.",
   error: "Importe no válido (ej.: 5.000)",
   saveError: "No se ha podido guardar. Inténtalo de nuevo.",
   cancel: "Cancelar",
@@ -97,7 +98,8 @@ export function CushionEditor({
                 inputMode="decimal"
                 aria-label={labels.title}
                 value={text}
-                onChange={(e) => write(e.target.value)}
+                onChange={(e) => write(retype(text, e.target, ".,"))}
+                onBlur={() => setText(tidyEuros)}
                 aria-invalid={cents === null || undefined}
               />
               <InputGroupAddon align="inline-end">€</InputGroupAddon>

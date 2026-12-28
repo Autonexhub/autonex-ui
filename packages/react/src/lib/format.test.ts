@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import {
   formatDate, formatDateRange, formatDateTime, formatDay, formatDayHeading, formatDuration, formatFileSize, formatMoney, formatMoneyCents,
-  formatMonth, formatNumber, formatPercent, formatShortDate, formatTime, formatWeek, formatWeekday, formatWeekdayDate, weekdayNames,
+  formatMonth, formatNumber, formatPercent, formatShortDate, formatTime, formatWeek, formatWeekday, formatWeekdayDate, parseNumber, weekdayNames,
 } from "./format"
 import { calendarLocale, getLocale, setLocale } from "./locale"
 
@@ -34,6 +34,28 @@ describe("formatNumber", () => {
   })
   it("con decimales fijos", () => {
     expect(formatNumber(3, { minimumFractionDigits: 2, maximumFractionDigits: 2 })).toBe("3,00")
+  })
+})
+
+describe("parseNumber", () => {
+  it.each([["1.250,50", 1250.5], ["1250,5", 1250.5], ["1250.5", 1250.5], ["1.250", 1250], ["2.5", 2.5], ["0.125", 0.125], [" 12 000 ", 12000], ["−3,5", -3.5], ["-3", -3], ["12.", 12], [",5", 0.5]])("«%s» es %d", (text, expected) => {
+    expect(parseNumber(text)).toBe(expected)
+  })
+
+  it.each(["", "  ", "doce", "1.2.3", "1,2,3", "12 €", "1.25,00"])("«%s» no es un número", (text) => {
+    expect(parseNumber(text)).toBeNull()
+  })
+
+  it("en inglés, la coma es la de los miles", () => {
+    setLocale("en-US")
+    expect(["1,250.50", "1,250", "35,5"].map(parseNumber)).toEqual([1250.5, 1250, 35.5])
+  })
+
+  it("vuelve a leer lo que escribe `formatNumber`", () => {
+    for (const locale of ["es-ES", "ca-ES", "en-US", "fr-FR"]) {
+      setLocale(locale)
+      for (const n of [0, 7, 999, 1250.5, -1250.5, 350000, 1234567.89]) expect(parseNumber(formatNumber(n, { maximumFractionDigits: 6 }))).toBe(n)
+    }
   })
 })
 

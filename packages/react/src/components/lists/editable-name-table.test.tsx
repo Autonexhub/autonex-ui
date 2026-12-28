@@ -40,7 +40,7 @@ describe("EditableNameTable", () => {
     expect(on.onRename).toHaveBeenCalledWith({ id: 2, name: "Abonado" }, "Socio");
   });
 
-  it("la papelera pide confirmación sin abrir la edición, y se bloquea si no se puede borrar", () => {
+  it("la papelera pide confirmación sin abrir la edición, y se bloquea si no se puede eliminar", () => {
     const on = setup();
     expect(screen.getByRole("button", { name: "Eliminar General" }).hasAttribute("disabled")).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Eliminar Abonado" }));

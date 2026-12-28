@@ -2,6 +2,15 @@ import { Fragment, useState, type FormEvent, type ReactNode } from 'react';
 import { DotsThree, DownloadSimple, Link, PhoneDisconnectIcon, PhoneIcon, Plus, Star, Trash, WrenchIcon } from '@phosphor-icons/react';
 import type { Meta, StoryObj } from '@storybook/react';
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
   Badge,
   Bubble,
   BubbleContent,
@@ -101,12 +110,6 @@ const TwoLines = ({ title, detail }: { title: string; detail: string }) => (
   </>
 );
 
-const TEAM = [
-  { id: 1, name: 'Lucía Martín', email: 'lucia@gimnasio-ejemplo.es', role: 'Dirección' },
-  { id: 2, name: 'Marc Roca', email: 'marc@gimnasio-ejemplo.es', role: 'Coordinación' },
-  { id: 3, name: 'Nora Gil', email: 'nora@gimnasio-ejemplo.es', role: 'Técnica' },
-  { id: 4, name: 'Pol Serra', email: 'pol@gimnasio-ejemplo.es', role: 'Técnico' },
-];
 const LOCATIONS = [
   { id: 1, name: 'Centro Norte' },
   { id: 2, name: 'Centro Sur' },
@@ -115,27 +118,50 @@ const LOCATIONS = [
 const ROLES = {
   direccion: { label: 'Dirección', can: 'Lo ve y lo cambia todo, también las facturas.' },
   coordinacion: { label: 'Coordinación', can: 'Organiza los horarios y al equipo de sus centros.' },
-  tecnico: { label: 'Técnico', can: 'Ve su calendario y pide sustituciones.' },
+  tecnico: { label: 'Equipo técnico', can: 'Ve su calendario y pide sustituciones.' },
 };
+interface Person {
+  id: number;
+  name: string;
+  email: string;
+  role: keyof typeof ROLES;
+}
+const TEAM: Person[] = [
+  { id: 1, name: 'Lucía Martín', email: 'lucia@gimnasio-ejemplo.es', role: 'direccion' },
+  { id: 2, name: 'Marc Roca', email: 'marc@gimnasio-ejemplo.es', role: 'coordinacion' },
+  { id: 3, name: 'Nora Gil', email: 'nora@gimnasio-ejemplo.es', role: 'tecnico' },
+  { id: 4, name: 'Pol Serra', email: 'pol@gimnasio-ejemplo.es', role: 'tecnico' },
+];
+const SOMEONE: Person = { id: 0, name: '', email: '', role: 'coordinacion' };
 
-function AddPerson() {
+/** El equipo, con el panel para añadir a alguien o, al pulsar su fila, para cambiar lo suyo. */
+function Team({ initial = SOMEONE }: { initial?: Person }) {
+  const [team, setTeam] = useState(TEAM);
   const [open, setOpen] = useState(true);
-  const [email, setEmail] = useState('');
-  const [name, setName] = useState('');
-  const [role, setRole] = useState<keyof typeof ROLES>('coordinacion');
+  const [saved, setSaved] = useState(initial);
+  const [person, setPerson] = useState(initial);
   const [locations, setLocations] = useState([1, 3]);
   const [missing, setMissing] = useState(false);
+  const { email, name, role } = person;
+  const editing = saved.id > 0;
+  const start = (next: Person) => {
+    setSaved(next);
+    setPerson(next);
+    setMissing(false);
+    setOpen(true);
+  };
   const close = () => {
     setOpen(false);
-    setEmail('');
-    setName('');
+    setPerson(saved);
     setMissing(false);
   };
-  const { asking, tryClose, question } = useUnsavedChanges(email !== '' || name !== '', close);
+  const { asking, tryClose, question } = useUnsavedChanges(email !== saved.email || name !== saved.name || role !== saved.role, close);
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (email.includes('@')) close();
-    else setMissing(true);
+    if (!email.includes('@')) return setMissing(true);
+    setTeam(team.map((p) => (p.id === saved.id ? person : p)));
+    setSaved(person);
+    setOpen(false);
   };
 
   return (
@@ -143,42 +169,47 @@ function AddPerson() {
       title="Equipo"
       description="Quién trabaja aquí y qué puede hacer."
       actions={
-        <Button onClick={() => setOpen(true)}>
+        <Button onClick={() => start(SOMEONE)}>
           <Plus data-icon="inline-start" /> Añadir
         </Button>
       }
     >
-      <ResponsiveList
-        ariaLabel="Equipo"
-        items={TEAM}
-        getKey={(p) => p.id}
-        columns={[
-          {
-            key: 'name',
-            header: 'Persona',
-            cell: (p) => (
-              <div className="flex items-center gap-3">
-                <PersonAvatar person={p} />
-                <div>
-                  <TwoLines title={p.name} detail={p.email} />
+      <div data-list>
+        <ResponsiveList
+          ariaLabel="Equipo"
+          items={team}
+          getKey={(p) => p.id}
+          getRowLabel={(p) => p.name}
+          activeKey={open ? saved.id : null}
+          onItemClick={start}
+          columns={[
+            {
+              key: 'name',
+              header: 'Persona',
+              cell: (p) => (
+                <div className="flex items-center gap-3">
+                  <PersonAvatar person={p} />
+                  <div>
+                    <TwoLines title={p.name} detail={p.email} />
+                  </div>
                 </div>
-              </div>
-            ),
-          },
-          { key: 'role', header: 'Rol', cell: (p) => p.role },
-        ]}
-        renderCard={(p) => <TwoLines title={p.name} detail={p.role} />}
-      />
+              ),
+            },
+            { key: 'role', header: 'Rol', cell: (p) => ROLES[p.role].label },
+          ]}
+          renderCard={(p) => <TwoLines title={p.name} detail={ROLES[p.role].label} />}
+        />
+      </div>
       <Sheet open={open} onOpenChange={(next) => !next && tryClose()} modal={false}>
         <SheetContent
           inline
           // Sin esto, en Docs el foco movería la página.
           onOpenAutoFocus={(e) => e.preventDefault()}
-          onInteractOutside={(e) => asking && e.preventDefault()}
+          onInteractOutside={(e) => (asking ? e.preventDefault() : keepOnList(e))}
         >
           <SheetHeader>
-            <SheetTitle>Añadir a alguien</SheetTitle>
-            <SheetDescription>Le llega un correo para entrar.</SheetDescription>
+            <SheetTitle>{editing ? saved.name : 'Añadir a alguien'}</SheetTitle>
+            <SheetDescription>{editing ? 'Lo que cambies lo verá al volver a entrar.' : 'Le llega un correo para entrar.'}</SheetDescription>
           </SheetHeader>
           <form noValidate onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
             <FieldGroup className="relative min-h-0 flex-1 overflow-y-auto p-6">
@@ -193,7 +224,7 @@ function AddPerson() {
                       placeholder="Ej.: nora@tuempresa.es"
                       value={email}
                       onChange={(e) => {
-                        setEmail(e.target.value);
+                        setPerson({ ...person, email: e.target.value });
                         setMissing(false);
                       }}
                       aria-invalid={missing || undefined}
@@ -203,8 +234,8 @@ function AddPerson() {
                   </Field>
                   <Field>
                     <FieldLabel htmlFor="persona-nombre">Nombre</FieldLabel>
-                    <Input id="persona-nombre" placeholder="Ej.: Nora Gil" value={name} onChange={(e) => setName(e.target.value)} />
-                    <FieldDescription>Si lo dejas vacío, lo pone al entrar.</FieldDescription>
+                    <Input id="persona-nombre" placeholder="Ej.: Nora Gil" value={name} onChange={(e) => setPerson({ ...person, name: e.target.value })} />
+                    {!editing && <FieldDescription>Si lo dejas vacío, lo pone al entrar.</FieldDescription>}
                   </Field>
                 </FieldGroup>
               </FieldSet>
@@ -214,7 +245,7 @@ function AddPerson() {
                 <FieldGroup>
                   <Field>
                     <FieldLabel htmlFor="persona-rol">Rol</FieldLabel>
-                    <Select value={role} onValueChange={(next) => setRole(next as keyof typeof ROLES)}>
+                    <Select value={role} onValueChange={(next) => setPerson({ ...person, role: next as keyof typeof ROLES })}>
                       <SelectTrigger id="persona-rol" className="w-full">
                         <SelectValue />
                       </SelectTrigger>
@@ -270,13 +301,41 @@ function AddPerson() {
               </Field>
             </FieldGroup>
             <SheetFooter>
-              <p className="mr-auto text-muted-foreground tabular-nums">
-                {locations.length === 1 ? '1 centro' : `${locations.length} centros`}
-              </p>
+              {editing ? (
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button type="button" variant="destructive" className="mr-auto">
+                      Eliminar
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>¿Eliminar a {saved.name} del equipo?</AlertDialogTitle>
+                      <AlertDialogDescription>Deja de poder entrar, y sus turnos se quedan sin nadie. No se puede deshacer.</AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                      <AlertDialogAction
+                        variant="destructive"
+                        onClick={() => {
+                          setTeam(team.filter((p) => p.id !== saved.id));
+                          close();
+                        }}
+                      >
+                        Eliminar
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              ) : (
+                <p className="mr-auto text-muted-foreground tabular-nums">
+                  {locations.length === 1 ? '1 centro' : `${locations.length} centros`}
+                </p>
+              )}
               <Button type="button" variant="outline" onClick={tryClose}>
                 Cancelar
               </Button>
-              <Button type="submit">Enviar invitación</Button>
+              <Button type="submit">{editing ? 'Guardar' : 'Enviar invitación'}</Button>
             </SheetFooter>
           </form>
         </SheetContent>
@@ -290,7 +349,13 @@ function AddPerson() {
  * Los campos van por secciones, y los botones siempre a la vista. Al enviar sin correo, el error sale en su campo. Si hay
  * algo escrito, la equis, Esc, Cancelar y el clic fuera preguntan antes de perderlo.
  */
-export const Formulario: Story = { render: () => <AddPerson /> };
+export const Formulario: Story = { render: () => <Team /> };
+
+/**
+ * «Eliminar» va abajo a la izquierda, lejos de «Guardar», y pregunta antes. Pulsar otra fila cambia de persona; con algo
+ * escrito, la fila no actúa hasta que se contesta, y tampoco la barra lateral ni nada de la página (`useUnsavedChanges`).
+ */
+export const FormularioParaCambiar: Story = { name: 'Formulario para cambiar', render: () => <Team initial={TEAM[1]} /> };
 
 interface Conversation {
   id: number;
@@ -489,7 +554,7 @@ function Detail({ conversation: c }: { conversation: Conversation }) {
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem variant="destructive">
-                <Trash /> Borrar
+                <Trash /> Eliminar
               </DropdownMenuItem>
             </DropdownMenuGroup>
           </DropdownMenuContent>

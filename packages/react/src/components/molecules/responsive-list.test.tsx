@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { ResponsiveList, type ResponsiveListColumn } from "./responsive-list";
 
@@ -57,7 +57,34 @@ describe("ResponsiveList: orden", () => {
   });
 });
 
+describe("ResponsiveList: fila elegida o abierta", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("en el móvil se marca igual que en la tabla, para que sus etiquetas grises se vean", () => {
+    const marked = () => [...document.querySelectorAll<HTMLElement>("[data-list-item][data-state=selected]")].map((el) => el.dataset.listItem);
+    const props = { selection: { selected: new Set([3]), onChange: () => {} }, activeKey: 1 };
+    const { unmount } = renderList(props);
+    expect(marked()).toEqual(["1", "3"]);
+    unmount();
+
+    vi.stubGlobal("innerWidth", 390);
+    renderList(props);
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(marked()).toEqual(["1", "3"]);
+  });
+});
+
 describe("ResponsiveList: foco", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each([1280, 390])("al pulsar una fila con el ratón, el foco queda en ella, para volver al cerrar su detalle (%i px)", (width) => {
+    vi.stubGlobal("innerWidth", width);
+    let focused: Element | null = null;
+    renderList({ onItemClick: () => (focused = document.activeElement), getRowLabel: (r) => r.name });
+    fireEvent.click(screen.getByText("Ávila"));
+    expect(focused).toBe(screen.getByRole("button", { name: "Ver detalles de Ávila" }));
+  });
+
   it("el anillo de la última fila sigue las esquinas de la tarjeta", () => {
     renderList({ onItemClick: () => {}, getRowLabel: (r) => r.name });
     const rows = screen.getAllByRole("row").slice(1);

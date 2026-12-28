@@ -120,10 +120,18 @@ export const TagTriggerWithActions: Story = {
   },
 };
 
-/** Con `create`, el pie del menú abre una ventana que pide el nombre, y lo creado queda elegido: una familia de servicios. */
+/**
+ * Con `create`, «Crear familia…» sale al pie del menú y pide el nombre ahí mismo, sin otra ventana. Empieza con lo que se
+ * buscaba, y lo creado queda elegido. Escape y «Cancelar» vuelven a la lista.
+ */
 export const QueDejaCrear: Story = {
-  ...opened('360px'),
+  ...opened('300px'),
   name: 'Que deja crear',
+  play: async () => {
+    const foot = () => [...document.querySelectorAll('button')].find((b) => b.textContent === 'Crear familia…');
+    for (let frame = 0; frame < 60 && !foot(); frame++) await new Promise(requestAnimationFrame);
+    foot()?.click();
+  },
   render: function Render() {
     const [families, setFamilies] = useState<PropOption<number>[]>([
       { id: 1, label: 'Abonos' },

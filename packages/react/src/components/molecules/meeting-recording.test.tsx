@@ -4,6 +4,12 @@ import { groupTranscript, MeetingRecordingCard, TranscriptView } from './meeting
 import { SafeMarkdown } from './safe-markdown';
 
 describe('SafeMarkdown', () => {
+  it('un `<br>` es un salto de línea, también en la celda de una tabla; el resto del HTML sale como texto', () => {
+    const { container } = render(<SafeMarkdown text={'| Día | Hora |\n|---|---|\n| Lunes<br>Martes | 9:00<br/>10:00 |\n\nUno<BR />dos <b>tres</b>'} />);
+    expect([...container.querySelectorAll('td, p')].map((el) => el.querySelectorAll('br').length)).toEqual([1, 1, 1]);
+    expect([...container.querySelectorAll('td, p')].map((el) => el.textContent)).toEqual(['LunesMartes', '9:0010:00', 'Unodos <b>tres</b>']);
+  });
+
   it('pinta títulos, listas, negritas y enlaces; el HTML ajeno es texto y javascript: no enlaza', () => {
     const { container } = render(<SafeMarkdown text={'## Resumen\n\n- **Buen** nivel & ganas\n- [Minuto 3](https://fathom.video/x)\n\n[malo](javascript:alert(1)) <img src=x onerror=alert(1)>\n\n<script>alert(1)</script>'} />);
     expect(container.querySelectorAll('li')).toHaveLength(2);

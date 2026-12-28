@@ -63,7 +63,7 @@ describe("RowNav", () => {
         {nav}
         <Dialog open>
           <DialogContent aria-describedby={undefined}>
-            <DialogTitle>¿Borrar?</DialogTitle>
+            <DialogTitle>¿Eliminar?</DialogTitle>
           </DialogContent>
         </Dialog>
       </>,

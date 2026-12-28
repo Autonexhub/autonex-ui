@@ -173,10 +173,14 @@ export function SeriesChart<Row extends object>({
     const ends = !endText && reaching.some((a, i) => reaching.slice(i + 1).some((b) => touching(lastOf(a)!, lastOf(b)!))) ? [] : reaching
     // El del objetivo va con ellos, separado por ECharts si se junta con alguno. Si no hay ancho, está en la leyenda.
     const atRight = [...ends.map((s) => endOf(s)!), ...(wide && target ? [target.label] : [])]
+    const right = Math.max(0, ...atRight.map(textWidth)) + 12
+    /** Lo que ocupa cada punto a lo ancho. */
+    const step = (width - Math.max(...[lowest, highest].map((v) => textWidth(formatAxis(v)))) - 8 - right) / names.length
+    // Con barras, una línea acaba en medio de la última: el nombre empieza detrás, que encima la taparía.
+    const beyond = bars.length ? step / 2 : 0
 
     /** El nombre de un punto crece hacia el lado en que las líneas le dejan sitio. */
     const alignOf = ({ at, label, below }: { at: number; label: string; below?: boolean }) => {
-      const step = (width - 80 - Math.max(0, ...atRight.map(textWidth))) / names.length
       const cells = (label.length * 6) / step
       const edge = bars.length ? 0.5 : 0
       const [before, after] = [at + edge >= cells, names.length - 1 - at + edge >= cells]
@@ -211,7 +215,7 @@ export function SeriesChart<Row extends object>({
     return {
       grid: {
         top: marker ? 24 : written && !lying ? 20 : 8,
-        right: atRight.length ? Math.max(...atRight.map(textWidth)) + 12 : lying && written ? Math.max(...data.map((row) => textWidth(formatValue(numberIn(row, bars[0].key) ?? 0)))) + 8 : bars.length ? 8 : textWidth(names[names.length - 1] ?? "") / 2,
+        right: atRight.length ? right : lying && written ? Math.max(...data.map((row) => textWidth(formatValue(numberIn(row, bars[0].key) ?? 0)))) + 8 : bars.length ? 8 : textWidth(names[names.length - 1] ?? "") / 2,
       },
       xAxis: lying ? value : category,
       yAxis: lying ? category : value,
@@ -256,7 +260,7 @@ export function SeriesChart<Row extends object>({
                   opacity: s.type === "area" && !s.dashed ? 1 : 0,
                   color: { type: "linear" as const, x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: fade(s.color, 0.18) }, { offset: 1, color: fade(s.color, 0) }] },
                 },
-                endLabel: { show: ends.includes(s), formatter: endOf(s), distance: 8, color: "var(--muted-foreground)" },
+                endLabel: { show: ends.includes(s), formatter: endOf(s), distance: beyond + 8, color: "var(--muted-foreground)" },
                 labelLayout: { moveOverlap: "shiftY" as const },
                 data: pointsOf(s.key, lying),
               }),
@@ -275,7 +279,7 @@ export function SeriesChart<Row extends object>({
                 // Por encima de su raya, que está en 5: el fondo del nombre la tapa.
                 z: 6,
                 markLine: { data: [{ [lying ? "xAxis" : "yAxis"]: target.value, label: { show: false } }] },
-                endLabel: { show: wide, formatter: target.label, distance: 4, color: "var(--muted-foreground)", backgroundColor: "var(--card)", padding: [2, 0, 2, 4] },
+                endLabel: { show: wide, formatter: target.label, distance: beyond + 4, color: "var(--muted-foreground)", backgroundColor: "var(--card)", padding: [2, 0, 2, 4] },
                 labelLayout: { moveOverlap: "shiftY" as const },
               },
             ]

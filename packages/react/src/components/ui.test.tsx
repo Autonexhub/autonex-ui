@@ -163,6 +163,13 @@ describe("Badge", () => {
     expect(badge.dataset.variant).toBe("critical")
     expect(badge.className.split(" ")).toEqual(expect.arrayContaining(["bg-destructive", "text-destructive-foreground"]))
   })
+
+  it("la gris va en blanco en una fila elegida y en la de un grupo, que son del mismo gris", () => {
+    render(<Badge variant="secondary">Teléfono</Badge>)
+    const { className } = screen.getByText("Teléfono")
+    expect(className).toContain("in-data-[state=selected]:bg-background")
+    expect(className).toContain("in-data-[slot=table-group-row]:bg-background")
+  })
 })
 
 describe("Accordion", () => {
@@ -230,7 +237,7 @@ describe("Toaster", () => {
 
   it("su botón lleva las esquinas de los botones", async () => {
     render(<Toaster />)
-    act(() => void toast("Contacto borrado", { action: { label: "Deshacer", onClick: () => {} } }))
+    act(() => void toast("Contacto eliminado", { action: { label: "Deshacer", onClick: () => {} } }))
     expect((await screen.findByRole("button", { name: "Deshacer" })).className).toContain("rounded-4xl!")
   })
 })
