@@ -3,12 +3,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./ui/accordion"
 import { Alert, AlertAction, AlertTitle } from "./ui/alert"
 import { Badge } from "./ui/badge"
+import { BubbleContent } from "./ui/bubble"
 import { Breadcrumb } from "./ui/breadcrumb"
 import { Calendar } from "./ui/calendar"
 import { ChannelBadge } from "./molecules/channel-badge"
 import { DatePicker } from "./molecules/date-picker"
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "./ui/dialog"
+import { Command, CommandDescription, CommandGroup, CommandItem, CommandList } from "./ui/command"
 import { Item } from "./ui/item"
+import { Progress } from "./ui/progress"
 import { Pagination, PaginationNext, PaginationPrevious } from "./ui/pagination"
 import { Toaster, toast } from "./ui/sonner"
 import { Sheet, SheetContent, SheetTitle } from "./ui/sheet"
@@ -297,5 +300,37 @@ describe("panel sin velo", () => {
   it("no tapa la página", () => {
     panel()
     expect(document.querySelector("[data-slot=sheet-overlay]")).toBeNull()
+  })
+})
+
+describe("lo que añadimos a un original", () => {
+  it("`Progress` enseña la marca en su punto, y sin ella nada", () => {
+    const { container, rerender } = render(<Progress value={41} mark={52} />)
+    expect(container.querySelector<HTMLElement>('[data-slot="progress-mark"]')!.style.left).toBe("52%")
+    rerender(<Progress value={41} />)
+    expect(container.querySelector('[data-slot="progress-mark"]')).toBeNull()
+  })
+
+  it("`BubbleContent` marca la que está sonando", () => {
+    const { rerender } = render(<BubbleContent active>Hola</BubbleContent>)
+    expect(screen.getByText("Hola").className).toContain("border-ring")
+    rerender(<BubbleContent>Hola</BubbleContent>)
+    expect(screen.getByText("Hola").className).not.toMatch(/(^| )border-ring/)
+  })
+
+  it("`CommandDescription` va con su resultado, y al leerlo se oyen los dos", () => {
+    render(
+      <Command label="Buscar">
+        <CommandList>
+          <CommandGroup>
+            <CommandItem>
+              <span>Clara Soler</span>
+              <CommandDescription>Gimnasio Norte</CommandDescription>
+            </CommandItem>
+          </CommandGroup>
+        </CommandList>
+      </Command>,
+    )
+    expect(screen.getByRole("option", { name: "Clara Soler Gimnasio Norte" })).toBeTruthy()
   })
 })

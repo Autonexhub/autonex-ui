@@ -22,7 +22,8 @@ const find = (files: typeof all, breaks: (line: string) => boolean): string[] =>
 
 describe("textos", () => {
   it("sin punto medio: coma dentro de una frase, espacio entre datos sueltos u otra línea", () => {
-    expect(find(all, (l) => l.includes("\u00b7"))).toEqual([])
+    // En catalán «l·l» es una letra: «cancel·lar».
+    expect(find(all, (l) => /(?<!l)\u00b7|\u00b7(?!l)/.test(l))).toEqual([])
   })
   it("sin mayúsculas sostenidas", () => {
     expect(find(own, (l) => /(?<!first-letter:)\buppercase\b/.test(l))).toEqual([])

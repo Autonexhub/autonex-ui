@@ -1,6 +1,7 @@
 import { Badge } from "../../ui/badge";
 import { BadgeWithDetail, type BadgeDetail } from "../badge-with-detail";
 import { LevelMark, type PriorityKey } from "../priority";
+import { RAP_TEXTS, rapTexts } from "./texts";
 
 // ── Puertas ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -24,14 +25,14 @@ export interface GateBadgeProps {
   className?: string;
 }
 
-export const DEFAULT_GATE_LABELS: Required<GateBadgeLabels> = { open: "Abierta", closed: "Cerrada", unmeasured: "Sin medir" };
-export const DEFAULT_LOW_CONFIDENCE_LABEL = "Dato poco fiable";
+export const DEFAULT_GATE_LABELS: Required<GateBadgeLabels> = RAP_TEXTS.es.gates;
+export const DEFAULT_LOW_CONFIDENCE_LABEL = RAP_TEXTS.es.lowConfidence;
 
 /** Estado de una puerta RAP: abierta (verde), cerrada (roja) o sin medir (gris). */
 export function GateBadge({
-  state, lowConfidence, labels, lowConfidenceLabel = DEFAULT_LOW_CONFIDENCE_LABEL, detail = "stack", className,
+  state, lowConfidence, labels, lowConfidenceLabel = rapTexts().lowConfidence, detail = "stack", className,
 }: GateBadgeProps) {
-  const l = { ...DEFAULT_GATE_LABELS, ...labels };
+  const l = { ...rapTexts().gates, ...labels };
   return (
     <BadgeWithDetail
       variant={state === true ? "success" : state === false ? "destructive" : "secondary"}
@@ -60,10 +61,7 @@ export interface RapVerdictLabels {
   details: Record<Exclude<RapVerdict, "pass" | "fail">, string>;
 }
 
-export const DEFAULT_RAP_VERDICT_LABELS: RapVerdictLabels = {
-  states: { pass: "Aprobada", fail: "No aprobada", unrated: "Sin evaluar" },
-  details: { indeterminate: "Faltan datos por medir", no_basis: "Conversación demasiado corta" },
-};
+export const DEFAULT_RAP_VERDICT_LABELS: RapVerdictLabels = RAP_TEXTS.es.verdict;
 
 const VERDICT_VARIANT = { pass: "success", fail: "destructive", unrated: "secondary" } as const satisfies Record<RapVerdictState, string>;
 
@@ -82,7 +80,8 @@ export interface RapVerdictBadgeProps {
 /** Veredicto RAP: aprobada (todas las puertas abiertas), no aprobada (alguna cerrada) o sin evaluar, con el motivo. */
 export function RapVerdictBadge({ verdict, detail = "stack", labels, className }: RapVerdictBadgeProps) {
   const state = rapVerdictState(verdict);
-  const details: Partial<Record<string, string>> = { ...DEFAULT_RAP_VERDICT_LABELS.details, ...labels?.details };
+  const texts = rapTexts().verdict;
+  const details: Partial<Record<string, string>> = { ...texts.details, ...labels?.details };
   return (
     <BadgeWithDetail
       variant={VERDICT_VARIANT[state]}
@@ -92,7 +91,7 @@ export function RapVerdictBadge({ verdict, detail = "stack", labels, className }
       data-verdict={verdict ?? undefined}
       className={className}
     >
-      {{ ...DEFAULT_RAP_VERDICT_LABELS.states, ...labels?.states }[state]}
+      {{ ...texts.states, ...labels?.states }[state]}
     </BadgeWithDetail>
   );
 }
@@ -101,12 +100,7 @@ export function RapVerdictBadge({ verdict, detail = "stack", labels, className }
 
 export type Severity = "critical" | "high" | "medium" | "low";
 
-export const DEFAULT_SEVERITY_LABELS: Record<Severity, string> = {
-  critical: "Crítica",
-  high: "Alta",
-  medium: "Media",
-  low: "Baja",
-};
+export const DEFAULT_SEVERITY_LABELS: Record<Severity, string> = RAP_TEXTS.es.severity;
 
 const SEVERITY_LEVEL: Record<Severity, PriorityKey> = { critical: "urgent", high: "high", medium: "medium", low: "low" };
 
@@ -119,7 +113,7 @@ export interface SeverityBadgeProps {
 /** Gravedad de un hallazgo: el dibujo de la prioridad y su texto. */
 export function SeverityBadge({ severity, labels, className }: SeverityBadgeProps) {
   const known = severity && severity in DEFAULT_SEVERITY_LABELS ? (severity as Severity) : null;
-  const text = known ? { ...DEFAULT_SEVERITY_LABELS, ...labels }[known] : severity || "—";
+  const text = known ? { ...rapTexts().severity, ...labels }[known] : severity || "—";
   return (
     <Badge variant="outline" data-slot="severity-badge" data-severity={known ?? undefined} className={className}>
       {known && <LevelMark level={SEVERITY_LEVEL[known]} size={14} aria-hidden />}

@@ -13,7 +13,7 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 | avatar | Con cambios | `xl` (64 px) y `2xl` (96 px), para la foto y el logo en su propia ficha; cuadrado para organizaciones, círculo para personas |
 | badge | Con cambios | variantes añadidas `success`, `warning` e `info`, para los estados, y `critical`, el rojo lleno: lo que no puede esperar, por encima de `destructive` |
 | breadcrumb | Idéntico |  |
-| bubble | Con cambios | variante añadida `agent`, para el agente de IA; variante añadida `note`, para una nota del equipo, que el cliente no ve |
+| bubble | Con cambios | variante añadida `agent`, para el agente de IA; variante añadida `note`, para una nota del equipo, que el cliente no ve; `active`, el borde de la que se está oyendo en el audio de la llamada, o la de la cita elegida |
 | button-group | Idéntico |  |
 | button | Idéntico |  |
 | calendar | Con cambios | meses y días en el idioma de `setLocale`; sin los días de al lado (`showOutsideDays={false}`), el rango también acaba redondo en el último día del mes y empieza redondo en el primero, igual que en el borde de la semana; la unión del primer y del último día de un rango con los del medio no se pinta en el borde de la semana ni en un rango de un solo día: asomaba recta detrás del círculo; hoy sigue redondo al elegirlo y en medio de un rango no se pinta (el original lo deja cuadrado, y asoma detrás del círculo) |
@@ -22,7 +22,7 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 | code-block | Idéntico |  |
 | collapsible | Idéntico |  |
 | combobox | Con cambios | el aspa y la flecha dicen qué hacen; en el original, un lector de pantalla solo lee «botón»; dentro de un Dialog o un Sheet la lista se monta en él; fuera, Radix no la deja pulsar ni desplazar; con la lista abierta, Escape cierra la lista y no el diálogo; el menú y su lista se llaman como su campo; en el original no tienen nombre para un lector de pantalla; dice qué quita; en el original, un lector de pantalla solo lee «botón» |
-| command | Con cambios | su buscador se llama así para un lector de pantalla; en el original no tiene nombre |
+| command | Con cambios | su buscador se llama así para un lector de pantalla; en el original no tiene nombre; añadido `CommandDescription`: en gris, al lado de un resultado, de quién es o dónde está |
 | context-menu | Idéntico |  |
 | dialog | Con cambios | `closeLabel`, el texto del botón de cerrar, el de la equis y el del pie |
 | dropdown-menu | Idéntico |  |
@@ -38,7 +38,7 @@ Generado por `pnpm --filter @autonexhub/react shadcn:check`. No editar a mano.
 | message | Idéntico |  |
 | pagination | Idéntico |  |
 | popover | Con cambios | se llama como su botón o su título; en el original, un lector de pantalla solo lee «diálogo» |
-| progress | Con cambios | pasa `value`, que el original se deja, para que un lector de pantalla diga por dónde va |
+| progress | Con cambios | pasa `value`, que el original se deja, para que un lector de pantalla diga por dónde va; con `mark`, de 0 a 100, una raya en ese punto: lo que tocaría llevar hoy, el mínimo… Qué es se escribe al lado |
 | radio-group | Con cambios | sin marcar, con borde en lugar de fondo gris, igual que `Checkbox` |
 | resizable | Idéntico |  |
 | scroll-area | Idéntico |  |

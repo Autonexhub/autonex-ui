@@ -294,7 +294,7 @@ export function BookingDetailsStep({ value, onChange, onSubmit, onBack, submitti
       <StepHeading back={l.changeTime} onBack={onBack} disabled={submitting}>{capFirst(summary)}</StepHeading>
       {error && (
         <Alert variant="destructive">
-          <WarningCircleIcon />
+          <WarningCircleIcon weight="fill" />
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}

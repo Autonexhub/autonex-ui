@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import {
   Button,
   Command,
+  CommandDescription,
   CommandDialog,
   CommandEmpty,
   CommandGroup,
@@ -13,7 +14,7 @@ import {
   CommandShortcut,
   Kbd,
 } from '@autonexhub/react';
-import { CalendarBlank, ChatCircle, Gear, House, Users } from '@phosphor-icons/react';
+import { CalendarBlank, ChatCircle, Gear, House, User, Users } from '@phosphor-icons/react';
 
 const meta: Meta<typeof Command> = {
   title: 'Acciones/Command',
@@ -24,7 +25,7 @@ const meta: Meta<typeof Command> = {
     docs: {
       description: {
         component:
-          'Una lista que se filtra al escribir. Con `CommandDialog` es el buscador de toda la aplicación. Para elegir un valor en un formulario está `Combobox`. Si los resultados los filtra el servidor, `<Command shouldFilter={false}>`.',
+          'Una lista que se filtra al escribir. Con `CommandDialog` es el buscador de toda la aplicación. Al lado de cada resultado, en gris, de quién es o dónde está (`CommandDescription`), y a la derecha, su atajo (`CommandShortcut`). Para elegir un valor en un formulario está `Combobox`. Si los resultados los filtra el servidor, `<Command shouldFilter={false}>`.',
       },
     },
   },
@@ -50,6 +51,19 @@ const Lista = () => (
         <CommandItem>
           <Users />
           Contactos
+        </CommandItem>
+      </CommandGroup>
+      <CommandSeparator />
+      <CommandGroup heading="Contactos">
+        <CommandItem>
+          <User />
+          <span className="truncate">Lucía Ferrer</span>
+          <CommandDescription>Gimnasio Norte</CommandDescription>
+        </CommandItem>
+        <CommandItem>
+          <User />
+          <span className="truncate">María Fernanda Etxeberria Goikoetxea</span>
+          <CommandDescription>Centro Deportivo Municipal de San Sebastián</CommandDescription>
         </CommandItem>
       </CommandGroup>
       <CommandSeparator />

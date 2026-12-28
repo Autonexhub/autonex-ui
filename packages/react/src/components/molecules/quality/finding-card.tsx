@@ -1,11 +1,11 @@
 import * as React from "react";
 import { Badge } from "../../ui/badge";
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../../ui/card";
-import { formatNumber } from "../../../lib/format";
 import { cn } from "../../../lib/utils";
 import { SeverityBadge, type Severity } from "./badges";
-import { RAP_DIMENSIONS } from "./dimension-bars";
-import { DEFAULT_GO_TO_LABEL, Evidence } from "./evidence";
+import type { DimensionKey } from "./dimension-bars";
+import { Evidence } from "./evidence";
+import { RAP_TEXTS, rapTexts } from "./texts";
 
 export interface FindingCardLabels {
   goTo: string;
@@ -16,13 +16,7 @@ export interface FindingCardLabels {
   penalty: (points: number) => string;
 }
 
-export const DEFAULT_FINDING_CARD_LABELS: FindingCardLabels = {
-  goTo: DEFAULT_GO_TO_LABEL,
-  confirmed: "Confirmado",
-  rejected: "Rechazado",
-  confidence: (pct) => `${pct} % de confianza`,
-  penalty: (p) => `${formatNumber(p, { signDisplay: "exceptZero" })} puntos`,
-};
+export const DEFAULT_FINDING_CARD_LABELS: FindingCardLabels = { ...RAP_TEXTS.es.finding, goTo: RAP_TEXTS.es.goTo };
 
 export interface FindingCardProps {
   patternCode: string;
@@ -53,10 +47,11 @@ export function FindingCard({
   patternCode, patternLabel, description, severity, dimension, quote, reason, turnIndex, tOffsetS, confidence, penalty,
   verdict, active, onGoTo, actions, children, labels, className,
 }: FindingCardProps) {
-  const l = { ...DEFAULT_FINDING_CARD_LABELS, ...labels };
+  const texts = rapTexts();
+  const l = { ...texts.finding, goTo: texts.goTo, ...labels };
   const facts = [
     patternLabel && patternCode,
-    dimension && (RAP_DIMENSIONS.find((d) => d.key === dimension)?.label ?? dimension),
+    dimension && (texts.dimensions[dimension as DimensionKey] ?? dimension),
     confidence != null && l.confidence(Math.round(Number(confidence) * 100)),
     penalty != null && Number(penalty) !== 0 && l.penalty(Number(penalty)),
   ].filter(Boolean);

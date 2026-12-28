@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@autonexhub/react';
-import { ChartBar } from '@phosphor-icons/react';
+import { ChartEmpty, Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@autonexhub/react';
 
 const meta: Meta<typeof Empty> = {
   title: 'Avisos y ventanas/Empty',
@@ -35,14 +34,8 @@ export const ConBorde: Story = {
 };
 
 export const GraficaSinDatos: Story = {
-  name: 'Gráfica sin datos',
+  name: 'ChartEmpty: gráfica sin datos',
   render: () => (
-    <Empty className="h-64 p-6">
-      <EmptyHeader>
-        <EmptyMedia variant="icon"><ChartBar /></EmptyMedia>
-        <EmptyTitle>Sin datos en este periodo</EmptyTitle>
-        <EmptyDescription>Amplía las fechas para ver la gráfica.</EmptyDescription>
-      </EmptyHeader>
-    </Empty>
+    <ChartEmpty title="Sin datos en este periodo" description="Amplía las fechas para ver la gráfica." />
   ),
 };

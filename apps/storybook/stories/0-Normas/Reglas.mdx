@@ -34,7 +34,7 @@ El menú va por uso: se busca lo que se quiere hacer, no cómo se llama.
 | Un enlace dentro de un texto | `link` |
 
 - El texto es lo que hace: «Enviar factura», nunca «Aceptar».
-- El icono, solo donde ayuda: crear, añadir, exportar. Un botón de solo icono lleva `aria-label` y `Tooltip`.
+- El icono, solo donde ayuda: crear, añadir, exportar. Un botón de solo icono lleva `aria-label` y `Tooltip`. Los tres puntos de un menú van en negrita (`weight="bold"`).
 - Para copiar un enlace, una clave o un correo, `CopyButton` junto al dato: dice «Copiado» en el mismo sitio, sin aviso abajo.
 - Mientras trabaja se apaga y lo dice: «Guardando…».
 
@@ -137,7 +137,7 @@ La página de una sola cosa: un contacto, un negocio, un candidato. Se monta con
 - Los canales, siempre en este orden: Teléfono, WhatsApp, Web, Instagram, Facebook y Manual.
 - Una conversación empieza con su día: «Hoy, 10:42». Una llamada, con `PhoneIcon` y «Inicio de la llamada, hoy a las 10:15», y acaba con `PhoneDisconnectIcon` y lo que duró: «Fin de la llamada, 1:30». Si acabó en una persona, `PhoneTransferIcon` y «Pasada a una persona, 1:30». Todo, en un `Marker` de separación.
 - Lo que hace el agente («Ha reservado») va en una etiqueta cerrada, de su lado: `Badge` `outline` con `WrenchIcon`. Si falla, `destructive`. El motivo, al lado en gris.
-- La transcripción de una llamada va con `TranscriptEvidence`, y encima su audio, con `AudioPlayer`. La de una reunión, con `TranscriptView`.
+- La transcripción de una llamada va con `TranscriptEvidence`, y encima su audio, con `AudioPlayer`. Desde otro sitio se va a un momento del audio con `MomentButton`. La de una reunión, con `TranscriptView`.
 
 ## Agente IA
 
@@ -156,7 +156,7 @@ La página de una sola cosa: un contacto, un negocio, un candidato. Se monta con
 - De tú, en frases cortas. Mayúscula solo al empezar.
 - Sin el punto a media altura para separar: una coma, un paréntesis o dos líneas.
 - Las cifras y las fechas, con `formatNumber`, `formatMoney`, `formatDate` y las demás `format…`: siguen el idioma de `setLocale`.
-- En otro idioma, cada componente recibe sus textos en `labels`. Los originales, en la prop de cada uno: `closeLabel` en `DialogContent` y `SheetContent`, `label` en `SidebarTrigger`, `aria-label` en `Pagination` y `Breadcrumb`.
+- En otro idioma, cada componente recibe sus textos en `labels`. Los originales, en la prop de cada uno: `closeLabel` en `DialogContent` y `SheetContent`, `label` en `SidebarTrigger`, `aria-label` en `Pagination` y `Breadcrumb`. Los del RAP y las frases de lo que hace el agente salen ya en catalán y en inglés, según `setLocale`.
 - Sin nombres técnicos: «Base de conocimientos», «Comportamiento».
 
 ## Que lo pueda usar cualquiera

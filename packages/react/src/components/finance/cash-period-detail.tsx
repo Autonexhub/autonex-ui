@@ -3,7 +3,7 @@ import { defaultRenderLink, type RenderLink } from "../../lib/render-link";
 import { cn } from "../../lib/utils";
 import { sortRows, useSort } from "../molecules/sort-rows";
 import { SortableTableHead, type SortState } from "../molecules/sortable-table-head";
-import { TableRowHead, flushTable } from "../molecules/table-card";
+import { TableRowHead, flushTable, flushTableRoom } from "../molecules/table-card";
 import { Button } from "../ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Table, TableBody, TableCaption, TableCell, TableHeader, TableRow } from "../ui/table";
@@ -95,31 +95,33 @@ function Lines({
       {lines.length === 0 ? (
         <p className="mt-2 text-muted-foreground">{empty}</p>
       ) : (
-        <Table className={cn("tabular-nums", flushTable)}>
-          <TableCaption className="sr-only">{title}</TableCaption>
-          <TableHeader>
-            <TableRow>
-              <SortableTableHead k="label" sort={sort} onToggle={onToggle}>{labels.conceptHeader}</SortableTableHead>
-              <SortableTableHead k="date" sort={sort} onToggle={onToggle} className="w-0">{labels.dateHeader}</SortableTableHead>
-              <SortableTableHead k="amount" sort={sort} onToggle={onToggle} className="w-0 text-right">{labels.amountHeader}</SortableTableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {sortRows(lines, sort, LINE_SORT).map((l, i) => (
-              <TableRow key={`${l.label}-${i}`}>
-                <TableRowHead className="whitespace-normal">
-                  {name(l)}
-                  <p className="text-xs text-muted-foreground">
-                    {labels.kind[l.kind] ?? l.kind}
-                    {l.is_estimate && `, ${labels.estimated}`}
-                  </p>
-                </TableRowHead>
-                <TableCell className="text-muted-foreground">{l.date ? formatDayShort(l.date) : "—"}</TableCell>
-                <TableCell className="text-right">{formatCentsRound(Math.abs(l.amount_cents))}</TableCell>
+        <div className={flushTableRoom}>
+          <Table className={cn("tabular-nums", flushTable)}>
+            <TableCaption className="sr-only">{title}</TableCaption>
+            <TableHeader>
+              <TableRow>
+                <SortableTableHead k="label" sort={sort} onToggle={onToggle}>{labels.conceptHeader}</SortableTableHead>
+                <SortableTableHead k="date" sort={sort} onToggle={onToggle} className="w-0">{labels.dateHeader}</SortableTableHead>
+                <SortableTableHead k="amount" sort={sort} onToggle={onToggle} className="w-0 text-right">{labels.amountHeader}</SortableTableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {sortRows(lines, sort, LINE_SORT).map((l, i) => (
+                <TableRow key={`${l.label}-${i}`}>
+                  <TableRowHead className="whitespace-normal">
+                    {name(l)}
+                    <p className="text-xs text-muted-foreground">
+                      {labels.kind[l.kind] ?? l.kind}
+                      {l.is_estimate && `, ${labels.estimated}`}
+                    </p>
+                  </TableRowHead>
+                  <TableCell className="text-muted-foreground">{l.date ? formatDayShort(l.date) : "—"}</TableCell>
+                  <TableCell className="text-right">{formatCentsRound(Math.abs(l.amount_cents))}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       )}
     </section>
   );

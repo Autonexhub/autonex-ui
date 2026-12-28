@@ -203,7 +203,7 @@ export function ServicePriceIssues({ issues, currency, onConfirm, labels }: Serv
 
   return (
     <Alert variant="warning">
-      <Warning />
+      <Warning weight="fill" />
       <AlertTitle>{l.title(issues.length)}</AlertTitle>
       <AlertDescription>
         <p>{l.hint}</p>

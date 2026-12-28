@@ -28,7 +28,7 @@ const meta: Meta<typeof Table> = {
     docs: {
       description: {
         component:
-          'La tabla de shadcn/ui, sin cambios. En una página va dentro de `TableCard`, que le pone el marco y alinea sus extremos con el título; dentro de una tarjeta o ventana que ya tiene margen, `className={flushTable}`. ' +
+          'La tabla de shadcn/ui, sin cambios. En una página va dentro de `TableCard`, que le pone el marco y alinea sus extremos con el título; dentro de una tarjeta o ventana que ya tiene margen, `className={flushTable}`. Si es más ancha que la página, la primera columna se queda quieta con `stickyRow` en la fila y `stickyCell` en la celda, como en «Pantallas de Marta/Finance». ' +
           'Los números van a la derecha con `tabular-nums`. Para un listado de verdad (ordenar, elegir filas, cargando, vacío y móvil) está `ResponsiveList`.',
       },
     },

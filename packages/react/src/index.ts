@@ -320,6 +320,7 @@ export {
   CommandGroup,
   CommandItem,
   CommandShortcut,
+  CommandDescription,
   CommandSeparator,
 } from "./components/ui/command"
 
@@ -482,7 +483,7 @@ export { TableSkeleton, TableRowSkeleton, AudioPlayerSkeleton, CardGridSkeleton,
 export { StatCard, StatCardGrid, StatCardGridSkeleton, DEFAULT_STAT_CARD_LABELS } from "./components/molecules/stat-card"
 export type { StatCardProps, StatCardLabels } from "./components/molecules/stat-card"
 export { InfoTip } from "./components/molecules/info-tip"
-export { RowToggle, TableCard, TableRowHead, flushTable } from "./components/molecules/table-card"
+export { RowToggle, TableCard, TableRowHead, flushTable, stickyCell, stickyRow } from "./components/molecules/table-card"
 export { OrganizationAvatar } from "./components/molecules/organization-avatar"
 export type { OrganizationAvatarProps } from "./components/molecules/organization-avatar"
 export { initialsFromName } from "./lib/initials"

@@ -5,6 +5,7 @@ import { cn } from "../../lib/utils"
 import { Badge } from "../ui/badge"
 import { Button } from "../ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "../ui/sheet"
+import { Skeleton } from "../ui/skeleton"
 import {
   Sidebar,
   SidebarContent,
@@ -14,6 +15,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSkeleton,
   SidebarSeparator,
   useSidebar,
 } from "../ui/sidebar"
@@ -64,6 +66,8 @@ export interface AppSidebarProps {
   sections: AppSidebarSection[][]
   /** Al pie de la primera barra: Ajustes. */
   footerSections?: AppSidebarSection[]
+  /** Todavía no se sabe qué secciones tiene: siluetas en su sitio, y en el de lo que no se le dé. */
+  loading?: boolean
   /** Al pie del todo: `UserMenu`. */
   account?: ReactNode
   /** El nombre de la sección abierta, si no es el suyo. */
@@ -76,6 +80,24 @@ export interface AppSidebarProps {
   scrollKey?: string
   labels?: Partial<AppSidebarLabels>
 }
+
+/** Una sección mientras carga, con el alto de una de verdad. */
+const SectionSkeleton = () => (
+  <div className="flex flex-col items-center gap-1 py-1.5">
+    <Skeleton className="size-5 bg-sidebar-accent" />
+    <div className="flex h-4 items-center">
+      <Skeleton className="h-3 w-12 bg-sidebar-accent" />
+    </div>
+  </div>
+)
+
+const PagesSkeleton = () => (
+  <SidebarGroup>
+    {Array.from({ length: 6 }, (_, i) => (
+      <SidebarMenuSkeleton key={i} showIcon />
+    ))}
+  </SidebarGroup>
+)
 
 interface PageList {
   id: string
@@ -119,6 +141,7 @@ export function AppSidebar({
   workspace,
   sections,
   footerSections = [],
+  loading = false,
   account,
   title,
   children,
@@ -145,7 +168,7 @@ export function AppSidebar({
   const own: PageList = {
     id: current?.id ?? "",
     title: title ?? current?.title ?? current?.label,
-    pages: children || current?.pages,
+    pages: loading ? open && <PagesSkeleton /> : children || current?.pages,
     scrollKey: scrollKey ?? current?.id ?? "default",
   }
   const hasPages = !!own.pages
@@ -208,19 +231,37 @@ export function AppSidebar({
   )
 
   const sectionsBar = (
-    <Sidebar collapsible="none" role="navigation" aria-label={l.sections} className="relative z-20 w-20 shrink-0">
-      {workspace && <SidebarHeader className="h-14 shrink-0 items-center justify-center">{workspace}</SidebarHeader>}
+    <Sidebar
+      collapsible="none"
+      role="navigation"
+      aria-label={l.sections}
+      aria-busy={loading || undefined}
+      className="relative z-20 w-20 shrink-0"
+    >
+      {(workspace || loading) && (
+        <SidebarHeader className="h-14 shrink-0 items-center justify-center">
+          {workspace || <Skeleton className="size-8 bg-sidebar-accent" />}
+        </SidebarHeader>
+      )}
       <SidebarContent className="gap-0">
-        {sections.map((entries, i) => (
-          <div key={i} className="contents">
-            {i > 0 && entries.length > 0 && <SidebarSeparator className="mx-6 data-horizontal:w-auto" />}
-            {entries.length > 0 && <SidebarGroup className="px-0.5 py-1.5">{menu(entries)}</SidebarGroup>}
-          </div>
-        ))}
+        {loading ? (
+          <SidebarGroup className="gap-1 px-0.5 py-1.5">
+            {Array.from({ length: 6 }, (_, i) => (
+              <SectionSkeleton key={i} />
+            ))}
+          </SidebarGroup>
+        ) : (
+          sections.map((entries, i) => (
+            <div key={i} className="contents">
+              {i > 0 && entries.length > 0 && <SidebarSeparator className="mx-6 data-horizontal:w-auto" />}
+              {entries.length > 0 && <SidebarGroup className="px-0.5 py-1.5">{menu(entries)}</SidebarGroup>}
+            </div>
+          ))
+        )}
       </SidebarContent>
       <SidebarFooter className="items-center px-0.5">
-        {menu(footerSections)}
-        {account}
+        {loading ? <SectionSkeleton /> : menu(footerSections)}
+        {account || (loading && <Skeleton className="size-8 rounded-full bg-sidebar-accent" />)}
       </SidebarFooter>
     </Sidebar>
   )
@@ -252,8 +293,12 @@ export function AppSidebar({
           )}
         >
           <SidebarHeader className="h-14 shrink-0 flex-row items-center justify-between pl-5">
-            <h2 className="truncate text-base font-medium text-foreground">{(shown ?? own).title}</h2>
-            {!isMobile && hasPages && (
+            {loading ? (
+              <Skeleton className="h-4 w-28 bg-sidebar-accent" />
+            ) : (
+              <h2 className="truncate text-base font-medium text-foreground">{(shown ?? own).title}</h2>
+            )}
+            {!isMobile && !loading && hasPages && (
               <Button
                 variant="ghost"
                 size="icon-sm"

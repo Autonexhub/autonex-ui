@@ -514,6 +514,8 @@ export interface AppShellFrameProps {
   open?: boolean;
   /** Con varios agentes, el de ahora se cambia en la miga. */
   agents?: boolean;
+  /** Todavía no se sabe qué secciones tiene. */
+  loading?: boolean;
   assistantOpen?: boolean;
   assistantPanel?: (close: () => void) => ReactNode;
 }
@@ -525,6 +527,7 @@ export function AppShellFrame({
   entity,
   open: initialOpen = true,
   agents = false,
+  loading = false,
   assistantOpen = false,
   assistantPanel,
 }: AppShellFrameProps) {
@@ -583,8 +586,8 @@ export function AppShellFrame({
         open={open}
         onOpenChange={setOpen}
         path={record ? `/${page}/${record}` : `/${page}`}
-        sectionLabel={agents && section === 'agents' ? <DemoAgent /> : label}
-        pageLabel={page}
+        sectionLabel={loading ? undefined : agents && section === 'agents' ? <DemoAgent /> : label}
+        pageLabel={loading ? undefined : page}
         pageHref={`/${page}`}
         entityLabel={record}
         renderLink={({ onClick, ...props }) => (
@@ -616,11 +619,12 @@ export function AppShellFrame({
         onAssistantClick={() => (assistantPanel ? toggleRambo(true) : enter('rambo'))}
         sidebar={
           <AppSidebar
+            loading={loading}
             sections={[COMMON, SOLUTIONS, SPACES.filter((id) => id === section)].map((group) => group.map(entry))}
             footerSections={[entry('settings')]}
             account={<DemoUser />}
-            workspace={<DemoOrganization onSpace={enter} />}
-            footer={section !== 'settings' && <QuotaCard view={QUOTA} today={TODAY} />}
+            workspace={!loading && <DemoOrganization onSpace={enter} />}
+            footer={!loading && section !== 'settings' && <QuotaCard view={QUOTA} today={TODAY} />}
           />
         }
       >

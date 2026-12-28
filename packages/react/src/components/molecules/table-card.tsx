@@ -25,6 +25,9 @@ export function TableCard({ className, ...props }: Omit<ComponentProps<typeof Ca
 /** Tabla dentro de una tarjeta o de una ventana que ya tienen su margen: los extremos, a ras del título. */
 export const flushTable = "max-sm:[&_:is(td,th)]:px-2 [&_tr>:first-child]:pl-0 [&_tr>:last-child]:pr-0";
 
+/** Alrededor de la anterior si se ordena: el botón de una cabecera sobresale, y así ni se corta ni desplaza la tabla. */
+export const flushTableRoom = "-mx-3 *:data-[slot=table-container]:px-3";
+
 /** La primera celda de una fila cuando le da nombre: cabecera de fila, con la altura y la letra de las demás celdas. */
 export function TableRowHead({ className, ...props }: ComponentProps<typeof TableHead>) {
   return <TableHead scope="row" className={cn("h-auto py-3 font-normal", className)} {...props} />;

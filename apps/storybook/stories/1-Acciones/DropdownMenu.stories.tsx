@@ -43,7 +43,7 @@ export const Acciones: Story = {
     <DropdownMenu defaultOpen>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="icon" aria-label="Acciones de Lucía Martín">
-          <DotsThree />
+          <DotsThree weight="bold" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56">

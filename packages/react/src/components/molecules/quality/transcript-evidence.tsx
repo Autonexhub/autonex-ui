@@ -16,6 +16,7 @@ import {
 import { cn } from "../../../lib/utils";
 import { MomentButton } from "./evidence";
 import { formatOffset } from "./format";
+import { RAP_TEXTS, rapTexts } from "./texts";
 
 export interface TranscriptTurn {
   index: number;
@@ -48,13 +49,7 @@ export interface TranscriptEvidenceProps {
   className?: string;
 }
 
-export const DEFAULT_TRANSCRIPT_ROLE_LABELS: Record<string, string> = {
-  user: "Cliente",
-  contact: "Cliente",
-  assistant: "Agente",
-  bot: "Agente",
-  agent: "Persona",
-};
+export const DEFAULT_TRANSCRIPT_ROLE_LABELS: Record<string, string> = RAP_TEXTS.es.transcript.roles;
 
 /** Cada cual con su globo: el cliente a la izquierda; el agente y la persona del centro, a la derecha. */
 const SPEAKERS: Record<string, { align: "start" | "end"; variant: "muted" | "agent" | "tinted" }> = {
@@ -67,7 +62,7 @@ const SPEAKERS: Record<string, { align: "start" | "end"; variant: "muted" | "age
 
 /** La transcripción de una llamada como una conversación, con los turnos que tienen un hallazgo y el salto a cada segundo. */
 export const TranscriptEvidence = React.forwardRef<TranscriptEvidenceHandle, TranscriptEvidenceProps>(function TranscriptEvidence(
-  { emptyLabel = "Sin transcripción", className, ...props },
+  { emptyLabel = rapTexts().transcript.empty, className, ...props },
   ref,
 ) {
   if (!props.turns.length) return <p className={cn("text-sm text-muted-foreground", className)}>{emptyLabel}</p>;
@@ -87,10 +82,10 @@ const Turns = React.forwardRef<TranscriptEvidenceHandle, Omit<TranscriptEvidence
     onSeek,
     roleLabels,
     maxHeight = 480,
-    evidenceLabel = "Hallazgo",
+    evidenceLabel = rapTexts().transcript.evidence,
     goToLabel,
-    startLabel = "Inicio de la llamada",
-    endLabel = "Fin de la llamada",
+    startLabel = rapTexts().transcript.start,
+    endLabel = rapTexts().transcript.end,
     className,
   },
   ref,
@@ -121,7 +116,7 @@ const Turns = React.forwardRef<TranscriptEvidenceHandle, Omit<TranscriptEvidence
           {turns.map((turn) => {
             const active = highlightIndex === turn.index;
             const speaker = SPEAKERS[turn.role];
-            const name = roleLabels?.[turn.role] ?? DEFAULT_TRANSCRIPT_ROLE_LABELS[turn.role] ?? turn.role;
+            const name = roleLabels?.[turn.role] ?? rapTexts().transcript.roles[turn.role] ?? turn.role;
             return (
               <MessageScrollerItem
                 key={turn.index}
@@ -143,7 +138,7 @@ const Turns = React.forwardRef<TranscriptEvidenceHandle, Omit<TranscriptEvidence
                           ))}
                       </MessageHeader>
                       <Bubble variant={speaker.variant} align={speaker.align}>
-                        <BubbleContent className={cn("whitespace-pre-wrap", active && "border-ring")}>{turn.text}</BubbleContent>
+                        <BubbleContent active={active} className="whitespace-pre-wrap">{turn.text}</BubbleContent>
                       </Bubble>
                     </MessageContent>
                   </Message>

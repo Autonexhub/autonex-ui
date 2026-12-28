@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { AssistantSidePanel } from '@autonexhub/react';
+import { AssistantSidePanel, DashboardHomeSkeleton } from '@autonexhub/react';
 import { AppShellFrame } from './AppShellFrame';
 import { ConversationsPage } from './ConversationsPage';
 import { hilo, TURNOS } from '../assistant-mocks';
@@ -47,6 +47,12 @@ export const ListaSuelta: Story = {
   name: 'Con la segunda barra suelta',
   args: { page: 'Contactos', entity: 'Lucía Ferrer', open: false, children: undefined },
   ...hovered('Clientes'),
+};
+
+/** Con `loading` en `AppSidebar`, hasta que se sabe qué secciones tiene quien entra. */
+export const MenuCargando: Story = {
+  name: 'Mientras carga el menú',
+  args: { loading: true, children: <DashboardHomeSkeleton /> },
 };
 
 export const Ajustes: Story = {

@@ -176,7 +176,7 @@ export function FileCard({ item, type, onOpen, onDownload, onShare, onDelete, on
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <AttachmentAction variant="secondary" aria-label={l.actions(name)}>
-                  <DotsThreeVerticalIcon />
+                  <DotsThreeVerticalIcon weight="bold" />
                 </AttachmentAction>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">

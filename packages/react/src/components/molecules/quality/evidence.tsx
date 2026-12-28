@@ -1,6 +1,7 @@
 import { PlayIcon } from "@phosphor-icons/react";
 import { Button } from "../../ui/button";
 import { momentLabel } from "./format";
+import { RAP_TEXTS, rapTexts } from "./texts";
 
 /** Cita literal que prueba una puerta o un hallazgo, con el turno y el segundo de la llamada si se conocen. */
 export interface EvidenceQuote {
@@ -10,7 +11,7 @@ export interface EvidenceQuote {
   tOffsetS?: number | null;
 }
 
-export const DEFAULT_GO_TO_LABEL = "Ir al momento";
+export const DEFAULT_GO_TO_LABEL = RAP_TEXTS.es.goTo;
 
 interface MomentProps extends Pick<EvidenceQuote, "tOffsetS" | "turnIndex"> {
   goToLabel?: string;
@@ -18,8 +19,12 @@ interface MomentProps extends Pick<EvidenceQuote, "tOffsetS" | "turnIndex"> {
   onSeek?: () => void;
 }
 
+export interface MomentButtonProps extends MomentProps {
+  className?: string;
+}
+
 /** Salta a un momento de la llamada: «0:41», o «turno 4» si no se sabe el segundo. */
-export function MomentButton({ tOffsetS, turnIndex, goToLabel = DEFAULT_GO_TO_LABEL, onSeek, className }: MomentProps & { className?: string }) {
+export function MomentButton({ tOffsetS, turnIndex, goToLabel = rapTexts().goTo, onSeek, className }: MomentButtonProps) {
   const moment = momentLabel(tOffsetS, turnIndex);
   if (!onSeek || !moment) return null;
   return (

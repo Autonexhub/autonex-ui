@@ -412,6 +412,28 @@ describe("AppSidebar, la primera barra", () => {
     expect(screen.getByRole("navigation", { name: "Agentes" })).toBeTruthy()
   })
 
+  it("mientras carga, siluetas en las dos barras: ni secciones ni páginas que pulsar", () => {
+    const bars = (loading: boolean, open = true) => (
+      <AppShell open={open} onOpenChange={vi.fn()} sidebar={<AppSidebar loading={loading} sections={loading ? [] : sections}>{!loading && "páginas"}</AppSidebar>}>
+        x
+      </AppShell>
+    )
+    const { container, rerender } = render(bars(true))
+    const nav = screen.getByRole("navigation", { name: "Secciones" })
+    const silhouettes = () => container.querySelectorAll('[data-slot="app-sidebar"] [data-slot="skeleton"]').length
+    expect(nav.getAttribute("aria-busy")).toBe("true")
+    expect(within(nav).queryByRole("button")).toBeNull()
+    expect(silhouettes()).toBeGreaterThan(10)
+    expect(container.querySelector('[data-slot="app-sidebar-pages"]')?.getAttribute("data-state")).toBe("pinned")
+    expect(screen.queryByRole("button", { name: "Dejar de fijar la lista" })).toBeNull()
+    rerender(bars(true, false))
+    expect(container.querySelector('[data-slot="app-sidebar-pages"]')).toBeNull()
+    rerender(bars(false))
+    expect(silhouettes()).toBe(0)
+    expect(nav.getAttribute("aria-busy")).toBeNull()
+    expect(screen.getByRole("button", { name: "Agentes" })).toBeTruthy()
+  })
+
   it("en el móvil, el panel se queda abierto si la sección tiene páginas y se cierra si no", () => {
     window.innerWidth = 390
     const shell = (pages?: string) => (

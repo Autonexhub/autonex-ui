@@ -25,6 +25,9 @@
 - `RowNav`: las flechas y «3 de 13», para pasar de una fila a la de al lado sin volver a la lista. También con las teclas J y K, menos mientras se escribe o si hay una ventana encima.
 - `CopyButton`: copia un dato y dice «Copiado» en el mismo sitio, o que no se ha podido. Solo el icono con su globo, dentro de un campo (`size="icon-xs"`) o con el texto a la vista. Rambo ya copia con él.
 - `AudioPlayer`: el audio de una llamada, con su onda. Retrocede 5 segundos, avanza 10, cambia de velocidad (empieza a 1,2x) y se descarga. Con `playFrom` se le lleva a un segundo y con `onTime` se sabe por dónde va, para que la transcripción lo siga. Donde no cabe en una línea, la onda va encima. Usa wavesurfer.js, que se baja con el primer audio.
+- `MomentButton`: el botón que lleva a un momento de la llamada («0:41»), el que ya usaban `TranscriptEvidence` y los hallazgos por dentro.
+- `ChartEmpty`: una gráfica sin datos, con el alto que tendría y, si hace falta, qué hacer para verla.
+- `CommandDescription`: en el buscador, un texto en gris al lado de cada resultado, como de quién es.
 - `CodeEditor`: escribir código dentro de un `CodeBlock`, con números de línea y los colores de su lenguaje (`cpp`, `java`, `javascript`, `php`, `python` y `typescript`). Se ve igual que `CodeBlockContent`, y sin `onChange` solo se lee. Usa CodeMirror, que se baja con el primer editor. Con `extensions`, la app le añade lo suyo, como escribir entre varios.
 - `useUnsavedChanges`: al cerrar una ventana o un panel con algo escrito, pregunta «¿Salir sin guardar?».
 - `BadgeWithDetail`: una etiqueta con su motivo en gris, debajo o al lado. Ya la usaban los estados de Cobros y de las integraciones por dentro.
@@ -34,6 +37,7 @@
 #### Opciones nuevas
 
 - `AppSidebar`: la segunda barra se fija y se suelta. Fijada, la página le hace sitio, como hasta ahora. Suelta, sale encima al pasar por una sección, con el ratón o con el teclado, y se va al salir. Cada sección trae sus páginas en `pages` y su nombre completo en `title`; `title` y `children` de la barra siguen valiendo para la abierta. Entre las dos barras hay una línea, y en escritorio ya no sale el botón junto a la miga.
+- `AppSidebar`: con `loading`, siluetas en las dos barras hasta que se sabe qué secciones tiene quien entra.
 - `AppShell`: con `path`, la dirección de la pantalla, una ficha o un editor sube sobre su página al entrar y se va al volver. Al cambiar de pantalla se vuelve arriba. `pageHref`, la dirección de la página del menú, se pasa siempre: con ella sabe qué pantallas están dentro.
 - `FilterBar`: con `conditionFields` sale «Añadir filtro», para filtrar por cualquier dato con una condición («Ciudad: contiene Madrid»). Van en `conditions`, dejan su píldora con las demás y se cambian pulsándola. `applyLocalFilters` también las aplica: las fechas, por días, y los números, como números.
 - `DateRangeFilter`: `align`, como en `FilterPopover`, para que se abra hacia dentro cuando está a la derecha. `ColumnManager` ya se abre así, y en el móvil ningún menú de un filtro se pega al borde de la ventana.
@@ -41,14 +45,17 @@
 - `formatDayHeading`: con `inline`, el día va en mitad de una frase («hoy», «martes»).
 - `Avatar` y `OrganizationAvatar`: tamaños `xl` (64 px) y `2xl` (96 px), con las iniciales a su escala.
 - `Badge`: variante `critical`, el rojo lleno, por encima de `destructive`.
-- `Bubble`: variante `note`, en ámbar, para una nota del equipo que el cliente no ve.
+- `Bubble`: variante `note`, en ámbar, para una nota del equipo que el cliente no ve. `BubbleContent` lleva `active`, el borde de la que se está oyendo en el audio.
 - `PropSelect`: `disabled` en cada opción. Se apaga y su motivo (`hint`) se lee entero.
 - `Item`: también se nota al pasar por encima cuando es un botón.
+- `Progress`: `mark`, una raya donde se debería estar, como lo que tocaría llevar hoy.
 - `KanbanCard`: con `onClick`, se llega a ella con el teclado y se abre con Intro o con espacio.
 - `MeetingRecordingCard`: `size="sm"`, para la columna de una ficha, y `headingLevel`, el nivel de su título en la página.
 - `TimeGrid`: `isCancelled` pone una clase en gris, con la hora tachada y sin poder arrastrarla. `renderItem` recibe la hora ya escrita (`time`), que se queda en la de empezar cuando no cabe entera. A un bloque también se llega con el teclado: se lee entero, y con Intro se abre.
 - `DatePicker`: `disabled`, `aria-label`, `aria-invalid` y `aria-describedby`. Si hoy no se puede elegir, se abre por el primer día que sí.
 - `RecurringCostDialog` y `MilestonesDialog` son ahora un panel, para ver la previsión mientras se rellenan. Preguntan antes de salir con algo escrito y, si no se puede guardar, siguen abiertos y lo dicen.
+- `stickyRow` y `stickyCell`: la primera columna quieta en una tabla ancha, como ya hacían las de Finanzas.
+- Los textos del RAP (`GateRow`, `RapVerdictBadge`, `SeverityBadge`, `FindingCard`, `DimensionBars`, `TranscriptEvidence` y `ToolCallTimeline`) y las frases de lo que hace el agente o Rambo salen en catalán y en inglés, según `setLocale`. Sus props siguen mandando. `toolStepText` da la frase de una herramienta («Ha consultado disponibilidad»), y `assistantStepText`, la de un paso de Rambo.
 - `Alert`, `TabsList` y `SheetContent` escriben su variante o su tamaño en el HTML (`data-variant`, `data-size`).
 
 #### Arreglos
@@ -68,6 +75,10 @@
 - `CushionEditor`: si no se puede guardar, sigue abierto con lo escrito y lo dice.
 - `ReceivablesPanel`: si la tabla no cabe, se corta el nombre del cliente y no el último botón. `ScenarioCards` ya no parte «Caja mínima» en dos líneas.
 - Gráficas con objetivo: su nombre ya no pisa lo que se lee al final de una línea, ni su raya cruza el texto.
+- La serie apagada en la leyenda de una gráfica sale tachada, en vez de casi transparente: ahora se lee.
+- `CashPeriodDetail`: su tabla ya no se desplaza 8 px hacia el lado. Al pasar por la cabecera de una columna, el fondo de su botón se ve entero, también en `FixedCosts`.
+- El icono de los avisos de reservas, servicios y costes fijos va relleno, y los tres puntos de un archivo, en negrita, como en el resto.
+- `WorkspaceSwitcher`: mientras carga, su silueta se ve sobre el gris de la barra.
 - `FreshnessLine`: sin margen propio.
 - Ordenar columnas o marcadores: Escape deja la fila donde estaba y ya no cierra la ventana, y una fila más alta que otra no se deforma al moverla.
 

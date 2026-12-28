@@ -18,7 +18,8 @@ const meta: Meta<typeof Bubble> = {
 | Una nota del equipo, que el cliente no ve | \`note\` | \`end\` |
 | Tú, al hablar con Rambo | \`default\` | \`end\` |
 
-El nombre y el avatar los pone \`Message\`, y la zona que se desplaza, \`MessageScroller\`.`,
+La que se está oyendo en el audio de la llamada va marcada, con \`active\` en \`BubbleContent\`. El nombre y el avatar
+los pone \`Message\`, y la zona que se desplaza, \`MessageScroller\`.`,
       },
     },
   },

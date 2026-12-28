@@ -1,7 +1,8 @@
 import * as React from "react";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemFooter, ItemTitle } from "../../ui/item";
-import { DEFAULT_LOW_CONFIDENCE_LABEL, GateBadge, type GateBadgeLabels, type GateState } from "./badges";
+import { GateBadge, type GateBadgeLabels, type GateState } from "./badges";
 import { Evidence, type EvidenceQuote } from "./evidence";
+import { rapTexts } from "./texts";
 
 export interface GateRowProps {
   label: string;
@@ -22,7 +23,7 @@ export interface GateRowProps {
 /** Una puerta RAP: qué mide, si está abierta y, debajo, las citas que lo prueban. */
 export function GateRow({
   label, description, state, lowConfidence, evidence = [], onSeek, trailing, badgeLabels,
-  lowConfidenceLabel = DEFAULT_LOW_CONFIDENCE_LABEL, goToLabel, className,
+  lowConfidenceLabel = rapTexts().lowConfidence, goToLabel, className,
 }: GateRowProps) {
   return (
     <Item className={className}>

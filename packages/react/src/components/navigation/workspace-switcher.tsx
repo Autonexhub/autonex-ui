@@ -49,7 +49,7 @@ export function WorkspaceSwitcher({
   const name = current?.name ?? l.selectOrg
   const logo = <OrganizationAvatar name={current?.name} logoUrl={current?.logoUrl} />
 
-  if (loading && !current) return <Skeleton className="size-8" />
+  if (loading && !current) return <Skeleton className="size-8 bg-sidebar-accent" />
   if (!canSwitch) {
     return (
       <span role="img" aria-label={name} title={name}>

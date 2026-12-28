@@ -68,10 +68,12 @@ function Bubble({
 
 function BubbleContent({
   asChild = false,
+  active = false,
   className,
   ...props
 }: React.ComponentProps<"div"> & {
   asChild?: boolean
+  active?: boolean
 }) {
   const Comp = asChild ? Slot.Root : "div"
 
@@ -80,6 +82,8 @@ function BubbleContent({
       data-slot="bubble-content"
       className={cn(
         "w-fit max-w-full min-w-0 overflow-hidden rounded-3xl border border-transparent px-3.5 py-2.5 text-sm leading-relaxed wrap-break-word group-data-[align=end]/bubble:self-end [button]:text-left [button,a]:transition-colors [button,a]:outline-none [button,a]:focus-visible:border-ring [button,a]:focus-visible:ring-3 [button,a]:focus-visible:ring-ring/30",
+        // Autonex: `active`, el borde de la que se está oyendo en el audio de la llamada, o la de la cita elegida
+        active && "border-ring",
         className
       )}
       {...props}
