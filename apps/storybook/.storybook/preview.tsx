@@ -15,7 +15,7 @@ import "@fontsource-variable/manrope";
 import "@fontsource-variable/montserrat";
 import "@fontsource-variable/nunito-sans";
 import "../src/index.css";
-import { BRANDS, followBrand, showBrand } from "./brands";
+import { BRANDS, followBrand, showBrand, startingGlobals } from "./brands";
 
 type PreparedStory = Prepared<ReactRenderer>;
 
@@ -78,7 +78,7 @@ const preview: Preview = {
   globalTypes: {
     brand: { description: "La marca con la que se ve todo", toolbar: { title: "Marca", icon: "starhollow", items: BRANDS, dynamicTitle: true } },
   },
-  initialGlobals: { brand: "autonex" },
+  initialGlobals: startingGlobals(),
   decorators: [
     (Story) => (
       <TooltipProvider>
