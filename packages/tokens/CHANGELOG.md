@@ -1,5 +1,12 @@
 # @autonexhub/tokens
 
+## 12.5.0
+
+### Minor Changes
+
+- Temas de marca, en `@autonexhub/tokens/brand`: con un nombre y un color principal salen todos los colores, en claro y en oscuro. `parseTheme` lee un tema copiado de Storybook y rechaza lo que no lo sea, `checkTheme` dice qué no se lee y propone un color, y `themeCss` da el CSS para `<html data-brand="…">`. Sin marca, todo sigue igual.
+- La letra se puede cambiar con `--brand-font-sans`. Sin ella, Inter.
+
 ## 12.2.0
 
 ### Minor Changes

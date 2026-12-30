@@ -53,6 +53,27 @@ Hacen falta React 19 y Tailwind 4.
 
 El modo oscuro es la clase `dark` en `<html>`. Los textos de cada componente vienen en español y se cambian con `labels`.
 
+### Con otra marca
+
+Sin hacer nada, la app lleva la cara de Autonex. La de otra marca se hace en la página «Temas» de Storybook, se copia y se pone así:
+
+```ts
+import { checkTheme, FONTS, parseTheme, themeCss } from "@autonexhub/tokens/brand"
+
+const read = parseTheme(copiado)        // rechaza lo que no sea un tema
+if (read.ok) {
+  checkTheme(read.theme)                // qué no se lee, y con qué color sí; vacío si está bien
+  themeCss(read.theme, "mi-marca")      // el CSS, para un <style>
+  FONTS[read.theme.font ?? "inter"]     // el paquete de su letra, que carga la app
+}
+```
+
+```html
+<html data-brand="mi-marca" class="dark">
+```
+
+No usa React ni el navegador: vale también en un servidor. El logotipo y los nombres no van en el tema: se pasan a cada componente (`logo`, `labels`). Este repositorio es público, así que aquí no se guarda el tema de ningún cliente.
+
 ## Trabajar en la librería
 
 ```bash

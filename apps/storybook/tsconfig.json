@@ -4,6 +4,7 @@
     "noEmit": true,
     "baseUrl": ".",
     "paths": {
+      "@autonexhub/tokens/brand": ["../../packages/tokens/src/brand/index.ts"],
       "@autonexhub/react": ["../../packages/react/src/index.ts"],
       "@/*": ["../../packages/react/src/*"]
     }

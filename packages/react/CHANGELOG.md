@@ -1,5 +1,13 @@
 # @autonexhub/react
 
+## 12.5.0
+
+### Minor Changes
+
+- Va con `@autonexhub/tokens` 12.5.0, que trae los temas de marca.
+- Las gráficas y las ondas de audio se vuelven a pintar al cambiar de marca (`data-brand` en `<html>`).
+- El asistente se llama «Asistente» si no se dice otro nombre, en lugar de «Rambo IA». Se cambia con `labels`: `assistantName` y `disclaimer` en el chat, y `assistant` en `AppShell`.
+
 ## 12.4.0
 
 ### Minor Changes

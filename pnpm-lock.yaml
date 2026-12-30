@@ -45,9 +45,24 @@ importers:
         specifier: ^11.1.2
         version: 11.1.2(react@19.3.1)
     devDependencies:
+      '@fontsource-variable/dm-sans':
+        specifier: ^5.2.0
+        version: 5.3.1
+      '@fontsource-variable/figtree':
+        specifier: ^5.2.0
+        version: 5.3.1
       '@fontsource-variable/inter':
         specifier: ^5.3.0
         version: 5.3.2
+      '@fontsource-variable/manrope':
+        specifier: ^5.2.0
+        version: 5.3.2
+      '@fontsource-variable/montserrat':
+        specifier: ^5.2.0
+        version: 5.3.1
+      '@fontsource-variable/nunito-sans':
+        specifier: ^5.2.0
+        version: 5.3.1
       '@phosphor-icons/react':
         specifier: ^2.1.0
         version: 2.1.10(react-dom@19.3.1)(react@19.3.1)
@@ -260,6 +275,15 @@ importers:
       shadcn:
         specifier: 4.24.1
         version: 4.24.1
+      tsup:
+        specifier: ^8.0.0
+        version: 8.5.1(typescript@5.9.3)
+      typescript:
+        specifier: ^5.5.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.0.0
+        version: 2.1.9(happy-dom@14.12.3)
 
 packages:
 
@@ -1602,8 +1626,28 @@ packages:
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
     dev: false
 
+  /@fontsource-variable/dm-sans@5.3.1:
+    resolution: {integrity: sha512-0BcrkzE8zG/6tShi1iXIZ2HXRflTtgtKICxRGOOls/+oxrOhDRbDGdmHvRIe4DY6XcDVP6fukIQJGBSmNEygeg==}
+    dev: true
+
+  /@fontsource-variable/figtree@5.3.1:
+    resolution: {integrity: sha512-TIXA8zIYPrUg5Vk3dNvKxRcQdUxx8rXs4UWPg6/YCb1C5WhxQjsVc9KUMRAtyjiD1+Q7MZi13/34AbGTJWkiLw==}
+    dev: true
+
   /@fontsource-variable/inter@5.3.2:
     resolution: {integrity: sha512-uCZvVMkXSHx/ZIfx4ahVFFH1iyI+Lm2utPI5X12NXXfoAjWBm50tC6N9clm5vBrAl0Fm0sa5Vrnr1qYGcEs67A==}
+    dev: true
+
+  /@fontsource-variable/manrope@5.3.2:
+    resolution: {integrity: sha512-j5bkPIJfdCdwLbeqxTn+/eCWEA5MYDC47nQTQI55OaXT6JfjjeHZpSkFpVsEVHaZC9DU63RITWnw0UDoro6raw==}
+    dev: true
+
+  /@fontsource-variable/montserrat@5.3.1:
+    resolution: {integrity: sha512-KlgXE1upHkZ4oVuzjI1RgIvHweICnltgti0Z5UA+Yq9bUuHb/1KL9NSeQlqNWLFNmvyfoeffak00DBmW1XfQRg==}
+    dev: true
+
+  /@fontsource-variable/nunito-sans@5.3.1:
+    resolution: {integrity: sha512-5J/sDtwpJ9AnX70ztj6ZhzG+AI6rzjrLqBjGYp/A4qxrCbJiU93+J5I6piwvrD6q/lAc9x7aRUaLtJ4hlniDag==}
     dev: true
 
   /@inquirer/external-editor@1.0.3:
