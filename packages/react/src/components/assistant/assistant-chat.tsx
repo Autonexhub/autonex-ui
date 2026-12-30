@@ -94,7 +94,7 @@ export const DEFAULT_ASSISTANT_CHAT_LABELS = {
   ...DEFAULT_ASSISTANT_CHAT_ACTIONS_LABELS,
   ...DEFAULT_ASSISTANT_COMPOSER_LABELS,
   ...DEFAULT_ASSISTANT_REPLY_LABELS,
-  disclaimer: "Asistente puede cometer errores. Comprueba la información importante.",
+  disclaimer: "Rambo IA puede cometer errores. Comprueba la información importante.",
 };
 
 export interface AssistantChatProps extends Omit<AssistantThreadProps, "labels"> {

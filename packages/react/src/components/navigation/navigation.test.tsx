@@ -55,7 +55,7 @@ describe("AppShell", () => {
 
   it("el botón de Rambo solo sale si se pide y se va con el panel abierto", () => {
     const onAssistantClick = vi.fn()
-    const button = () => screen.queryByRole("button", { name: "Asistente" })
+    const button = () => screen.queryByRole("button", { name: "Rambo IA" })
     const { rerender } = render(<AppShell pageLabel="Inicio">x</AppShell>)
     expect(button()).toBeNull()
     const shell = (open: boolean) => (

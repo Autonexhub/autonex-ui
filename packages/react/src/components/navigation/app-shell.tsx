@@ -29,7 +29,7 @@ export interface AppShellLabels {
 export const DEFAULT_APP_SHELL_LABELS: AppShellLabels = {
   toggleSidebar: "Mostrar u ocultar el menú",
   breadcrumb: "Dónde estás",
-  assistant: "Asistente",
+  assistant: "Rambo IA",
   viewing: (name) => `Estás viendo el panel de ${name}`,
   exitViewing: "Salir",
 }

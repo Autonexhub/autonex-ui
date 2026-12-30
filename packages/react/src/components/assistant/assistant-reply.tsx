@@ -60,7 +60,7 @@ export interface AssistantReplyLabels extends AssistantStepsLabels {
 
 export const DEFAULT_ASSISTANT_REPLY_LABELS: Required<AssistantReplyLabels> = {
   ...DEFAULT_ASSISTANT_STEPS_LABELS,
-  assistantName: "Asistente",
+  assistantName: "Rambo IA",
   retry: "Reintentar",
   copy: "Copiar",
   copied: "Copiado",
