@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ChatCircleIcon, PlusIcon } from '@phosphor-icons/react';
 import { Button, EmptyState } from '@autonexhub/react';
 

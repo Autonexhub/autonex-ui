@@ -1,5 +1,5 @@
 import { useState, type ComponentProps } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Field, FieldGroup, FieldTitle, Slider } from '@autonexhub/react';
 
 /** Elegir un valor aproximado arrastrando. Si hace falta la cifra exacta, `Input`. */

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { addMonths, isSameMonth } from 'date-fns';
 import { Badge, MonthGrid, PeriodNav, formatMonth, fromDateKey } from '@autonexhub/react';
 

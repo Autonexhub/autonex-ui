@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Kbd, KbdGroup } from '@autonexhub/react';
 
 /** Una tecla o un atajo. En un menú, `DropdownMenuShortcut`. */

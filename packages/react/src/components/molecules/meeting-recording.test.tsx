@@ -33,6 +33,7 @@ describe('SafeMarkdown', () => {
     expect(within(done!).getByRole('img', { name: 'Hecha' })).toBeTruthy();
     expect(within(pending!).getByRole('img', { name: 'Pendiente' })).toBeTruthy();
     expect(within(normal!).queryByRole('img')).toBeNull();
+    expect([done, pending, normal].map((item) => item!.textContent)).toEqual(['Enviar la prueba', 'Confirmar el horario', 'Sin casilla']);
   });
 });
 

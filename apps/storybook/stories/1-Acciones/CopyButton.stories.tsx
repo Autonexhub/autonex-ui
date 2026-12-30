@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CopyButton } from '@autonexhub/react';
 
 const meta: Meta<typeof CopyButton> = { title: 'Acciones/Button', component: CopyButton, tags: ['autodocs'] };

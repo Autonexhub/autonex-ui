@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, Switch } from '@autonexhub/react';
 
 /** Enciende o apaga un ajuste al momento, sin botón de guardar. En un formulario que se guarda, `Checkbox`. */

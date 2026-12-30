@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge, Bubble, BubbleContent, Marker, MarkerContent, MarkerIcon, Message, MessageContent, Spinner } from '@autonexhub/react';
 import { HeadsetIcon, PhoneDisconnectIcon, PhoneIcon, WarningCircleIcon, WrenchIcon } from '@phosphor-icons/react';
 

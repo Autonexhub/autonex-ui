@@ -1,15 +1,21 @@
 /// <reference types="vite/client" />
 import { withThemeByClassName } from "@storybook/addon-themes";
-import { Canvas, Controls, Description, DocsContext, Heading, Markdown, Subheading, Title } from "@storybook/blocks";
-import type { Preview, ReactRenderer } from "@storybook/react";
-import { Fragment, useContext } from "react";
-import { themes } from "storybook/internal/theming";
+import { Canvas, Controls, Description, DocsContext, Heading, Markdown, Subheading, Title } from "@storybook/addon-docs/blocks";
+import type { Preview, ReactRenderer } from "@storybook/react-vite";
+import { Fragment, useContext, useLayoutEffect } from "react";
+import { themes } from "storybook/theming";
 import type { PreparedStory as Prepared } from "storybook/internal/types";
 import { TooltipProvider } from "@autonexhub/react";
 import report from "../../../packages/react/SHADCN.md?raw";
-// La misma letra que la app: sin ella, cada ordenador pondría la suya.
+// Las letras que puede llevar una marca; el navegador baja solo la que se usa. Una app carga nada más la suya.
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/figtree";
 import "@fontsource-variable/inter";
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/montserrat";
+import "@fontsource-variable/nunito-sans";
 import "../src/index.css";
+import { BRANDS, followBrand, showBrand, startingGlobals } from "./brands";
 
 type PreparedStory = Prepared<ReactRenderer>;
 
@@ -66,13 +72,24 @@ function Page() {
   );
 }
 
+followBrand();
+
 const preview: Preview = {
+  globalTypes: {
+    brand: { description: "La marca con la que se ve todo", toolbar: { title: "Marca", icon: "starhollow", items: BRANDS, dynamicTitle: true } },
+  },
+  initialGlobals: startingGlobals(),
   decorators: [
     (Story) => (
       <TooltipProvider>
         <Story />
       </TooltipProvider>
     ),
+    // La marca, como claro u oscuro: con el botón de la barra de arriba.
+    (Story, { globals }) => {
+      useLayoutEffect(() => showBrand(globals.brand), [globals.brand]);
+      return <Story />;
+    },
     // El botón de la barra de arriba pone cualquier historia en claro o en oscuro: ninguna necesita la suya.
     withThemeByClassName({ themes: { Claro: "", Oscuro: "dark" }, defaultTheme: "Claro" }),
   ],
@@ -80,21 +97,6 @@ const preview: Preview = {
     // El fondo es el del tema.
     backgrounds: { disable: true },
     layout: "centered",
-    options: {
-      // Los apartados, por el número de su carpeta. Dentro, por orden alfabético, con «Reglas» y las normas delante; y en
-      // cada página, primero la pieza que le da nombre. Storybook lee esta función suelta: no puede usar nada de fuera ni
-      // llevar tipos.
-      // @ts-expect-error sin tipos
-      storySort: (a, b) => {
-        // @ts-expect-error sin tipos
-        const key = (e) => {
-          const [, folder, file] = e.importPath.match(/stories\/([^/]+)\/([^.]+)/) ?? [];
-          const page = e.title.split("/").pop() ?? "";
-          return [folder, page === "Reglas" ? "" : page, e.type === "docs" ? "" : "1", file === page ? "" : file].join("/");
-        };
-        return key(a).localeCompare(key(b), "es");
-      },
-    },
     docs: {
       theme: { ...themes.light, fontBase: '"Inter Variable", system-ui, sans-serif' },
       // La que trae Storybook enseña la primera historia dos veces: arriba y otra vez en la lista.

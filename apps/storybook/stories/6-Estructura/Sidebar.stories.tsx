@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { BookIcon, CaretRightIcon, ChartLineIcon, ChatCircleIcon, DotsThreeIcon, GearIcon, HouseIcon, PlusIcon, UsersIcon } from '@phosphor-icons/react';
 import {
   Collapsible,

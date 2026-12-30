@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@autonexhub/react';
 
 /** Bloques seguidos que se abren y se cierran. Ocupa el ancho de donde esté. */

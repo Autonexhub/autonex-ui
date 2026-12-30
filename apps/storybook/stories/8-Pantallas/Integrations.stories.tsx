@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { KeyIcon } from '@phosphor-icons/react';
 import {
   Button, IntegrationCard, IntegrationCardSkeleton, IntegrationDetailHeader, IntegrationPrompt, Item, ItemContent, ItemMedia, ItemTitle, ServiceIcon, type ServiceName,

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState, type ComponentProps } from 'react';
 import { DataList, DataRow, DatePicker, DateRangePicker, Field, FieldLabel, type DateRangeValue } from '@autonexhub/react';
 import { opened } from '../open-story';

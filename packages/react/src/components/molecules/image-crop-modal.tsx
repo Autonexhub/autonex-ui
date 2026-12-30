@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback } from "react";
-import ReactCrop, { Crop, PixelCrop, centerCrop, makeAspectCrop } from "react-image-crop";
+import { type Crop, type PixelCrop, ReactCrop, centerCrop, makeAspectCrop } from "react-image-crop";
 // El CSS de react-image-crop (`react-image-crop/dist/ReactCrop.css`) lo importa el consumidor.
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Button } from "../ui/button";

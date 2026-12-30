@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { GateRow, ItemGroup, ItemSeparator } from '@autonexhub/react';
 
 const meta: Meta<typeof GateRow> = {

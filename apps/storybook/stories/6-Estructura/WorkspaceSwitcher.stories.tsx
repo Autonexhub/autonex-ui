@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { SidebarProvider, WorkspaceSwitcher } from '@autonexhub/react';
 import { DemoOrganization, ORGANIZATIONS } from './AppShellFrame';
 import { opened } from '../open-story';

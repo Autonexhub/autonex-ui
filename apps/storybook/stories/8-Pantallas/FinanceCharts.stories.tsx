@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ArrTrajectoryChart, CashFlowChart, CashOverviewChart, MrrBridgeChart, PairedBarsChart, cashMonthly, pairedRowsFromSeries } from '@autonexhub/react';
 import { inCard } from '../in-card';
 import { cash, plan, pnl, simulation, treasuryByMonth, treasuryByWeek } from '../finance-mocks';

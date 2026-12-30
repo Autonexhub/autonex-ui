@@ -1,11 +1,16 @@
 {
   "name": "@autonexhub/tokens",
-  "version": "12.2.0",
+  "version": "12.5.0",
   "description": "Design tokens for Autonex applications",
   "main": "./dist/index.css",
   "exports": {
     ".": "./dist/index.css",
-    "./theme.css": "./dist/theme.css"
+    "./theme.css": "./dist/theme.css",
+    "./brand": {
+      "types": "./dist/brand.d.ts",
+      "import": "./dist/brand.mjs",
+      "require": "./dist/brand.js"
+    }
   },
   "files": [
     "dist"
@@ -14,11 +19,17 @@
     "*.css"
   ],
   "scripts": {
-    "build": "mkdir -p dist && cp src/*.css dist/ && cp node_modules/shadcn/dist/tailwind.css dist/shadcn.css",
+    "build": "rm -rf dist && tsup && cp src/*.css dist/ && cp node_modules/shadcn/dist/tailwind.css dist/shadcn.css",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "clean": "rm -rf dist"
   },
   "devDependencies": {
-    "shadcn": "4.24.1"
+    "shadcn": "4.24.1",
+    "tsup": "^9.0.0",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-7": "npm:typescript@^7.1.2",
+    "vitest": "^5.1.2"
   },
   "peerDependencies": {
     "tailwindcss": "^4.0.0"

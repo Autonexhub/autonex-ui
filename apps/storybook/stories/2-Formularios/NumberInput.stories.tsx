@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Field, FieldLabel, InputGroup, InputGroupAddon, InputGroupInput, InputGroupText, NumberInput } from '@autonexhub/react';
 
 /** Un número o un importe, escrito como se lee en el resto de la app. Los puntos de los miles se ponen solos. */

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { EChart } from '@autonexhub/react';
 import { RadarChart } from 'echarts/charts';
 import { RadarComponent } from 'echarts/components';

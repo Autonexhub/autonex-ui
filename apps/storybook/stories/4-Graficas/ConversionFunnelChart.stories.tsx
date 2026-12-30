@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ConversionFunnelChart } from '@autonexhub/react';
 import { inCard } from '../in-card';
 import { opened } from '../open-story';

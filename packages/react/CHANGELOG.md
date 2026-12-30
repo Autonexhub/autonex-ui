@@ -1,5 +1,13 @@
 # @autonexhub/react
 
+## 12.5.0
+
+### Minor Changes
+
+- Va con `@autonexhub/tokens` 12.5.0, que trae los temas de marca.
+- Las gráficas y las ondas de audio se vuelven a pintar al cambiar de marca (`data-brand` en `<html>`).
+- Dependencias al día: `marked` 18, `wavesurfer.js` 8 y `react-image-crop` 12. Una app que configure `marked` (`marked.use`) tiene que subir también a la 18: si no, cada una usa el suyo y su configuración no llega a `SafeMarkdown`.
+
 ## 12.4.0
 
 ### Minor Changes

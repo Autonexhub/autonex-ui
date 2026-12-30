@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { BarChart, Button, ChartCard } from '@autonexhub/react';
 
 /** Una gráfica en su tarjeta: el título lo pone ella, porque las gráficas no llevan. La página entera, en «Estructura/MetricsPage». */

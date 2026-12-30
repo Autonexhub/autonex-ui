@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { AssistantComposer } from '@autonexhub/react';
 import { fakeVoice } from '../voice-mocks';
 

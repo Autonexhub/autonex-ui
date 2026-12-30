@@ -1,4 +1,4 @@
-import type { Decorator } from '@storybook/react';
+import type { Decorator } from '@storybook/react-vite';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@autonexhub/react';
 
 /** Las gráficas no llevan título: lo pone la tarjeta donde van. Con `layout: 'padded'`, para que se estreche con la pantalla. */

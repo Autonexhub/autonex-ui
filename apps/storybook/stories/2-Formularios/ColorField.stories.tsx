@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ColorField, Field, FieldDescription, FieldLabel } from '@autonexhub/react';
 
 const meta: Meta<typeof ColorField> = { title: 'Formularios/Input', component: ColorField, tags: ['autodocs'] };

@@ -1,5 +1,5 @@
 import { useState, type ComponentProps } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Toggle } from '@autonexhub/react';
 import { BookmarkSimple } from '@phosphor-icons/react';
 

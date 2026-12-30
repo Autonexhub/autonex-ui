@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { RecordColumns } from '@autonexhub/react';
 import { AppShellFrame } from './AppShellFrame';
 

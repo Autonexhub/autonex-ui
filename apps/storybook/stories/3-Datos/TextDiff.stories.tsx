@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TextDiff } from '@autonexhub/react';
 
 /** Qué ha cambiado en un texto: lo quitado, tachado en rojo; lo nuevo, en verde. */

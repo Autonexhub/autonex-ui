@@ -1,4 +1,4 @@
-import { Unstyled } from '@storybook/blocks';
+import { Unstyled } from '@storybook/addon-docs/blocks';
 import { cn, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@autonexhub/react';
 
 const Sample = ({ token, dark }: { token: string; dark?: boolean }) => (

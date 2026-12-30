@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button, Spinner } from '@autonexhub/react';
 import { DownloadSimple, Plus, Trash } from '@phosphor-icons/react';
 

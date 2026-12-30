@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ListPagination } from '@autonexhub/react';
 
 /** El pie de una lista larga, con `Pagination` ya montada: por qué filas va y el paso a las demás. Con una sola página no sale. */

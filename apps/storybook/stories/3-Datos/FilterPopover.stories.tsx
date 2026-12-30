@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { MapPin } from '@phosphor-icons/react';
 import { FilterPopover, LOCATION_FILTER_NONE, parseLocationFilter, sanitizeLocationFilter, type FilterOption } from '@autonexhub/react';
 import { opened } from '../open-story';

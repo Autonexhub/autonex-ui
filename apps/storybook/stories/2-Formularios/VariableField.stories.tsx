@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Field, FieldDescription, FieldGroup, FieldLabel, VariableField } from '@autonexhub/react';
 
 const meta: Meta<typeof VariableField> = { title: 'Formularios/Input', component: VariableField, tags: ['autodocs'] };

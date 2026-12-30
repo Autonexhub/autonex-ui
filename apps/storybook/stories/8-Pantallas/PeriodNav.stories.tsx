@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { addWeeks, isSameDay, startOfWeek } from 'date-fns';
 import { PeriodNav, formatWeek } from '@autonexhub/react';
 

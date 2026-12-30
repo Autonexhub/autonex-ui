@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { SafeMarkdown } from '@autonexhub/react';
 
 /** Texto con formato que viene de otro servicio, con la misma letra que `RichTextEditor`. El HTML que traiga sale como texto y solo se enlaza a páginas y correos. */

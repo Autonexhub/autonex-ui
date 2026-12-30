@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CaretDown } from '@phosphor-icons/react';
 import { Button, Collapsible, CollapsibleContent, CollapsibleTrigger } from '@autonexhub/react';
 

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Checkbox, Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from '@autonexhub/react';
 
 /** Marcar una o varias opciones. Para encender o apagar algo al momento, `Switch`. */

@@ -1,9 +1,14 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { subDays } from "date-fns"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { DateRangeFilter } from "./date-range-filter"
 
-afterEach(cleanup)
+// Un día fijo: el 30, «Este mes» y «Últimos 30 días» son las mismas fechas.
+beforeEach(() => void vi.useFakeTimers({ now: new Date(2026, 5, 15, 12), toFake: ["Date"] }))
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
 
 const checked = () => {
   fireEvent.click(screen.getAllByRole("button")[0])

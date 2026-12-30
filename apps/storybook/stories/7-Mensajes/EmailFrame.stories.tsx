@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { DataList, DataRow, EmailFrame } from '@autonexhub/react';
 
 /** Un correo entero dentro de la app, con su propio diseño. Va sobre blanco también en oscuro, que es como lo recibe quien lo abre. */

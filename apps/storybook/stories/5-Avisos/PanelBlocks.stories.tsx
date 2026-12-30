@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { ClipboardTextIcon, EnvelopeSimpleIcon, FlaskIcon, LightningIcon, PaperPlaneTiltIcon, TrashIcon, UsersIcon } from '@phosphor-icons/react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   Button,
   Checkbox,
