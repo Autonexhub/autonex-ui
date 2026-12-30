@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, Textarea } from '@autonexhub/react';
 
 /** Un campo de varias líneas: crece con lo que se escribe. Con botones dentro, `InputGroupTextarea`. */

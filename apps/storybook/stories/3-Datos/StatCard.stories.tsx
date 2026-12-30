@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CheckCircleIcon } from '@phosphor-icons/react';
 import { Sparkline, StatCard, StatCardGrid, TooltipProvider } from '@autonexhub/react';
 

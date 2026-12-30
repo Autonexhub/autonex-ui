@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@autonexhub/react';
 
 /** Cambiar lo que se ve debajo sin salir de la página. Son iguales en una página, en una tarjeta y en un panel. Para elegir un valor en un formulario, `ToggleGroup`. */

@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import type { StoryObj } from '@storybook/react';
+import type { StoryObj } from '@storybook/react-vite';
 
 /** Al montarse pulsa lo primero que abre algo, o el botón que se llama `name`. */
 function Opened({ name, children }: { name?: string; children: ReactNode }) {

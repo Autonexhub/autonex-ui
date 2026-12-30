@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useMemo, useRef, useState } from 'react';
 import { AudioPlayer, FindingCard, TranscriptEvidence, type AudioPlayerHandle } from '@autonexhub/react';
 import { callAudio } from '../audio-mock';

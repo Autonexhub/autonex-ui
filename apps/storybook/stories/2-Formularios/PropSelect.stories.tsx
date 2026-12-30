@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { Gear, MagicWand } from '@phosphor-icons/react';
 import { DataList, DataRow, Field, FieldLabel, PersonAvatar, PropSelect, TagChip, type PropOption } from '@autonexhub/react';

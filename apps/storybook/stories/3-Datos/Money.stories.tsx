@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { MoneyCell, Table, TableBody, TableCard, TableCell, TableHead, TableHeader, TableRow } from '@autonexhub/react';
 
 const meta: Meta<typeof MoneyCell> = {

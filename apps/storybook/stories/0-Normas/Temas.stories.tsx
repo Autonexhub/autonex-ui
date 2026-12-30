@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ThemeMaker } from './theme-maker';
 
 /** Hacer la marca de alguien: se cambia a la izquierda y se ve al momento, en claro y en oscuro. */

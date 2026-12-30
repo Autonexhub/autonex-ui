@@ -27,7 +27,7 @@ const ENTITIES = new Map(
   Object.entries({ amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00a0", euro: "€", hellip: "…", ndash: "–", mdash: "—", laquo: "«", raquo: "»" }),
 );
 
-/** `marked` deja las entidades de HTML sin traducir («&amp;», «&#8364;»). React ya escapa lo que pinta. */
+/** `marked` solo traduce las entidades de HTML con número, así que se leen todas del original. React ya escapa lo que pinta. */
 const plain = (s: string) =>
   s.replace(/&(#x?[\da-f]+|\w+);/gi, (entity, code: string) => {
     if (!code.startsWith("#")) return ENTITIES.get(code) ?? entity;
@@ -40,6 +40,8 @@ function renderToken(token: Token, labels: TaskLabels): ReactNode {
   switch (token.type) {
     case "space":
     case "def":
+    // La casilla de una tarea ya la pinta su `li`, con el icono.
+    case "checkbox":
       return null;
     // Sin título de verdad: sus niveles no son los de la página.
     case "heading":
@@ -86,7 +88,7 @@ function renderToken(token: Token, labels: TaskLabels): ReactNode {
     case "del":
       return <del>{render(token.tokens)}</del>;
     case "codespan":
-      return <code>{plain(token.text)}</code>;
+      return <code>{token.text}</code>;
     case "br":
       return <br />;
     // El único salto de línea que cabe en la celda de una tabla. El resto del HTML sale como texto.
@@ -98,7 +100,7 @@ function renderToken(token: Token, labels: TaskLabels): ReactNode {
       return href ? <a href={href} target="_blank" rel="noopener noreferrer">{text}</a> : text;
     }
     case "text":
-      return "tokens" in token && token.tokens ? render(token.tokens) : plain((token as Tokens.Text).text);
+      return "tokens" in token && token.tokens ? render(token.tokens) : plain(token.raw);
     case "escape":
     case "image":
       return plain(token.text);

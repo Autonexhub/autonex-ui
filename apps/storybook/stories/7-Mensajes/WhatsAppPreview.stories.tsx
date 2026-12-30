@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { WhatsAppPreview, WhatsAppToken } from "@autonexhub/react";
 
 const meta: Meta<typeof WhatsAppPreview> = {

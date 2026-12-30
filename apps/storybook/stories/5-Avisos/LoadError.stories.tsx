@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { LoadError } from '@autonexhub/react';
 
 /** Algo que no ha cargado: ocupa el sitio de lo que falta y deja volver a probar. */

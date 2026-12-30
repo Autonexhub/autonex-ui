@@ -148,7 +148,8 @@ export function AudioPlayer({ url, filename, onTime, labels, className, ref }: A
         audio.on("play", () => setPlaying(true))
         audio.on("pause", () => setPlaying(false))
         audio.on("finish", () => setPlaying(false))
-        audio.on("error", () => setState("failed"))
+        // El de un audio que ya se ha cambiado por otro no cuenta.
+        audio.on("error", () => !gone && setState("failed"))
       },
       () => !gone && setState("failed"),
     )

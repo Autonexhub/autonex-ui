@@ -1,3 +1,15 @@
 packages:
   - "packages/*"
   - "apps/*"
+
+# Se queda sin su guion de instalación: funciona igual y no se ejecuta código de fuera al instalar.
+allowBuilds:
+  esbuild: false
+
+# Nada publicado hace menos de un día: es cuando se cuela un paquete malicioso. Sin excepciones.
+minimumReleaseAge: 1440
+minimumReleaseAgeStrict: true
+
+overrides:
+  # La extensión de tipografía de Tailwind pide justo una versión con dos avisos de seguridad.
+  "@tailwindcss/typography>postcss-selector-parser": ^6.1.6

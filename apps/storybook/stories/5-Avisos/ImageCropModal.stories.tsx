@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import 'react-image-crop/dist/ReactCrop.css';
 import { Button, ImageCropModal } from '@autonexhub/react';
 

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Sparkline } from '@autonexhub/react';
 
 /** La tendencia de una cifra, sin ejes ni números. Va dentro de una tarjeta de cifra o de una celda. */

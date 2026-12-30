@@ -1,5 +1,5 @@
 import { useState, type ComponentProps } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Field, FieldGroup, FieldLabel, SearchField } from '@autonexhub/react';
 import { opened } from '../open-story';
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { EmailsField, Field, FieldDescription, FieldLabel, type EmailsFieldOption } from '@autonexhub/react';
 import { opened } from '../open-story';
 

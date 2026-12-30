@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@autonexhub/react';
 
 /** Paneles que se ensanchan y se estrechan arrastrando la línea que los separa, o con las flechas del teclado. */

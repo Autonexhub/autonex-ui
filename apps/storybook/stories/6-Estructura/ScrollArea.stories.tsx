@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ScrollArea, ScrollBar, Separator } from '@autonexhub/react';
 
 /** Una lista o una fila que no cabe y se desplaza por dentro. La barra sale al pasar el ratón. */

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Alert, AlertAction, AlertDescription, AlertTitle, Button } from '@autonexhub/react';
 import { CheckCircle, Info, Warning, XCircle } from '@phosphor-icons/react';
 

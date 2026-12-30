@@ -1,9 +1,9 @@
 /// <reference types="vite/client" />
 import { withThemeByClassName } from "@storybook/addon-themes";
-import { Canvas, Controls, Description, DocsContext, Heading, Markdown, Subheading, Title } from "@storybook/blocks";
-import type { Preview, ReactRenderer } from "@storybook/react";
+import { Canvas, Controls, Description, DocsContext, Heading, Markdown, Subheading, Title } from "@storybook/addon-docs/blocks";
+import type { Preview, ReactRenderer } from "@storybook/react-vite";
 import { Fragment, useContext, useLayoutEffect } from "react";
-import { themes } from "storybook/internal/theming";
+import { themes } from "storybook/theming";
 import type { PreparedStory as Prepared } from "storybook/internal/types";
 import { TooltipProvider } from "@autonexhub/react";
 import report from "../../../packages/react/SHADCN.md?raw";
@@ -97,21 +97,6 @@ const preview: Preview = {
     // El fondo es el del tema.
     backgrounds: { disable: true },
     layout: "centered",
-    options: {
-      // Los apartados, por el número de su carpeta. Dentro, por orden alfabético, con «Reglas» y las normas delante; y en
-      // cada página, primero la pieza que le da nombre. Storybook lee esta función suelta: no puede usar nada de fuera ni
-      // llevar tipos.
-      // @ts-expect-error sin tipos
-      storySort: (a, b) => {
-        // @ts-expect-error sin tipos
-        const key = (e) => {
-          const [, folder, file] = e.importPath.match(/stories\/([^/]+)\/([^.]+)/) ?? [];
-          const page = e.title.split("/").pop() ?? "";
-          return [folder, page === "Reglas" ? "" : page, e.type === "docs" ? "" : "1", file === page ? "" : file].join("/");
-        };
-        return key(a).localeCompare(key(b), "es");
-      },
-    },
     docs: {
       theme: { ...themes.light, fontBase: '"Inter Variable", system-ui, sans-serif' },
       // La que trae Storybook enseña la primera historia dos veces: arriba y otra vez en la lista.

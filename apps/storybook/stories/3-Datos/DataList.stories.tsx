@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ChannelBadge, CopyButton, DataLink, DataList, DataRow, PropSelect } from '@autonexhub/react';
 
 const meta: Meta<typeof DataList> = { title: 'Datos/Item', component: DataList, tags: ['autodocs'] };

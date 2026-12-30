@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge, Spinner } from '@autonexhub/react';
 
 /** Una acción en marcha: guardar, enviar, sincronizar. Mientras carga una pantalla o una lista, `Skeleton`. */

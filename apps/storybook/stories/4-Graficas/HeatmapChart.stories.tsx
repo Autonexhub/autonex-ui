@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { HeatmapChart } from '@autonexhub/react';
 import { inCard } from '../in-card';
 

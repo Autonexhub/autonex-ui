@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Separator } from '@autonexhub/react';
 
 /** Una línea entre dos cosas. Muchas veces basta con dejar más espacio. */

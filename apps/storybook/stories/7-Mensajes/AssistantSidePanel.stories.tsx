@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { AssistantSidePanel, TooltipProvider } from '@autonexhub/react';
 import { hilo, TURNOS } from '../assistant-mocks';
 import { fakeVoice } from '../voice-mocks';

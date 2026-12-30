@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ArrowsClockwiseIcon, CheckCircleIcon, PhoneIcon, UserIcon } from '@phosphor-icons/react';
 import { HistoryList } from '@autonexhub/react';
 

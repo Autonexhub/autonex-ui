@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Field, FieldDescription, FieldTitle, Progress } from '@autonexhub/react';
 
 /** Cuánto falta de algo que se mide: una subida, un pack de minutos. Si no se sabe, `Spinner`. Las etapas de un proceso van con `StageTrack`. */

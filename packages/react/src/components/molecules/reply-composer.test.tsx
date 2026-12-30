@@ -47,12 +47,12 @@ describe("ReplyComposer", () => {
     await waitFor(() => expect(document.activeElement).toBe(picker()))
   })
 
-  it("elegir el modo que ya está no cambia nada", () => {
+  it("elegir el modo que ya está no cambia nada", async () => {
     const onModeChange = vi.fn()
     render(<Box onModeChange={onModeChange} />)
     choose(/^Responder/)
     expect(onModeChange).not.toHaveBeenCalled()
-    expect(picker().getAttribute("aria-label")).toBe("Qué escribes: Responder")
+    await waitFor(() => expect(picker().getAttribute("aria-label")).toBe("Qué escribes: Responder"))
   })
 
   it("sin otro modo, como en una llamada, solo se puede dejar una nota", () => {

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { PlusIcon } from '@phosphor-icons/react';
 import { Button, Card, CardDescription, CardHeader, CardTitle, Page } from '@autonexhub/react';
 
