@@ -76,6 +76,8 @@ No usa React ni el navegador: vale también en un servidor. El logotipo y los no
 
 ## Trabajar en la librería
 
+Con Node 24 (`nvm use`) y pnpm 12.
+
 ```bash
 pnpm install
 pnpm storybook     # http://localhost:6006, con los cambios al momento
@@ -109,4 +111,5 @@ pnpm shadcn:check <nombre>   # enseña las diferencias de uno
 ## Publicar
 
 1. Subir la versión en los dos `package.json`, siempre la misma, y contar los cambios en los dos `CHANGELOG.md`.
-2. Al entrar en `main` se publican los paquetes y se actualiza Storybook.
+2. Si sube `marked`, la app que lo configure (`marked.use`) sube a la misma versión: la librería y ella comparten el suyo.
+3. Al entrar en `main` se publican los paquetes y se actualiza Storybook.
